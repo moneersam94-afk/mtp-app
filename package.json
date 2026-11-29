@@ -19,7 +19,8 @@
     "test:watch": "vitest",
     "e2e": "playwright test",
     "check": "pnpm format:check && pnpm lint && pnpm typecheck && pnpm test && pnpm build",
-    "db:test": "supabase db start && supabase test db"
+    "db:test": "supabase db start && supabase test db",
+    "audit:apple": "node scripts/apple-audit.mjs"
   },
   "dependencies": {
     "class-variance-authority": "0.7.1",
@@ -27,6 +28,7 @@
     "decimal.js": "10.6.0",
     "lucide-react": "1.83.0",
     "next": "16.4.6",
+    "next-intl": "4.16.2",
     "radix-ui": "1.8.1",
     "react": "19.3.1",
     "react-dom": "19.3.1",

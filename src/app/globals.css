@@ -1,4 +1,5 @@
-@import 'tailwindcss';
+/* Scan src only: otherwise words in docs/ and in tests become CSS classes. */
+@import 'tailwindcss' source('..');
 @import 'tw-animate-css';
 @import 'shadcn/tailwind.css';
 
@@ -6,9 +7,45 @@
  * Neutral shadcn/ui placeholders. Task 0.4 replaces every value below with the
  * approved design tokens, including fonts and dark mode behavior.
  */
-@custom-variant dark (&:is(.dark *));
+/*
+ * Provisional space colors, until the owner chooses them in task 0.4. They are never the
+ * only signal: the badge and the switcher say the same thing in words.
+ */
+[data-space='demo'] {
+  --space: oklch(0.5 0.13 55);
+  --space-foreground: oklch(1 0 0);
+  --space-text: oklch(0.47 0.12 55);
+}
+
+[data-space='real'] {
+  --space: oklch(0.47 0.13 255);
+  --space-foreground: oklch(1 0 0);
+  --space-text: oklch(0.45 0.14 255);
+}
+
+@media (prefers-color-scheme: dark) {
+  [data-space='demo'] {
+    --space: oklch(0.82 0.13 75);
+    --space-foreground: oklch(0.2 0.03 60);
+    --space-text: oklch(0.85 0.12 75);
+  }
+
+  [data-space='real'] {
+    --space: oklch(0.8 0.1 245);
+    --space-foreground: oklch(0.2 0.04 255);
+    --space-text: oklch(0.83 0.09 245);
+  }
+}
+
+@utility safe-x {
+  padding-left: env(safe-area-inset-left);
+  padding-right: env(safe-area-inset-right);
+}
 
 @theme inline {
+  --color-space: var(--space);
+  --color-space-foreground: var(--space-foreground);
+  --color-space-text: var(--space-text);
   --font-heading: var(--font-sans);
   --font-sans: -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
   --color-sidebar-ring: var(--sidebar-ring);
@@ -86,38 +123,41 @@
   --sidebar-ring: oklch(0.708 0 0);
 }
 
-.dark {
-  --background: oklch(0.145 0 0);
-  --foreground: oklch(0.985 0 0);
-  --card: oklch(0.205 0 0);
-  --card-foreground: oklch(0.985 0 0);
-  --popover: oklch(0.205 0 0);
-  --popover-foreground: oklch(0.985 0 0);
-  --primary: oklch(0.922 0 0);
-  --primary-foreground: oklch(0.205 0 0);
-  --secondary: oklch(0.269 0 0);
-  --secondary-foreground: oklch(0.985 0 0);
-  --muted: oklch(0.269 0 0);
-  --muted-foreground: oklch(0.708 0 0);
-  --accent: oklch(0.269 0 0);
-  --accent-foreground: oklch(0.985 0 0);
-  --destructive: oklch(0.704 0.191 22.216);
-  --border: oklch(1 0 0 / 10%);
-  --input: oklch(1 0 0 / 15%);
-  --ring: oklch(0.556 0 0);
-  --chart-1: oklch(0.87 0 0);
-  --chart-2: oklch(0.556 0 0);
-  --chart-3: oklch(0.439 0 0);
-  --chart-4: oklch(0.371 0 0);
-  --chart-5: oklch(0.269 0 0);
-  --sidebar: oklch(0.205 0 0);
-  --sidebar-foreground: oklch(0.985 0 0);
-  --sidebar-primary: oklch(0.488 0.243 264.376);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.269 0 0);
-  --sidebar-accent-foreground: oklch(0.985 0 0);
-  --sidebar-border: oklch(1 0 0 / 10%);
-  --sidebar-ring: oklch(0.556 0 0);
+/* Dark mode always follows the system (APPLE.md, dark-mode 1). There is no theme switch. */
+@media (prefers-color-scheme: dark) {
+  :root {
+    --background: oklch(0.145 0 0);
+    --foreground: oklch(0.985 0 0);
+    --card: oklch(0.205 0 0);
+    --card-foreground: oklch(0.985 0 0);
+    --popover: oklch(0.205 0 0);
+    --popover-foreground: oklch(0.985 0 0);
+    --primary: oklch(0.922 0 0);
+    --primary-foreground: oklch(0.205 0 0);
+    --secondary: oklch(0.269 0 0);
+    --secondary-foreground: oklch(0.985 0 0);
+    --muted: oklch(0.269 0 0);
+    --muted-foreground: oklch(0.708 0 0);
+    --accent: oklch(0.269 0 0);
+    --accent-foreground: oklch(0.985 0 0);
+    --destructive: oklch(0.704 0.191 22.216);
+    --border: oklch(1 0 0 / 10%);
+    --input: oklch(1 0 0 / 15%);
+    --ring: oklch(0.556 0 0);
+    --chart-1: oklch(0.87 0 0);
+    --chart-2: oklch(0.556 0 0);
+    --chart-3: oklch(0.439 0 0);
+    --chart-4: oklch(0.371 0 0);
+    --chart-5: oklch(0.269 0 0);
+    --sidebar: oklch(0.205 0 0);
+    --sidebar-foreground: oklch(0.985 0 0);
+    --sidebar-primary: oklch(0.488 0.243 264.376);
+    --sidebar-primary-foreground: oklch(0.985 0 0);
+    --sidebar-accent: oklch(0.269 0 0);
+    --sidebar-accent-foreground: oklch(0.985 0 0);
+    --sidebar-border: oklch(1 0 0 / 10%);
+    --sidebar-ring: oklch(0.556 0 0);
+  }
 }
 
 @layer base {
@@ -129,5 +169,15 @@
   }
   html {
     @apply font-sans;
+    color-scheme: light dark;
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+    /* Keeps a focused element clear of the sticky header and tab bar. */
+    scroll-padding-block: 5rem 6rem;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--foreground);
+    outline-offset: -2px;
   }
 }

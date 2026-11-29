@@ -1,0 +1,41 @@
+import { expect, test } from '@playwright/test';
+
+import { allPages, horizontalOverflow, locales, messages, watchProblems } from './support';
+
+// Every screen, in both languages, on every project (desktop and mobile).
+for (const locale of locales) {
+  test.describe(locale, () => {
+    test.use({ locale: locale === 'ar' ? 'ar-SA' : 'en-US' });
+
+    for (const { path, title } of allPages(locale)) {
+      test(`${path} renders with the right language and direction`, async ({ page, baseURL }) => {
+        const problems = watchProblems(page, baseURL!);
+        const response = await page.goto(path);
+
+        expect(response?.status()).toBe(200);
+        expect(new URL(page.url()).pathname).toBe(path);
+        await expect(page.locator('html')).toHaveAttribute('lang', locale);
+        await expect(page.locator('html')).toHaveAttribute('dir', locale === 'ar' ? 'rtl' : 'ltr');
+        await expect(
+          page.getByRole('heading', { level: 1, name: title, exact: true }),
+        ).toBeVisible();
+        await expect(page).toHaveTitle(`${title} | ${messages[locale].app.name}`);
+        await expect(page.getByTestId('space-badge')).toBeVisible();
+        expect(await horizontalOverflow(page)).toBeLessThanOrEqual(0);
+        expect(problems).toEqual([]);
+      });
+    }
+
+    test('an unknown page is a translated 404', async ({ page }) => {
+      const prefix = locale === 'ar' ? '' : '/en';
+      for (const path of ['/nothing-here', '/demo/nothing-here', '/real/a/b/c']) {
+        const response = await page.goto(prefix + path);
+        expect(response?.status(), path).toBe(404);
+        await expect(page.locator('html')).toHaveAttribute('lang', locale);
+        await expect(
+          page.getByRole('heading', { level: 1, name: messages[locale].notFound.title }),
+        ).toBeVisible();
+      }
+    });
+  });
+}

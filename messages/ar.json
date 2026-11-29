@@ -1,6 +1,52 @@
 {
+  "app": {
+    "name": "منصة الصفقات المُدارة",
+    "description": "نسخة قيد البناء."
+  },
+  "spaces": {
+    "switcher": "القسم",
+    "demo": "التجربة والتعلّم",
+    "real": "الحقيقي",
+    "demoBadge": "تجريبي",
+    "realBadge": "حقيقي"
+  },
+  "shell": {
+    "skip": "تجاوز إلى المحتوى",
+    "spaceNavigation": "شاشات القسم",
+    "accountNavigation": "الحساب",
+    "account": "الحساب",
+    "backToSpace": "العودة إلى القسم"
+  },
+  "language": {
+    "other": "English",
+    "switch": "English: عرض هذه الصفحة بالإنجليزية",
+    "suggestionLabel": "اقتراح اللغة",
+    "suggestionText": "This page is also available in English.",
+    "suggestionAccept": "View in English",
+    "suggestionDismiss": "Keep Arabic"
+  },
+  "screens": {
+    "demoHome": { "tab": "الرئيسية", "title": "الرئيسية التجريبية" },
+    "demoTrading": { "tab": "التداول", "title": "التداول التجريبي" },
+    "demoTrades": { "tab": "الصفقات", "title": "تجربة صفقات المتداول" },
+    "academy": { "tab": "الأكاديمية", "title": "الأكاديمية" },
+    "challenges": { "tab": "التحديات", "title": "المسابقات والتحديات" },
+    "realHome": { "tab": "الرئيسية", "title": "الرئيسية" },
+    "realTrades": { "tab": "الصفقات", "title": "الصفقات والأكواد" },
+    "wallet": { "tab": "المحفظة", "title": "المحفظة" },
+    "results": { "tab": "النتائج", "title": "سجل النتائج" },
+    "team": { "tab": "الفريق", "title": "الفريق والإحالة" },
+    "levels": { "tab": "المستويات", "title": "المستويات والرتب" },
+    "notifications": { "tab": "الإشعارات", "title": "مركز الإشعارات" },
+    "settings": { "tab": "الإعدادات", "title": "الحساب والأمان واللغة" },
+    "support": { "tab": "الدعم", "title": "الدعم" }
+  },
   "placeholder": {
-    "title": "منصة الصفقات المُدارة",
-    "description": "صفحة مؤقتة للتحقق من تجهيز المشروع."
+    "text": "هذه الشاشة قيد البناء."
+  },
+  "notFound": {
+    "title": "الصفحة غير موجودة",
+    "text": "تحقق من الرابط، أو عُد إلى الرئيسية.",
+    "home": "العودة إلى الرئيسية"
   }
 }

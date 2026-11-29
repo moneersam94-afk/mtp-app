@@ -1,0 +1,50 @@
+import { readFileSync } from 'node:fs';
+
+import type { Page } from '@playwright/test';
+
+import type arMessages from '../messages/ar.json';
+import { routing, type Locale } from '../src/i18n/routing';
+import { ACCOUNT_PATH, screens, type Screen } from '../src/lib/navigation';
+
+const load = (locale: Locale) =>
+  JSON.parse(readFileSync(`messages/${locale}.json`, 'utf8')) as typeof arMessages;
+
+export const messages: Record<Locale, typeof arMessages> = { ar: load('ar'), en: load('en') };
+export const locales = routing.locales;
+
+export const localized = (locale: Locale, path: string) => (locale === 'ar' ? path : `/en${path}`);
+
+export const allPages = (locale: Locale) => [
+  ...(Object.keys(screens) as Screen[]).map((screen) => ({
+    path: localized(locale, screens[screen]),
+    title: messages[locale].screens[screen].title,
+  })),
+  { path: localized(locale, ACCOUNT_PATH), title: messages[locale].shell.account },
+];
+
+/** Collects everything that should never happen while a page loads. */
+export function watchProblems(page: Page, baseURL: string): string[] {
+  const problems: string[] = [];
+  page.on('console', (message) => {
+    if (message.type() === 'error' || message.type() === 'warning') {
+      problems.push(`console: ${message.text()}`);
+    }
+  });
+  page.on('pageerror', (error) => problems.push(`page: ${error.message}`));
+  page.on('response', (response) => {
+    if (response.status() >= 400) problems.push(`${response.status()}: ${response.url()}`);
+  });
+  page.on('request', (request) => {
+    const { origin, protocol } = new URL(request.url());
+    if (protocol.startsWith('http') && origin !== baseURL) {
+      problems.push(`third party: ${request.url()}`);
+    }
+  });
+  return problems;
+}
+
+export const horizontalOverflow = (page: Page) =>
+  page.evaluate(() => {
+    const { scrollWidth, clientWidth } = document.documentElement;
+    return scrollWidth - clientWidth;
+  });

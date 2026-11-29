@@ -4,6 +4,7 @@ CLAUDE.md
 
 pnpm-lock.yaml
 .next/
+.cache/
 coverage/
 test-results/
 playwright-report/

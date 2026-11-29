@@ -1,7 +1,9 @@
 import { defineConfig, devices } from '@playwright/test';
 
 const PORT = 3100;
-const baseURL = `http://127.0.0.1:${PORT}`;
+// "localhost" and not 127.0.0.1: Next.js rewrites the latter to the former, and would then
+// treat its own address as another site.
+const baseURL = `http://localhost:${PORT}`;
 const isCI = Boolean(process.env.CI);
 
 export default defineConfig({
@@ -20,7 +22,7 @@ export default defineConfig({
   ],
   webServer: {
     // Always test the production build, on a port that cannot collide with `pnpm dev`.
-    command: `pnpm build && pnpm start --hostname 127.0.0.1 --port ${PORT}`,
+    command: `pnpm build && pnpm start --hostname localhost --port ${PORT}`,
     url: baseURL,
     reuseExistingServer: false,
     timeout: 240_000,

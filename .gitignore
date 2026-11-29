@@ -10,6 +10,7 @@ build/
 next-env.d.ts
 
 # Test output
+.cache/
 coverage/
 test-results/
 playwright-report/

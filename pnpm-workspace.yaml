@@ -1,3 +1,9 @@
 # Exact versions only: a money app must build the same way everywhere.
 savePrefix: ''
 engineStrict: true
+
+# Install scripts run arbitrary code on every developer machine and in CI, so each one is
+# an explicit decision. These two ship prebuilt binaries and work without their script.
+allowBuilds:
+  '@parcel/watcher': false
+  '@swc/core': false

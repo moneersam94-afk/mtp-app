@@ -1,6 +1,52 @@
 {
+  "app": {
+    "name": "Managed Trades Platform",
+    "description": "Under construction."
+  },
+  "spaces": {
+    "switcher": "Space",
+    "demo": "Demo & Learn",
+    "real": "Real",
+    "demoBadge": "Demo",
+    "realBadge": "Real"
+  },
+  "shell": {
+    "skip": "Skip to content",
+    "spaceNavigation": "Space screens",
+    "accountNavigation": "Account",
+    "account": "Account",
+    "backToSpace": "Back to space"
+  },
+  "language": {
+    "other": "العربية",
+    "switch": "العربية: view this page in Arabic",
+    "suggestionLabel": "Language suggestion",
+    "suggestionText": "This page is also available in English.",
+    "suggestionAccept": "View in English",
+    "suggestionDismiss": "Keep Arabic"
+  },
+  "screens": {
+    "demoHome": { "tab": "Home", "title": "Demo home" },
+    "demoTrading": { "tab": "Trading", "title": "Demo trading" },
+    "demoTrades": { "tab": "Trades", "title": "Try the trader's trades" },
+    "academy": { "tab": "Academy", "title": "Academy" },
+    "challenges": { "tab": "Challenges", "title": "Competitions and challenges" },
+    "realHome": { "tab": "Home", "title": "Home" },
+    "realTrades": { "tab": "Trades", "title": "Trades and codes" },
+    "wallet": { "tab": "Wallet", "title": "Wallet" },
+    "results": { "tab": "Results", "title": "Results history" },
+    "team": { "tab": "Team", "title": "Team and referral" },
+    "levels": { "tab": "Levels", "title": "Levels and ranks" },
+    "notifications": { "tab": "Notifications", "title": "Notification center" },
+    "settings": { "tab": "Settings", "title": "Account, security and language" },
+    "support": { "tab": "Support", "title": "Support" }
+  },
   "placeholder": {
-    "title": "Managed Trades Platform",
-    "description": "Temporary page that verifies the project setup."
+    "text": "This screen is under construction."
+  },
+  "notFound": {
+    "title": "Page not found",
+    "text": "Check the link, or go back to the home screen.",
+    "home": "Back to home"
   }
 }
