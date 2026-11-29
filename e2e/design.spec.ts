@@ -119,6 +119,8 @@ for (const locale of locales) {
       await page.keyboard.press('Enter');
       await expect(page.getByRole('menuitem', { name: t.copy })).toBeFocused();
       await page.keyboard.press('ArrowDown');
+      // The focus moves a moment after the key; a person is never that fast.
+      await expect(page.getByRole('menuitem', { name: t.export })).toBeFocused();
       await page.keyboard.press('Enter');
       await expect(area.getByText(t.chosen.replace('{choice}', t.export))).toHaveCount(1);
       await expect(page.getByRole('menu')).toHaveCount(0);
@@ -169,7 +171,7 @@ for (const locale of locales) {
           return getComputedStyle(node).direction === 'rtl' ? -x : x;
         });
       await expect(toggle).not.toBeChecked();
-      expect(await moved()).toBe(0);
+      expect(await moved()).toBeCloseTo(0);
       await area.getByText(t.switchLabel).nth(1).click();
       await expect(toggle).toBeChecked();
       await expect.poll(moved).toBeGreaterThanOrEqual(20);

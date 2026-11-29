@@ -186,6 +186,10 @@
   &:active:not(:disabled, [aria-disabled='true']) {
     transform: scale(var(--press-scale, 0.97));
   }
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+  }
 }
 
 @utility sheet-height {
