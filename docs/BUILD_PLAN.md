@@ -14,7 +14,7 @@ A task is done when its acceptance criteria pass, its tests are green and the ow
   - Accept: `pnpm dev`, `pnpm test`, `pnpm e2e` run clean.
 - [ ] **0.2 Environments.** Supabase projects for staging and prod (plus local), Vercel project, `.env.example` listing every variable.
   - Accept: staging deploys from `main`, prod deploys from tagged releases.
-- [ ] **0.3 i18n & layout shell.** next-intl with `ar` (RTL, default) and `en`. Demo/Real space switcher with persistent color and badge. Bottom nav on mobile, sidebar on desktop.
+- [x] **0.3 i18n & layout shell.** next-intl with `ar` (RTL, default) and `en`. Demo/Real space switcher with persistent color and badge. Bottom nav on mobile, sidebar on desktop.
   - Accept: every route renders in both locales with a correct direction.
 - [ ] **0.4 Apple-style design system.** Get the owner's Apple guidelines file into `docs/design/apple-guidelines.md`. Propose tokens (type scale, spacing, radii, light/dark colors, motion, Demo/Real accents) and get approval. Implement them as a Tailwind theme plus shadcn/ui overrides. Build a `/design` preview page showing every component in ar/en and light/dark.
   - Accept: the owner approves the preview page. No hard-coded colors or sizes outside the tokens.
