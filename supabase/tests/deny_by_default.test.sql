@@ -2,7 +2,7 @@ begin;
 
 create extension if not exists pgtap with schema extensions;
 
-select plan(32);
+select plan(33);
 
 -- Invariants over everything that exists. They run before the probes below are created.
 
@@ -28,6 +28,18 @@ select is_empty(
       )
   $$,
   'every SECURITY DEFINER function in public sets search_path'
+);
+
+-- Functions the API roles may call. Every entry is a deliberate decision.
+select is_empty(
+  $$
+    select api_role, p.oid::regprocedure
+    from pg_proc p
+    cross join unnest(array['anon', 'authenticated', 'service_role']) as api_role
+    where p.pronamespace = 'public'::regnamespace
+      and has_function_privilege(api_role, p.oid, 'EXECUTE')
+  $$,
+  'no existing function in public is open to an API role'
 );
 
 -- New objects start closed for every API role.
