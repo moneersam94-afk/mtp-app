@@ -1,0 +1,102 @@
+import { z } from 'zod';
+
+/**
+ * The single definition of every environment variable. `next.config.ts` runs it on
+ * every build and start, so a missing or misplaced value stops the app immediately.
+ *
+ * Error messages name the variable and never include its value: build logs are not
+ * a safe place for secrets.
+ */
+
+const appEnv = z.enum(['local', 'staging', 'production']);
+
+// Only modern publishable keys. A legacy anon key is a JWT that looks exactly like the
+// legacy service_role key, so accepting JWTs would make that mistake undetectable.
+const publishableKey = z
+  .string()
+  .regex(/^sb_publishable_[A-Za-z0-9_-]+$/, 'must be a Supabase publishable key');
+
+const schema = z.object({
+  APP_ENV: appEnv,
+  NEXT_PUBLIC_SUPABASE_URL: z.url('must be a URL'),
+  NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: publishableKey,
+});
+
+export type Env = z.infer<typeof schema>;
+
+export class EnvError extends Error {
+  override readonly name = 'EnvError';
+}
+
+type RawEnv = Readonly<Record<string, string | undefined>>;
+
+const PUBLIC_PREFIX = 'NEXT_PUBLIC_';
+
+// Set by Vercel itself for framework detection. They hold no secrets.
+const PLATFORM_PUBLIC_PREFIX = 'NEXT_PUBLIC_VERCEL_';
+
+// Anything named NEXT_PUBLIC_* is compiled into the browser bundle.
+const SECRET_SHAPES: readonly RegExp[] = [
+  /sb_secret_/,
+  /\beyJ[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}\./,
+  /-----BEGIN [A-Z ]*PRIVATE KEY-----/,
+  /^postgres(?:ql)?:\/\//,
+];
+
+function publicVariableProblems(raw: RawEnv): string[] {
+  const known = Object.keys(schema.shape);
+  return Object.entries(raw)
+    .filter(([name, value]) => name.startsWith(PUBLIC_PREFIX) && value)
+    .flatMap(([name, value = '']) => {
+      const problems: string[] = [];
+      if (!known.includes(name) && !name.startsWith(PLATFORM_PUBLIC_PREFIX)) {
+        problems.push(`${name}: is not declared in src/env/schema.ts and would reach the browser`);
+      }
+      if (SECRET_SHAPES.some((shape) => shape.test(value))) {
+        problems.push(`${name}: looks like a secret and would reach the browser`);
+      }
+      return problems;
+    });
+}
+
+function environmentProblems(env: Env, raw: RawEnv): string[] {
+  const { hostname, protocol } = new URL(env.NEXT_PUBLIC_SUPABASE_URL);
+  const isLoopback = hostname === '127.0.0.1' || hostname === 'localhost';
+  const problems: string[] = [];
+
+  if (env.APP_ENV !== 'local' && (protocol !== 'https:' || isLoopback)) {
+    problems.push('NEXT_PUBLIC_SUPABASE_URL: must be a remote https URL outside local');
+  }
+  // A hosted deployment must say which environment it is, never fall back to local.
+  if (env.APP_ENV === 'local' && raw.VERCEL) {
+    problems.push('APP_ENV: cannot be "local" on Vercel');
+  }
+  return problems;
+}
+
+/** Next.js treats an empty variable as set; here it counts as missing. */
+function withoutEmpty(raw: RawEnv): RawEnv {
+  return Object.fromEntries(Object.entries(raw).filter(([, value]) => value?.trim()));
+}
+
+export function parseEnv(input: RawEnv): Env {
+  const raw = withoutEmpty(input);
+  const problems = publicVariableProblems(raw);
+  const result = schema.safeParse(raw);
+
+  if (result.success) {
+    problems.push(...environmentProblems(result.data, raw));
+  } else {
+    for (const issue of result.error.issues) {
+      const name = issue.path.join('.');
+      problems.push(`${name}: ${raw[name] === undefined ? 'is missing' : 'is invalid'}`);
+    }
+  }
+
+  if (problems.length > 0 || !result.success) {
+    throw new EnvError(
+      `Invalid environment variables:\n${problems.map((problem) => `  - ${problem}`).join('\n')}`,
+    );
+  }
+  return result.data;
+}

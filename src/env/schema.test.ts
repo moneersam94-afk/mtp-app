@@ -1,0 +1,122 @@
+import { readFileSync } from 'node:fs';
+import { parseEnv as parseEnvFile } from 'node:util';
+
+import { describe, expect, it } from 'vitest';
+
+import { EnvError, parseEnv } from './schema';
+
+const local = {
+  APP_ENV: 'local',
+  NEXT_PUBLIC_SUPABASE_URL: 'http://127.0.0.1:54321',
+  NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: 'sb_publishable_test',
+};
+
+const staging = {
+  ...local,
+  APP_ENV: 'staging',
+  NEXT_PUBLIC_SUPABASE_URL: 'https://example.supabase.co',
+};
+
+// Assembled at run time so that secret scanners do not flag this file.
+const fakeSecretKey = ['sb', 'secret', 'abcdefghijklmnop'].join('_');
+const fakeJwt = ['ey' + 'JhbGciOiJIUzI1NiJ9', 'ey' + 'Jyb2xlIjoic2VydmljZV9yb2xlIn0', 'sig'].join(
+  '.',
+);
+
+function messageOf(env: Record<string, string | undefined>): string {
+  try {
+    parseEnv(env);
+  } catch (error) {
+    expect(error).toBeInstanceOf(EnvError);
+    return (error as Error).message;
+  }
+  throw new Error('Expected parseEnv to throw.');
+}
+
+describe('parseEnv', () => {
+  it('accepts a complete environment', () => {
+    expect(parseEnv(local)).toEqual(local);
+    expect(parseEnv(staging)).toEqual(staging);
+    expect(parseEnv({ ...staging, APP_ENV: 'production', VERCEL: '1' }).APP_ENV).toBe('production');
+  });
+
+  it('accepts the documented example file', () => {
+    expect(parseEnv(parseEnvFile(readFileSync('.env.example', 'utf8'))).APP_ENV).toBe('local');
+  });
+
+  describe.each(Object.keys(local))('%s', (name) => {
+    it.each([undefined, '', '   '])('is required (%j)', (value) => {
+      expect(messageOf({ ...local, [name]: value })).toContain(`${name}: is missing`);
+    });
+  });
+
+  it('rejects an unknown environment name', () => {
+    expect(messageOf({ ...local, APP_ENV: 'prod' })).toContain('APP_ENV: is invalid');
+  });
+
+  it.each(['staging', 'production'])('rejects insecure or local URLs in %s', (APP_ENV) => {
+    for (const url of [
+      'http://example.supabase.co',
+      'http://127.0.0.1:54321',
+      'https://localhost',
+      'https://127.0.0.1',
+    ]) {
+      expect(messageOf({ ...staging, APP_ENV, NEXT_PUBLIC_SUPABASE_URL: url })).toContain(
+        'must be a remote https URL',
+      );
+    }
+  });
+
+  it('rejects the local environment on Vercel', () => {
+    expect(messageOf({ ...local, VERCEL: '1' })).toContain('cannot be "local" on Vercel');
+  });
+
+  it.each([fakeSecretKey, fakeJwt, 'sb_publishable_', 'anything'])(
+    'rejects a value that is not a publishable key (case %#)',
+    (key) => {
+      expect(messageOf({ ...local, NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: key })).toContain(
+        'NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: is invalid',
+      );
+    },
+  );
+
+  it.each([
+    fakeSecretKey,
+    fakeJwt,
+    ['-----BEGIN', 'PRIVATE KEY-----'].join(' '),
+    'postgres' + '://user:pass@host/db',
+    'postgresql' + '://user:pass@host/db',
+  ])('reports a secret placed in a browser variable (case %#)', (value) => {
+    expect(messageOf({ ...local, NEXT_PUBLIC_VERCEL_URL: value })).toContain(
+      'NEXT_PUBLIC_VERCEL_URL: looks like a secret',
+    );
+  });
+
+  it('rejects an undeclared browser variable', () => {
+    expect(messageOf({ ...local, NEXT_PUBLIC_OTHER: 'x' })).toContain(
+      'NEXT_PUBLIC_OTHER: is not declared',
+    );
+  });
+
+  it('ignores platform variables and server variables it does not know', () => {
+    const extra = { NEXT_PUBLIC_VERCEL_ENV: 'preview', SOME_SERVER_VALUE: fakeSecretKey };
+    expect(parseEnv({ ...staging, ...extra })).toEqual(staging);
+  });
+
+  it('reports every problem at once', () => {
+    const message = messageOf({});
+    for (const name of Object.keys(local)) expect(message).toContain(name);
+  });
+
+  it('never prints a value', () => {
+    for (const env of [
+      { ...local, NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: fakeSecretKey },
+      { ...local, NEXT_PUBLIC_OTHER: fakeSecretKey },
+      { ...local, APP_ENV: fakeSecretKey },
+      { ...local, NEXT_PUBLIC_SUPABASE_URL: fakeSecretKey },
+      { ...staging, NEXT_PUBLIC_SUPABASE_URL: `http://${fakeSecretKey}.test` },
+    ]) {
+      expect(messageOf(env)).not.toContain(fakeSecretKey);
+    }
+  });
+});

@@ -1,0 +1,72 @@
+name: Release to production
+
+# Never runs on its own. The owner starts it by hand, for one existing tag.
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Tag to release, for example v1.0.0
+        required: true
+        type: string
+      confirm:
+        description: Type the same tag again to confirm
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  release:
+    name: Release
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    permissions:
+      contents: write # Moves the production branch.
+      actions: read # Confirms that CI passed for the tagged commit.
+    env:
+      NEXT_TELEMETRY_DISABLED: '1'
+      # Inputs go through the environment so that they can never run as shell code.
+      TAG: ${{ inputs.tag }}
+      CONFIRM: ${{ inputs.confirm }}
+    steps:
+      - name: Check the request
+        env:
+          ENABLED: ${{ vars.PRODUCTION_ENABLED }}
+        run: |
+          fail() { echo "::error::$1"; exit 1; }
+          test "$ENABLED" = "true" || fail "Production is not set up yet (PRODUCTION_ENABLED)"
+          test "$GITHUB_REF" = "refs/heads/main" || fail "Run this workflow from main"
+          [[ "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]] || fail "The tag must look like v1.2.3"
+          test "$TAG" = "$CONFIRM" || fail "The confirmation does not match the tag"
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: refs/tags/${{ inputs.tag }}
+          fetch-depth: 0
+      - name: Check that the tag is on main, on staging, and passed CI
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          fail() { echo "::error::$1"; exit 1; }
+          sha=$(git rev-parse HEAD)
+          git merge-base --is-ancestor "$sha" origin/main || fail "The tag is not on main"
+          git merge-base --is-ancestor "$sha" origin/staging || fail "The tag was never on staging"
+          passed=$(gh run list --workflow ci.yml --branch main --commit "$sha" --status success --json databaseId --jq length)
+          test "$passed" -ge 1 || fail "CI did not pass on main for this commit"
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 24
+      - run: pnpm install --frozen-lockfile
+      - name: Apply migrations to the production database
+        env:
+          DB_URL: ${{ secrets.SUPABASE_PRODUCTION_DB_URL }}
+        run: |
+          test -n "$DB_URL" || { echo "::error::SUPABASE_PRODUCTION_DB_URL is not set"; exit 1; }
+          pnpm exec supabase db push --db-url "$DB_URL" --yes
+      - name: Move the production branch to the tag
+        run: git push origin "HEAD:refs/heads/production"

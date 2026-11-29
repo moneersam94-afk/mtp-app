@@ -1,0 +1,22 @@
+title = "Secret scanning"
+
+[extend]
+useDefault = true
+
+[[rules]]
+id = "supabase-secret-key"
+description = "Supabase secret key"
+regex = '''sb_secret_[A-Za-z0-9_-]{16,}'''
+keywords = ["sb_secret_"]
+
+[[rules]]
+id = "database-url-with-password"
+description = "PostgreSQL connection string with a password"
+regex = '''postgres(?:ql)?://[^:\s'"]+:[^@\s'"]{3,}@[^\s'"]+'''
+keywords = ["postgres://", "postgresql://"]
+
+[[rules]]
+id = "jwt-any"
+description = "JSON Web Token, including legacy Supabase keys"
+regex = '''\beyJ[A-Za-z0-9_-]{15,}\.eyJ[A-Za-z0-9_-]{15,}\.[A-Za-z0-9_-]{15,}'''
+keywords = ["eyJ"]
