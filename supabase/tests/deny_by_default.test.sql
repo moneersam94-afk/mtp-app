@@ -68,17 +68,24 @@ select ok(
 )
 from unnest(array['anon', 'authenticated', 'service_role']) as api_role;
 
--- The same rule seen from the caller's side, not only from the catalog.
+-- The same rule seen from the caller's side, not only from the catalog. The message is
+-- checked too: RLS refuses with the same code, and would hide a grant that is too wide.
 
 set local role anon;
-select throws_ok('select * from public.probe_table', '42501', null, 'anon is refused reading');
-select throws_ok('select public.probe_function()', '42501', null, 'anon is refused calling');
+select throws_ok(
+  'select * from public.probe_table', '42501', 'permission denied for table probe_table',
+  'anon is refused reading'
+);
+select throws_ok(
+  'select public.probe_function()', '42501', 'permission denied for function probe_function',
+  'anon is refused calling'
+);
 reset role;
 
 set local role authenticated;
 select throws_ok(
-  'insert into public.probe_table default values', '42501', null,
-  'authenticated is refused writing'
+  'insert into public.probe_table default values', '42501',
+  'permission denied for table probe_table', 'authenticated is refused writing'
 );
 reset role;
 
