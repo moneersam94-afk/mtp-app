@@ -27,6 +27,7 @@ blob-report/
 supabase/.temp/
 supabase/.branches/
 .claude/settings.local.json
+.claude/launch.json
 
 # Logs, OS and editor files
 *.log
