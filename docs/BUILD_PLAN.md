@@ -10,7 +10,7 @@ A task is done when its acceptance criteria pass, its tests are green and the ow
 
 ## Phase 0 — Foundations
 
-- [ ] **0.1 Repo & tooling.** Next.js (TS strict), Tailwind, shadcn/ui, ESLint/Prettier, Vitest, Playwright, decimal library.
+- [x] **0.1 Repo & tooling.** Next.js (TS strict), Tailwind, shadcn/ui, ESLint/Prettier, Vitest, Playwright, decimal library.
   - Accept: `pnpm dev`, `pnpm test`, `pnpm e2e` run clean.
 - [ ] **0.2 Environments.** Supabase projects for staging and prod (plus local), Vercel project, `.env.example` listing every variable.
   - Accept: staging deploys from `main`, prod deploys from tagged releases.
