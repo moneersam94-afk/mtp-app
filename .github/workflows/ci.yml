@@ -86,6 +86,22 @@ jobs:
       - run: pnpm exec supabase db start
       - run: pnpm exec supabase test db
       - run: pnpm exec supabase db lint --level warning --fail-on warning
+      - name: The tests fail on an open database, and the migration closes it
+        env:
+          PGHOST: 127.0.0.1
+          PGPORT: '54322'
+          PGUSER: postgres
+          PGDATABASE: postgres
+          PGPASSWORD: postgres # The fixed password of the throwaway local database.
+        run: |
+          psql -v ON_ERROR_STOP=1 -qf supabase/scripts/simulate_legacy_grants.sql
+          output=$(pnpm exec supabase test db 2>&1) && code=0 || code=$?
+          echo "$output" | tail -n 40
+          test "$code" -ne 0 || { echo "::error::The tests passed on an open database"; exit 1; }
+          # It must fail because of the assertions, not because the runner broke.
+          grep -q 'Tests: 32 Failed: 30' <<< "$output"
+          psql -v ON_ERROR_STOP=1 -qf supabase/migrations/20261129153000_deny_by_default.sql
+          pnpm exec supabase test db
 
   secrets:
     name: Leaked secrets

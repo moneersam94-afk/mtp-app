@@ -1,20 +1,23 @@
 -- Deny by default.
 --
--- Supabase grants the browser roles (anon, authenticated) full access to every new
--- object in "public" and relies on RLS alone. Here a new table, sequence or function
--- starts closed instead, so forgetting an RLS policy can never expose data. Each later
--- migration grants exactly what it needs.
+-- Depending on when a Supabase project was created, every new object in "public" is
+-- either open to the API roles or closed. A money platform cannot depend on that, so
+-- this states it explicitly and every environment behaves the same: a new table,
+-- sequence or function starts closed, and forgetting an RLS policy exposes nothing.
+--
+-- service_role is included on purpose. It bypasses RLS, so a leaked secret key must
+-- reach only what a later migration granted to it explicitly.
 --
 -- Migrations run as "postgres", so these rules cover every object we create.
 
 alter default privileges for role postgres in schema public
-  revoke all on tables from anon, authenticated;
+  revoke all on tables from anon, authenticated, service_role;
 
 alter default privileges for role postgres in schema public
-  revoke all on sequences from anon, authenticated;
+  revoke all on sequences from anon, authenticated, service_role;
 
 alter default privileges for role postgres in schema public
-  revoke all on functions from anon, authenticated;
+  revoke all on functions from anon, authenticated, service_role;
 
 -- PostgreSQL lets PUBLIC execute every new function. That default is global, so it
 -- cannot be removed for one schema only.
