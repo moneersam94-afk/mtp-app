@@ -1,0 +1,112 @@
+# BUILD_PLAN.md — Suggested phased build plan
+
+Put this file at `docs/BUILD_PLAN.md`.
+
+**This is a reference plan, not a fixed contract.** The owner decides the final order, scope and details. Before each task, confirm it with the owner and ask about anything unclear or missing (see CLAUDE.md §0). Propose changes to this plan when you see a better path, but don't apply them without approval.
+
+A task is done when its acceptance criteria pass, its tests are green and the owner approves it. Tick `[x]` when done.
+
+---
+
+## Phase 0 — Foundations
+
+- [ ] **0.1 Repo & tooling.** Next.js (TS strict), Tailwind, shadcn/ui, ESLint/Prettier, Vitest, Playwright, decimal library.
+  - Accept: `pnpm dev`, `pnpm test`, `pnpm e2e` run clean.
+- [ ] **0.2 Environments.** Supabase projects for staging and prod (plus local), Vercel project, `.env.example` listing every variable.
+  - Accept: staging deploys from `main`, prod deploys from tagged releases.
+- [ ] **0.3 i18n & layout shell.** next-intl with `ar` (RTL, default) and `en`. Demo/Real space switcher with persistent color and badge. Bottom nav on mobile, sidebar on desktop.
+  - Accept: every route renders in both locales with a correct direction.
+- [ ] **0.4 Apple-style design system.** Get the owner's Apple guidelines file into `docs/design/apple-guidelines.md`. Propose tokens (type scale, spacing, radii, light/dark colors, motion, Demo/Real accents) and get approval. Implement them as a Tailwind theme plus shadcn/ui overrides. Build a `/design` preview page showing every component in ar/en and light/dark.
+  - Accept: the owner approves the preview page. No hard-coded colors or sizes outside the tokens.
+- [ ] **0.5 Settings & roles.** `settings` table holding every configurable value from CLAUDE.md §4. `roles`/`permissions` with an `owner` role. `audit_log` (append-only).
+  - Accept: changing a setting writes an audit row. Direct UPDATE/DELETE on `audit_log` fails.
+
+## Phase 1 — Core money loop (real space)
+
+- [ ] **1.1 Auth.** Email OTP and Google OAuth. Referral cookie (30 days) survives the OAuth redirect and binds the referrer at first signup. TOTP enrollment.
+  - Accept: e2e signup via each method with `?ref=` stores the correct `referrer_id`. The referrer cannot be changed afterwards.
+- [ ] **1.2 Ledger core.** Tables `ledger_accounts`, `ledger_transactions`, `ledger_entries`, and a `post_transaction()` function that enforces zero-sum. Balance views.
+  - Accept: invariant tests pass. An unbalanced post is rejected.
+- [ ] **1.3 Deposits (NOWPayments sandbox).** Create a permanent BEP20 address per user. IPN Edge Function with signature check and idempotency. Credit the full amount and book the 0.5% fee to platform revenue. Amounts under 10 USDT or on the wrong network go to pending.
+  - Accept: a replayed IPN credits once. A bad signature is rejected. A sub-minimum amount lands in pending.
+- [ ] **1.4 Wallet UI.** Total plus four balances (available, in trades, pending withdrawal, pending rewards), stats, filterable history, CSV/PDF statement.
+  - Accept: displayed numbers equal the ledger for seeded scenarios.
+- [ ] **1.5 Managed trades — admin.** Create a trade (instrument, code, window, cap, per-user min/max, stop-loss and max-loss %, auto-participation allowed). Edit the cap or stop-loss with notifications. Close the code early. Cancel with refund.
+  - Accept: every action is audited and participants are notified.
+- [ ] **1.6 Managed trades — user.** Trade card showing cap, time left and stop-loss. Join by code. Auto-participation settings. Effective cap = min(level, remaining, per-user max, available). Rate-limited code entry.
+  - Accept: joining after expiry fails. Simultaneous joins never exceed the cap (concurrency test).
+- [ ] **1.7 Close & distribute.** Result in USD or %, distribution preview, TOTP confirm. Pro-rata P/L, fee snapshot (level vs welcome), referral split (Phase 2 shares default to 0 until enabled), platform revenue. Corrections as new transactions.
+  - Accept: the numeric examples from the spec reproduce exactly. A loss trade charges no fee. Invariants hold.
+- [ ] **1.8 Withdrawals (manual send).** Request (TOTP + email confirm, min 5, 4% fee shown with net), cancel while pending, admin queue, approve/reject, CSV export for NOWPayments mass payout, record TxID, mark sent. Address change flow with freeze and admin approval. Daily amount/count limits, blocked addresses, global/per-user pause.
+  - Accept: full e2e flow. Limits enforced server-side. Fee booked to revenue.
+- [ ] **1.9 KYC (manual).** Upload ID and selfie to a private bucket. Admin review screen. States: unverified → in review → approved/rejected with a reason.
+  - Accept: withdrawal is blocked unless approved. Only the admin role can read documents.
+- [ ] **1.10 Notifications v1.** Outbox table written in the same transaction as each event, a worker sending in-app (Realtime), email (Resend) and web push. Bilingual templates. Preferences with security and money locked on.
+  - Accept: a deposit, trade close and withdrawal each produce one notification per enabled channel, with no duplicates.
+- [ ] **1.11 Public results page.** Every closed trade with its result (profits and losses) and attached proof.
+- [ ] **1.12 Admin dashboard & reconciliation.** KPIs. A daily UTC job comparing ledger totals to admin-entered external balances. Alerts on mismatch, new withdrawal, pending deposit, or admin login from a new device.
+  - Accept: an injected mismatch raises an alert.
+
+- [ ] **1.13 Landing page (bilingual, Apple style).** Sections: hero (value proposition and two CTAs: "Try free with demo" and "Create account"); how it works in 3 steps; live track record pulled from the public results page (wins and losses, with a risk disclaimer); the two spaces (Demo & Learn, Real); features (managed trades, demo, academy, challenges, team & referral, levels); security and transparency; FAQ; footer with legal links (placeholders until the legal documents exist) and a language switch.
+  - Personalized referral variant: `/r/{code}` shows "{name} invites you", stores the referral cookie, then continues to signup.
+  - Waitlist mode (a setting): before public launch, CTAs collect email signups (with a referral link given immediately) instead of opening full registration.
+  - SEO: metadata, Open Graph images and hreflang for ar/en. Fast load (static where possible), Core Web Vitals in the green.
+  - Compliance copy: no guaranteed-profit or fixed-return claims anywhere. All marketing copy is approved by the owner.
+  - Accept: the owner approves the copy and design in both languages, on mobile and desktop. The referral cookie survives landing → signup (email and Google).
+
+- [ ] **1.14 Risk controls.** Exposure limits, kill switch, maintenance mode, safe mode.
+  - Accept: the kill switch blocks new joins and auto-participation within one request. Withdrawals keep working in maintenance and safe mode.
+- [ ] **1.15 AML deposit review.** Threshold-based review state, source-of-funds request, frozen deposits for flagged wallets (screening provider plugged in later).
+- [ ] **1.16 Support tickets.** User tickets with categories and attachments, admin inbox, canned replies (ar/en), trade-result dispute flow, notifications.
+- [ ] **1.17 Account closure.** Request flow, preconditions, anonymization job, retained financial records.
+- [ ] **1.18 iOS install guide.** Detect iOS Safari, illustrated Add-to-Home-Screen guide, email fallback for notifications.
+- [ ] **1.19 Trust pages & abuse contact.** About, How it works, Fees, Risks, legal placeholders, `abuse@` routing.
+- [ ] **1.20 Backups & restore drill.** Encrypted daily off-site `pg_dump`, monthly automated restore test, alert on failure.
+- [ ] **1.21 Admin access continuity.** WebAuthn keys (two), recovery codes, documented lockout procedure.
+
+**Phase 1 exit:** closed test round 1 on staging (sandbox) passes end to end in both languages, on mobile and desktop.
+
+## Phase 2 — Growth
+
+- [ ] **2.1 Investment levels.** 7-day UTC average job, immediate upgrade, 14-day grace downgrade with notice, level-based fee, cap and **weekly trade quota** (5/8/12/20/unlimited, Monday 00:00 UTC reset, cancelled trade refunds the slot, auto-participation pauses at zero, admin quota-exempt flag). Quota UI on trade cards, plus the upgrade nudge.
+  - Accept: concurrency test — a user can't exceed the quota with parallel joins. Upgrading mid-week raises the quota immediately.
+- [ ] **2.2 Referral rewards.** Gen-1 and gen-2 shares from the actual fee, by referrer rank. Welcome fee (10% for 30 days). Joining reward 5 USDT (KYC + first real trade ≥ 50 USDT), held 7 days. Flags for linked accounts. Admin reversal.
+  - Accept: the spec examples (130 → 19.5 / 6.5 / 104) reproduce. Payouts never exceed 35% of the fee.
+- [ ] **2.3 Team ranks.** Active-member computation, immediate upgrade, 1-month grace downgrade.
+- [ ] **2.4 Team dashboard & share tools.** Funnel, two-generation tree (no balances shown), progress, nudge list, link/code/QR, one-tap share, personal landing page.
+- [ ] **2.5 Demo space.** Virtual balance with weekly reset. Mirrored managed trades (same code and window, real %, 15% fee). "If it were real" summary. Demo-code fallback from the real space when the user has no balance.
+- [ ] **2.6 Levels & ranks page.** Both badges side by side, with progress bars.
+- [ ] **2.7 In-house analytics.** Event table and the admin funnel (visit → signup → demo trade → deposit → real trade).
+
+## Phase 3 — Engagement
+
+- [ ] **3.1 Personal demo trading (crypto first).** Binance WS feed, chart (Lightweight Charts), market/limit/stop orders, SL/TP, partial close, leverage and margin, auto-close, simulated spread, server-side matching worker, performance stats.
+- [ ] **3.2 Flexible challenges.** Admin builder (fields from CLAUDE.md §4), task templates with event-driven progress, auto-payout from the marketing budget, pending for unverified users, budget guard, auto-close, reports.
+- [ ] **3.3 Academy.** Paths/courses/units/lessons (bilingual), quizzes with a question bank, certificates with a public verify page, progress, notes, moderated Q&A, unlock rules. Video host decided at this step (pluggable player).
+- [ ] **3.4 Competitions & leaderboards.** Monthly demo competition, referral champions (new active members), academy champions. Fixed prizes with admin review before payout.
+
+## Phase 4 — Automation & scale (on owner approval)
+
+- [ ] 4.1 Telegram bot channel in the notification engine.
+- [ ] 4.2 Monthly statements by email.
+- [ ] 4.3 Automated payouts via a static-IP proxy (for example QuotaGuard) and the NOWPayments Payouts API.
+- [ ] 4.4 Automated KYC provider (Didit recommended) behind the existing KYC interface.
+- [ ] 4.5 Metals/FX/indices price provider; enable the remaining 12 demo instruments.
+
+---
+
+## Pre-launch checklist
+
+- [ ] Closed round 1 (staging, sandbox): the owner and the specialist team run every scenario in both languages, on mobile and desktop.
+- [ ] Closed round 2 (prod, small real amounts): deposit, profit trade, loss trade, two-generation referral, challenge, withdrawal.
+- [ ] 7 consecutive days of daily reconciliation with zero difference.
+- [ ] Independent security review done (RLS, webhook signature, RPC permissions, rate limits).
+- [ ] Legal documents ready: terms, privacy policy, risk disclosure.
+- [ ] Launch content: first academy path, results history, FAQ, first challenge.
+- [ ] `docs/RUNBOOK.md` written and rehearsed: provider freeze, domain issue, NOWPayments outage, wrong trade result, account takeover, reconciliation mismatch, admin lockout, restore from backup.
+- [ ] Recovery drill done on staging: restore from the off-site backup and redeploy within the 4-hour target.
+- [ ] Company registered, and provider accounts held in its name. Written confirmation from each provider (Vercel, Supabase, NOWPayments, Resend, Cloudflare) that the business model is accepted.
+- [ ] Domain locked against transfer, privacy on, multi-year renewal. Backup domain at a different registrar. Common look-alike domains registered.
+- [ ] Security keys on every provider account. Admin-accounts email on a separate domain. Recovery codes stored offline.
+- [ ] SPF, DKIM and DMARC passing. Status page live on a separate provider. Telegram channel and exportable mailing list ready.
+- [ ] Backup payment provider account approved.

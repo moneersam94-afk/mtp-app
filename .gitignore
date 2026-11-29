@@ -1,0 +1,36 @@
+# Dependencies
+node_modules/
+.pnpm-store/
+
+# Build output
+.next/
+out/
+build/
+*.tsbuildinfo
+next-env.d.ts
+
+# Test output
+coverage/
+test-results/
+playwright-report/
+blob-report/
+
+# Secrets: every .env file except the documented template
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Providers and local tooling
+.vercel/
+supabase/.temp/
+supabase/.branches/
+.claude/settings.local.json
+
+# Logs, OS and editor files
+*.log
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/

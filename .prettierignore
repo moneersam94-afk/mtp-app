@@ -1,0 +1,9 @@
+# The owner's reference documents are never reformatted.
+docs/
+CLAUDE.md
+
+pnpm-lock.yaml
+.next/
+coverage/
+test-results/
+playwright-report/

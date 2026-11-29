@@ -1,0 +1,3 @@
+# Exact versions only: a money app must build the same way everywhere.
+savePrefix: ''
+engineStrict: true
