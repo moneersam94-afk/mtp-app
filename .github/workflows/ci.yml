@@ -135,24 +135,14 @@ jobs:
     if: github.ref == 'refs/heads/main'
     needs: [quality, e2e, database, secrets]
     runs-on: ubuntu-24.04
-    timeout-minutes: 15
+    timeout-minutes: 5
     permissions:
-      contents: write # Moves the staging branch. Vercel deploys that branch, so no token is needed.
+      contents: write # Moves the staging branch.
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
-      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
-        with:
-          node-version: 24
-      - run: pnpm install --frozen-lockfile
-      - name: Apply migrations to the staging database
-        env:
-          DB_URL: ${{ secrets.SUPABASE_STAGING_DB_URL }}
-        run: |
-          test -n "$DB_URL" || { echo "::error::SUPABASE_STAGING_DB_URL is not set"; exit 1; }
-          pnpm exec supabase db push --db-url "$DB_URL" --yes
+      # Supabase applies the migrations, and later Vercel deploys the app, from this
+      # branch. Neither needs a stored secret. No --force: staging only moves forward.
       - name: Move the staging branch to this commit
-        # No --force: staging can only move forward along main.
         run: git push origin "$GITHUB_SHA:refs/heads/staging"

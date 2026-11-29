@@ -37,8 +37,16 @@ jobs:
       - name: Check the request
         env:
           ENABLED: ${{ vars.PRODUCTION_ENABLED }}
+          OWNER: ${{ github.repository_owner }}
+          ACTOR: ${{ github.actor }}
+          # Differs from ACTOR when someone re-runs an earlier run.
+          TRIGGERING_ACTOR: ${{ github.triggering_actor }}
         run: |
           fail() { echo "::error::$1"; exit 1; }
+          # Installed apps can hold permission to start workflows. They may never release.
+          test -n "$OWNER" || fail "Unknown owner"
+          test "$ACTOR" = "$OWNER" || fail "Only the owner can release"
+          test "$TRIGGERING_ACTOR" = "$OWNER" || fail "Only the owner can release"
           test "$ENABLED" = "true" || fail "Production is not set up yet (PRODUCTION_ENABLED)"
           test "$GITHUB_REF" = "refs/heads/main" || fail "Run this workflow from main"
           [[ "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]] || fail "The tag must look like v1.2.3"
