@@ -41,14 +41,14 @@ export function LanguageSuggestion() {
       <Link
         href={pathname}
         locale="en"
-        className="inline-flex min-h-11 items-center rounded-lg px-2 font-semibold underline underline-offset-4 hover:bg-muted active:bg-border"
+        className="inline-flex min-h-11 pressable items-center rounded-md px-2 font-semibold underline underline-offset-4 hover:bg-muted"
         onClick={() => answer('en')}
       >
         {t('suggestionAccept')}
       </Link>
       <button
         type="button"
-        className="inline-flex min-h-11 items-center rounded-lg px-2 text-foreground/80 hover:bg-muted active:bg-border"
+        className="inline-flex min-h-11 pressable items-center rounded-md px-2 text-muted-foreground hover:bg-muted"
         onClick={() => answer('ar')}
       >
         {t('suggestionDismiss')}

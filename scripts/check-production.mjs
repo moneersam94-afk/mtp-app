@@ -1,0 +1,66 @@
+/**
+ * Builds and starts the app as production, and checks what must never be public there.
+ * The values are placeholders: nothing real is contacted.
+ */
+import { spawn, spawnSync } from 'node:child_process';
+import path from 'node:path';
+
+const PORT = 3102;
+const origin = `http://localhost:${PORT}`;
+const next = path.join('node_modules', 'next', 'dist', 'bin', 'next');
+const env = {
+  ...process.env,
+  APP_ENV: 'production',
+  NEXT_PUBLIC_SUPABASE_URL: 'https://example.supabase.co',
+  NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: 'sb_publishable_placeholder',
+};
+
+const build = spawnSync(process.execPath, [next, 'build'], { env, stdio: 'inherit' });
+if (build.status !== 0) process.exit(1);
+
+const server = spawn(
+  process.execPath,
+  [next, 'start', '--hostname', 'localhost', '--port', String(PORT)],
+  { env, stdio: ['ignore', 'ignore', 'inherit'] },
+);
+
+const expectations = [
+  ['/demo', 200],
+  ['/en/real', 200],
+  ['/design', 404],
+  ['/en/design', 404],
+];
+
+const failures = [];
+try {
+  let up = false;
+  for (let attempt = 0; attempt < 60 && !up && server.exitCode === null; attempt += 1) {
+    up = await fetch(`${origin}/demo`).then(
+      () => true,
+      () => false,
+    );
+    if (!up) await new Promise((resolve) => setTimeout(resolve, 500));
+  }
+  if (!up) failures.push('the server did not start');
+
+  for (const [url, expected] of up ? expectations : []) {
+    const response = await fetch(origin + url);
+    const body = await response.text();
+    if (response.status !== expected) failures.push(`${url}: ${response.status}, not ${expected}`);
+    // A 404 that still contains the page would leak it.
+    if (expected === 404 && body.includes('99,999,999,999,999'))
+      failures.push(`${url}: leaks content`);
+    if (response.headers.has('x-robots-tag'))
+      failures.push(`${url}: is hidden from search engines`);
+  }
+} finally {
+  server.kill();
+}
+
+// Not process.exit(): on Windows it can crash while connections are still closing.
+if (failures.length > 0) {
+  console.error(failures.join('\n'));
+  process.exitCode = 1;
+} else {
+  console.log('Production checks passed.');
+}

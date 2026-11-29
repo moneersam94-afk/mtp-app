@@ -11,3 +11,4 @@ playwright-report/
 
 # Local tool settings.
 .claude/
+/src/fonts/*.OFL.txt

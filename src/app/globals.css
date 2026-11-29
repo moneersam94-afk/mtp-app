@@ -1,39 +1,145 @@
 /* Scan src only: otherwise words in docs/ and in tests become CSS classes. */
 @import 'tailwindcss' source('..');
-@import 'tw-animate-css';
-@import 'shadcn/tailwind.css';
+@import './tokens.css';
 
 /*
- * Neutral shadcn/ui placeholders. Task 0.4 replaces every value below with the
- * approved design tokens, including fonts and dark mode behavior.
+ * The names components may use. Every default Tailwind scale is removed first, so a color,
+ * size, radius or shadow outside the approved tokens simply does not exist.
  */
-/*
- * Provisional space colors, until the owner chooses them in task 0.4. They are never the
- * only signal: the badge and the switcher say the same thing in words.
- */
-[data-space='demo'] {
-  --space: oklch(0.5 0.13 55);
-  --space-foreground: oklch(1 0 0);
-  --space-text: oklch(0.47 0.12 55);
+@theme inline {
+  --color-*: initial;
+  --color-transparent: transparent;
+  --color-current: currentColor;
+  --color-background: var(--background);
+  --color-card: var(--surface);
+  --color-popover: var(--raised);
+  --color-foreground: var(--text);
+  --color-muted: var(--fill);
+  --color-muted-foreground: var(--text-secondary);
+  --color-border: var(--separator);
+  --color-input: var(--control);
+  --color-primary: var(--space);
+  --color-primary-foreground: var(--on-space);
+  --color-profit: var(--profit);
+  --color-loss: var(--loss);
+  --color-destructive: var(--loss);
+  --color-destructive-foreground: var(--on-loss);
+  --color-scrim: var(--scrim);
+
+  --font-*: initial;
+  /* Apple devices show their own font. The web fonts load only where it is missing. */
+  --font-sans:
+    -apple-system, BlinkMacSystemFont, var(--font-latin), var(--font-arabic), system-ui, sans-serif;
+
+  /* Apple's iOS sizes, with taller lines because Arabic needs them. */
+  --text-*: initial;
+  --text-xs: 0.8125rem;
+  --text-xs--line-height: 1.4;
+  --text-sm: 0.9375rem;
+  --text-sm--line-height: 1.55;
+  --text-base: 1.0625rem;
+  --text-base--line-height: 1.65;
+  --text-lg: 1.375rem;
+  --text-lg--line-height: 1.4;
+  --text-xl: 1.75rem;
+  --text-xl--line-height: 1.35;
+  --text-2xl: 2.125rem;
+  --text-2xl--line-height: 1.25;
+
+  /* Two weights only. Nothing lighter than regular (typography 3). */
+  --font-weight-*: initial;
+  --font-weight-normal: 400;
+  --font-weight-semibold: 600;
+
+  /* Arabic is never letter-spaced. */
+  --tracking-*: initial;
+  --leading-*: initial;
+
+  --radius-*: initial;
+  --radius-sm: 8px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+  --radius-xl: 16px;
+  --radius-2xl: 28px;
+
+  /* For floating elements only. Content is separated by its surface color. */
+  --shadow-*: initial;
+  --shadow-floating: var(--floating-shadow);
+  --inset-shadow-*: initial;
+  --drop-shadow-*: initial;
+  --text-shadow-*: initial;
+  --blur-*: initial;
+
+  --ease-*: initial;
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --animate-*: initial;
+  --animate-spin: spin 1s linear infinite;
+  --animate-fade-in: fade-in 200ms var(--ease-out);
+  --animate-fade-out: fade-out 150ms var(--ease-out);
+  --animate-sheet-in: sheet-in 320ms var(--ease-out);
+  --animate-sheet-out: sheet-out 200ms var(--ease-out);
+  --animate-menu-in: menu-in 200ms var(--ease-out);
 }
 
-[data-space='real'] {
-  --space: oklch(0.47 0.13 255);
-  --space-foreground: oklch(1 0 0);
-  --space-text: oklch(0.45 0.14 255);
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
 }
 
-@media (prefers-color-scheme: dark) {
-  [data-space='demo'] {
-    --space: oklch(0.82 0.13 75);
-    --space-foreground: oklch(0.2 0.03 60);
-    --space-text: oklch(0.85 0.12 75);
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes fade-out {
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes sheet-in {
+  from {
+    transform: translateY(100%);
+  }
+}
+
+@keyframes sheet-out {
+  to {
+    transform: translateY(100%);
+  }
+}
+
+@keyframes menu-in {
+  from {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+}
+
+/* Motion is optional: movement becomes a short fade (motion 2). */
+@media (prefers-reduced-motion: reduce) {
+  @keyframes sheet-in {
+    from {
+      opacity: 0;
+    }
   }
 
-  [data-space='real'] {
-    --space: oklch(0.8 0.1 245);
-    --space-foreground: oklch(0.2 0.04 255);
-    --space-text: oklch(0.83 0.09 245);
+  @keyframes sheet-out {
+    to {
+      opacity: 0;
+    }
+  }
+
+  @keyframes menu-in {
+    from {
+      opacity: 0;
+    }
+  }
+
+  :root {
+    --press-scale: 1;
   }
 }
 
@@ -42,142 +148,89 @@
   padding-right: env(safe-area-inset-right);
 }
 
-@theme inline {
-  --color-space: var(--space);
-  --color-space-foreground: var(--space-foreground);
-  --color-space-text: var(--space-text);
-  --font-heading: var(--font-sans);
-  --font-sans: -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
-  --color-sidebar-ring: var(--sidebar-ring);
-  --color-sidebar-border: var(--sidebar-border);
-  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
-  --color-sidebar-accent: var(--sidebar-accent);
-  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
-  --color-sidebar-primary: var(--sidebar-primary);
-  --color-sidebar-foreground: var(--sidebar-foreground);
-  --color-sidebar: var(--sidebar);
-  --color-chart-5: var(--chart-5);
-  --color-chart-4: var(--chart-4);
-  --color-chart-3: var(--chart-3);
-  --color-chart-2: var(--chart-2);
-  --color-chart-1: var(--chart-1);
-  --color-ring: var(--ring);
-  --color-input: var(--input);
-  --color-border: var(--border);
-  --color-destructive: var(--destructive);
-  --color-accent-foreground: var(--accent-foreground);
-  --color-accent: var(--accent);
-  --color-muted-foreground: var(--muted-foreground);
-  --color-muted: var(--muted);
-  --color-secondary-foreground: var(--secondary-foreground);
-  --color-secondary: var(--secondary);
-  --color-primary-foreground: var(--primary-foreground);
-  --color-primary: var(--primary);
-  --color-popover-foreground: var(--popover-foreground);
-  --color-popover: var(--popover);
-  --color-card-foreground: var(--card-foreground);
-  --color-card: var(--card);
-  --color-foreground: var(--foreground);
-  --color-background: var(--background);
-  --radius-sm: calc(var(--radius) * 0.6);
-  --radius-md: calc(var(--radius) * 0.8);
-  --radius-lg: var(--radius);
-  --radius-xl: calc(var(--radius) * 1.4);
-  --radius-2xl: calc(var(--radius) * 1.8);
-  --radius-3xl: calc(var(--radius) * 2.2);
-  --radius-4xl: calc(var(--radius) * 2.6);
+@utility safe-top {
+  padding-top: env(safe-area-inset-top);
 }
 
-:root {
-  --background: oklch(1 0 0);
-  --foreground: oklch(0.145 0 0);
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.145 0 0);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.145 0 0);
-  --primary: oklch(0.205 0 0);
-  --primary-foreground: oklch(0.985 0 0);
-  --secondary: oklch(0.97 0 0);
-  --secondary-foreground: oklch(0.205 0 0);
-  --muted: oklch(0.97 0 0);
-  --muted-foreground: oklch(0.556 0 0);
-  --accent: oklch(0.97 0 0);
-  --accent-foreground: oklch(0.205 0 0);
-  --destructive: oklch(0.577 0.245 27.325);
-  --border: oklch(0.922 0 0);
-  --input: oklch(0.922 0 0);
-  --ring: oklch(0.708 0 0);
-  --chart-1: oklch(0.87 0 0);
-  --chart-2: oklch(0.556 0 0);
-  --chart-3: oklch(0.439 0 0);
-  --chart-4: oklch(0.371 0 0);
-  --chart-5: oklch(0.269 0 0);
-  --radius: 0.625rem;
-  --sidebar: oklch(0.985 0 0);
-  --sidebar-foreground: oklch(0.145 0 0);
-  --sidebar-primary: oklch(0.205 0 0);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.97 0 0);
-  --sidebar-accent-foreground: oklch(0.205 0 0);
-  --sidebar-border: oklch(0.922 0 0);
-  --sidebar-ring: oklch(0.708 0 0);
+@utility safe-bottom {
+  padding-bottom: env(safe-area-inset-bottom);
 }
 
-/* Dark mode always follows the system (APPLE.md, dark-mode 1). There is no theme switch. */
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: oklch(0.145 0 0);
-    --foreground: oklch(0.985 0 0);
-    --card: oklch(0.205 0 0);
-    --card-foreground: oklch(0.985 0 0);
-    --popover: oklch(0.205 0 0);
-    --popover-foreground: oklch(0.985 0 0);
-    --primary: oklch(0.922 0 0);
-    --primary-foreground: oklch(0.205 0 0);
-    --secondary: oklch(0.269 0 0);
-    --secondary-foreground: oklch(0.985 0 0);
-    --muted: oklch(0.269 0 0);
-    --muted-foreground: oklch(0.708 0 0);
-    --accent: oklch(0.269 0 0);
-    --accent-foreground: oklch(0.985 0 0);
-    --destructive: oklch(0.704 0.191 22.216);
-    --border: oklch(1 0 0 / 10%);
-    --input: oklch(1 0 0 / 15%);
-    --ring: oklch(0.556 0 0);
-    --chart-1: oklch(0.87 0 0);
-    --chart-2: oklch(0.556 0 0);
-    --chart-3: oklch(0.439 0 0);
-    --chart-4: oklch(0.371 0 0);
-    --chart-5: oklch(0.269 0 0);
-    --sidebar: oklch(0.205 0 0);
-    --sidebar-foreground: oklch(0.985 0 0);
-    --sidebar-primary: oklch(0.488 0.243 264.376);
-    --sidebar-primary-foreground: oklch(0.985 0 0);
-    --sidebar-accent: oklch(0.269 0 0);
-    --sidebar-accent-foreground: oklch(0.985 0 0);
-    --sidebar-border: oklch(1 0 0 / 10%);
-    --sidebar-ring: oklch(0.556 0 0);
+@utility safe-sheet-bottom {
+  padding-bottom: calc(env(safe-area-inset-bottom) + 1rem);
+}
+
+/* Not named text-*: the class merger would take it for a color and drop it.
+   Five tabs must fit a 320 px screen, and Apple keeps tab titles from growing with the
+   text size (typography 6). */
+@utility tab-label {
+  font-size: max(11px, min(0.8125rem, 3.4vw));
+  line-height: 1.3;
+}
+
+/* Amounts grow with the text size, but never past the width of the screen. */
+@utility amount-hero {
+  font-size: min(2.125rem, 17vw);
+  line-height: 1.25;
+}
+
+@utility amount-hero-long {
+  font-size: min(2.125rem, 9vw);
+  line-height: 1.25;
+}
+
+/* Feedback on every press (buttons 5). Transitions can be interrupted; keyframes cannot. */
+@utility pressable {
+  transition: transform 120ms var(--ease-out);
+
+  &:active:not(:disabled, [aria-disabled='true']) {
+    transform: scale(var(--press-scale, 0.97));
   }
+}
+
+@utility sheet-height {
+  max-height: calc(100dvh - 3rem);
+}
+
+@utility sidebar-height {
+  max-height: calc(100dvh - 5rem);
 }
 
 @layer base {
   * {
-    @apply border-border outline-ring/50;
+    border-color: var(--separator);
   }
-  body {
-    @apply bg-background text-foreground;
-  }
+
   html {
-    @apply font-sans;
-    color-scheme: light dark;
+    font-family: var(--font-sans);
+    background: var(--background);
+    color: var(--text);
     -webkit-text-size-adjust: 100%;
     text-size-adjust: 100%;
     /* Keeps a focused element clear of the sticky header and tab bar. */
     scroll-padding-block: 5rem 6rem;
   }
 
+  body {
+    font-size: var(--text-base);
+    line-height: 1.65;
+    /* A long word wraps instead of pushing the page sideways at large text sizes. */
+    overflow-wrap: break-word;
+  }
+
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+  }
+
+  ::selection {
+    background: var(--space);
+    color: var(--on-space);
+  }
+
   :focus-visible {
-    outline: 2px solid var(--foreground);
-    outline-offset: -2px;
+    outline: 2px solid var(--text);
+    outline-offset: 2px;
   }
 }

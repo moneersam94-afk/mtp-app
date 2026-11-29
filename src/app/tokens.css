@@ -1,0 +1,111 @@
+/*
+ * The approved values (task 0.4). This is the only file allowed to contain a color.
+ * src/design/tokens.test.ts measures the contrast of every pair in every mode.
+ *
+ * Dark mode and high contrast always follow the system. There is no switch.
+ */
+
+:root {
+  color-scheme: light;
+
+  --background: #f4f4f5;
+  --surface: #ffffff;
+  --raised: #ffffff;
+  --text: #18181b;
+  --text-secondary: #55555c;
+  --separator: #dadadf;
+  --control: #85858d;
+  --fill: #eaeaed;
+
+  /* Outside both spaces, for example on the "not found" page. */
+  --space: #18181b;
+  --on-space: #ffffff;
+
+  --profit: #0a7f31;
+  --loss: #8f0f3c;
+  --on-loss: #ffffff;
+
+  --scrim: rgb(0 0 0 / 45%);
+  --floating-shadow: 0 1px 2px rgb(0 0 0 / 8%), 0 8px 32px rgb(0 0 0 / 16%);
+}
+
+[data-space='demo'] {
+  --space: #8a4b00;
+}
+
+[data-space='real'] {
+  --space: #1f5aa6;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+
+    --background: #0a0a0b;
+    --surface: #1b1b1e;
+    --raised: #27272b;
+    --text: #f5f5f7;
+    --text-secondary: #b4b4bc;
+    --separator: #313136;
+    --control: #8a8a93;
+    --fill: #3a3a40;
+
+    --space: #f5f5f7;
+    --on-space: #141416;
+
+    --profit: #5be08a;
+    --loss: #ff6b8e;
+    --on-loss: #141416;
+
+    --scrim: rgb(0 0 0 / 60%);
+    --floating-shadow: 0 0 0 1px rgb(255 255 255 / 8%), 0 8px 32px rgb(0 0 0 / 60%);
+  }
+
+  [data-space='demo'] {
+    --space: #ffb65c;
+  }
+
+  [data-space='real'] {
+    --space: #8dbdff;
+  }
+}
+
+/* More contrast: text reaches at least 7:1 and every boundary becomes clearly visible. */
+@media (prefers-contrast: more) {
+  :root {
+    --text: #000000;
+    --text-secondary: #37373d;
+    --separator: #6b6b73;
+    --control: #4c4c53;
+    --profit: #0c5f27;
+    --loss: #520a2b;
+  }
+
+  [data-space='demo'] {
+    --space: #6b3900;
+  }
+
+  [data-space='real'] {
+    --space: #15447f;
+  }
+}
+
+@media (prefers-contrast: more) and (prefers-color-scheme: dark) {
+  :root {
+    --background: #000000;
+    --text: #ffffff;
+    --text-secondary: #dedee4;
+    --separator: #8a8a93;
+    --control: #b4b4bc;
+    --profit: #7dffb0;
+    --loss: #ff94b9;
+  }
+
+  [data-space='demo'] {
+    --space: #ffd19a;
+  }
+
+  [data-space='real'] {
+    --space: #b5d5ff;
+  }
+}

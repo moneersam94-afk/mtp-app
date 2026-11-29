@@ -19,7 +19,7 @@ export async function PlaceholderScreen({ screen, params }: Props & { screen: Sc
 
   return (
     <>
-      <h1 className="text-2xl font-semibold">{t(`screens.${screen}.title`)}</h1>
+      <h1 className="text-xl font-semibold">{t(`screens.${screen}.title`)}</h1>
       <p className="text-muted-foreground">{t('placeholder.text')}</p>
     </>
   );

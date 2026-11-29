@@ -35,6 +35,7 @@ jobs:
       - run: pnpm audit --audit-level=high
       - run: cp .env.example .env.local
       - run: pnpm check
+      - run: pnpm check:production
       - name: The build fails without its environment variables
         run: |
           rm .env.local

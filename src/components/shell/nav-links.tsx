@@ -46,15 +46,13 @@ type Props = {
 const listClass = {
   tabs: 'grid auto-cols-fr grid-flow-col',
   sidebar: 'flex flex-col gap-1',
-  list: 'divide-y border-y',
+  list: 'divide-y rounded-xl bg-card px-4',
 };
 
 const linkClass = {
-  // The label size is capped: five tabs must fit a 320 px screen, and Apple keeps tab
-  // titles from growing with the text size (typography 6).
-  tabs: 'min-h-14 flex-col justify-center gap-1 px-0.5 py-1 text-center text-[max(11px,min(0.8125rem,3.5vw))] leading-tight text-foreground/80',
-  sidebar: 'min-h-11 gap-3 rounded-lg px-3 text-foreground/80',
-  list: 'min-h-14 gap-3 px-2',
+  tabs: 'min-h-14 flex-col justify-center gap-1 px-0.5 py-1 text-center tab-label',
+  sidebar: 'min-h-11 gap-3 rounded-md px-3',
+  list: 'min-h-14 gap-3',
 };
 
 export function NavLinks({ variant, items }: Props) {
@@ -72,15 +70,19 @@ export function NavLinks({ variant, items }: Props) {
               href={screens[screen]}
               aria-current={current ? 'page' : undefined}
               className={cn(
-                'flex items-center hover:bg-muted active:bg-border',
+                'flex pressable items-center -outline-offset-2 hover:bg-muted',
                 linkClass[variant],
-                current && 'text-space-text',
+                current
+                  ? 'text-primary'
+                  : variant === 'list'
+                    ? 'text-foreground'
+                    : 'text-muted-foreground',
               )}
             >
               <Icon
                 aria-hidden="true"
                 strokeWidth={current ? 2.5 : 1.75}
-                className={variant === 'tabs' ? 'size-[22px] shrink-0' : 'size-5 shrink-0'}
+                className="size-5 shrink-0"
               />
               {/* The underline marks the current screen without relying on color. */}
               <span

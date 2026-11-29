@@ -1,11 +1,35 @@
 import type { Metadata, Viewport } from 'next';
 import { hasLocale, NextIntlClientProvider } from 'next-intl';
-import { getTranslations, setRequestLocale } from 'next-intl/server';
+import { getMessages, getTranslations, setRequestLocale } from 'next-intl/server';
+import localFont from 'next/font/local';
 import { notFound } from 'next/navigation';
 
+import { DirectionProvider } from '@/components/ui/overlay';
+import { themeColors } from '@/design/theme-colors';
 import { directions, routing } from '@/i18n/routing';
 
 import '../globals.css';
+
+// Not preloaded: Apple devices never need these files, and the browser fetches them only
+// when a character on the page is missing from the fonts before them.
+const latin = localFont({
+  src: '../../fonts/inter-latin.woff2',
+  weight: '400 700',
+  variable: '--font-latin',
+  display: 'swap',
+  preload: false,
+  adjustFontFallback: false,
+});
+
+const arabic = localFont({
+  src: '../../fonts/noto-sans-arabic.woff2',
+  weight: '400 700',
+  variable: '--font-arabic',
+  display: 'swap',
+  preload: false,
+  adjustFontFallback: false,
+  declarations: [{ prop: 'unicode-range', value: 'U+0600-06FF, U+200C-200F' }],
+});
 
 export function generateStaticParams() {
   return routing.locales.map((locale) => ({ locale }));
@@ -26,6 +50,10 @@ export const viewport: Viewport = {
   width: 'device-width',
   initialScale: 1,
   viewportFit: 'cover',
+  themeColor: [
+    { media: '(prefers-color-scheme: light)', color: themeColors.light },
+    { media: '(prefers-color-scheme: dark)', color: themeColors.dark },
+  ],
 };
 
 export default async function LocaleLayout({ children, params }: LayoutProps<'/[locale]'>) {
@@ -33,10 +61,15 @@ export default async function LocaleLayout({ children, params }: LayoutProps<'/[
   if (!hasLocale(routing.locales, locale)) notFound();
   setRequestLocale(locale);
 
+  // Only what interactive components read. The rest stays on the server.
+  const { language, money } = await getMessages();
+
   return (
-    <html lang={locale} dir={directions[locale]}>
+    <html lang={locale} dir={directions[locale]} className={`${latin.variable} ${arabic.variable}`}>
       <body>
-        <NextIntlClientProvider>{children}</NextIntlClientProvider>
+        <NextIntlClientProvider messages={{ language, money }}>
+          <DirectionProvider dir={directions[locale]}>{children}</DirectionProvider>
+        </NextIntlClientProvider>
       </body>
     </html>
   );

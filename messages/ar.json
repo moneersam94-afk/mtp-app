@@ -14,8 +14,7 @@
     "skip": "تجاوز إلى المحتوى",
     "spaceNavigation": "شاشات القسم",
     "accountNavigation": "الحساب",
-    "account": "الحساب",
-    "backToSpace": "العودة إلى القسم"
+    "account": "الحساب"
   },
   "language": {
     "other": "English",
@@ -26,20 +25,62 @@
     "suggestionDismiss": "Keep Arabic"
   },
   "screens": {
-    "demoHome": { "tab": "الرئيسية", "title": "الرئيسية التجريبية" },
-    "demoTrading": { "tab": "التداول", "title": "التداول التجريبي" },
-    "demoTrades": { "tab": "الصفقات", "title": "تجربة صفقات المتداول" },
-    "academy": { "tab": "الأكاديمية", "title": "الأكاديمية" },
-    "challenges": { "tab": "التحديات", "title": "المسابقات والتحديات" },
-    "realHome": { "tab": "الرئيسية", "title": "الرئيسية" },
-    "realTrades": { "tab": "الصفقات", "title": "الصفقات والأكواد" },
-    "wallet": { "tab": "المحفظة", "title": "المحفظة" },
-    "results": { "tab": "النتائج", "title": "سجل النتائج" },
-    "team": { "tab": "الفريق", "title": "الفريق والإحالة" },
-    "levels": { "tab": "المستويات", "title": "المستويات والرتب" },
-    "notifications": { "tab": "الإشعارات", "title": "مركز الإشعارات" },
-    "settings": { "tab": "الإعدادات", "title": "الحساب والأمان واللغة" },
-    "support": { "tab": "الدعم", "title": "الدعم" }
+    "demoHome": {
+      "tab": "الرئيسية",
+      "title": "الرئيسية التجريبية"
+    },
+    "demoTrading": {
+      "tab": "التداول",
+      "title": "التداول التجريبي"
+    },
+    "demoTrades": {
+      "tab": "الصفقات",
+      "title": "تجربة صفقات المتداول"
+    },
+    "academy": {
+      "tab": "الأكاديمية",
+      "title": "الأكاديمية"
+    },
+    "challenges": {
+      "tab": "التحديات",
+      "title": "المسابقات والتحديات"
+    },
+    "realHome": {
+      "tab": "الرئيسية",
+      "title": "الرئيسية"
+    },
+    "realTrades": {
+      "tab": "الصفقات",
+      "title": "الصفقات والأكواد"
+    },
+    "wallet": {
+      "tab": "المحفظة",
+      "title": "المحفظة"
+    },
+    "results": {
+      "tab": "النتائج",
+      "title": "سجل النتائج"
+    },
+    "team": {
+      "tab": "الفريق",
+      "title": "الفريق والإحالة"
+    },
+    "levels": {
+      "tab": "المستويات",
+      "title": "المستويات والرتب"
+    },
+    "notifications": {
+      "tab": "الإشعارات",
+      "title": "مركز الإشعارات"
+    },
+    "settings": {
+      "tab": "الإعدادات",
+      "title": "الحساب والأمان واللغة"
+    },
+    "support": {
+      "tab": "الدعم",
+      "title": "الدعم"
+    }
   },
   "placeholder": {
     "text": "هذه الشاشة قيد البناء."
@@ -48,5 +89,89 @@
     "title": "الصفحة غير موجودة",
     "text": "تحقق من الرابط، أو عُد إلى الرئيسية.",
     "home": "العودة إلى الرئيسية"
+  },
+  "money": {
+    "unit": "USDT",
+    "profit": "ربح",
+    "loss": "خسارة"
+  },
+  "design": {
+    "title": "نظام التصميم",
+    "intro": "كل مكوّن بكل حالاته، في القسمين. هذه الصفحة محجوبة في بيئة الإنتاج، وأرقامها توضيحية.",
+    "type": "الخط",
+    "typeSample": "الصفقات والأكواد 1,042.50",
+    "amounts": "المبالغ",
+    "total": "الرصيد الكلي",
+    "available": "المتاح",
+    "inTrades": "في الصفقات",
+    "pending": "قيد السحب",
+    "profitRow": "ربح صفقة",
+    "lossRow": "خسارة صفقة",
+    "zeroRow": "بلا ربح ولا خسارة",
+    "longRow": "أطول مبلغ ممكن",
+    "note": "يعود عند إغلاق الصفقة",
+    "buttons": "الأزرار",
+    "primary": "إيداع",
+    "secondary": "طلب سحب",
+    "plain": "عرض التفاصيل",
+    "destructive": "حذف الطلب",
+    "disabled": "غير متاح",
+    "busy": "جارٍ إرسال الطلب",
+    "startBusy": "أرسل الطلب",
+    "fields": "الحقول",
+    "amountLabel": "المبلغ",
+    "amountHint": "الحد الأدنى للإيداع 10 USDT.",
+    "amountError": "أدخل 10 USDT أو أكثر.",
+    "codeLabel": "كود الصفقة",
+    "nameLabel": "الاسم",
+    "notesLabel": "ملاحظاتك",
+    "selectLabel": "الأداة",
+    "choiceLegend": "طريقة المشاركة",
+    "choiceCode": "بالكود",
+    "choiceAuto": "تلقائياً",
+    "agree": "قرأت تنبيه المخاطر",
+    "switchLabel": "المشاركة التلقائية",
+    "switchOff": "خيار غير متاح",
+    "status": "الحالات",
+    "infoTitle": "الكود ينتهي قريباً",
+    "infoText": "ادخل الصفقة قبل انتهاء مدة الكود.",
+    "errorTitle": "لم يُرسل طلب السحب",
+    "errorText": "تحقق من اتصالك، ثم أرسل الطلب مرة أخرى.",
+    "emptyTitle": "لا صفقات مفتوحة",
+    "emptyText": "تظهر هنا الصفقات التي تدخلها.",
+    "emptyAction": "تصفّح الصفقات",
+    "tag": "قيد المراجعة",
+    "progress": "صفقات هذا الأسبوع",
+    "progressText": "2 من 5",
+    "loading": "يُحمَّل سجل الحركات",
+    "disclosure": "كيف تُحسب العمولة؟",
+    "disclosureText": "تُخصم من الربح فقط، ولا تُخصم عند الخسارة.",
+    "overlays": "النوافذ والقوائم",
+    "openSheet": "افتح الورقة",
+    "sheetTitle": "دخول الصفقة",
+    "sheetText": "يُحجز المبلغ من رصيدك المتاح.",
+    "close": "إغلاق",
+    "openConfirm": "إلغاء طلب السحب",
+    "confirmTitle": "إلغاء طلب السحب؟",
+    "confirmText": "يعود المبلغ إلى رصيدك المتاح.",
+    "cancel": "تراجع",
+    "confirm": "إلغاء الطلب",
+    "confirmed": "أُلغي الطلب.",
+    "openMenu": "خيارات الحركة",
+    "copy": "نسخ رقم العملية",
+    "export": "تصدير كشف الحساب",
+    "report": "الإبلاغ عن مشكلة",
+    "chosen": "اخترت: {choice}",
+    "tabsLabel": "عرض الحركات",
+    "tabAll": "الكل",
+    "tabDeposits": "الإيداعات",
+    "tabTrades": "الصفقات",
+    "tabText": "محتوى «{name}».",
+    "table": "آخر الحركات",
+    "colType": "الحركة",
+    "colDate": "التاريخ",
+    "colAmount": "المبلغ",
+    "deposit": "إيداع",
+    "longName": "عبد الرحمن بن عبد العزيز آل عبد اللطيف"
   }
 }

@@ -14,8 +14,7 @@
     "skip": "Skip to content",
     "spaceNavigation": "Space screens",
     "accountNavigation": "Account",
-    "account": "Account",
-    "backToSpace": "Back to space"
+    "account": "Account"
   },
   "language": {
     "other": "العربية",
@@ -26,20 +25,62 @@
     "suggestionDismiss": "Keep Arabic"
   },
   "screens": {
-    "demoHome": { "tab": "Home", "title": "Demo home" },
-    "demoTrading": { "tab": "Trading", "title": "Demo trading" },
-    "demoTrades": { "tab": "Trades", "title": "Try the trader's trades" },
-    "academy": { "tab": "Academy", "title": "Academy" },
-    "challenges": { "tab": "Challenges", "title": "Competitions and challenges" },
-    "realHome": { "tab": "Home", "title": "Home" },
-    "realTrades": { "tab": "Trades", "title": "Trades and codes" },
-    "wallet": { "tab": "Wallet", "title": "Wallet" },
-    "results": { "tab": "Results", "title": "Results history" },
-    "team": { "tab": "Team", "title": "Team and referral" },
-    "levels": { "tab": "Levels", "title": "Levels and ranks" },
-    "notifications": { "tab": "Notifications", "title": "Notification center" },
-    "settings": { "tab": "Settings", "title": "Account, security and language" },
-    "support": { "tab": "Support", "title": "Support" }
+    "demoHome": {
+      "tab": "Home",
+      "title": "Demo home"
+    },
+    "demoTrading": {
+      "tab": "Trading",
+      "title": "Demo trading"
+    },
+    "demoTrades": {
+      "tab": "Trades",
+      "title": "Try the trader's trades"
+    },
+    "academy": {
+      "tab": "Academy",
+      "title": "Academy"
+    },
+    "challenges": {
+      "tab": "Challenges",
+      "title": "Competitions and challenges"
+    },
+    "realHome": {
+      "tab": "Home",
+      "title": "Home"
+    },
+    "realTrades": {
+      "tab": "Trades",
+      "title": "Trades and codes"
+    },
+    "wallet": {
+      "tab": "Wallet",
+      "title": "Wallet"
+    },
+    "results": {
+      "tab": "Results",
+      "title": "Results history"
+    },
+    "team": {
+      "tab": "Team",
+      "title": "Team and referral"
+    },
+    "levels": {
+      "tab": "Levels",
+      "title": "Levels and ranks"
+    },
+    "notifications": {
+      "tab": "Notifications",
+      "title": "Notification center"
+    },
+    "settings": {
+      "tab": "Settings",
+      "title": "Account, security and language"
+    },
+    "support": {
+      "tab": "Support",
+      "title": "Support"
+    }
   },
   "placeholder": {
     "text": "This screen is under construction."
@@ -48,5 +89,89 @@
     "title": "Page not found",
     "text": "Check the link, or go back to the home screen.",
     "home": "Back to home"
+  },
+  "money": {
+    "unit": "USDT",
+    "profit": "Profit",
+    "loss": "Loss"
+  },
+  "design": {
+    "title": "Design system",
+    "intro": "Every component in every state, in both spaces. This page is blocked in production, and its numbers are examples.",
+    "type": "Type",
+    "typeSample": "Trades and codes 1,042.50",
+    "amounts": "Amounts",
+    "total": "Total balance",
+    "available": "Available",
+    "inTrades": "In trades",
+    "pending": "Pending withdrawal",
+    "profitRow": "Trade profit",
+    "lossRow": "Trade loss",
+    "zeroRow": "No profit or loss",
+    "longRow": "Longest possible amount",
+    "note": "Returns when the trade closes",
+    "buttons": "Buttons",
+    "primary": "Deposit",
+    "secondary": "Request withdrawal",
+    "plain": "View details",
+    "destructive": "Delete request",
+    "disabled": "Unavailable",
+    "busy": "Sending the request",
+    "startBusy": "Send the request",
+    "fields": "Fields",
+    "amountLabel": "Amount",
+    "amountHint": "The minimum deposit is 10 USDT.",
+    "amountError": "Enter 10 USDT or more.",
+    "codeLabel": "Trade code",
+    "nameLabel": "Name",
+    "notesLabel": "Your notes",
+    "selectLabel": "Instrument",
+    "choiceLegend": "How to join",
+    "choiceCode": "By code",
+    "choiceAuto": "Automatically",
+    "agree": "I have read the risk notice",
+    "switchLabel": "Auto-participation",
+    "switchOff": "Unavailable option",
+    "status": "States",
+    "infoTitle": "The code expires soon",
+    "infoText": "Join the trade before its code expires.",
+    "errorTitle": "The withdrawal request was not sent",
+    "errorText": "Check your connection, then send the request again.",
+    "emptyTitle": "No open trades",
+    "emptyText": "Trades you join appear here.",
+    "emptyAction": "Browse trades",
+    "tag": "Under review",
+    "progress": "Trades this week",
+    "progressText": "2 of 5",
+    "loading": "The history is loading",
+    "disclosure": "How is the fee calculated?",
+    "disclosureText": "It is taken from profit only, never from a loss.",
+    "overlays": "Dialogs and menus",
+    "openSheet": "Open the sheet",
+    "sheetTitle": "Join the trade",
+    "sheetText": "The amount is reserved from your available balance.",
+    "close": "Close",
+    "openConfirm": "Cancel the withdrawal",
+    "confirmTitle": "Cancel the withdrawal request?",
+    "confirmText": "The amount returns to your available balance.",
+    "cancel": "Go back",
+    "confirm": "Cancel request",
+    "confirmed": "The request was cancelled.",
+    "openMenu": "Transaction options",
+    "copy": "Copy transaction ID",
+    "export": "Export statement",
+    "report": "Report a problem",
+    "chosen": "You chose: {choice}",
+    "tabsLabel": "Transaction views",
+    "tabAll": "All",
+    "tabDeposits": "Deposits",
+    "tabTrades": "Trades",
+    "tabText": "Content of \"{name}\".",
+    "table": "Latest transactions",
+    "colType": "Transaction",
+    "colDate": "Date",
+    "colAmount": "Amount",
+    "deposit": "Deposit",
+    "longName": "Bartholomew Fitzgerald of Northwind Industries Holdings"
   }
 }

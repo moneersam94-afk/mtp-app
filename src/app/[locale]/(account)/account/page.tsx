@@ -17,7 +17,7 @@ export default async function AccountPage({ params }: Props) {
 
   return (
     <>
-      <h1 className="text-2xl font-semibold">{t('shell.account')}</h1>
+      <h1 className="text-xl font-semibold">{t('shell.account')}</h1>
       <nav aria-label={t('shell.accountNavigation')}>
         <NavLinks
           variant="list"

@@ -198,7 +198,8 @@ for (const locale of locales) {
 
 test.describe('dark mode', () => {
   test('follows the system', async ({ page }) => {
-    const background = () => page.evaluate(() => getComputedStyle(document.body).backgroundColor);
+    const background = () =>
+      page.evaluate(() => getComputedStyle(document.documentElement).backgroundColor);
     await page.emulateMedia({ colorScheme: 'light' });
     await page.goto('/demo');
     const light = await background();

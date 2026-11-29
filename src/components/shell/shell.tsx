@@ -2,6 +2,8 @@ import { CircleUserRound } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import type { ReactNode } from 'react';
 
+import { SpaceBadge } from '@/components/ui/display';
+import { SpaceContainer } from '@/components/ui/space-container';
 import { Link } from '@/i18n/navigation';
 import {
   ACCOUNT_PATH,
@@ -19,7 +21,7 @@ import { SpaceSwitcher } from './space-switcher';
 type Props = { space: Space; area: 'space' | 'account'; children: ReactNode };
 
 const controlClass =
-  'inline-flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-lg px-2 hover:bg-muted active:bg-border';
+  'pressable inline-flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-md px-2 hover:bg-muted';
 
 /**
  * The frame around every screen. The space is always shown as a color and as words, so
@@ -34,24 +36,19 @@ export function Shell({ space, area, children }: Props) {
   }));
 
   return (
-    <div data-space={space} className="flex min-h-dvh flex-col">
+    <SpaceContainer space={space} className="flex min-h-dvh flex-col">
       <a
         href="#content"
-        className="sr-only focus:not-sr-only focus:absolute focus:start-2 focus:top-2 focus:z-20 focus:rounded-lg focus:bg-background focus:p-3"
+        className="sr-only focus:not-sr-only focus:absolute focus:start-2 focus:top-2 focus:z-20 focus:rounded-md focus:bg-card focus:p-3"
       >
         {t('shell.skip')}
       </a>
 
-      <header className="sticky top-0 z-10 border-b bg-background pt-[env(safe-area-inset-top)] safe-x">
+      <header className="sticky top-0 z-10 border-b bg-card safe-top safe-x">
         {/* The colored edge is decoration: the badge below says the same thing in words. */}
-        <div aria-hidden="true" className="h-1 bg-space" />
-        <div className="flex flex-wrap items-center gap-x-3 gap-y-1 px-4 py-2">
-          <span
-            data-testid="space-badge"
-            className="rounded-md bg-space px-2 py-1 text-sm font-semibold text-space-foreground"
-          >
-            {t(`spaces.${space}Badge`)}
-          </span>
+        <div aria-hidden="true" className="h-1 bg-primary" />
+        <div className="flex flex-wrap items-center gap-x-3 px-4 py-1">
+          <SpaceBadge data-testid="space-badge">{t(`spaces.${space}Badge`)}</SpaceBadge>
           <div className="hidden lg:block">
             <SpaceSwitcher space={space} area={area} />
           </div>
@@ -77,7 +74,7 @@ export function Shell({ space, area, children }: Props) {
       </div>
 
       <div className="flex flex-1 flex-col safe-x lg:flex-row">
-        <aside className="sticky top-20 hidden max-h-[calc(100dvh-5rem)] w-60 shrink-0 self-start overflow-y-auto p-3 lg:block">
+        <aside className="sticky top-20 hidden sidebar-height w-60 shrink-0 self-start overflow-y-auto p-3 lg:block">
           <nav aria-label={t('shell.spaceNavigation')}>
             <NavLinks variant="sidebar" items={spaceItems} />
           </nav>
@@ -95,15 +92,12 @@ export function Shell({ space, area, children }: Props) {
         </main>
       </div>
 
-      <div className="sticky bottom-0 z-10 bg-background safe-x">
+      <div className="sticky bottom-0 z-10 bg-card safe-x">
         <LanguageSuggestion />
-        <nav
-          aria-label={t('shell.spaceNavigation')}
-          className="border-t pb-[env(safe-area-inset-bottom)] lg:hidden"
-        >
+        <nav aria-label={t('shell.spaceNavigation')} className="border-t safe-bottom lg:hidden">
           <NavLinks variant="tabs" items={spaceItems} />
         </nav>
       </div>
-    </div>
+    </SpaceContainer>
   );
 }

@@ -19,7 +19,7 @@ const PARTS = ['hooks/lib.mjs', 'tools/apple-audit.mjs', 'tools/page-checks.mjs'
 const PORT = 3101;
 const ORIGIN = `http://localhost:${PORT}`;
 // One screen of each kind, in both languages. Every screen shares the same frame.
-const ROUTES = ['/demo', '/en/real', '/account', '/en/demo/nothing-here'];
+const ROUTES = ['/demo', '/en/real', '/account', '/en/demo/nothing-here', '/design', '/en/design'];
 
 function extract() {
   const text = readFileSync(SOURCE, 'utf8').replaceAll('\r\n', '\n');
