@@ -24,9 +24,12 @@ const server = spawn(
   { env, stdio: ['ignore', 'ignore', 'inherit'] },
 );
 
+// Pages that need an account lead to the sign-in page (fetch follows the redirect).
 const expectations = [
-  ['/demo', 200],
-  ['/en/real', 200],
+  ['/demo', 200, '/sign-in'],
+  ['/en/real', 200, '/en/sign-in'],
+  ['/sign-in', 200, '/sign-in'],
+  ['/en/sign-in', 200, '/en/sign-in'],
   ['/design', 404],
   ['/en/design', 404],
 ];
@@ -43,10 +46,12 @@ try {
   }
   if (!up) failures.push('the server did not start');
 
-  for (const [url, expected] of up ? expectations : []) {
+  for (const [url, expected, landing] of up ? expectations : []) {
     const response = await fetch(origin + url);
     const body = await response.text();
     if (response.status !== expected) failures.push(`${url}: ${response.status}, not ${expected}`);
+    const landed = new URL(response.url).pathname;
+    if (landing && landed !== landing) failures.push(`${url}: lands on ${landed}, not ${landing}`);
     // A 404 that still contains the page would leak it.
     if (expected === 404 && body.includes('99,999,999,999,999'))
       failures.push(`${url}: leaks content`);

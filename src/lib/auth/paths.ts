@@ -24,6 +24,14 @@ export function isPublicPath(path: string): boolean {
 }
 
 /**
+ * Pages anyone can open: the sign-in page, and the design preview, which shows only sample
+ * content and closes itself in production (see src/lib/design-page.ts).
+ */
+export function isOpenPath(path: string): boolean {
+  return isPublicPath(path) || path === '/design';
+}
+
+/**
  * The page to open after signing in, taken from the "next" query parameter. Only a path on
  * this site is accepted: anything that could lead elsewhere ("//evil.com", "/\evil.com",
  * "https://...") is ignored, so the sign-in page cannot be used to send people away.

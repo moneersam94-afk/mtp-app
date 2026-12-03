@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { isPublicPath, safeNextPath, splitLocale, withLocale } from './paths';
+import { isOpenPath, isPublicPath, safeNextPath, splitLocale, withLocale } from './paths';
 
 describe('splitLocale', () => {
   it.each([
@@ -27,6 +27,16 @@ describe('isPublicPath', () => {
     expect(isPublicPath('/sign-in')).toBe(true);
     for (const path of ['/', '/demo', '/real/wallet', '/account', '/sign-in/x', '/design']) {
       expect(isPublicPath(path), path).toBe(false);
+    }
+  });
+});
+
+describe('isOpenPath', () => {
+  it('adds only the design preview, which guards itself', () => {
+    expect(isOpenPath('/sign-in')).toBe(true);
+    expect(isOpenPath('/design')).toBe(true);
+    for (const path of ['/', '/demo', '/design/x', '/account']) {
+      expect(isOpenPath(path), path).toBe(false);
     }
   });
 });

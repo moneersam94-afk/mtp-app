@@ -5,6 +5,7 @@ import { NextResponse, type NextRequest } from 'next/server';
 import { routing } from '@/i18n/routing';
 import {
   AFTER_SIGN_IN_PATH,
+  isOpenPath,
   isPublicPath,
   safeNextPath,
   SIGN_IN_PATH,
@@ -42,9 +43,13 @@ async function readSession(request: NextRequest, refreshed: Cookie[]) {
   const { data } = await supabase.auth.getClaims();
   if (!data?.claims) return { signedIn: false, needsSecondFactor: false };
   if (data.claims.aal === 'aal2') return { signedIn: true, needsSecondFactor: false };
-  // Signed in with the email code or Google, but the account also has an authenticator app.
-  const { data: level } = await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
-  return { signedIn: true, needsSecondFactor: level?.nextLevel === 'aal2' };
+  // Signed in with the email code or Google only. Whether the account also has an
+  // authenticator app is asked of Supabase Auth, not read from the cookie, which the
+  // visitor could edit.
+  const { data: verified } = await supabase.auth.getUser();
+  if (!verified.user) return { signedIn: false, needsSecondFactor: false };
+  const hasApp = (verified.user.factors ?? []).some((factor) => factor.status === 'verified');
+  return { signedIn: true, needsSecondFactor: hasApp };
 }
 
 function redirect(request: NextRequest, pathname: string, search = '') {
@@ -77,9 +82,12 @@ export default async function proxy(request: NextRequest) {
     const { locale, path } = splitLocale(pathname);
     const session = await readSession(request, refreshed);
 
-    if (isPublicPath(path)) {
+    if (isOpenPath(path)) {
+      // A signed-in account has nothing to do on the sign-in page, but only a page being
+      // opened is sent on: a server action posted from it must reach it.
+      const opening = request.method === 'GET' && !request.headers.has('next-action');
       response =
-        session.signedIn && !session.needsSecondFactor
+        isPublicPath(path) && opening && session.signedIn && !session.needsSecondFactor
           ? redirect(
               request,
               safeNextPath(searchParams.get('next')) ?? withLocale(locale, AFTER_SIGN_IN_PATH),
