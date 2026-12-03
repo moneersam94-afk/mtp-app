@@ -12,7 +12,7 @@
  *
  * Usage: pnpm audit:apple   (after pnpm build and pnpm e2e, with the local Supabase running)
  */
-import { spawn, spawnSync } from 'node:child_process';
+import { spawn } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import http from 'node:http';
@@ -130,8 +130,9 @@ try {
 
   const tool = path.join(TARGET, 'tools', 'apple-audit.mjs');
   const report = path.join('.cache', 'apple-report.md');
-  status =
-    spawnSync(process.execPath, [tool, ORIGIN, '--out', report], { stdio: 'inherit' }).status ?? 1;
+  // Not spawnSync: the proxy runs in this process and must keep answering meanwhile.
+  const audit = spawn(process.execPath, [tool, ORIGIN, '--out', report], { stdio: 'inherit' });
+  status = await new Promise((resolve) => audit.on('exit', (code) => resolve(code ?? 1)));
 } finally {
   proxy.close();
   server.kill();
