@@ -89,6 +89,15 @@ jobs:
       - run: pnpm exec supabase db start
       - run: pnpm exec supabase test db
       - run: pnpm exec supabase db lint --level warning --fail-on warning
+      - name: The committed database types match the migrations
+        run: |
+          pnpm exec supabase gen types --local --lang typescript --schema public > "$RUNNER_TEMP/database.ts"
+          pnpm exec prettier --stdin-filepath src/types/database.ts < "$RUNNER_TEMP/database.ts" > "$RUNNER_TEMP/database.formatted.ts"
+          if ! diff -u src/types/database.ts "$RUNNER_TEMP/database.formatted.ts"; then
+            echo "::error::src/types/database.ts is out of date. The expected file follows."
+            cat "$RUNNER_TEMP/database.formatted.ts"
+            exit 1
+          fi
       - name: The tests fail on an unprotected project, and the migrations repair it
         env:
           PGHOST: 127.0.0.1
@@ -97,6 +106,8 @@ jobs:
           PGDATABASE: postgres
           PGPASSWORD: postgres # The fixed password of the throwaway local database.
         run: |
+          # Back to the state these two checks were written for, before task 0.5.
+          pnpm exec supabase db reset --version 20261129161000
           psql -v ON_ERROR_STOP=1 -1 -qf supabase/scripts/simulate_unprotected_project.sql
           output=$(pnpm exec supabase test db 2>&1) && code=0 || code=$?
           echo "$output" | tail -n 80

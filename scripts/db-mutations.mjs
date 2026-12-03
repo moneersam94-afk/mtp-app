@@ -1,0 +1,274 @@
+// Breaks the database code on purpose, one change at a time, and checks that the database
+// tests notice every change. Runs in CI against the local Supabase database.
+//
+// Each mutation replaces one exact piece of a migration. The script refuses to run when a
+// piece is missing or appears twice, so a mutation can never silently stop applying.
+
+import { execSync } from 'node:child_process';
+import { appendFileSync, readFileSync, writeFileSync } from 'node:fs';
+
+const AUDIT = 'supabase/migrations/20261203100000_audit_log.sql';
+const ROLES = 'supabase/migrations/20261203100100_roles.sql';
+const SETTINGS = 'supabase/migrations/20261203100200_settings.sql';
+const VALUES = 'supabase/migrations/20261203100300_settings_values.sql';
+
+const mutations = [
+  [
+    'the hash ignores the row before it',
+    AUDIT,
+    'prev_hash || pg_catalog.convert_to(',
+    'pg_catalog.convert_to(',
+  ],
+  ['the caller can choose the actor', AUDIT, '  new.actor_id := auth.uid();\n', ''],
+  ['the caller can choose the id', AUDIT, '  new.id := coalesce(last_entry.id, 0) + 1;\n', ''],
+  [
+    'the log can be deleted from',
+    AUDIT,
+    'before update or delete on public.audit_log',
+    'before update on public.audit_log',
+  ],
+  [
+    'the log can be truncated',
+    AUDIT,
+    'create trigger append_only_truncate\n  before truncate on public.audit_log\n  for each statement execute function private.audit_log_is_append_only();\n',
+    '',
+  ],
+  [
+    'the chain check skips the hash',
+    AUDIT,
+    '      or entry.hash <> private.audit_hash(entry.prev_hash, entry)\n',
+    '',
+  ],
+  [
+    'role changes are not audited',
+    ROLES,
+    'create trigger audit after insert or update or delete on public.user_roles',
+    'create trigger audit after insert or update on public.user_roles',
+  ],
+  [
+    'a second factor is not needed',
+    ROLES,
+    "return coalesce(auth.jwt() ->> 'aal', '') = 'aal2'\n    and",
+    'return',
+  ],
+  [
+    'an inactive role still counts',
+    ROLES,
+    'join public.roles r on r.key = ur.role_key and r.is_active',
+    'join public.roles r on r.key = ur.role_key',
+  ],
+  ['a code stays fresh for fifty minutes', ROLES, 'select 300;', 'select 3000;'],
+  ['a future code time is trusted', ROLES, 'age < -60 or ', ''],
+  [
+    'the last owner can be removed',
+    ROLES,
+    "where role_key = 'owner' and user_id <> old.user_id",
+    "where role_key = 'owner'",
+  ],
+  [
+    'the owner can lose a permission',
+    ROLES,
+    "    if old.role_key = 'owner' then\n      raise exception 'The owner role keeps every permission'",
+    "    if false then\n      raise exception 'The owner role keeps every permission'",
+  ],
+  [
+    'a new permission skips the owner',
+    ROLES,
+    "  insert into public.role_permissions (role_key, permission_key) values ('owner', new.key);\n",
+    '',
+  ],
+  [
+    'the first-owner shortcut works twice',
+    ROLES,
+    "  if exists (select 1 from public.user_roles where role_key = 'owner') then\n    raise exception 'An owner already exists'",
+    "  if false then\n    raise exception 'An owner already exists'",
+  ],
+  [
+    'reading needs no permission',
+    SETTINGS,
+    "  perform private.require_permission('settings.read');\n",
+    '',
+  ],
+  [
+    'changing needs no fresh code',
+    SETTINGS,
+    "private.require_permission('settings.write', true)",
+    "private.require_permission('settings.write')",
+  ],
+  [
+    'a change can take effect in the past',
+    SETTINGS,
+    '  if new.effective_at < pg_catalog.now() then',
+    "  if new.effective_at < pg_catalog.now() - interval '1 day' then",
+  ],
+  [
+    'a fee can go up without a notice period',
+    SETTINGS,
+    '      if notice is null then',
+    '      if false then',
+  ],
+  [
+    'a fee can go up inside the notice period',
+    SETTINGS,
+    'if new.effective_at < pg_catalog.now() + notice then',
+    'if new.effective_at < pg_catalog.now() then',
+  ],
+  [
+    'a version can be slipped in before a later one',
+    SETTINGS,
+    'and effective_at >= new.effective_at',
+    'and effective_at = new.effective_at',
+  ],
+  [
+    'a repeated request is applied again',
+    SETTINGS,
+    '  if exists (select 1 from public.setting_versions v where v.request_id = p_request_id) then',
+    '  if false then',
+  ],
+  [
+    'a stale reading is accepted',
+    SETTINGS,
+    "    if latest_id is distinct from (change ->> 'expected_version')::bigint then",
+    '    if false then',
+  ],
+  ['seven decimals are accepted', SETTINGS, '(\\.[0-9]{1,6})?$', '(\\.[0-9]{1,7})?$'],
+  [
+    'a range is not enforced',
+    SETTINGS,
+    '    if number < definition.min_value or number > definition.max_value then',
+    '    if false then',
+  ],
+  [
+    'unlimited is allowed everywhere',
+    SETTINGS,
+    '      if not definition.allows_unlimited then',
+    '      if false then',
+  ],
+  [
+    'unlimited is read as a number',
+    SETTINGS,
+    "  if value = '\"unlimited\"'::jsonb then\n    raise exception 'Setting % is unlimited'",
+    "  if false then\n    raise exception 'Setting % is unlimited'",
+  ],
+  ['levels may overlap', SETTINGS, '    if lower_value >= upper_value then', '    if false then'],
+  [
+    'referral shares may take the whole fee',
+    SETTINGS,
+    '    if lower_value + upper_value >= 100 then',
+    '    if lower_value + upper_value > 100 then',
+  ],
+  [
+    'versions can be edited',
+    SETTINGS,
+    'create trigger append_only before update or delete on public.setting_versions',
+    'create trigger append_only before delete on public.setting_versions',
+  ],
+  [
+    'the audit shows the wrong old value',
+    SETTINGS,
+    'and v.effective_at < new.effective_at',
+    'and v.effective_at <= new.effective_at',
+  ],
+  [
+    'a missing feature value is ignored',
+    SETTINGS,
+    '      and private.setting_value(r.setting_key) is null',
+    '      and false',
+  ],
+  [
+    'anyone may call the settings API',
+    SETTINGS,
+    'grant execute on function public.get_settings() to authenticated;',
+    'grant execute on function public.get_settings() to authenticated, anon;',
+  ],
+  [
+    'an approved value has a typo',
+    VALUES,
+    "'Withdrawal fee, booked to platform revenue.', '\"4\"'",
+    "'Withdrawal fee, booked to platform revenue.', '\"5\"'",
+  ],
+  [
+    'a missing value gets a default',
+    VALUES,
+    "'Most a user may withdraw per UTC day, for every user.', null",
+    "'Most a user may withdraw per UTC day, for every user.', '\"1000\"'",
+  ],
+  [
+    'deposits open before withdrawals',
+    VALUES,
+    "select 'deposits', setting_key from public.feature_requirements where feature = 'withdrawals';",
+    "select 'deposits', setting_key from public.feature_requirements where false;",
+  ],
+  [
+    'a fee goes up without notice',
+    VALUES,
+    "('withdrawals.fee', 'withdrawals', 'decimal', 'percent', 0, 100, false, true,",
+    "('withdrawals.fee', 'withdrawals', 'decimal', 'percent', 0, 100, false, false,",
+  ],
+];
+
+const run = (command) => {
+  try {
+    return { code: 0, output: execSync(command, { encoding: 'utf8', stdio: 'pipe' }) };
+  } catch (error) {
+    return { code: error.status ?? 1, output: `${error.stdout ?? ''}${error.stderr ?? ''}` };
+  }
+};
+
+// Rebuilds the database from the migrations, then runs every database test.
+const testDatabase = () => {
+  const reset = run('pnpm exec supabase db reset');
+  if (reset.code !== 0) return { broken: true, failed: [], output: reset.output };
+  const tests = run('pnpm exec supabase test db');
+  const failed = [...tests.output.matchAll(/^not ok \d+ - (.*)$/gm)].map((match) => match[1]);
+  return { broken: false, code: tests.code, failed, output: tests.output };
+};
+
+const replaceOnce = (source, find, replace, name) => {
+  const count = source.split(find).length - 1;
+  if (count !== 1) throw new Error(`"${name}": the piece to replace appears ${count} times`);
+  return source.replace(find, () => replace);
+};
+
+for (let i = 1; i <= 2; i += 1) {
+  const baseline = testDatabase();
+  console.log(
+    `baseline ${i}: exit ${baseline.code}, failed: ${baseline.failed.join('; ') || 'none'}`,
+  );
+  if (baseline.broken || baseline.code !== 0) {
+    console.log(baseline.output);
+    throw new Error('The baseline does not pass; nothing can be learned from mutations.');
+  }
+}
+
+const lines = ['| Deliberate breakage | Result | Caught by |', '| --- | --- | --- |'];
+let survived = 0;
+for (const [name, file, find, replace] of mutations) {
+  const original = readFileSync(file, 'utf8');
+  writeFileSync(file, replaceOnce(original, find, replace, name));
+  let result;
+  try {
+    result = testDatabase();
+  } finally {
+    writeFileSync(file, original);
+  }
+  const verdict = result.broken
+    ? 'caught (migration fails)'
+    : result.code !== 0
+      ? 'caught'
+      : 'SURVIVED';
+  if (verdict === 'SURVIVED') survived += 1;
+  const caughtBy = result.broken
+    ? (result.output.split('\n').find((l) => /ERROR/.test(l)) ?? '')
+    : result.failed.join('; ');
+  console.log(`${verdict} | ${name} | ${caughtBy.slice(0, 200)}`);
+  lines.push(`| ${name} | ${verdict} | ${caughtBy.replaceAll('|', '/').slice(0, 200)} |`);
+}
+
+if (process.env.GITHUB_STEP_SUMMARY)
+  appendFileSync(process.env.GITHUB_STEP_SUMMARY, `${lines.join('\n')}\n`);
+if (survived > 0) {
+  console.log(`${survived} deliberate breakage(s) went unnoticed.`);
+  process.exit(1);
+}
+console.log(`All ${mutations.length} deliberate breakages were caught.`);

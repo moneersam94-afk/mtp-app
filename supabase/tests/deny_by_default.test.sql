@@ -38,8 +38,20 @@ select is_empty(
     cross join unnest(array['anon', 'authenticated', 'service_role']) as api_role
     where p.pronamespace = 'public'::regnamespace
       and has_function_privilege(api_role, p.oid, 'EXECUTE')
+      -- The settings API (task 0.5): open to signed-in users, checks permissions itself.
+      and not (
+        api_role = 'authenticated'
+        and p.oid in (
+          select to_regprocedure(signature)
+          from unnest(array[
+            'public.get_settings()',
+            'public.set_settings(jsonb, text, uuid, timestamptz)'
+          ]) as signature
+          where to_regprocedure(signature) is not null
+        )
+      )
   $$,
-  'no existing function in public is open to an API role'
+  'no function in public is open to an API role, except the approved list'
 );
 
 -- New objects start closed for every API role.

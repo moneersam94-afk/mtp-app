@@ -1,0 +1,38 @@
+name: Database deliberate breakages
+
+# Breaks the database code on purpose, one change at a time, and fails if any change goes
+# unnoticed by the database tests. It takes several minutes, so it runs on task branches
+# that touch the database, and on demand.
+on:
+  push:
+    branches: ['task/**']
+    paths:
+      - 'supabase/**'
+      - 'scripts/db-mutations.mjs'
+      - '.github/workflows/db-mutations.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: db-mutations-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  mutations:
+    name: Every deliberate breakage is caught
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec supabase db start
+      - run: node scripts/db-mutations.mjs
