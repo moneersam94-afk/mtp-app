@@ -18,7 +18,7 @@ A task is done when its acceptance criteria pass, its tests are green and the ow
   - Accept: every route renders in both locales with a correct direction.
 - [x] **0.4 Apple-style design system.** Get the owner's Apple guidelines file into `docs/design/apple-guidelines.md`. Propose tokens (type scale, spacing, radii, light/dark colors, motion, Demo/Real accents) and get approval. Implement them as a Tailwind theme plus shadcn/ui overrides. Build a `/design` preview page showing every component in ar/en and light/dark.
   - Accept: the owner approves the preview page. No hard-coded colors or sizes outside the tokens.
-- [ ] **0.5 Settings & roles.** `settings` table holding every configurable value from CLAUDE.md §4. `roles`/`permissions` with an `owner` role. `audit_log` (append-only).
+- [x] **0.5 Settings & roles.** `settings` table holding every configurable value from CLAUDE.md §4. `roles`/`permissions` with an `owner` role. `audit_log` (append-only).
   - Accept: changing a setting writes an audit row. Direct UPDATE/DELETE on `audit_log` fails.
 
 ## Phase 1 — Core money loop (real space)
