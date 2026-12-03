@@ -173,5 +173,63 @@
     "colAmount": "Amount",
     "deposit": "Deposit",
     "longName": "Bartholomew Fitzgerald of Northwind Industries Holdings"
+  },
+  "auth": {
+    "signIn": {
+      "title": "Sign in",
+      "intro": "Use your email or your Google account. If you have no account yet, we create one for you.",
+      "email": "Email",
+      "emailError": "Enter a valid email, like name@example.com",
+      "referralCode": "Referral code (optional)",
+      "referralHint": "From the person who invited you. It is linked only when your account is created, and never changes after that.",
+      "sendCode": "Send code",
+      "or": "or",
+      "codeTitle": "Enter the code",
+      "codeSent": "We sent a 6-digit code to {email}. It is valid for 10 minutes.",
+      "code": "Code",
+      "codeError": "The code has 6 digits.",
+      "verify": "Confirm",
+      "resend": "Send the code again",
+      "resendIn": "Send again in {seconds} seconds",
+      "changeEmail": "Use another email",
+      "secondFactorTitle": "Authenticator code",
+      "secondFactorText": "Open your authenticator app and enter the code it shows for this account.",
+      "googleLoading": "Loading the Google button…"
+    },
+    "errors": {
+      "wrongCode": "The code is wrong or has expired. Ask for a new one.",
+      "wrongAppCode": "The code is wrong. Enter the code the app shows now.",
+      "tooMany": "Too many attempts. Wait a little, then try again.",
+      "emailNotSent": "The code could not be sent. Check the email and try again.",
+      "google": "Signing in with Google did not work. Try again, or use your email.",
+      "generic": "Something went wrong. Try again."
+    },
+    "referral": {
+      "invalidTitle": "We did not find that referral code",
+      "selfTitle": "That is your own code",
+      "noReferrer": "Your account was created without a referrer, and a code cannot be added later.",
+      "continue": "Continue"
+    },
+    "signOut": "Sign out",
+    "security": {
+      "title": "Two-factor authentication",
+      "intro": "A code from an authenticator app on your phone, asked for when you sign in. It will be required before your first withdrawal.",
+      "off": "Not turned on.",
+      "device": "Device {number}",
+      "add": "Add an authenticator app",
+      "addBackup": "Add a backup device",
+      "scan": "Scan this with your authenticator app, or type the key by hand, then enter the code it shows.",
+      "qrAlt": "QR code to add this account to your authenticator app",
+      "secret": "Key",
+      "turnOn": "Turn on",
+      "cancel": "Cancel",
+      "remove": "Remove",
+      "removeConfirm": "Enter a code from this device's app to confirm.",
+      "confirmRemove": "Remove the device",
+      "limit": "You can add up to two devices.",
+      "lost": "If you lose your phone and have no backup device, contact support.",
+      "added": "Two-factor authentication is on.",
+      "removed": "The device was removed."
+    }
   }
 }

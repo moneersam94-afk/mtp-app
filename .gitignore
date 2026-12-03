@@ -15,6 +15,7 @@ coverage/
 test-results/
 playwright-report/
 blob-report/
+e2e/.auth/
 
 # Secrets: every .env file except the documented template
 .env

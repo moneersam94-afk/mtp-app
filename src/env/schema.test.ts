@@ -50,6 +50,20 @@ describe('parseEnv', () => {
     });
   });
 
+  it('accepts an environment with or without a Google client ID', () => {
+    const googleClientId = '123456789012-abcdefghij0123456789.apps.googleusercontent.com';
+    expect(parseEnv({ ...staging, NEXT_PUBLIC_GOOGLE_CLIENT_ID: googleClientId })).toMatchObject({
+      NEXT_PUBLIC_GOOGLE_CLIENT_ID: googleClientId,
+    });
+    expect(parseEnv(staging).NEXT_PUBLIC_GOOGLE_CLIENT_ID).toBeUndefined();
+  });
+
+  it('rejects something that is not a Google client ID', () => {
+    expect(messageOf({ ...staging, NEXT_PUBLIC_GOOGLE_CLIENT_ID: 'my-google-app' })).toContain(
+      'NEXT_PUBLIC_GOOGLE_CLIENT_ID: is invalid',
+    );
+  });
+
   it('rejects an unknown environment name', () => {
     expect(messageOf({ ...local, APP_ENV: 'prod' })).toContain('APP_ENV: is invalid');
   });

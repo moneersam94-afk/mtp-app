@@ -1,28 +1,112 @@
+import { createServerClient, type CookieOptions } from '@supabase/ssr';
 import createMiddleware from 'next-intl/middleware';
 import { NextResponse, type NextRequest } from 'next/server';
 
 import { routing } from '@/i18n/routing';
+import {
+  AFTER_SIGN_IN_PATH,
+  isPublicPath,
+  safeNextPath,
+  SIGN_IN_PATH,
+  splitLocale,
+  withLocale,
+} from '@/lib/auth/paths';
+import {
+  parseReferralCode,
+  REFERRAL_COOKIE,
+  REFERRAL_COOKIE_MAX_AGE_SECONDS,
+} from '@/lib/auth/referral';
 import { homePath, LOCALE_COOKIE, SPACE_COOKIE } from '@/lib/preferences';
+import { supabasePublishableKey, supabaseUrl } from '@/lib/supabase/env';
 
 const handleLocale = createMiddleware(routing);
 
-// Routing only. Nothing here protects data: access is enforced by the database.
-export default function proxy(request: NextRequest) {
-  const home = homePath(request.nextUrl.pathname, {
+type Cookie = { name: string; value: string; options?: CookieOptions };
+
+/**
+ * Reads the session from the cookies and refreshes it when it is about to expire. The new
+ * cookies are written into the request, so the page rendered for it sees them too, and
+ * collected for the response.
+ */
+async function readSession(request: NextRequest, refreshed: Cookie[]) {
+  const supabase = createServerClient(supabaseUrl, supabasePublishableKey, {
+    cookies: {
+      getAll: () => request.cookies.getAll(),
+      setAll: (list) => {
+        for (const { name, value } of list) request.cookies.set(name, value);
+        refreshed.push(...list);
+      },
+    },
+  });
+  // Checks the token's signature; it never trusts the cookie on its own.
+  const { data } = await supabase.auth.getClaims();
+  if (!data?.claims) return { signedIn: false, needsSecondFactor: false };
+  if (data.claims.aal === 'aal2') return { signedIn: true, needsSecondFactor: false };
+  // Signed in with the email code or Google, but the account also has an authenticator app.
+  const { data: level } = await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
+  return { signedIn: true, needsSecondFactor: level?.nextLevel === 'aal2' };
+}
+
+function redirect(request: NextRequest, pathname: string, search = '') {
+  const url = request.nextUrl.clone();
+  url.pathname = pathname;
+  url.search = search;
+  return NextResponse.redirect(url, 307);
+}
+
+/**
+ * Routing and sign-in. A page that needs an account sends visitors to the sign-in page,
+ * but this is a convenience, not the protection: the database checks every request on
+ * its own (RLS and function checks), whatever the browser does.
+ */
+export default async function proxy(request: NextRequest) {
+  const { pathname, search, searchParams } = request.nextUrl;
+  const referralCode = parseReferralCode(searchParams.get('ref'));
+  const refreshed: Cookie[] = [];
+  let response: NextResponse;
+
+  const home = homePath(pathname, {
     locale: request.cookies.get(LOCALE_COOKIE)?.value,
     space: request.cookies.get(SPACE_COOKIE)?.value,
   });
 
   if (home) {
-    const url = request.nextUrl.clone();
-    url.pathname = home;
-    const response = NextResponse.redirect(url, 307);
-    // The target depends on cookies, so no cache may reuse it for someone else.
-    response.headers.set('Cache-Control', 'private, no-store');
-    return response;
+    // "/" and "/en" lead to a space; that request is checked for sign-in in turn.
+    response = redirect(request, home, search);
+  } else {
+    const { locale, path } = splitLocale(pathname);
+    const session = await readSession(request, refreshed);
+
+    if (isPublicPath(path)) {
+      response =
+        session.signedIn && !session.needsSecondFactor
+          ? redirect(
+              request,
+              safeNextPath(searchParams.get('next')) ?? withLocale(locale, AFTER_SIGN_IN_PATH),
+            )
+          : handleLocale(request);
+    } else if (!session.signedIn || session.needsSecondFactor) {
+      const next = new URLSearchParams({ next: `${pathname}${search}` });
+      response = redirect(request, withLocale(locale, SIGN_IN_PATH), `?${next}`);
+    } else {
+      response = handleLocale(request);
+    }
   }
 
-  return handleLocale(request);
+  for (const { name, value, options } of refreshed)
+    response.cookies.set({ name, value, ...options });
+  if (referralCode) {
+    response.cookies.set(REFERRAL_COOKIE, referralCode, {
+      path: '/',
+      maxAge: REFERRAL_COOKIE_MAX_AGE_SECONDS,
+      sameSite: 'lax',
+      httpOnly: true,
+      secure: request.nextUrl.protocol === 'https:',
+    });
+  }
+  // Every answer here depends on who is asking, so no cache may reuse it for someone else.
+  response.headers.set('Cache-Control', 'private, no-store');
+  return response;
 }
 
 export const config = {

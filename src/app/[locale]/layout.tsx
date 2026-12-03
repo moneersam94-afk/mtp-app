@@ -62,12 +62,12 @@ export default async function LocaleLayout({ children, params }: LayoutProps<'/[
   setRequestLocale(locale);
 
   // Only what interactive components read. The rest stays on the server.
-  const { language, money } = await getMessages();
+  const { language, money, auth } = await getMessages();
 
   return (
     <html lang={locale} dir={directions[locale]} className={`${latin.variable} ${arabic.variable}`}>
       <body>
-        <NextIntlClientProvider messages={{ language, money }}>
+        <NextIntlClientProvider messages={{ language, money, auth }}>
           <DirectionProvider dir={directions[locale]}>{children}</DirectionProvider>
         </NextIntlClientProvider>
       </body>

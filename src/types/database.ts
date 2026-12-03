@@ -86,6 +86,38 @@ export type Database = {
         };
         Relationships: [];
       };
+      profiles: {
+        Row: {
+          created_at: string;
+          id: string;
+          referral_code: string;
+          referral_settled_at: string | null;
+          referrer_id: string | null;
+        };
+        Insert: {
+          created_at?: string;
+          id: string;
+          referral_code: string;
+          referral_settled_at?: string | null;
+          referrer_id?: string | null;
+        };
+        Update: {
+          created_at?: string;
+          id?: string;
+          referral_code?: string;
+          referral_settled_at?: string | null;
+          referrer_id?: string | null;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'profiles_referrer_id_fkey';
+            columns: ['referrer_id'];
+            isOneToOne: false;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
       role_permissions: {
         Row: {
           permission_key: string;
@@ -269,6 +301,7 @@ export type Database = {
         };
         Returns: Json;
       };
+      settle_referral: { Args: { p_code: string }; Returns: string };
     };
     Enums: {
       [_ in never]: never;

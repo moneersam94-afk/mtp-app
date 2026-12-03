@@ -16,10 +16,18 @@ const publishableKey = z
   .string()
   .regex(/^sb_publishable_[A-Za-z0-9_-]+$/, 'must be a Supabase publishable key');
 
+// A Google OAuth client ID for a web application. Public by design: Google shows it to
+// every visitor of the sign-in page.
+const googleClientId = z
+  .string()
+  .regex(/^[0-9]+-[a-z0-9]+\.apps\.googleusercontent\.com$/, 'must be a Google OAuth client ID');
+
 const schema = z.object({
   APP_ENV: appEnv,
   NEXT_PUBLIC_SUPABASE_URL: z.url('must be a URL'),
   NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: publishableKey,
+  // Optional: without it the sign-in page offers email only.
+  NEXT_PUBLIC_GOOGLE_CLIENT_ID: googleClientId.optional(),
 });
 
 export type Env = z.infer<typeof schema>;

@@ -48,7 +48,7 @@ jobs:
   e2e:
     name: End-to-end tests
     runs-on: ubuntu-24.04
-    timeout-minutes: 20
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -60,7 +60,27 @@ jobs:
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       - run: pnpm exec playwright install --with-deps chromium webkit
-      - run: cp .env.example .env.local
+      # Every page needs an account: the tests sign in against a local Supabase (Auth, the
+      # database and Mailpit, which catches the code emails). Nothing here reaches staging.
+      - run: >-
+          pnpm exec supabase start
+          -x studio,imgproxy,edge-runtime,logflare,vector,supavisor,realtime,storage-api,postgres-meta
+      - name: Point the app at the local Supabase
+        run: |
+          status=$(pnpm exec supabase status -o env)
+          # Names only: the values are the fixed keys of the throwaway local stack.
+          echo "$status" | cut -d= -f1
+          value() { echo "$status" | grep -E "^$1=" | head -n1 | cut -d= -f2- | tr -d '"'; }
+          url=$(value API_URL)
+          key=$(value PUBLISHABLE_KEY)
+          test -n "$url" && test -n "$key" || { echo "::error::No API_URL or PUBLISHABLE_KEY"; exit 1; }
+          {
+            echo "APP_ENV=local"
+            echo "NEXT_PUBLIC_SUPABASE_URL=$url"
+            echo "NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=$key"
+            # Not a real client: the tests replace Google's script with a stand-in.
+            echo "NEXT_PUBLIC_GOOGLE_CLIENT_ID=000000000000-e2estandin.apps.googleusercontent.com"
+          } > .env.local
       - run: pnpm e2e
       # The production build is left over from the previous step.
       - run: pnpm audit:apple

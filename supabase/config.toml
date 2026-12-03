@@ -194,6 +194,9 @@ password_requirements = ""
 # rp_id = "localhost"
 # rp_origins = ["http://127.0.0.1:3000"]
 
+# Supabase applies only migrations to the hosted projects: every [auth] value below is for
+# the local and CI database. Staging and production are set in the dashboard, with the
+# values in docs/AUTH_SETUP.md.
 [auth.rate_limit]
 # Number of emails that can be sent per hour. Requires auth.email.smtp to be enabled.
 email_sent = 2
@@ -204,9 +207,11 @@ anonymous_users = 30
 # Number of sessions that can be refreshed in a 5 minute interval per IP address.
 token_refresh = 150
 # Number of sign up and sign-in requests that can be made in a 5 minute interval per IP address (excludes anonymous users).
-sign_in_sign_ups = 30
+# Raised for the end-to-end tests, which sign in many accounts from one address.
+sign_in_sign_ups = 500
 # Number of OTP / Magic link verifications that can be made in a 5 minute interval per IP address.
-token_verifications = 30
+# Raised for the end-to-end tests, which sign in many accounts from one address.
+token_verifications = 500
 # Number of Web3 logins that can be made in a 5 minute interval per IP address.
 web3 = 30
 
@@ -227,11 +232,23 @@ enable_confirmations = false
 # If enabled, users will need to reauthenticate or have logged in recently to change their password.
 secure_password_change = false
 # Controls the minimum amount of time that must pass before sending another signup confirmation or password reset email.
-max_frequency = "1s"
+# Approved by the owner for task 1.1: 60 seconds between codes.
+max_frequency = "60s"
 # Number of characters used in the email OTP.
 otp_length = 6
 # Number of seconds before the email OTP expires (defaults to 1 hour).
-otp_expiry = 3600
+# Approved by the owner for task 1.1: a code is valid for 10 minutes.
+otp_expiry = 600
+
+# The sign-in code. New accounts get the confirmation email, existing ones the magic link
+# email; both carry the same code, never a link.
+[auth.email.template.confirmation]
+subject = "رمز الدخول | Sign-in code"
+content_path = "./supabase/templates/sign-in-code.html"
+
+[auth.email.template.magic_link]
+subject = "رمز الدخول | Sign-in code"
+content_path = "./supabase/templates/sign-in-code.html"
 
 # Use a production-ready SMTP server
 # [auth.email.smtp]
@@ -296,12 +313,13 @@ auth_token = "env(SUPABASE_AUTH_SMS_TWILIO_AUTH_TOKEN)"
 # Multi-factor-authentication is available to Supabase Pro plan.
 [auth.mfa]
 # Control how many MFA factors can be enrolled at once per user.
-max_enrolled_factors = 10
+# Approved by the owner for task 1.1: a phone and one backup device.
+max_enrolled_factors = 2
 
 # Control MFA via App Authenticator (TOTP)
 [auth.mfa.totp]
-enroll_enabled = false
-verify_enabled = false
+enroll_enabled = true
+verify_enabled = true
 
 # Configure MFA via Phone Messaging
 [auth.mfa.phone]

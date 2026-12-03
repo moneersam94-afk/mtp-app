@@ -1,0 +1,52 @@
+import type { Metadata } from 'next';
+import { getTranslations } from 'next-intl/server';
+import { cookies } from 'next/headers';
+
+import { SignInForm } from '@/components/auth/sign-in-form';
+import { AFTER_SIGN_IN_PATH, safeNextPath, withLocale } from '@/lib/auth/paths';
+import { parseReferralCode, REFERRAL_COOKIE } from '@/lib/auth/referral';
+import { readLocale } from '@/lib/read-locale';
+import { googleClientId } from '@/lib/supabase/env';
+import { supabaseServer } from '@/lib/supabase/server';
+
+type Props = PageProps<'/[locale]/sign-in'>;
+
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const t = await getTranslations({ locale: await readLocale(params), namespace: 'auth.signIn' });
+  return { title: t('title') };
+}
+
+export default async function SignInPage({ params, searchParams }: Props) {
+  const locale = await readLocale(params);
+  const t = await getTranslations({ locale, namespace: 'auth.signIn' });
+  const query = await searchParams;
+  const next = safeNextPath(String(query.next ?? '')) ?? withLocale(locale, AFTER_SIGN_IN_PATH);
+  // An invitation link that opens this page directly: its cookie arrives only with the
+  // next request, so the code is read from the address too.
+  const referralCode =
+    parseReferralCode(String(query.ref ?? '')) ??
+    parseReferralCode((await cookies()).get(REFERRAL_COOKIE)?.value) ??
+    '';
+
+  // The proxy sends a signed-in visitor here only when the account still needs its
+  // authenticator code, so the form starts at that step.
+  const supabase = await supabaseServer();
+  const { data } = await supabase.auth.getClaims();
+  const needsSecondFactor = Boolean(data?.claims);
+
+  return (
+    <>
+      <div className="flex flex-col gap-2">
+        <h1 className="text-2xl font-semibold">{t('title')}</h1>
+        {!needsSecondFactor && <p className="text-muted-foreground">{t('intro')}</p>}
+      </div>
+      <SignInForm
+        locale={locale}
+        next={next}
+        initialStep={needsSecondFactor ? 'second-factor' : 'email'}
+        initialReferralCode={referralCode}
+        {...(googleClientId && { googleClientId })}
+      />
+    </>
+  );
+}

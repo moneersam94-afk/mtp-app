@@ -11,6 +11,7 @@ const AUDIT = 'supabase/migrations/20261203100000_audit_log.sql';
 const ROLES = 'supabase/migrations/20261203100100_roles.sql';
 const SETTINGS = 'supabase/migrations/20261203100200_settings.sql';
 const VALUES = 'supabase/migrations/20261203100300_settings_values.sql';
+const PROFILES = 'supabase/migrations/20261204100000_profiles.sql';
 
 const mutations = [
   [
@@ -204,6 +205,80 @@ const mutations = [
     VALUES,
     "('withdrawals.fee', 'withdrawals', 'decimal', 'percent', 0, 100, false, true,",
     "('withdrawals.fee', 'withdrawals', 'decimal', 'percent', 0, 100, false, false,",
+  ],
+  [
+    'an account gets no profile',
+    PROFILES,
+    'create trigger create_profile after insert on auth.users\n  for each row execute function private.create_profile();\n',
+    '',
+  ],
+  [
+    'codes may contain look-alikes',
+    PROFILES,
+    "alphabet constant text := '23456789ABCDEFGHJKMNPQRSTUVWXYZ';",
+    "alphabet constant text := '0123456789ABCDEFGHJKMNPQRSTUVWX';",
+  ],
+  [
+    'a settled referrer can change',
+    PROFILES,
+    '  if old.referral_settled_at is not null and (',
+    '  if false and (',
+  ],
+  [
+    'profiles can be deleted',
+    PROFILES,
+    "  if tg_op in ('DELETE', 'TRUNCATE') then",
+    '  if false then',
+  ],
+  ['a code can change', PROFILES, '    or new.referral_code <> old.referral_code\n', ''],
+  [
+    'a second call decides again',
+    PROFILES,
+    "  if me.referral_settled_at is not null then\n    return 'already_settled';",
+    "  if false then\n    return 'already_settled';",
+  ],
+  [
+    'an unknown code binds nobody but says bound',
+    PROFILES,
+    "    if not found then\n      outcome := 'invalid';",
+    "    if false then\n      outcome := 'invalid';",
+  ],
+  [
+    'an account can refer itself',
+    PROFILES,
+    "    elsif referrer.id = me.id then\n      outcome := 'self';",
+    "    elsif false then\n      outcome := 'self';",
+  ],
+  [
+    'two accounts can refer each other',
+    PROFILES,
+    'select 1 from above where id = me.id',
+    'select 1 from above where false',
+  ],
+  [
+    'the window is never checked',
+    PROFILES,
+    '  if pg_catalog.now() - me.created_at > private.referral_binding_window() then',
+    '  if false then',
+  ],
+  ['the window is a day', PROFILES, "select interval '1 hour';", "select interval '1 day';"],
+  [
+    'case and spaces break a code',
+    PROFILES,
+    "pg_catalog.upper(pg_catalog.btrim(coalesce(p_code, '')))",
+    "coalesce(p_code, '')",
+  ],
+  [
+    'a code-less sign-up stays open',
+    PROFILES,
+    '    referral_settled_at = pg_catalog.now()\n',
+    "    referral_settled_at = case when outcome = 'bound' then pg_catalog.now() end\n",
+  ],
+  [
+    'visitors may settle a referrer',
+    PROFILES,
+    'grant execute on function public.settle_referral(text) to authenticated;',
+    'grant execute on function public.settle_referral(text) to authenticated, anon;',
   ],
 ];
 

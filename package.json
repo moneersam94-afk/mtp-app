@@ -24,6 +24,8 @@
     "check:production": "node scripts/check-production.mjs"
   },
   "dependencies": {
+    "@supabase/ssr": "0.12.7",
+    "@supabase/supabase-js": "2.119.1",
     "class-variance-authority": "0.7.1",
     "cn": "0.5.2",
     "decimal.js": "10.6.0",
@@ -45,6 +47,7 @@
     "eslint-config-next": "16.4.6",
     "eslint-config-prettier": "10.1.9",
     "fast-check": "4.11.0",
+    "otpauth": "9.6.0",
     "prettier": "3.10.1",
     "prettier-plugin-tailwindcss": "0.8.1",
     "shadcn": "4.23.1",

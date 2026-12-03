@@ -1,0 +1,45 @@
+import type { Locale } from '@/i18n/routing';
+
+/** The only page a visitor can open without an account. The landing page comes in 1.13. */
+export const SIGN_IN_PATH = '/sign-in';
+
+/** Where a signed-in account lands when no other page was asked for. */
+export const AFTER_SIGN_IN_PATH = '/demo';
+
+/** Splits "/en/real/wallet" into the language and the path inside it. */
+export function splitLocale(pathname: string): { locale: Locale; path: string } {
+  if (pathname === '/en' || pathname.startsWith('/en/')) {
+    return { locale: 'en', path: pathname.slice(3) || '/' };
+  }
+  return { locale: 'ar', path: pathname };
+}
+
+export function withLocale(locale: Locale, path: string): string {
+  if (locale === 'ar') return path;
+  return path === '/' ? '/en' : `/en${path}`;
+}
+
+export function isPublicPath(path: string): boolean {
+  return path === SIGN_IN_PATH;
+}
+
+/**
+ * The page to open after signing in, taken from the "next" query parameter. Only a path on
+ * this site is accepted: anything that could lead elsewhere ("//evil.com", "/\evil.com",
+ * "https://...") is ignored, so the sign-in page cannot be used to send people away.
+ */
+export function safeNextPath(value: string | null | undefined): string | null {
+  if (!value || !value.startsWith('/') || value.startsWith('//') || value.includes('\\')) {
+    return null;
+  }
+  const base = 'https://this.site';
+  let url: URL;
+  try {
+    url = new URL(value, base);
+  } catch {
+    return null;
+  }
+  if (url.origin !== base) return null;
+  if (isPublicPath(splitLocale(url.pathname).path)) return null;
+  return `${url.pathname}${url.search}`;
+}

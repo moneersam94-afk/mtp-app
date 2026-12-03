@@ -5,11 +5,17 @@
  * part must match the checksum written next to it. So the document stays the only source,
  * the tool cannot be edited quietly, and no hooks are installed in the project.
  *
- * Usage: pnpm audit:apple   (after pnpm build)
+ * Every page needs an account (task 1.1), and the tool opens pages in its own browser
+ * without one. So the tool talks to a small local proxy that adds the session of the test
+ * account signed in by the end-to-end tests (e2e/.auth/user.json) to every request except
+ * the sign-in page. The app itself has no way around signing in.
+ *
+ * Usage: pnpm audit:apple   (after pnpm build and pnpm e2e, with the local Supabase running)
  */
 import { spawn, spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import http from 'node:http';
 import path from 'node:path';
 
 const SOURCE = 'docs/design/APPLE.md';
@@ -17,9 +23,21 @@ const SOURCE = 'docs/design/APPLE.md';
 const TARGET = path.join('.cache', 'apple');
 const PARTS = ['hooks/lib.mjs', 'tools/apple-audit.mjs', 'tools/page-checks.mjs'];
 const PORT = 3101;
+const APP_PORT = 3102;
 const ORIGIN = `http://localhost:${PORT}`;
 // One screen of each kind, in both languages. Every screen shares the same frame.
-const ROUTES = ['/demo', '/en/real', '/account', '/en/demo/nothing-here', '/design', '/en/design'];
+const ROUTES = [
+  '/demo',
+  '/en/real',
+  '/account',
+  '/account/settings',
+  '/en/demo/nothing-here',
+  '/design',
+  '/en/design',
+  '/sign-in',
+  '/en/sign-in',
+];
+const STORAGE_STATE = path.join('e2e', '.auth', 'user.json');
 
 function extract() {
   const text = readFileSync(SOURCE, 'utf8').replaceAll('\r\n', '\n');
@@ -45,29 +63,67 @@ function extract() {
   );
 }
 
-async function isUp() {
+async function isUp(port) {
   try {
-    return (await fetch(`${ORIGIN}${ROUTES[0]}`)).ok;
+    return (await fetch(`http://localhost:${port}${ROUTES[0]}`)).status < 500;
   } catch {
     return false;
   }
 }
 
+/** The test account's session cookies, as one Cookie header. */
+function sessionCookie() {
+  if (!existsSync(STORAGE_STATE)) {
+    throw new Error(
+      `${STORAGE_STATE} is missing. Run pnpm e2e first: it signs in the test account.`,
+    );
+  }
+  const { cookies } = JSON.parse(readFileSync(STORAGE_STATE, 'utf8'));
+  return cookies
+    .filter(({ name }) => name.startsWith('sb-'))
+    .map(({ name, value }) => `${name}=${value}`)
+    .join('; ');
+}
+
+/** Forwards every request to the app, signed in except on the sign-in page. */
+function signedInProxy(cookie) {
+  return http.createServer((request, response) => {
+    const headers = { ...request.headers, host: `localhost:${APP_PORT}` };
+    if (!/^\/(en\/)?sign-in(\?|$)/.test(request.url ?? '')) {
+      headers.cookie = [headers.cookie, cookie].filter(Boolean).join('; ');
+    }
+    const upstream = http.request(
+      { host: 'localhost', port: APP_PORT, path: request.url, method: request.method, headers },
+      (answer) => {
+        response.writeHead(answer.statusCode ?? 502, answer.headers);
+        answer.pipe(response);
+      },
+    );
+    upstream.on('error', () => response.writeHead(502).end());
+    request.pipe(upstream);
+  });
+}
+
 extract();
-if (await isUp()) throw new Error(`Port ${PORT} is already in use; another build would be audited`);
+const cookie = sessionCookie();
+for (const port of [PORT, APP_PORT]) {
+  if (await isUp(port))
+    throw new Error(`Port ${port} is already in use; another build would be audited`);
+}
 
 const next = path.join('node_modules', 'next', 'dist', 'bin', 'next');
 const server = spawn(
   process.execPath,
-  [next, 'start', '--hostname', 'localhost', '--port', String(PORT)],
+  [next, 'start', '--hostname', 'localhost', '--port', String(APP_PORT)],
   { stdio: ['ignore', 'ignore', 'inherit'] },
 );
+const proxy = signedInProxy(cookie).listen(PORT, 'localhost');
 
 let status = 1;
 try {
   let up = false;
   for (let attempt = 0; attempt < 60 && !up && server.exitCode === null; attempt += 1) {
-    up = await isUp();
+    up = await isUp(APP_PORT);
     if (!up) await new Promise((resolve) => setTimeout(resolve, 500));
   }
   if (!up) throw new Error('The production server did not start. Run pnpm build first.');
@@ -77,6 +133,7 @@ try {
   status =
     spawnSync(process.execPath, [tool, ORIGIN, '--out', report], { stdio: 'inherit' }).status ?? 1;
 } finally {
+  proxy.close();
   server.kill();
 }
 process.exit(status);
