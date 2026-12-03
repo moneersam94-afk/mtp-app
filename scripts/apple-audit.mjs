@@ -43,6 +43,7 @@ const ROUTES = [
   '/en/sign-in',
 ];
 const STORAGE_STATE = path.join('e2e', '.auth', 'user.json');
+const AUDIT_LIMIT_MINUTES = 10;
 
 function extract() {
   const text = readFileSync(SOURCE, 'utf8').replaceAll('\r\n', '\n');
@@ -97,14 +98,31 @@ function signedInProxy(cookie) {
     if (!/^\/(en\/)?sign-in(\?|$)/.test(request.url ?? '')) {
       headers.cookie = [headers.cookie, cookie].filter(Boolean).join('; ');
     }
+    // A request that breaks halfway must still end: the tool's browser would otherwise
+    // wait on it forever. No shared connections, and no answer after 30 seconds is a failure.
+    const fail = () => {
+      if (response.headersSent) response.destroy();
+      else response.writeHead(502).end();
+    };
     const upstream = http.request(
-      { host: 'localhost', port: APP_PORT, path: request.url, method: request.method, headers },
+      {
+        host: 'localhost',
+        port: APP_PORT,
+        path: request.url,
+        method: request.method,
+        headers,
+        agent: false,
+        timeout: 30_000,
+      },
       (answer) => {
         response.writeHead(answer.statusCode ?? 502, answer.headers);
+        answer.on('error', fail);
         answer.pipe(response);
       },
     );
-    upstream.on('error', () => response.writeHead(502).end());
+    upstream.on('timeout', () => upstream.destroy(new Error('No answer within 30 seconds')));
+    upstream.on('error', fail);
+    request.on('error', () => upstream.destroy());
     request.pipe(upstream);
   });
 }
@@ -138,7 +156,14 @@ try {
   const report = path.join('.cache', 'apple-report.md');
   // Not spawnSync: the proxy runs in this process and must keep answering meanwhile.
   const audit = spawn(process.execPath, [tool, ORIGIN, '--out', report], { stdio: 'inherit' });
+  // A normal run takes about three minutes. A hung run fails clearly instead of holding
+  // CI until its own time limit.
+  const limit = setTimeout(() => {
+    console.error(`The Apple audit did not finish in ${AUDIT_LIMIT_MINUTES} minutes; stopped.`);
+    audit.kill('SIGKILL');
+  }, AUDIT_LIMIT_MINUTES * 60_000);
   status = await new Promise((resolve) => audit.on('exit', (code) => resolve(code ?? 1)));
+  clearTimeout(limit);
 } finally {
   proxy.close();
   server.kill();
