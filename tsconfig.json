@@ -14,6 +14,8 @@
     "allowJs": false,
     "skipLibCheck": true,
     "noEmit": true,
+    // supabase/functions runs on Deno, which needs the .ts extension in imports.
+    "allowImportingTsExtensions": true,
     "esModuleInterop": true,
     "resolveJsonModule": true,
     "isolatedModules": true,

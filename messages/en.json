@@ -231,5 +231,19 @@
       "added": "Two-factor authentication is on.",
       "removed": "The device was removed."
     }
+  },
+  "wallet": {
+    "deposit": {
+      "title": "Deposit",
+      "intro": "Send USDT to your own address. It is added to your balance automatically once the network finalizes it, usually within a minute.",
+      "network": "USDT on BNB Smart Chain (BEP20)",
+      "copy": "Copy the address",
+      "copied": "Address copied",
+      "warningTitle": "USDT on the BEP20 network only",
+      "warning": "Any other coin or network may be lost for good. Amounts under the minimum wait for an admin's review.",
+      "closed": "Deposits are not open yet.",
+      "noAddress": "No deposit address is available right now. Try again shortly.",
+      "error": "Your address could not be shown. Try again."
+    }
   }
 }

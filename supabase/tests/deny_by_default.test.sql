@@ -40,7 +40,7 @@ select is_empty(
       and has_function_privilege(api_role, p.oid, 'EXECUTE')
       -- Open to signed-in users; each checks who is calling itself. The settings API
       -- (task 0.5), settling the referrer at sign-up (task 1.1), reading one's own
-      -- balances (task 1.2), and releasing held deposits (task 1.3).
+      -- balances (task 1.2), one's deposit address and releasing held deposits (task 1.3).
       and not (
         api_role = 'authenticated'
         and p.oid in (
@@ -50,19 +50,22 @@ select is_empty(
             'public.set_settings(jsonb, text, uuid, timestamptz)',
             'public.settle_referral(text)',
             'public.get_my_balances()',
+            'public.get_my_deposit_address()',
             'public.release_held_deposit(bigint, text, uuid, text, uuid)'
           ]) as signature
           where to_regprocedure(signature) is not null
         )
       )
-      -- The server only, after it checked the payment provider's signature (task 1.3).
+      -- The chain watcher only (task 1.3).
       and not (
         api_role = 'service_role'
         and p.oid in (
           select to_regprocedure(signature)
           from unnest(array[
             'public.record_deposit(text, text, text, text, text, text, text, timestamptz)',
-            'public.register_deposit_address(uuid, text, text, text, text)'
+            'public.watcher_addresses()',
+            'public.watcher_cursor()',
+            'public.watcher_advance(bigint, bigint)'
           ]) as signature
           where to_regprocedure(signature) is not null
         )

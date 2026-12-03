@@ -1,0 +1,136 @@
+// Breaks the TypeScript that guards deposits on purpose, one change at a time, and checks
+// that the unit tests notice every change (task 1.3). Same idea as db-mutations.mjs, for the
+// chain watcher and the owner's wallet tool. Fast: it runs in the CI quality job.
+
+import { execSync } from 'node:child_process';
+import { appendFileSync, readFileSync, writeFileSync } from 'node:fs';
+
+const CHAIN = 'supabase/functions/_shared/chain.ts';
+const WATCHER = 'supabase/functions/_shared/watcher.ts';
+const WALLET = 'tools/wallet/core.ts';
+const TESTS = 'supabase/functions/_shared tools/wallet';
+
+const mutations = [
+  [
+    'any contract counts as USDT',
+    CHAIN,
+    '  if (log.address.toLowerCase() !== USDT_BEP20.address) return null;\n',
+    '',
+  ],
+  ['a removed log counts', CHAIN, '  if (log.removed) return null;\n', ''],
+  [
+    'a transfer to anyone counts',
+    CHAIN,
+    'if (!to || !ours.has(`0x${to}`)) return null;',
+    'if (!to) return null;',
+  ],
+  [
+    'one provider is enough',
+    CHAIN,
+    'const agreed = first.filter((deposit) => secondKeys.has(key(deposit)));',
+    'const agreed = first;',
+  ],
+  [
+    'a log outside the range counts',
+    CHAIN,
+    'if (deposit && deposit.blockNumber >= from && deposit.blockNumber <= to) {',
+    'if (deposit) {',
+  ],
+  [
+    'amounts are rounded up',
+    CHAIN,
+    'const micro = units / UNITS_PER_MICRO_USDT;',
+    'const micro = (units + UNITS_PER_MICRO_USDT - 1n) / UNITS_PER_MICRO_USDT;',
+  ],
+  [
+    'the newer finalized block is trusted',
+    WATCHER,
+    'primaryFinal < secondaryFinal ? primaryFinal : secondaryFinal',
+    'primaryFinal > secondaryFinal ? primaryFinal : secondaryFinal',
+  ],
+  ['a dispute moves the cursor', WATCHER, '  if (disputed.length > 0) {', '  if (false) {'],
+  [
+    'one provider may be used twice',
+    WATCHER,
+    'if (!primaryRpc || !secondaryRpc || primaryRpc === secondaryRpc) {',
+    'if (!primaryRpc || !secondaryRpc) {',
+  ],
+  [
+    'the contract code is not checked',
+    WALLET,
+    "    if (code === '0x' || keccak256(code as `0x${string}`) !== expectedCodeHash) {",
+    "    if (code === '0x') {",
+  ],
+  [
+    'the chain is not checked',
+    WALLET,
+    '    if ((await reader.chainId()) !== CHAIN_ID)',
+    '    if (false)',
+  ],
+  [
+    'a pool address from another seed is accepted',
+    WALLET,
+    '  if (wrong.length > 0) {',
+    '  if (false) {',
+  ],
+  [
+    'the vault may be the USDT contract',
+    WALLET,
+    '  if (vault.toLowerCase() === USDT_BEP20.address)',
+    '  if (false)',
+  ],
+  [
+    'a disputed balance is swept',
+    WALLET,
+    '    if (first !== second) disputed.push(entry);',
+    '    if (false) disputed.push(entry);',
+  ],
+  [
+    'gas comes from a deposit address',
+    WALLET,
+    'accountIndex: 1, addressIndex: 0',
+    'accountIndex: 0, addressIndex: 0',
+  ],
+];
+
+const run = (command) => {
+  try {
+    execSync(command, { encoding: 'utf8', stdio: 'pipe' });
+    return 0;
+  } catch (error) {
+    return error.status ?? 1;
+  }
+};
+const testsPass = () => run(`pnpm exec vitest run ${TESTS}`) === 0;
+
+if (!testsPass())
+  throw new Error('The baseline does not pass; nothing can be learned from mutations.');
+
+const lines = ['| Deliberate breakage (TypeScript) | Result |', '| --- | --- |'];
+let survived = 0;
+for (const [name, file, find, replace] of mutations) {
+  const original = readFileSync(file, 'utf8');
+  const count = original.split(find).length - 1;
+  if (count !== 1) throw new Error(`"${name}": the piece to replace appears ${count} times`);
+  writeFileSync(
+    file,
+    original.replace(find, () => replace),
+  );
+  let caught;
+  try {
+    caught = !testsPass();
+  } finally {
+    writeFileSync(file, original);
+  }
+  if (!caught) survived += 1;
+  console.log(`${caught ? 'caught  ' : 'SURVIVED'} | ${name}`);
+  lines.push(`| ${name} | ${caught ? 'caught' : 'SURVIVED'} |`);
+}
+
+if (process.env.GITHUB_STEP_SUMMARY)
+  appendFileSync(process.env.GITHUB_STEP_SUMMARY, `${lines.join('\n')}\n`);
+if (survived > 0) {
+  console.log(`${survived} deliberate breakage(s) went unnoticed.`);
+  process.exit(1);
+}
+console.log(`All ${mutations.length} deliberate breakages were caught.`);

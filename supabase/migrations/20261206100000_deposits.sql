@@ -1,8 +1,11 @@
--- Deposits, the part that does not depend on the payment provider (task 1.3, first part).
+-- Deposits with the self-custody wallet (task 1.3).
 --
--- The provider tells us that money arrived at one of our addresses. The server checks the
--- provider's signature, then calls private.record_deposit() through the API as
--- service_role. The database decides what happens to the money:
+-- Every user gets a permanent USDT (BEP20) address from a pool the owner generates with the
+-- local wallet tool (tools/wallet) from their own seed. No key or seed is ever on a server:
+-- the database only holds addresses. The chain watcher (supabase/functions/chain-watcher)
+-- reads the official USDT contract, from finalized blocks, on two independent providers,
+-- and calls public.record_deposit() as service_role. The database decides what happens to
+-- the money:
 --   credited  the full amount goes to the user's available balance at once;
 --   held      it waits for an admin: an amount under the minimum, the wrong coin or
 --             network, an address we do not know, an amount above the review threshold,
@@ -10,8 +13,9 @@
 -- Money that arrived is never refused or lost: a held deposit in USDT is booked to a
 -- platform suspense account (pending_deposits) until an admin releases it.
 --
--- The platform pays the gateway fee: the user is credited the full amount, and the fee is
--- booked as the platform's expense (gateway_fees).
+-- There is no gateway fee with self-custody; the fee parameter stays so another provider
+-- can be added later (it would be booked as the platform's expense, gateway_fees). Network
+-- gas for sweeping is paid in BNB from the owner's wallet, outside this USDT ledger.
 
 -- The ledger gets its suspense account. The chart of accounts is a check constraint, so
 -- it is replaced with the same rules plus this account.
@@ -32,8 +36,10 @@ alter table public.ledger_accounts add constraint ledger_accounts_chart check (
   end
 );
 
-insert into public.ledger_accounts (code, kind, non_negative)
-values ('pending_deposits', 'liability', true);
+insert into public.ledger_accounts (code, kind, non_negative) values
+  ('pending_deposits', 'liability', true),
+  -- Every deposit address and the owner's vault: all of it is the platform's custody.
+  ('custody:self', 'asset', false);
 
 insert into public.ledger_transaction_types (key, description) values
   ('deposit', 'A deposit credited to the user in full; the gateway fee is the platform''s.'),
@@ -43,18 +49,26 @@ insert into public.ledger_transaction_types (key, description) values
 insert into public.permissions (key, description) values
   ('deposits.review', 'Release held deposits to users. Needs a fresh two-factor code.');
 
--- Which address belongs to which user, at which provider, for which coin and network.
+-- The address pool. The owner's wallet tool derives addresses from the seed (BIP44, the
+-- usual path for BNB Chain: m/44'/60'/0'/0/index) and imports them here; each user takes
+-- the next free one, for good.
 create table public.deposit_addresses (
   id bigint generated always as identity primary key,
-  user_id uuid not null references public.profiles (id),
-  provider text not null check (provider in ('nowpayments')),
-  -- The provider's code for the coin on its network, for example usdtbsc.
-  currency text not null check (currency ~ '^[a-z0-9]{2,20}$'),
-  address text not null check (pg_catalog.length(address) between 10 and 200 and address !~ '\s'),
-  -- The provider's own id for this address or account, when it has one.
-  provider_reference text,
+  provider text not null check (provider in ('self')),
+  -- The coin and network the address is for.
+  currency text not null check (currency in ('usdt_bep20')),
+  -- Where the address comes from in the owner's seed, so the tool can find its key.
+  derivation_index integer not null check (derivation_index >= 0),
+  -- Lowercase, so the same address can never be stored twice in two spellings.
+  address text not null check (address ~ '^0x[0-9a-f]{40}$'),
+  -- Empty while the address waits in the pool.
+  user_id uuid references public.profiles (id),
+  assigned_at timestamptz,
   created_at timestamptz not null default pg_catalog.now(),
-  unique (provider, address)
+  unique (provider, address),
+  unique (provider, derivation_index),
+  unique (provider, currency, user_id),
+  check ((user_id is null) = (assigned_at is null))
 );
 
 create index deposit_addresses_user_id on public.deposit_addresses (user_id);
@@ -63,7 +77,8 @@ create index deposit_addresses_user_id on public.deposit_addresses (user_id);
 -- notification a no-op.
 create table public.deposits (
   id bigint generated always as identity primary key,
-  provider text not null check (provider in ('nowpayments')),
+  provider text not null check (provider in ('self')),
+  -- For the chain: the transaction hash and the event's index in it.
   provider_payment_id text not null check (pg_catalog.length(provider_payment_id) between 1 and 100),
   address text not null,
   -- Empty while the address is unknown.
@@ -103,7 +118,8 @@ create index deposits_release_transaction_id on public.deposits (release_transac
 alter table public.deposit_addresses enable row level security;
 alter table public.deposits enable row level security;
 
--- Addresses are never reassigned or removed; a deposit changes only by being released.
+-- An address is only ever assigned once and never removed; a deposit changes only by being
+-- released.
 create function private.guard_deposit_records()
 returns trigger
 language plpgsql
@@ -114,7 +130,13 @@ begin
     raise exception 'Deposit records are never deleted' using errcode = 'restrict_violation';
   end if;
   if tg_table_name = 'deposit_addresses' then
-    raise exception 'A deposit address never changes owner or value' using errcode = 'restrict_violation';
+    if (new.id, new.provider, new.currency, new.derivation_index, new.address, new.created_at)
+        is distinct from (old.id, old.provider, old.currency, old.derivation_index, old.address, old.created_at)
+      or old.user_id is not null
+    then
+      raise exception 'A deposit address never changes owner or value' using errcode = 'restrict_violation';
+    end if;
+    return new;
   end if;
   if (new.id, new.provider, new.provider_payment_id, new.address, new.currency,
       new.reported_amount, new.tx_hash, new.received_at, new.ledger_transaction_id, new.created_at)
@@ -156,37 +178,142 @@ begin
 end;
 $$;
 
--- Links an address the provider created to its user. Repeating the same link is a no-op;
--- an address already linked to someone else is refused.
-create function public.register_deposit_address(
-  p_user_id uuid,
-  p_provider text,
-  p_currency text,
-  p_address text,
-  p_provider_reference text default null
-)
-returns bigint
+-- Imports addresses the owner's wallet tool generated, as [{"index": 0, "address":
+-- "0x..."}, ...]. Run from the SQL editor (like bootstrap_owner); the admin panel gets its
+-- own button later. Nothing already in the pool can be changed or imported twice.
+create function private.import_deposit_addresses(p_addresses jsonb, p_reason text)
+returns integer
 language plpgsql
 security definer
 set search_path = ''
 as $$
 declare
-  existing public.deposit_addresses;
-  new_id bigint;
+  imported integer;
 begin
-  select * into existing from public.deposit_addresses
-  where provider = p_provider and address = p_address;
-  if found then
-    if existing.user_id = p_user_id and existing.currency = p_currency then
-      return existing.id;
-    end if;
-    raise exception 'Address % is already linked to another account or coin', p_address
-      using errcode = 'PT409';
+  if coalesce(pg_catalog.char_length(pg_catalog.btrim(p_reason)), 0) < 3 then
+    raise exception 'A reason is required' using errcode = 'invalid_parameter_value';
   end if;
-  insert into public.deposit_addresses (user_id, provider, currency, address, provider_reference)
-  values (p_user_id, p_provider, p_currency, p_address, p_provider_reference)
-  returning id into new_id;
-  return new_id;
+  if pg_catalog.jsonb_typeof(p_addresses) is distinct from 'array'
+    or pg_catalog.jsonb_array_length(p_addresses) = 0
+    or exists (
+      select 1 from pg_catalog.jsonb_array_elements(p_addresses) as item
+      where pg_catalog.jsonb_typeof(item -> 'index') is distinct from 'number'
+        or (item ->> 'index') !~ '^(0|[1-9][0-9]{0,8})$'
+        or pg_catalog.lower(item ->> 'address') !~ '^0x[0-9a-f]{40}$'
+    )
+  then
+    raise exception 'Give a list of {"index": n, "address": "0x..."} entries'
+      using errcode = 'invalid_parameter_value';
+  end if;
+
+  insert into public.deposit_addresses (provider, currency, derivation_index, address)
+  select 'self', 'usdt_bep20', (item ->> 'index')::integer, pg_catalog.lower(item ->> 'address')
+  from pg_catalog.jsonb_array_elements(p_addresses) as item;
+  get diagnostics imported = row_count;
+
+  perform private.audit(
+    'deposit_addresses.import', 'deposit_addresses', null, null,
+    pg_catalog.jsonb_build_object(
+      'count', imported,
+      'first_index', (select pg_catalog.min((item ->> 'index')::integer) from pg_catalog.jsonb_array_elements(p_addresses) as item),
+      'last_index', (select pg_catalog.max((item ->> 'index')::integer) from pg_catalog.jsonb_array_elements(p_addresses) as item)
+    ),
+    p_reason
+  );
+  return imported;
+end;
+$$;
+
+-- The caller's deposit address: the one they already have, or the next free one in the
+-- pool, theirs for good. Refused while deposits are not open, so nobody sends money before
+-- the platform can take it.
+create function public.get_my_deposit_address()
+returns table (address text, currency text)
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare
+  me uuid := auth.uid();
+  mine public.deposit_addresses;
+begin
+  if me is null then
+    raise exception 'Sign in first' using errcode = 'insufficient_privilege';
+  end if;
+  perform private.require_feature('deposits');
+
+  select * into mine from public.deposit_addresses a
+  where a.provider = 'self' and a.currency = 'usdt_bep20' and a.user_id = me;
+  if not found then
+    -- Two users at the same moment never get the same address.
+    select * into mine from public.deposit_addresses a
+    where a.provider = 'self' and a.currency = 'usdt_bep20' and a.user_id is null
+    order by a.derivation_index
+    limit 1
+    for update skip locked;
+    if not found then
+      raise exception 'No deposit address is available right now'
+        using errcode = 'PT503', hint = 'The owner adds addresses with the wallet tool.';
+    end if;
+    update public.deposit_addresses set user_id = me, assigned_at = pg_catalog.now()
+    where id = mine.id
+    returning * into mine;
+  end if;
+  return query select mine.address, mine.currency;
+end;
+$$;
+
+-- What the chain watcher reads and writes. Only the server calls these.
+create table public.chain_scan_state (
+  chain text primary key check (chain in ('bsc')),
+  -- The last block fully read and recorded. Empty until the first run, which starts at
+  -- the newest finalized block: nothing older is scanned.
+  last_block bigint check (last_block >= 0),
+  updated_at timestamptz not null default pg_catalog.now()
+);
+
+alter table public.chain_scan_state enable row level security;
+
+insert into public.chain_scan_state (chain) values ('bsc');
+
+-- Every address in the pool, assigned or not: money sent to any of them is the platform's.
+create function public.watcher_addresses()
+returns setof text
+language sql
+stable
+security definer
+set search_path = ''
+as $$
+  select address from public.deposit_addresses where provider = 'self' order by derivation_index;
+$$;
+
+create function public.watcher_cursor()
+returns bigint
+language sql
+stable
+security definer
+set search_path = ''
+as $$
+  select last_block from public.chain_scan_state where chain = 'bsc';
+$$;
+
+-- Moves the cursor from p_from to p_to, only if nobody else moved it meanwhile, so two runs
+-- at once can never skip or double-read a block. Returns whether it moved.
+create function public.watcher_advance(p_from bigint, p_to bigint)
+returns boolean
+language plpgsql
+security definer
+set search_path = ''
+as $$
+begin
+  if p_to < p_from - 1 then
+    raise exception 'The cursor only moves forward' using errcode = 'invalid_parameter_value';
+  end if;
+  update public.chain_scan_state
+  set last_block = p_to, updated_at = pg_catalog.now()
+  where chain = 'bsc'
+    and (last_block = p_from - 1 or (last_block is null and p_from = p_to + 1));
+  return found;
 end;
 $$;
 
@@ -232,9 +359,10 @@ begin
   end if;
 
   select * into owner_address from public.deposit_addresses a
-  where a.provider = p_provider and a.address = p_address;
+  where a.provider = p_provider and a.address = pg_catalog.lower(p_address);
 
-  if not found then
+  -- Not in the pool, or in the pool but not given to anyone yet.
+  if not found or owner_address.user_id is null then
     reason := 'unknown_address';
   elsif owner_address.currency <> p_currency then
     reason := 'wrong_asset';
@@ -395,13 +523,31 @@ begin
 end;
 $$;
 
+-- Credited only from finalized blocks (approved 2026-12-04), so a number of confirmations
+-- is no longer needed to open deposits.
+delete from public.feature_requirements
+where feature = 'deposits' and setting_key = 'deposits.confirmations';
+
+-- No gateway with self-custody: the fee is zero from now on.
+insert into public.setting_versions (setting_key, value, effective_at, reason, request_id)
+values ('deposits.gateway_fee', '"0"', pg_catalog.now(),
+  'Self-custody wallet replaces NOWPayments (owner, 2026-12-04)', '3a0e5f0c-0000-4000-8000-000000000002');
+
 revoke all on function private.guard_deposit_records() from public, anon, authenticated, service_role;
 revoke all on function private.parse_usdt(text, text) from public, anon, authenticated, service_role;
-revoke all on function public.register_deposit_address(uuid, text, text, text, text) from public, anon, authenticated, service_role;
+revoke all on function private.import_deposit_addresses(jsonb, text) from public, anon, authenticated, service_role;
+revoke all on function public.get_my_deposit_address() from public, anon, authenticated, service_role;
+revoke all on function public.watcher_addresses() from public, anon, authenticated, service_role;
+revoke all on function public.watcher_cursor() from public, anon, authenticated, service_role;
+revoke all on function public.watcher_advance(bigint, bigint) from public, anon, authenticated, service_role;
 revoke all on function public.record_deposit(text, text, text, text, text, text, text, timestamptz) from public, anon, authenticated, service_role;
 revoke all on function public.release_held_deposit(bigint, text, uuid, text, uuid) from public, anon, authenticated, service_role;
--- The server, after checking the provider's signature.
-grant execute on function public.register_deposit_address(uuid, text, text, text, text) to service_role;
+-- The chain watcher.
 grant execute on function public.record_deposit(text, text, text, text, text, text, text, timestamptz) to service_role;
+grant execute on function public.watcher_addresses() to service_role;
+grant execute on function public.watcher_cursor() to service_role;
+grant execute on function public.watcher_advance(bigint, bigint) to service_role;
+-- Users, for their own address only.
+grant execute on function public.get_my_deposit_address() to authenticated;
 -- Admins; the function checks the permission and the fresh code itself.
 grant execute on function public.release_held_deposit(bigint, text, uuid, text, uuid) to authenticated;

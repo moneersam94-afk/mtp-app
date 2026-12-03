@@ -13,3 +13,6 @@ allowBuilds:
 overrides:
   # GHSA-ghv9-86vm-4v8m, critical: command injection on Windows. Fixed in 7.1.0.
   cross-spawn: 7.1.2
+  # GHSA-37g9-w4hg-h9qr, high: memory exhaustion through pong replies. Fixed in 8.23.0.
+  # Comes with viem (WebSocket transport), which this project does not use.
+  ws: 8.23.0

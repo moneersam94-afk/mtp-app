@@ -25,6 +25,9 @@ e2e/.auth/
 *.key
 
 # Providers and local tooling
+# The owner's wallet settings and address pools stay on the owner's computer.
+tools/wallet/*.json
+!tools/wallet/wallet.config.example.json
 .vercel/
 supabase/.temp/
 supabase/.branches/

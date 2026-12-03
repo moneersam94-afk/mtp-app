@@ -35,6 +35,8 @@ jobs:
       - run: pnpm audit --audit-level=high
       - run: cp .env.example .env.local
       - run: pnpm check
+      # The TypeScript that guards deposits (chain watcher, wallet tool), broken on purpose.
+      - run: node scripts/ts-mutations.mjs
       - run: pnpm check:production
       - name: The build fails without its environment variables
         run: |

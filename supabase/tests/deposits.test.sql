@@ -2,7 +2,7 @@ begin;
 
 create extension if not exists pgtap with schema extensions;
 
-select plan(56);
+select plan(86);
 
 create function pg_temp.sign_in(user_id uuid, aal text, code_seconds_ago integer)
 returns void
@@ -29,63 +29,107 @@ create function pg_temp.bal(p_code text, p_owner uuid default null) returns nume
   $$ select balance from public.ledger_accounts where id = private.ledger_account(p_code, p_owner) $$;
 
 create function pg_temp.dep(p_payment_id text) returns public.deposits language sql as
-  $$ select * from public.deposits where provider = 'nowpayments' and provider_payment_id = p_payment_id $$;
+  $$ select * from public.deposits where provider = 'self' and provider_payment_id = p_payment_id $$;
 
-create function pg_temp.record(payment_id text, address text, currency text, amount text, fee text)
+-- Pool address number n: 0x followed by 40 hex digits ending in n.
+create function pg_temp.addr(n integer) returns text language sql as
+  $$ select '0x' || lpad(to_hex(n), 40, 'a') $$;
+
+create function pg_temp.record(payment_id text, address text, amount text, fee text default '0')
 returns bigint language sql as
-  $$ select public.record_deposit('nowpayments', payment_id, address, currency, amount, fee) $$;
+  $$ select public.record_deposit('self', payment_id, address, 'usdt_bep20', amount, fee) $$;
 
-create function pg_temp.record_sql(payment_id text, address text, currency text, amount text, fee text)
+create function pg_temp.record_sql(payment_id text, address text, amount text, fee text default '0', currency text default 'usdt_bep20')
 returns text language sql as
   $$ select format('select public.record_deposit(%L, %L, %L, %L, %L, %L)',
-       'nowpayments', payment_id, address, currency, amount, fee) $$;
+       'self', payment_id, address, currency, amount, fee) $$;
 
 create function pg_temp.release_sql(payment_id text, reason text, amount text default null, user_id uuid default null)
 returns text language sql as
   $$ select format('select public.release_held_deposit(%s, %L, %L, %L, %L)',
        (pg_temp.dep(payment_id)).id, reason, gen_random_uuid(), amount, user_id) $$;
 
--- a: a subscriber with an address. b: another subscriber. o: the owner.
+create function pg_temp.import_sql(addresses jsonb, reason text default 'Pool from the wallet tool')
+returns text language sql as
+  $$ select format('select private.import_deposit_addresses(%L::jsonb, %L)', addresses, reason) $$;
+
+-- a, b, c: subscribers. o: the owner.
 insert into auth.users (id) values
   ('00000000-0000-4000-8000-00000000000a'),
   ('00000000-0000-4000-8000-00000000000b'),
+  ('00000000-0000-4000-8000-00000000000c'),
   ('00000000-0000-4000-8000-0000000000f0');
 select private.bootstrap_owner('00000000-0000-4000-8000-0000000000f0', 'Test owner');
 
--- Addresses.
+-- The address pool.
 
-select isnt(
-  public.register_deposit_address('00000000-0000-4000-8000-00000000000a', 'nowpayments', 'usdtbsc',
-    '0xa000000000000000000000000000000000000001', 'np-1'),
-  null, 'the server links an address to its user'
-);
-select is(
-  public.register_deposit_address('00000000-0000-4000-8000-00000000000a', 'nowpayments', 'usdtbsc',
-    '0xa000000000000000000000000000000000000001', 'np-1'),
-  (select id from public.deposit_addresses where address = '0xa000000000000000000000000000000000000001'),
-  'linking the same address again changes nothing'
+select throws_ok(
+  pg_temp.import_sql('[{"index": 0, "address": "0x123"}]'),
+  '22023', null, 'an address that is not 40 hex digits is refused'
 );
 select throws_ok(
-  $$ select public.register_deposit_address('00000000-0000-4000-8000-00000000000b', 'nowpayments', 'usdtbsc',
-       '0xa000000000000000000000000000000000000001') $$,
-  'PT409', null, 'an address never moves to another user'
+  pg_temp.import_sql('[{"index": -1, "address": "0xaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa1"}]'),
+  '22023', null, 'a negative index is refused'
+);
+select throws_ok(
+  pg_temp.import_sql('[{"index": 0, "address": "0xaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa1"}]', ' '),
+  '22023', 'A reason is required', 'an import needs a reason'
+);
+select is(
+  private.import_deposit_addresses(
+    (select jsonb_agg(jsonb_build_object('index', n, 'address', '0x' || upper(substr(pg_temp.addr(n), 3))))
+     from generate_series(0, 2) as n),
+    'Pool from the wallet tool'),
+  3, 'three addresses are imported'
+);
+select is(
+  (select array_agg(address order by derivation_index) from public.deposit_addresses),
+  array[pg_temp.addr(0), pg_temp.addr(1), pg_temp.addr(2)],
+  'addresses are stored in lowercase, by index'
+);
+select throws_ok(
+  pg_temp.import_sql(jsonb_build_array(jsonb_build_object('index', 0, 'address', pg_temp.addr(9)))),
+  '23505', null, 'an index already in the pool is refused'
+);
+select throws_ok(
+  pg_temp.import_sql(jsonb_build_array(jsonb_build_object('index', 9, 'address', pg_temp.addr(0)))),
+  '23505', null, 'an address already in the pool is refused'
+);
+select ok(
+  exists (select 1 from public.audit_log where action = 'deposit_addresses.import'),
+  'imports are in the audit log'
 );
 
--- While deposits are closed (settings still missing), money that arrives is held.
+-- Getting an address.
+
+select throws_ok(
+  $$ select * from public.get_my_deposit_address() $$,
+  '42501', 'Sign in first', 'an address needs a signed-in account'
+);
+select pg_temp.sign_in('00000000-0000-4000-8000-00000000000a', 'aal1', null);
+select throws_ok(
+  $$ select * from public.get_my_deposit_address() $$,
+  'PT503', 'This feature is not available yet', 'no address is given while deposits are closed'
+);
+select pg_temp.sign_out();
+
+-- While deposits are closed, money that arrives anyway is held. a's address is given by
+-- hand here, as no one can get one through the API yet.
+update public.deposit_addresses set user_id = '00000000-0000-4000-8000-00000000000a', assigned_at = now()
+where derivation_index = 0;
 
 select lives_ok(
-  pg_temp.record_sql('p-closed', '0xa000000000000000000000000000000000000001', 'usdtbsc', '50', '0.25'),
+  pg_temp.record_sql('0xt1:0', pg_temp.addr(0), '50'),
   'a deposit is recorded while deposits are closed'
 );
-select is((pg_temp.dep('p-closed')).status, 'held', 'it is held');
-select is((pg_temp.dep('p-closed')).hold_reason, 'deposits_closed', 'because deposits are not open yet');
+select is((pg_temp.dep('0xt1:0')).status, 'held', 'it is held');
+select is((pg_temp.dep('0xt1:0')).hold_reason, 'deposits_closed', 'because deposits are not open yet');
 select is(pg_temp.bal('pending_deposits'), 50.000000, 'it is booked to the suspense account');
+select is(pg_temp.bal('custody:self'), 50.000000, 'custody holds it: there is no gateway fee');
 select is(
   pg_temp.bal('available', '00000000-0000-4000-8000-00000000000a'), 0.000000,
   'the user is not credited yet'
 );
-select is(pg_temp.bal('custody:nowpayments'), 49.750000, 'custody holds the amount after the gateway fee');
-select is(pg_temp.bal('gateway_fees'), 0.250000, 'the gateway fee is the platform''s expense');
 
 -- Deposits open: every setting they need gets a value. The review threshold is 1000.
 insert into public.setting_versions (setting_key, value, effective_at, reason, request_id)
@@ -101,154 +145,181 @@ select s.key,
 from public.settings s
 where s.key in (select private.missing_settings('deposits'));
 select is_empty($$ select private.missing_settings('deposits') $$, 'deposits are open for these tests');
+select ok(
+  not exists (select 1 from public.feature_requirements where feature = 'deposits' and setting_key = 'deposits.confirmations'),
+  'finalized blocks replace a number of confirmations'
+);
+select is(private.setting_numeric('deposits.gateway_fee'), 0::numeric, 'there is no gateway fee');
 select is(private.setting_numeric('aml.review_threshold'), 1000::numeric, 'the review threshold is 1000');
 select is(private.setting_numeric('deposits.min_amount'), 10::numeric, 'the minimum is the approved 10');
 
-select lives_ok(
-  pg_temp.record_sql('p-100', '0xa000000000000000000000000000000000000001', 'usdtbsc', '100', '0.5'),
-  'a normal deposit is recorded'
-);
-select is((pg_temp.dep('p-100')).status, 'credited', 'it is credited at once');
+select pg_temp.sign_in('00000000-0000-4000-8000-00000000000b', 'aal1', null);
 select is(
-  pg_temp.bal('available', '00000000-0000-4000-8000-00000000000a'), 100.000000,
-  'the user gets the full amount: the platform pays the fee'
-);
-select is(pg_temp.bal('custody:nowpayments'), 149.250000, 'custody grows by the amount after the fee');
-select is(pg_temp.bal('gateway_fees'), 0.750000, 'the fee is booked as an expense');
-select is(
-  (select type from public.ledger_transactions where id = (pg_temp.dep('p-100')).ledger_transaction_id),
-  'deposit', 'the deposit is one ledger transaction'
-);
-
--- The same notification twice is recorded once.
-select is(
-  pg_temp.record('p-100', '0xa000000000000000000000000000000000000001', 'usdtbsc', '100', '0.5'),
-  (pg_temp.dep('p-100')).id, 'a repeated notification returns the same deposit'
+  (select address from public.get_my_deposit_address()), pg_temp.addr(1),
+  'a user gets the next free address in the pool'
 );
 select is(
-  pg_temp.bal('available', '00000000-0000-4000-8000-00000000000a'), 100.000000,
-  'a repeated notification credits nothing'
+  (select address from public.get_my_deposit_address()), pg_temp.addr(1),
+  'and keeps it'
+);
+select is(
+  (select currency from public.get_my_deposit_address()), 'usdt_bep20',
+  'the address is for USDT on BNB Chain'
+);
+select pg_temp.sign_in('00000000-0000-4000-8000-00000000000a', 'aal1', null);
+select is(
+  (select address from public.get_my_deposit_address()), pg_temp.addr(0),
+  'a user who already has an address gets the same one'
+);
+select pg_temp.sign_in('00000000-0000-4000-8000-0000000000f0', 'aal1', null);
+select is(
+  (select address from public.get_my_deposit_address()), pg_temp.addr(2),
+  'the last free address goes to the next user'
+);
+select pg_temp.sign_in('00000000-0000-4000-8000-00000000000c', 'aal1', null);
+select throws_ok(
+  $$ select * from public.get_my_deposit_address() $$,
+  'PT503', 'No deposit address is available right now', 'an empty pool says so'
+);
+select pg_temp.sign_out();
+select throws_ok(
+  $$ update public.deposit_addresses set user_id = '00000000-0000-4000-8000-00000000000c' where derivation_index = 1 $$,
+  '23001', 'A deposit address never changes owner or value', 'an address never moves to another user'
 );
 select throws_ok(
-  pg_temp.record_sql('p-100', '0xa000000000000000000000000000000000000001', 'usdtbsc', '1000', '0.5'),
-  'PT409', 'Payment p-100 was already recorded with other details',
-  'the same payment with another amount is refused'
+  $$ update public.deposit_addresses set address = '0xbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb' where derivation_index = 0 $$,
+  '23001', 'A deposit address never changes owner or value', 'an address never changes'
+);
+
+-- Credited deposits.
+
+select lives_ok(
+  pg_temp.record_sql('0xt2:0', pg_temp.addr(0), '100'),
+  'a normal deposit is recorded'
+);
+select is((pg_temp.dep('0xt2:0')).status, 'credited', 'it is credited at once');
+select is(
+  pg_temp.bal('available', '00000000-0000-4000-8000-00000000000a'), 100.000000,
+  'the user gets the full amount'
+);
+select is(pg_temp.bal('custody:self'), 150.000000, 'custody grows by the full amount');
+select is(
+  (select type from public.ledger_transactions where id = (pg_temp.dep('0xt2:0')).ledger_transaction_id),
+  'deposit', 'the deposit is one ledger transaction'
+);
+select lives_ok(
+  pg_temp.record_sql('0xt3:4', '0x' || upper(substr(pg_temp.addr(0), 3)), '20'),
+  'an address written in capitals is the same address'
+);
+select is((pg_temp.dep('0xt3:4')).user_id, '00000000-0000-4000-8000-00000000000a'::uuid, 'and is credited to its user');
+select lives_ok(
+  pg_temp.record_sql('0xt4:0', pg_temp.addr(1), '30', '0.15'),
+  'a deposit with a fee (another provider, some day) is recorded'
+);
+select is(pg_temp.bal('gateway_fees'), 0.150000, 'a fee would be the platform''s expense');
+select is(
+  pg_temp.bal('available', '00000000-0000-4000-8000-00000000000b'), 30.000000,
+  'and the user still gets the full amount'
+);
+
+-- The same event twice is recorded once.
+select is(
+  pg_temp.record('0xt2:0', pg_temp.addr(0), '100'),
+  (pg_temp.dep('0xt2:0')).id, 'a repeated event returns the same deposit'
+);
+select is(
+  pg_temp.bal('available', '00000000-0000-4000-8000-00000000000a'), 120.000000,
+  'a repeated event credits nothing'
+);
+select throws_ok(
+  pg_temp.record_sql('0xt2:0', pg_temp.addr(0), '1000'),
+  'PT409', 'Payment 0xt2:0 was already recorded with other details',
+  'the same event with another amount is refused'
 );
 
 -- The boundaries.
-select lives_ok(
-  pg_temp.record_sql('p-10', '0xa000000000000000000000000000000000000001', 'usdtbsc', '10', '0'),
-  'exactly the minimum is recorded'
-);
-select is((pg_temp.dep('p-10')).status, 'credited', 'exactly the minimum is credited, with no fee entry');
-select lives_ok(
-  pg_temp.record_sql('p-9.99', '0xa000000000000000000000000000000000000001', 'usdtbsc', '9.999999', '0.05'),
-  'an amount under the minimum is recorded'
-);
-select is((pg_temp.dep('p-9.99')).hold_reason, 'below_minimum', 'it is held as below the minimum');
-select lives_ok(
-  pg_temp.record_sql('p-1000', '0xa000000000000000000000000000000000000001', 'usdtbsc', '1000', '5'),
-  'exactly the review threshold is recorded'
-);
-select is((pg_temp.dep('p-1000')).status, 'credited', 'exactly the threshold is credited');
-select lives_ok(
-  pg_temp.record_sql('p-1000.01', '0xa000000000000000000000000000000000000001', 'usdtbsc', '1000.000001', '5'),
-  'an amount above the review threshold is recorded'
-);
-select is((pg_temp.dep('p-1000.01')).hold_reason, 'review_threshold', 'it is held for review');
+select lives_ok(pg_temp.record_sql('0xt5:0', pg_temp.addr(0), '10'), 'exactly the minimum is recorded');
+select is((pg_temp.dep('0xt5:0')).status, 'credited', 'exactly the minimum is credited');
+select lives_ok(pg_temp.record_sql('0xt6:0', pg_temp.addr(0), '9.999999'), 'an amount under the minimum is recorded');
+select is((pg_temp.dep('0xt6:0')).hold_reason, 'below_minimum', 'it is held as below the minimum');
+select lives_ok(pg_temp.record_sql('0xt7:0', pg_temp.addr(0), '1000'), 'exactly the review threshold is recorded');
+select is((pg_temp.dep('0xt7:0')).status, 'credited', 'exactly the threshold is credited');
+select lives_ok(pg_temp.record_sql('0xt8:0', pg_temp.addr(0), '1000.000001'), 'an amount above the threshold is recorded');
+select is((pg_temp.dep('0xt8:0')).hold_reason, 'review_threshold', 'it is held for review');
 
--- A wrong coin or an unknown address: recorded, nothing booked.
+-- Addresses that are not a user's: recorded, nothing booked.
+insert into public.deposit_addresses (provider, currency, derivation_index, address)
+values ('self', 'usdt_bep20', 3, pg_temp.addr(3));
+select lives_ok(pg_temp.record_sql('0xt9:0', pg_temp.addr(3), '40'), 'a deposit to a pool address nobody has is recorded');
+select ok(
+  (pg_temp.dep('0xt9:0')).hold_reason = 'unknown_address'
+    and (pg_temp.dep('0xt9:0')).user_id is null
+    and (pg_temp.dep('0xt9:0')).ledger_transaction_id is null,
+  'it is held with no user and nothing booked'
+);
+select lives_ok(pg_temp.record_sql('0xt10:0', '0xcccccccccccccccccccccccccccccccccccccccc', '30'), 'a deposit to an unknown address is recorded');
+select is((pg_temp.dep('0xt10:0')).hold_reason, 'unknown_address', 'it is held as unknown');
 select lives_ok(
-  pg_temp.record_sql('p-wrong', '0xa000000000000000000000000000000000000001', 'usdterc20', '75.5', '0.3'),
-  'a wrong coin is recorded'
+  pg_temp.record_sql('0xt11:0', pg_temp.addr(0), '75.5', '0', 'usdt_erc20'),
+  'a coin the address is not for is recorded'
 );
 select ok(
-  (pg_temp.dep('p-wrong')).hold_reason = 'wrong_asset'
-    and (pg_temp.dep('p-wrong')).amount is null
-    and (pg_temp.dep('p-wrong')).ledger_transaction_id is null
-    and (pg_temp.dep('p-wrong')).reported_amount = '75.5',
-  'a wrong coin is held with nothing booked, its reported amount kept as text'
-);
-select lives_ok(
-  pg_temp.record_sql('p-unknown', '0xb000000000000000000000000000000000000009', 'usdtbsc', '30', '0.15'),
-  'a deposit to an unknown address is recorded'
-);
-select ok(
-  (pg_temp.dep('p-unknown')).hold_reason = 'unknown_address' and (pg_temp.dep('p-unknown')).user_id is null,
-  'an unknown address is held with no user'
+  (pg_temp.dep('0xt11:0')).hold_reason = 'wrong_asset' and (pg_temp.dep('0xt11:0')).amount is null,
+  'it is held with nothing booked, its reported amount kept as text'
 );
 
 -- Malformed amounts are refused, never rounded.
 select throws_ok(
-  pg_temp.record_sql('p-seven', '0xa000000000000000000000000000000000000001', 'usdtbsc', '20.1234567', '0'),
+  pg_temp.record_sql('0xt12:0', pg_temp.addr(0), '20.1234567'),
   '22023', 'The amount must be a decimal string with at most six decimals', 'a seventh decimal is refused'
 );
-select throws_ok(
-  pg_temp.record_sql('p-fee', '0xa000000000000000000000000000000000000001', 'usdtbsc', '20', '20.000001'),
-  '22023', null, 'a fee above the amount is refused'
-);
-select throws_ok(
-  pg_temp.record_sql('p-zero', '0xa000000000000000000000000000000000000001', 'usdtbsc', '0', '0'),
-  '22023', null, 'a zero deposit is refused'
-);
+select throws_ok(pg_temp.record_sql('0xt13:0', pg_temp.addr(0), '20', '20.000001'), '22023', null, 'a fee above the amount is refused');
+select throws_ok(pg_temp.record_sql('0xt14:0', pg_temp.addr(0), '0'), '22023', null, 'a zero deposit is refused');
 
 -- Releasing held deposits.
 
 select pg_temp.sign_in('00000000-0000-4000-8000-00000000000b', 'aal2', 10);
 select throws_ok(
-  pg_temp.release_sql('p-9.99', 'Small first deposit, approved'),
+  pg_temp.release_sql('0xt6:0', 'Small first deposit, approved'),
   '42501', 'Permission required: deposits.review', 'a user without the permission cannot release'
 );
 select pg_temp.sign_in('00000000-0000-4000-8000-0000000000f0', 'aal2', 400);
 select throws_ok(
-  pg_temp.release_sql('p-9.99', 'Small first deposit, approved'),
+  pg_temp.release_sql('0xt6:0', 'Small first deposit, approved'),
   '42501', 'A fresh two-factor code is required', 'releasing needs a fresh code'
 );
 select pg_temp.sign_in('00000000-0000-4000-8000-0000000000f0', 'aal2', 10);
-select throws_ok(
-  pg_temp.release_sql('p-9.99', ' '),
-  '22023', 'A reason is required', 'releasing needs a reason'
-);
-select lives_ok(
-  pg_temp.release_sql('p-9.99', 'Small first deposit, approved'),
-  'the owner releases a held deposit'
-);
+select throws_ok(pg_temp.release_sql('0xt6:0', ' '), '22023', 'A reason is required', 'releasing needs a reason');
+select lives_ok(pg_temp.release_sql('0xt6:0', 'Small first deposit, approved'), 'the owner releases a held deposit');
 select ok(
-  (pg_temp.dep('p-9.99')).status = 'released'
-    and (pg_temp.dep('p-9.99')).released_by = '00000000-0000-4000-8000-0000000000f0'
-    and (pg_temp.dep('p-9.99')).release_transaction_id is not null,
+  (pg_temp.dep('0xt6:0')).status = 'released'
+    and (pg_temp.dep('0xt6:0')).released_by = '00000000-0000-4000-8000-0000000000f0'
+    and (pg_temp.dep('0xt6:0')).release_transaction_id is not null,
   'the deposit records who released it and the ledger transaction'
 );
 select is(
-  pg_temp.bal('available', '00000000-0000-4000-8000-00000000000a'), 1119.999999,
-  'the user now has 100 + 10 + 1000 + 9.999999'
+  pg_temp.bal('available', '00000000-0000-4000-8000-00000000000a'), 1139.999999,
+  'the user now has 100 + 20 + 10 + 1000 + 9.999999'
 );
 select ok(
-  exists (select 1 from public.audit_log where action = 'deposit.release' and target_id = (pg_temp.dep('p-9.99')).id::text),
+  exists (select 1 from public.audit_log where action = 'deposit.release' and target_id = (pg_temp.dep('0xt6:0')).id::text),
   'the release is in the audit log'
 );
+select throws_ok(pg_temp.release_sql('0xt6:0', 'Again'), 'PT409', null, 'a deposit is released once');
 select throws_ok(
-  pg_temp.release_sql('p-9.99', 'Again'),
-  'PT409', null, 'a deposit is released once'
+  pg_temp.release_sql('0xt9:0', 'Sent to an unused pool address'),
+  '22023', null, 'a deposit with no booked value needs its USDT value'
 );
 select throws_ok(
-  pg_temp.release_sql('p-wrong', 'Converted by NOWPayments support'),
-  '22023', null, 'a wrong coin needs its value in USDT'
+  pg_temp.release_sql('0xt9:0', 'Sent to an unused pool address', '40'),
+  '22023', 'Name the user this deposit belongs to', 'a deposit with no user needs its user'
 );
 select lives_ok(
-  pg_temp.release_sql('p-wrong', 'Converted by NOWPayments support', '74.9'),
-  'a wrong coin is released with the value that reached custody'
-);
-select throws_ok(
-  pg_temp.release_sql('p-unknown', 'Sent from the user''s exchange'),
-  '22023', 'Name the user this deposit belongs to', 'an unknown address needs its user'
-);
-select lives_ok(
-  pg_temp.release_sql('p-unknown', 'Sent from the user''s exchange', '29.85', '00000000-0000-4000-8000-00000000000b'),
-  'an unknown address is released to the user the admin names, with the value confirmed'
+  pg_temp.release_sql('0xt9:0', 'Sent to an unused pool address', '40', '00000000-0000-4000-8000-00000000000c'),
+  'it is released to the user the admin names, with the value confirmed'
 );
 select is(
-  pg_temp.bal('available', '00000000-0000-4000-8000-00000000000b'), 29.850000,
+  pg_temp.bal('available', '00000000-0000-4000-8000-00000000000c'), 40.000000,
   'that user is credited the confirmed value'
 );
 select pg_temp.sign_out();
@@ -256,19 +327,36 @@ select pg_temp.sign_out();
 -- Records never change except by a release.
 
 select throws_ok(
-  $$ update public.deposits set reported_amount = '1' where provider_payment_id = 'p-100' $$,
+  $$ update public.deposits set reported_amount = '1' where provider_payment_id = '0xt2:0' $$,
   '23001', null, 'a deposit cannot be edited'
 );
 select throws_ok(
   $$ update public.deposits
      set status = 'released', reported_amount = '1', release_transaction_id = ledger_transaction_id,
        released_at = now(), release_reason = 'Edited by hand'
-     where provider_payment_id = 'p-1000.01' $$,
-  '23001', null, 'a release cannot change what the provider reported'
+     where provider_payment_id = '0xt8:0' $$,
+  '23001', null, 'a release cannot change what the chain reported'
 );
 select throws_ok(
   $$ delete from public.deposit_addresses $$,
   '23001', 'Deposit records are never deleted', 'an address cannot be deleted'
+);
+
+-- The chain watcher's cursor.
+
+select is(public.watcher_cursor(), null::bigint, 'the cursor starts empty');
+select is(
+  (select count(*)::integer from public.watcher_addresses()), 4,
+  'the watcher reads every pool address, given or not'
+);
+select is(public.watcher_advance(1001, 1000), true, 'the first run starts at the newest finalized block');
+select is(public.watcher_cursor(), 1000::bigint, 'the cursor is at that block');
+select is(public.watcher_advance(1001, 1100), true, 'the next run reads the next range');
+select is(public.watcher_advance(1001, 1100), false, 'the same range cannot be read twice');
+select is(public.watcher_advance(1150, 1200), false, 'a range that skips blocks is refused');
+select throws_ok(
+  $$ select public.watcher_advance(1101, 1000) $$,
+  '22023', 'The cursor only moves forward', 'the cursor never goes back'
 );
 
 -- Who may call what.
@@ -277,17 +365,28 @@ select ok(
   has_function_privilege('service_role', 'public.record_deposit(text, text, text, text, text, text, text, timestamptz)', 'EXECUTE')
     and not has_function_privilege('authenticated', 'public.record_deposit(text, text, text, text, text, text, text, timestamptz)', 'EXECUTE')
     and not has_function_privilege('anon', 'public.record_deposit(text, text, text, text, text, text, text, timestamptz)', 'EXECUTE')
-    and has_function_privilege('service_role', 'public.register_deposit_address(uuid, text, text, text, text)', 'EXECUTE')
-    and not has_function_privilege('authenticated', 'public.register_deposit_address(uuid, text, text, text, text)', 'EXECUTE'),
-  'only the server can record deposits and link addresses'
+    and has_function_privilege('service_role', 'public.watcher_advance(bigint, bigint)', 'EXECUTE')
+    and not has_function_privilege('authenticated', 'public.watcher_advance(bigint, bigint)', 'EXECUTE')
+    and not has_function_privilege('authenticated', 'public.watcher_addresses()', 'EXECUTE'),
+  'only the server records deposits and moves the cursor'
 );
 select ok(
-  has_function_privilege('authenticated', 'public.release_held_deposit(bigint, text, uuid, text, uuid)', 'EXECUTE')
-    and not has_function_privilege('anon', 'public.release_held_deposit(bigint, text, uuid, text, uuid)', 'EXECUTE')
+  has_function_privilege('authenticated', 'public.get_my_deposit_address()', 'EXECUTE')
+    and not has_function_privilege('anon', 'public.get_my_deposit_address()', 'EXECUTE')
+    and has_function_privilege('authenticated', 'public.release_held_deposit(bigint, text, uuid, text, uuid)', 'EXECUTE')
     and not has_function_privilege('service_role', 'public.release_held_deposit(bigint, text, uuid, text, uuid)', 'EXECUTE')
-    and not has_table_privilege('authenticated', 'public.deposits', 'SELECT,INSERT,UPDATE,DELETE')
-    and not has_table_privilege('service_role', 'public.deposits', 'SELECT,INSERT,UPDATE,DELETE'),
-  'releasing is for signed-in admins only, and nobody touches the tables directly'
+    and not exists (
+      select 1 from unnest(array['anon', 'authenticated', 'service_role']) as api_role
+      where has_function_privilege(api_role, 'private.import_deposit_addresses(jsonb, text)', 'EXECUTE')
+    ),
+  'users get their own address, admins release, and only the SQL editor imports addresses'
+);
+select ok(
+  not has_table_privilege('authenticated', 'public.deposits', 'SELECT,INSERT,UPDATE,DELETE')
+    and not has_table_privilege('authenticated', 'public.deposit_addresses', 'SELECT,INSERT,UPDATE,DELETE')
+    and not has_table_privilege('service_role', 'public.deposits', 'SELECT,INSERT,UPDATE,DELETE')
+    and not has_table_privilege('service_role', 'public.chain_scan_state', 'SELECT,INSERT,UPDATE,DELETE'),
+  'nobody touches the tables directly'
 );
 
 select is_empty($$ select * from private.ledger_problems() $$, 'the ledger is healthy after every deposit');

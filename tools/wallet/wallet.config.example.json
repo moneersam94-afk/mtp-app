@@ -1,0 +1,5 @@
+{
+  "vault": "0x0000000000000000000000000000000000000000",
+  "rpcs": ["https://bsc-dataseed.bnbchain.org", "https://your-second-provider.example"],
+  "minSweep": "5"
+}

@@ -48,33 +48,54 @@ export type Database = {
         };
         Relationships: [];
       };
+      chain_scan_state: {
+        Row: {
+          chain: string;
+          last_block: number | null;
+          updated_at: string;
+        };
+        Insert: {
+          chain: string;
+          last_block?: number | null;
+          updated_at?: string;
+        };
+        Update: {
+          chain?: string;
+          last_block?: number | null;
+          updated_at?: string;
+        };
+        Relationships: [];
+      };
       deposit_addresses: {
         Row: {
           address: string;
+          assigned_at: string | null;
           created_at: string;
           currency: string;
+          derivation_index: number;
           id: number;
           provider: string;
-          provider_reference: string | null;
-          user_id: string;
+          user_id: string | null;
         };
         Insert: {
           address: string;
+          assigned_at?: string | null;
           created_at?: string;
           currency: string;
+          derivation_index: number;
           id?: never;
           provider: string;
-          provider_reference?: string | null;
-          user_id: string;
+          user_id?: string | null;
         };
         Update: {
           address?: string;
+          assigned_at?: string | null;
           created_at?: string;
           currency?: string;
+          derivation_index?: number;
           id?: never;
           provider?: string;
-          provider_reference?: string | null;
-          user_id?: string;
+          user_id?: string | null;
         };
         Relationships: [
           {
@@ -553,6 +574,13 @@ export type Database = {
           total: string;
         }[];
       };
+      get_my_deposit_address: {
+        Args: never;
+        Returns: {
+          address: string;
+          currency: string;
+        }[];
+      };
       get_settings: {
         Args: never;
         Returns: {
@@ -584,16 +612,6 @@ export type Database = {
         };
         Returns: number;
       };
-      register_deposit_address: {
-        Args: {
-          p_address: string;
-          p_currency: string;
-          p_provider: string;
-          p_provider_reference?: string;
-          p_user_id: string;
-        };
-        Returns: number;
-      };
       release_held_deposit: {
         Args: {
           p_amount?: string;
@@ -614,6 +632,12 @@ export type Database = {
         Returns: Json;
       };
       settle_referral: { Args: { p_code: string }; Returns: string };
+      watcher_addresses: { Args: never; Returns: string[] };
+      watcher_advance: {
+        Args: { p_from: number; p_to: number };
+        Returns: boolean;
+      };
+      watcher_cursor: { Args: never; Returns: number };
     };
     Enums: {
       [_ in never]: never;

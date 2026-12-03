@@ -71,7 +71,8 @@ select results_eq(
       ('demo.performance_fee', '"15"'),
       ('demo.reset_period', '"P7D"'),
       ('demo.starting_balance', '"10000"'),
-      ('deposits.gateway_fee', '"0.5"'),
+      -- 0.5 at first; zero since the self-custody wallet replaced NOWPayments (task 1.3).
+      ('deposits.gateway_fee', '"0"'),
       ('deposits.min_amount', '"10"'),
       ('levels.bronze.min_capital', '"0"'),
       ('levels.bronze.performance_fee', '"15"'),

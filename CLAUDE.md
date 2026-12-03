@@ -44,12 +44,18 @@ Two spaces in one app, switched from the top bar:
 - next-intl for i18n. Locales `ar` (RTL, default) and `en` (LTR). Western digits (0-9) in both.
 - Supabase: Postgres, Auth (email OTP + Google OAuth, TOTP MFA), RLS, Edge Functions, Realtime, Storage, pg_cron.
   - Google sign-in (decided): the Google Identity Services button and One Tap on our own domain, then `supabase.auth.signInWithIdToken({ provider: 'google', token, nonce })`. Never use the redirect flow through `xxxx.supabase.co`. Use a hashed nonce. Add our domains to the Authorized JavaScript origins. Publish Google OAuth branding (app name and logo) once the privacy policy and terms URLs exist.
-- Deferred services (do not integrate unless the owner asks): Sentry (use Vercel/Supabase logs and admin alerts for now), Bunny Stream (the academy video host is decided in Phase 3; keep the player pluggable), QuotaGuard or Vercel Static IPs (automated payouts), Didit (automated KYC), Twelve Data (metals/FX feed), Supabase Custom Domain.
+- Deferred services (do not integrate unless the owner asks): Sentry (use Vercel/Supabase logs and admin alerts for now), Bunny Stream (the academy video host is decided in Phase 3; keep the player pluggable), Didit (automated KYC), Twelve Data (metals/FX feed), Supabase Custom Domain.
 - Vercel hosting. Cloudflare in front (DNS, WAF).
 - Resend for transactional email. Web Push (VAPID) for push.
-- NOWPayments: USDT on BSC (BEP20), permanent per-user deposit addresses, custody enabled, IPN webhooks.
+- Self-custody wallet (decided 2026-12-04, replaces NOWPayments): USDT on BNB Smart Chain (BEP20), the official
+  contract only (`0x55d398326f99059fF775485246999027B3197955`, 18 decimals). One permanent address per user,
+  derived from the owner's seed at the user's index. **No private key or seed on any server**: the database holds
+  a pool of addresses generated from the public key, a chain watcher credits deposits, and the owner's local
+  wallet tool (`tools/wallet`) sweeps deposits and sends withdrawals with the seed on the owner's own computer.
+- Chain watcher: a Supabase Edge Function on a schedule. Credits only Transfer events of the official contract,
+  from finalized blocks, seen identically by two independent read-only RPC providers.
 - Binance public WebSocket for demo crypto prices. Metals/FX provider is TBD: keep the price source behind an interface.
-- Three environments: `dev`, `staging` (NOWPayments sandbox, fake money), `prod`. Separate Supabase projects.
+- Three environments: `dev`, `staging` (no real money until launch), `prod`. Separate Supabase projects.
 
 ## 2b. Design: Apple style
 
@@ -65,26 +71,27 @@ Two spaces in one app, switched from the top bar:
 These protect real money. Never weaken or "simplify" them on your own. Any change needs the owner's explicit approval.
 
 1. **Double-entry ledger.** Every money movement is a set of `ledger_entries` that sum to zero inside one `ledger_transactions` row. Balances are derived from entries (or from a balance table updated in the same transaction and verified against entries). Never `UPDATE balance = ...` directly.
-2. **Accounts.** Per user: `available`, `in_trades`, `pending_withdrawal`, `pending_rewards`. Platform: `platform_revenue`, `marketing_budget`. External mirrors: `nowpayments_custody`, `trading_account`, `payout_outflow`. Demo money lives in separate demo tables and can never touch real accounts.
+2. **Accounts.** Per user: `available`, `in_trades`, `pending_withdrawal`, `pending_rewards`. Platform: `platform_revenue`, `marketing_budget`. External mirrors: `custody:self` (the deposit addresses and the owner's vault), `trading_account`, `payout_wallet`. Suspense: `pending_deposits` for held deposits. Demo money lives in separate demo tables and can never touch real accounts.
 3. **Server-side only.** All financial operations are Postgres functions (`SECURITY DEFINER`, explicit `search_path`) called through RPC or Edge Functions. The browser never writes to financial tables. RLS denies all direct writes.
 4. **Types.** Amounts are `numeric(20,6)` in USDT. Never JS floats for money: use a decimal library in TypeScript. Round only at the final display or at a defined rounding step, and write a test for it.
-5. **Idempotency.** Every external event (IPN, payout callback) and every admin action carries an idempotency key with a unique constraint. Re-delivery must be a no-op.
+5. **Idempotency.** Every external event (an on-chain deposit, a payout) and every admin action carries an idempotency key with a unique constraint. Re-delivery must be a no-op.
 6. **Append-only audit.** `audit_log` records every admin action with actor, time, before/after. No update or delete grants on it, for anyone.
 7. **Corrections, not edits.** A distributed trade is locked. Fixing it creates a correcting ledger transaction with a reason. Original entries are never modified or deleted.
 8. **Time.** Store everything in UTC (`timestamptz`). Platform time is UTC for challenge windows, daily reconciliation, 7-day averages and grace periods. Display in the user's local time.
-9. **Daily reconciliation job**: sum(user balances) + platform_revenue must equal NOWPayments custody + trading account + payout wallet, entered by the admin. Any difference raises an admin alert.
+9. **Daily reconciliation job**: sum(user balances) + platform_revenue must equal the USDT on chain in the deposit addresses and the vault + trading account + payout wallet, entered by the admin. Any difference raises an admin alert.
 
 ## 4. Domain rules — current decisions (configurable values live in a `settings` table, editable by the admin, every change audited)
 
 **Deposits**
-- Unique BEP20 USDT address per user via NOWPayments. Credit on a verified IPN with final status.
-- Minimum 10 USDT. The platform pays the 0.5% gateway fee: credit the full sent amount and book the fee to `platform_revenue`.
+- Unique permanent BEP20 USDT address per user from the self-custody pool. Credit when the chain watcher sees the
+  transfer in a finalized block on both RPC providers. Fake tokens (any other contract) are ignored.
+- Minimum 10 USDT. No gateway fee. Network gas for sweeping and withdrawals is paid in BNB from the owner's wallet.
 - Wrong network/coin, or an amount under the minimum, goes to "pending deposits" for the admin.
 
 **Withdrawals**
 - Requires approved KYC (manual review at launch), TOTP, and email confirmation. Minimum 5 USDT.
 - Fee 4% (setting), booked to `platform_revenue`. Show fee and net before confirming.
-- Flow: the request moves funds to `pending_withdrawal`; the admin approves in the panel; the admin sends from the NOWPayments dashboard (single or exported CSV); the admin records the TxID; then mark sent. Users can cancel while pending.
+- Flow: the request moves funds to `pending_withdrawal`; the admin approves in the panel; the admin sends from the owner's wallet (one by one, or in a batch with the local wallet tool from an exported CSV); the admin records the TxID; then mark sent. Users can cancel while pending.
 - Protections: daily amount limit and daily count limit (global, per level, per user); freeze period after an address change; admin approval of address changes; address lock; blocked-address list; global or per-user withdrawal pause.
 
 **Managed trades**
@@ -163,13 +170,16 @@ Build so that a false abuse report fails on review, and the platform can be back
 - Portability: config in the repo, plain Postgres plus migrations, no provider-only feature without the owner's approval, all environment variables documented.
 - **Off-site backups**: a scheduled encrypted daily `pg_dump` to storage at a different provider owned by the owner, plus a monthly automated restore test into a scratch database.
 - A status page hosted on a separate provider and domain. Subscriber contact list exportable at any time for out-of-band notices.
-- A payment-provider abstraction, so a backup gateway can be switched on by configuration.
-- Write `docs/RUNBOOK.md`: provider freeze, domain issue, NOWPayments outage, wrong trade result, account takeover, reconciliation mismatch, admin lockout, restore from backup. Each with exact steps.
+- Deposits are recorded through a provider-neutral core (`record_deposit`), so another provider can be added later.
+- Write `docs/RUNBOOK.md`: provider freeze, domain issue, RPC provider outage, lost or leaked seed, wrong trade result, account takeover, reconciliation mismatch, admin lockout, restore from backup. Each with exact steps.
 
 ## 5. Security
 
 - RLS on every table, deny by default. Test policies.
-- Verify the NOWPayments IPN signature (HMAC-SHA512 with the IPN secret, per NOWPayments docs) before any processing. Reject unsigned or replayed events.
+- Credit deposits only from the chain itself: the official USDT contract, finalized blocks, two providers that
+  agree. Never from a user's screenshot or TxID. The wallet tool checks the contract (address, symbol, decimals,
+  code hash) before signing, never calls approve, never touches other tokens, and sends only to destinations
+  fixed in its configuration or in the admin-approved withdrawal list.
 - Mandatory TOTP for the admin, re-prompted for sensitive actions. TOTP for users before any withdrawal or withdrawal-address change.
 - Rate limits on login, OTP, code entry and withdrawal requests.
 - KYC documents in a private Storage bucket, accessed only through signed URLs by the admin role.
@@ -186,7 +196,7 @@ Build so that a false abuse report fails on review, and the platform can be back
 
 - Every financial SQL function has tests: happy path, edge cases (caps, min amounts, zero/negative results, fee snapshot, welcome vs level fee, referral with missing generations, idempotent re-delivery).
 - Invariant test after every financial test: all ledger transactions sum to zero, and derived balances equal stored balances.
-- Playwright end-to-end tests for: signup (email and Google) with a referral link, deposit IPN (sandbox), join trade, close in profit and in loss, referral payout, challenge auto-payout, withdrawal request → approve → TxID. Run each in `ar` and `en`, mobile and desktop.
+- Playwright end-to-end tests for: signup (email and Google) with a referral link, deposit seen on chain (simulated), join trade, close in profit and in loss, referral payout, challenge auto-payout, withdrawal request → approve → TxID. Run each in `ar` and `en`, mobile and desktop.
 
 ## 8. Conventions
 
@@ -199,5 +209,5 @@ Build so that a false abuse report fails on review, and the platform can be back
 
 - Do not create bonuses or rewards based on deposits or capital, add a third referral generation, or let ranks be bought.
 - Do not let any client code compute balances, fees or distributions as the source of truth.
-- Do not auto-send withdrawals through the API (no static IP yet). Withdrawals stay manual until the owner approves a static-IP proxy.
+- Never put a private key or seed on a server. Withdrawals stay manual: the owner signs them on their own computer.
 - Do not mix demo and real data in any query, table or UI without a persistent "Demo" badge.

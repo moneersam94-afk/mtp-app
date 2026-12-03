@@ -457,12 +457,6 @@ const mutations = [
     "private.require_permission('deposits.review', false)",
   ],
   [
-    'releasing needs no reason',
-    DEPOSITS,
-    "  if coalesce(pg_catalog.char_length(pg_catalog.btrim(p_reason)), 0) < 3 then\n    raise exception 'A reason is required'",
-    "  if false then\n    raise exception 'A reason is required'",
-  ],
-  [
     'a deposit can be released twice',
     DEPOSITS,
     "  if deposit.status <> 'held' then",
@@ -481,16 +475,84 @@ const mutations = [
     '      old.reported_amount, new.tx_hash, new.received_at, new.ledger_transaction_id, new.created_at)',
   ],
   [
-    'an address can move to another user',
-    DEPOSITS,
-    "    raise exception 'Address % is already linked to another account or coin', p_address\n      using errcode = 'PT409';",
-    '    return existing.id;',
-  ],
-  [
     'signed-in users can record deposits',
     DEPOSITS,
     'grant execute on function public.record_deposit(text, text, text, text, text, text, text, timestamptz) to service_role;',
     'grant execute on function public.record_deposit(text, text, text, text, text, text, text, timestamptz) to service_role, authenticated;',
+  ],
+  [
+    'releasing needs no reason',
+    DEPOSITS,
+    "  if coalesce(pg_catalog.char_length(pg_catalog.btrim(p_reason)), 0) < 3 then\n    raise exception 'A reason is required' using errcode = 'invalid_parameter_value';\n  end if;\n  if p_request_id is null then",
+    "  if false then\n    raise exception 'A reason is required' using errcode = 'invalid_parameter_value';\n  end if;\n  if p_request_id is null then",
+  ],
+  ['an address can move to another user', DEPOSITS, '      or old.user_id is not null\n', ''],
+  [
+    'an address is given while deposits are closed',
+    DEPOSITS,
+    "  perform private.require_feature('deposits');\n\n  select * into mine",
+    '\n  select * into mine',
+  ],
+  [
+    'a taken address is given again',
+    DEPOSITS,
+    "    where a.provider = 'self' and a.currency = 'usdt_bep20' and a.user_id is null\n",
+    "    where a.provider = 'self' and a.currency = 'usdt_bep20'\n",
+  ],
+  [
+    'the pool is used out of order',
+    DEPOSITS,
+    '    order by a.derivation_index\n    limit 1',
+    '    order by a.derivation_index desc\n    limit 1',
+  ],
+  [
+    'an unassigned pool address credits someone',
+    DEPOSITS,
+    '  if not found or owner_address.user_id is null then',
+    '  if not found then',
+  ],
+  [
+    'imported addresses keep their capitals',
+    DEPOSITS,
+    "pg_catalog.lower(item ->> 'address')\n  from",
+    "item ->> 'address'\n  from",
+  ],
+  [
+    'an address in capitals is not found',
+    DEPOSITS,
+    'a.address = pg_catalog.lower(p_address)',
+    'a.address = p_address',
+  ],
+  [
+    'the cursor can skip blocks',
+    DEPOSITS,
+    '    and (last_block = p_from - 1 or',
+    '    and (last_block < p_from or',
+  ],
+  ['the cursor can go back', DEPOSITS, '  if p_to < p_from - 1 then', '  if false then'],
+  [
+    'imports are not audited under their name',
+    DEPOSITS,
+    "    'deposit_addresses.import', 'deposit_addresses', null, null,",
+    "    'deposit_addresses.imported', 'deposit_addresses', null, null,",
+  ],
+  [
+    'users may move the watcher cursor',
+    DEPOSITS,
+    'grant execute on function public.watcher_advance(bigint, bigint) to service_role;',
+    'grant execute on function public.watcher_advance(bigint, bigint) to service_role, authenticated;',
+  ],
+  [
+    'the gateway fee stays',
+    DEPOSITS,
+    "values ('deposits.gateway_fee', '\"0\"', pg_catalog.now(),",
+    "values ('deposits.gateway_fee', '\"0.5\"', pg_catalog.now(),",
+  ],
+  [
+    'deposits still need a confirmation count',
+    DEPOSITS,
+    "delete from public.feature_requirements\nwhere feature = 'deposits' and setting_key = 'deposits.confirmations';\n",
+    '',
   ],
 ];
 

@@ -27,8 +27,8 @@ A task is done when its acceptance criteria pass, its tests are green and the ow
   - Accept: e2e signup via each method with `?ref=` stores the correct `referrer_id`. The referrer cannot be changed afterwards.
 - [x] **1.2 Ledger core.** Tables `ledger_accounts`, `ledger_transactions`, `ledger_entries`, and a `post_transaction()` function that enforces zero-sum. Balance views.
   - Accept: invariant tests pass. An unbalanced post is rejected.
-- [ ] **1.3 Deposits (NOWPayments sandbox).** Create a permanent BEP20 address per user. IPN Edge Function with signature check and idempotency. Credit the full amount and book the 0.5% fee to platform revenue. Amounts under 10 USDT or on the wrong network go to pending.
-  - Accept: a replayed IPN credits once. A bad signature is rejected. A sub-minimum amount lands in pending.
+- [ ] **1.3 Deposits (self-custody).** A permanent BEP20 address per user from a pool generated from the owner's public key. A chain watcher (Edge Function on a schedule) credits official-USDT transfers from finalized blocks seen by two RPC providers, through the provider-neutral deposit core. Amounts under 10 USDT, an unknown address or deposits not open yet are held for the admin. A local wallet tool generates address pools and sweeps deposits to the owner's vault.
+  - Accept: a repeated event credits once. A fake USDT contract is ignored. A transfer seen by one provider only, or not yet finalized, is not credited. A sub-minimum amount is held. The tool refuses a contract that does not match.
 - [ ] **1.4 Wallet UI.** Total plus four balances (available, in trades, pending withdrawal, pending rewards), stats, filterable history, CSV/PDF statement.
   - Accept: displayed numbers equal the ledger for seeded scenarios.
 - [ ] **1.5 Managed trades — admin.** Create a trade (instrument, code, window, cap, per-user min/max, stop-loss and max-loss %, auto-participation allowed). Edit the cap or stop-loss with notifications. Close the code early. Cancel with refund.
@@ -37,7 +37,7 @@ A task is done when its acceptance criteria pass, its tests are green and the ow
   - Accept: joining after expiry fails. Simultaneous joins never exceed the cap (concurrency test).
 - [ ] **1.7 Close & distribute.** Result in USD or %, distribution preview, TOTP confirm. Pro-rata P/L, fee snapshot (level vs welcome), referral split (Phase 2 shares default to 0 until enabled), platform revenue. Corrections as new transactions.
   - Accept: the numeric examples from the spec reproduce exactly. A loss trade charges no fee. Invariants hold.
-- [ ] **1.8 Withdrawals (manual send).** Request (TOTP + email confirm, min 5, 4% fee shown with net), cancel while pending, admin queue, approve/reject, CSV export for NOWPayments mass payout, record TxID, mark sent. Address change flow with freeze and admin approval. Daily amount/count limits, blocked addresses, global/per-user pause.
+- [ ] **1.8 Withdrawals (manual send).** Request (TOTP + email confirm, min 5, 4% fee shown with net), cancel while pending, admin queue, approve/reject, CSV export for the local wallet tool, which sends the batch and returns TxIDs to import, mark sent. Address change flow with freeze and admin approval. Daily amount/count limits, blocked addresses, global/per-user pause.
   - Accept: full e2e flow. Limits enforced server-side. Fee booked to revenue.
 - [ ] **1.9 KYC (manual).** Upload ID and selfie to a private bucket. Admin review screen. States: unverified → in review → approved/rejected with a reason.
   - Accept: withdrawal is blocked unless approved. Only the admin role can read documents.
@@ -89,7 +89,7 @@ A task is done when its acceptance criteria pass, its tests are green and the ow
 
 - [ ] 4.1 Telegram bot channel in the notification engine.
 - [ ] 4.2 Monthly statements by email.
-- [ ] 4.3 Automated payouts via a static-IP proxy (for example QuotaGuard) and the NOWPayments Payouts API.
+- [ ] 4.3 Faster withdrawals: review whether any part of sending can be automated without a key on a server.
 - [ ] 4.4 Automated KYC provider (Didit recommended) behind the existing KYC interface.
 - [ ] 4.5 Metals/FX/indices price provider; enable the remaining 12 demo instruments.
 
@@ -103,9 +103,9 @@ A task is done when its acceptance criteria pass, its tests are green and the ow
 - [ ] Independent security review done (RLS, webhook signature, RPC permissions, rate limits).
 - [ ] Legal documents ready: terms, privacy policy, risk disclosure.
 - [ ] Launch content: first academy path, results history, FAQ, first challenge.
-- [ ] `docs/RUNBOOK.md` written and rehearsed: provider freeze, domain issue, NOWPayments outage, wrong trade result, account takeover, reconciliation mismatch, admin lockout, restore from backup.
+- [ ] `docs/RUNBOOK.md` written and rehearsed: provider freeze, domain issue, RPC provider outage, lost or leaked seed, wrong trade result, account takeover, reconciliation mismatch, admin lockout, restore from backup.
 - [ ] Recovery drill done on staging: restore from the off-site backup and redeploy within the 4-hour target.
-- [ ] Company registered, and provider accounts held in its name. Written confirmation from each provider (Vercel, Supabase, NOWPayments, Resend, Cloudflare) that the business model is accepted.
+- [ ] Company registered, and provider accounts held in its name. Written confirmation from each provider (Vercel, Supabase, Resend, Cloudflare, the RPC providers) that the business model is accepted.
 - [ ] Domain locked against transfer, privacy on, multi-year renewal. Backup domain at a different registrar. Common look-alike domains registered.
 - [ ] Security keys on every provider account. Admin-accounts email on a separate domain. Recovery codes stored offline.
 - [ ] SPF, DKIM and DMARC passing. Status page live on a separate provider. Telegram channel and exportable mailing list ready.
