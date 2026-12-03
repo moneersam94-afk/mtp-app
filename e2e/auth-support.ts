@@ -134,6 +134,15 @@ export async function standInForGoogle(context: BrowserContext) {
 
 const auth = (locale: Locale) => messages[locale].auth;
 
+/** Opens the sign-in page and waits until its form works (the send button submits). */
+export async function openSignIn(page: Page, locale: Locale, from?: string) {
+  await page.goto(from ?? localized(locale, '/sign-in'));
+  await expect(page.getByRole('button', { name: auth(locale).signIn.sendCode })).toHaveAttribute(
+    'type',
+    'submit',
+  );
+}
+
 /** Signs in on the sign-in page with an email code, as a person would. */
 export async function signInWithEmail(
   page: Page,
@@ -141,7 +150,7 @@ export async function signInWithEmail(
   email: string,
   options: { referralCode?: string; from?: string; expectedReferralCode?: string } = {},
 ) {
-  await page.goto(options.from ?? localized(locale, '/sign-in'));
+  await openSignIn(page, locale, options.from);
   await page.getByLabel(auth(locale).signIn.email).fill(email);
   const referral = page.getByLabel(auth(locale).signIn.referralCode);
   if (options.expectedReferralCode !== undefined) {

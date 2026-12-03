@@ -2,7 +2,7 @@
 
 import type { AuthError } from '@supabase/supabase-js';
 import { useTranslations } from 'next-intl';
-import { useEffect, useState, type FormEvent } from 'react';
+import { useEffect, useState, useSyncExternalStore, type FormEvent } from 'react';
 
 import { settleReferral } from '@/app/[locale]/(auth)/sign-in/actions';
 import { Button } from '@/components/ui/button';
@@ -22,6 +22,20 @@ type Step = 'email' | 'code' | 'second-factor' | 'referral-notice';
 const RESEND_SECONDS = 60;
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const SIX_DIGITS = /^[0-9]{6}$/;
+
+const noSubscription = () => () => {};
+
+/**
+ * False in the HTML from the server, true once the page runs. Until then the send button
+ * cannot submit: the browser would send the form by itself, with the email in the address.
+ */
+function useReady(): boolean {
+  return useSyncExternalStore(
+    noSubscription,
+    () => true,
+    () => false,
+  );
+}
 
 type ErrorKey = 'wrongCode' | 'wrongAppCode' | 'tooMany' | 'emailNotSent' | 'google' | 'generic';
 
@@ -51,6 +65,7 @@ export function SignInForm({
   const [resendAt, setResendAt] = useState(0);
   const [now, setNow] = useState(() => Date.now());
   const [outcome, setOutcome] = useState<ReferralOutcome | null>(null);
+  const ready = useReady();
 
   useEffect(() => {
     if (resendAt <= now) return;
@@ -266,7 +281,7 @@ export function SignInForm({
           onChange={(event) => setReferralCode(event.target.value.toUpperCase())}
         />
         {errorNotice}
-        <Button type="submit" busy={busy}>
+        <Button type={ready ? 'submit' : 'button'} busy={busy}>
           {t('signIn.sendCode')}
         </Button>
       </form>

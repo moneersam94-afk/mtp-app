@@ -8,6 +8,7 @@ import {
   clientOfPage,
   googleClientId,
   newEmail,
+  openSignIn,
   profileOf,
   signInWithEmail,
   standInForGoogle,
@@ -118,7 +119,7 @@ for (const locale of locales) {
       });
 
       test('a wrong email code is refused', async ({ page }) => {
-        await page.goto(localized(locale, '/sign-in'));
+        await openSignIn(page, locale);
         await page.getByLabel(t.signIn.email).fill(newEmail('wrong-code'));
         await page.getByRole('button', { name: t.signIn.sendCode }).click();
         await page.getByLabel(t.signIn.code, { exact: true }).fill('000000');
@@ -161,9 +162,10 @@ for (const locale of locales) {
         test.skip(testInfo.project.name === 'mobile-chromium', 'covered by the other two projects');
         test.setTimeout(240_000);
         const email = newEmail('two-factor');
-        const firstCodeAt = Date.now();
         await signInWithEmail(page, locale, email);
         await expect(page).toHaveURL(new RegExp(`${home}$`));
+        // The first code was sent before this point, so 61 seconds from here is enough.
+        const firstCodeAt = Date.now();
 
         await page.goto(localized(locale, '/account/settings'));
         await expect(page.getByTestId('two-factor-off')).toBeVisible();
