@@ -408,7 +408,6 @@ as $$
 declare
   levels text[] := array['bronze', 'silver', 'gold', 'platinum', 'diamond'];
   ranks text[] := array['member', 'ambassador', 'gold_ambassador', 'partner'];
-  i integer;
   lower_value numeric;
   upper_value numeric;
   measure text;
@@ -561,7 +560,7 @@ declare
   change jsonb;
   change_key text;
   latest_id bigint;
-  version_ids bigint[] := '{}';
+  version_ids bigint[] := '{}'::bigint[];
   inserted_id bigint;
   requested jsonb;
   applied jsonb;
