@@ -71,6 +71,149 @@ export type Database = {
           },
         ];
       };
+      ledger_accounts: {
+        Row: {
+          balance: number;
+          code: string;
+          created_at: string;
+          id: number;
+          kind: string;
+          non_negative: boolean;
+          owner_id: string | null;
+        };
+        Insert: {
+          balance?: number;
+          code: string;
+          created_at?: string;
+          id?: never;
+          kind: string;
+          non_negative: boolean;
+          owner_id?: string | null;
+        };
+        Update: {
+          balance?: number;
+          code?: string;
+          created_at?: string;
+          id?: never;
+          kind?: string;
+          non_negative?: boolean;
+          owner_id?: string | null;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'ledger_accounts_owner_id_fkey';
+            columns: ['owner_id'];
+            isOneToOne: false;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+      ledger_entries: {
+        Row: {
+          account_id: number;
+          amount: number;
+          id: number;
+          transaction_id: number;
+        };
+        Insert: {
+          account_id: number;
+          amount: number;
+          id?: never;
+          transaction_id: number;
+        };
+        Update: {
+          account_id?: number;
+          amount?: number;
+          id?: never;
+          transaction_id?: number;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'ledger_entries_account_id_fkey';
+            columns: ['account_id'];
+            isOneToOne: false;
+            referencedRelation: 'ledger_accounts';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'ledger_entries_transaction_id_fkey';
+            columns: ['transaction_id'];
+            isOneToOne: false;
+            referencedRelation: 'ledger_transactions';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+      ledger_transaction_types: {
+        Row: {
+          description: string;
+          key: string;
+        };
+        Insert: {
+          description: string;
+          key: string;
+        };
+        Update: {
+          description?: string;
+          key?: string;
+        };
+        Relationships: [];
+      };
+      ledger_transactions: {
+        Row: {
+          corrects_id: number | null;
+          created_at: string;
+          created_by: string | null;
+          fingerprint: string;
+          id: number;
+          idempotency_key: string;
+          reason: string | null;
+          reference_id: string | null;
+          reference_type: string | null;
+          type: string;
+        };
+        Insert: {
+          corrects_id?: number | null;
+          created_at?: string;
+          created_by?: string | null;
+          fingerprint: string;
+          id?: never;
+          idempotency_key: string;
+          reason?: string | null;
+          reference_id?: string | null;
+          reference_type?: string | null;
+          type: string;
+        };
+        Update: {
+          corrects_id?: number | null;
+          created_at?: string;
+          created_by?: string | null;
+          fingerprint?: string;
+          id?: never;
+          idempotency_key?: string;
+          reason?: string | null;
+          reference_id?: string | null;
+          reference_type?: string | null;
+          type?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'ledger_transactions_corrects_id_fkey';
+            columns: ['corrects_id'];
+            isOneToOne: false;
+            referencedRelation: 'ledger_transactions';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'ledger_transactions_type_fkey';
+            columns: ['type'];
+            isOneToOne: false;
+            referencedRelation: 'ledger_transaction_types';
+            referencedColumns: ['key'];
+          },
+        ];
+      };
       permissions: {
         Row: {
           description: string;
@@ -274,6 +417,16 @@ export type Database = {
       [_ in never]: never;
     };
     Functions: {
+      get_my_balances: {
+        Args: never;
+        Returns: {
+          available: string;
+          in_trades: string;
+          pending_rewards: string;
+          pending_withdrawal: string;
+          total: string;
+        }[];
+      };
       get_settings: {
         Args: never;
         Returns: {

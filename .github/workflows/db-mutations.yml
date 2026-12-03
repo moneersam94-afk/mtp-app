@@ -36,3 +36,10 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - run: pnpm exec supabase db start
       - run: node scripts/db-mutations.mjs
+        env:
+          # For the ledger concurrency script, run after the database tests in each round.
+          PGHOST: 127.0.0.1
+          PGPORT: '54322'
+          PGUSER: postgres
+          PGDATABASE: postgres
+          PGPASSWORD: postgres # The fixed password of the throwaway local database.

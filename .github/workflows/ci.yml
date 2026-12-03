@@ -108,6 +108,14 @@ jobs:
       # A fresh database with every migration applied from zero.
       - run: pnpm exec supabase db start
       - run: pnpm exec supabase test db
+      - name: Two sessions writing to the ledger at the same moment
+        env:
+          PGHOST: 127.0.0.1
+          PGPORT: '54322'
+          PGUSER: postgres
+          PGDATABASE: postgres
+          PGPASSWORD: postgres # The fixed password of the throwaway local database.
+        run: bash supabase/scripts/ledger_concurrency.sh
       - run: pnpm exec supabase db lint --level warning --fail-on warning
       - name: The committed database types match the migrations
         run: |

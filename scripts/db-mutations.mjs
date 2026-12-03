@@ -12,6 +12,7 @@ const ROLES = 'supabase/migrations/20261203100100_roles.sql';
 const SETTINGS = 'supabase/migrations/20261203100200_settings.sql';
 const VALUES = 'supabase/migrations/20261203100300_settings_values.sql';
 const PROFILES = 'supabase/migrations/20261204100000_profiles.sql';
+const LEDGER = 'supabase/migrations/20261205100000_ledger.sql';
 
 const mutations = [
   [
@@ -280,6 +281,120 @@ const mutations = [
     'grant execute on function public.settle_referral(text) to authenticated;',
     'grant execute on function public.settle_referral(text) to authenticated, anon;',
   ],
+  [
+    'an unbalanced transaction is accepted',
+    LEDGER,
+    "  if total <> 0 then\n    raise exception 'The entries must sum to zero",
+    "  if false then\n    raise exception 'The entries must sum to zero",
+  ],
+  [
+    'one entry is enough',
+    LEDGER,
+    '    or pg_catalog.jsonb_array_length(p_entries) < 2\n',
+    '    or pg_catalog.jsonb_array_length(p_entries) < 1\n',
+  ],
+  [
+    'a seventh decimal is accepted',
+    LEDGER,
+    "!~ '^-?[0-9]{1,14}(\\.[0-9]{1,6})?$'",
+    "!~ '^-?[0-9]{1,14}(\\.[0-9]{1,7})?$'",
+  ],
+  [
+    'an amount may be a JSON number',
+    LEDGER,
+    "      or pg_catalog.jsonb_typeof(entry -> 'amount') is distinct from 'string'\n",
+    '',
+  ],
+  [
+    'a user can overdraw',
+    LEDGER,
+    '  where a.non_negative\n    and a.balance + private.ledger_sign',
+    '  where false\n    and a.balance + private.ledger_sign',
+  ],
+  [
+    'balances are checked without locking them',
+    LEDGER,
+    '  order by a.id\n  for update;\n',
+    '  order by a.id;\n',
+  ],
+  [
+    'a repeated request is refused',
+    LEDGER,
+    '    if existing.fingerprint = print then\n      return existing.id;',
+    '    if false then\n      return existing.id;',
+  ],
+  [
+    'a reused key with another request is accepted',
+    LEDGER,
+    '    if existing.fingerprint = print then\n      return existing.id;',
+    '    if true then\n      return existing.id;',
+  ],
+  [
+    'entries can be edited',
+    LEDGER,
+    'create trigger guard before insert or update or delete on public.ledger_entries',
+    'create trigger guard before insert or delete on public.ledger_entries',
+  ],
+  [
+    'the ledger can be written directly',
+    LEDGER,
+    '    if not private.ledger_is_posting() then\n      raise exception',
+    '    if false then\n      raise exception',
+  ],
+  [
+    'a balance can be set directly',
+    LEDGER,
+    '  if new.balance is distinct from old.balance and not private.ledger_is_posting() then',
+    '  if false then',
+  ],
+  [
+    'a correction needs no reason',
+    LEDGER,
+    'coalesce(pg_catalog.char_length(pg_catalog.btrim(reason)), 0) >= 3',
+    'true',
+  ],
+  [
+    'the commit-time balance check is gone',
+    LEDGER,
+    "  if lines < 2 or total <> 0 then\n    raise exception 'Ledger transaction % does not balance",
+    "  if false then\n    raise exception 'Ledger transaction % does not balance",
+  ],
+  [
+    'a liability grows with a debit',
+    LEDGER,
+    "case when kind in ('asset', 'expense') then 1 else -1 end",
+    "case when kind in ('asset', 'expense') then 1 else 1 end",
+  ],
+  [
+    'the health check misses a wrong balance',
+    LEDGER,
+    '  where a.balance <> s.total\n',
+    '  where false\n',
+  ],
+  [
+    'the marketing budget may go below zero',
+    LEDGER,
+    "  ('marketing_budget', 'equity', true),",
+    "  ('marketing_budget', 'equity', false),",
+  ],
+  [
+    'anyone may read balances',
+    LEDGER,
+    'grant execute on function public.get_my_balances() to authenticated;',
+    'grant execute on function public.get_my_balances() to authenticated, anon;',
+  ],
+  [
+    "a user sees others' money",
+    LEDGER,
+    '    where a.owner_id = me\n',
+    '    where a.owner_id is not null\n',
+  ],
+  [
+    'a user gets no ledger accounts',
+    LEDGER,
+    'create trigger create_ledger_accounts after insert on public.profiles\n  for each row execute function private.create_user_ledger_accounts();\n',
+    '',
+  ],
 ];
 
 const run = (command) => {
@@ -296,7 +411,11 @@ const testDatabase = () => {
   if (reset.code !== 0) return { broken: true, failed: [], output: reset.output };
   const tests = run('pnpm exec supabase test db');
   const failed = [...tests.output.matchAll(/^not ok \d+ - (.*)$/gm)].map((match) => match[1]);
-  return { broken: false, code: tests.code, failed, output: tests.output };
+  if (tests.code !== 0) return { broken: false, code: tests.code, failed, output: tests.output };
+  // Two sessions at once, which pgTAP cannot do (see the script).
+  const concurrency = run('bash supabase/scripts/ledger_concurrency.sh');
+  if (concurrency.code !== 0) failed.push('ledger_concurrency.sh');
+  return { broken: false, code: concurrency.code, failed, output: concurrency.output };
 };
 
 const replaceOnce = (source, find, replace, name) => {
