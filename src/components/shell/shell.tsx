@@ -44,7 +44,7 @@ export function Shell({ space, area, children }: Props) {
         {t('shell.skip')}
       </a>
 
-      <header className="sticky top-0 z-10 border-b bg-card safe-top safe-x">
+      <header className="sticky top-0 z-10 border-b bg-card safe-top safe-x print:hidden">
         {/* The colored edge is decoration: the badge below says the same thing in words. */}
         <div aria-hidden="true" className="h-1 bg-primary" />
         <div className="flex flex-wrap items-center gap-x-3 px-4 py-1">
@@ -67,14 +67,14 @@ export function Shell({ space, area, children }: Props) {
       </header>
 
       {/* On phones the switcher scrolls away with the content; the badge never does. */}
-      <div className="safe-x lg:hidden">
+      <div className="safe-x lg:hidden print:hidden">
         <div className="px-4 pt-3">
           <SpaceSwitcher space={space} area={area} />
         </div>
       </div>
 
       <div className="flex flex-1 flex-col safe-x lg:flex-row">
-        <aside className="sticky top-20 hidden sidebar-height w-60 shrink-0 self-start overflow-y-auto p-3 lg:block">
+        <aside className="sticky top-20 hidden sidebar-height w-60 shrink-0 self-start overflow-y-auto p-3 lg:block print:hidden">
           <nav aria-label={t('shell.spaceNavigation')}>
             <NavLinks variant="sidebar" items={spaceItems} />
           </nav>
@@ -92,7 +92,7 @@ export function Shell({ space, area, children }: Props) {
         </main>
       </div>
 
-      <div className="sticky bottom-0 z-10 bg-card safe-x">
+      <div className="sticky bottom-0 z-10 bg-card safe-x print:hidden">
         <LanguageSuggestion />
         <nav aria-label={t('shell.spaceNavigation')} className="border-t safe-bottom lg:hidden">
           <NavLinks variant="tabs" items={spaceItems} />

@@ -1,4 +1,5 @@
 import { getTranslations } from 'next-intl/server';
+import QRCode from 'qrcode';
 
 import { Notice } from '@/components/ui/display';
 import type { Locale } from '@/i18n/routing';
@@ -18,10 +19,26 @@ export async function DepositAddress({ locale }: { locale: Locale }) {
 
   let body;
   if (address) {
+    // Black on white with a quiet zone, the way every scanner reads it, whatever the theme.
+    const qr = await QRCode.toString(address, {
+      type: 'svg',
+      errorCorrectionLevel: 'M',
+      margin: 2,
+    });
     body = (
       <>
         <p>{t('intro')}</p>
         <div className="flex flex-col gap-2 rounded-xl bg-card p-4">
+          {/* An SVG made here from the address; next/image adds nothing. */}
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src={`data:image/svg+xml;utf8,${encodeURIComponent(qr)}`}
+            alt={t('qrAlt')}
+            width={200}
+            height={200}
+            className="self-center rounded-md"
+            data-testid="deposit-qr"
+          />
           <p className="text-sm text-muted-foreground">{t('network')}</p>
           <p dir="ltr" className="font-mono break-all select-all" data-testid="deposit-address">
             {address}

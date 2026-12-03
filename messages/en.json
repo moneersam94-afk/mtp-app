@@ -243,7 +243,74 @@
       "warning": "Any other coin or network may be lost for good. Amounts under the minimum wait for an admin's review.",
       "closed": "Deposits are not open yet.",
       "noAddress": "No deposit address is available right now. Try again shortly.",
-      "error": "Your address could not be shown. Try again."
+      "error": "Your address could not be shown. Try again.",
+      "qrAlt": "QR code of the deposit address"
+    },
+    "balances": {
+      "title": "Your balance",
+      "total": "Total balance",
+      "totalNote": "Available + in trades + pending withdrawal",
+      "available": "Available",
+      "in_trades": "In trades",
+      "pending_withdrawal": "Pending withdrawal",
+      "pending_rewards": "Pending rewards",
+      "pendingRewardsNote": "Not withdrawable until approved, and not part of the total."
+    },
+    "stats": {
+      "title": "Statistics",
+      "deposits": "Total deposits",
+      "withdrawals": "Total withdrawals",
+      "tradeResult": "Net trade results",
+      "tradeResultThisMonth": "Trade results this month",
+      "performanceFees": "Performance fees paid",
+      "withdrawalFees": "Withdrawal fees paid",
+      "referralGen1": "Referral rewards: first generation",
+      "referralGen2": "Referral rewards: second generation",
+      "joiningRewards": "Joining rewards",
+      "challengeRewards": "Challenge rewards",
+      "monthNote": "Months in UTC."
+    },
+    "history": {
+      "title": "History",
+      "category": "Type",
+      "allCategories": "All types",
+      "from": "From day",
+      "to": "To day",
+      "apply": "Apply",
+      "reset": "Clear the filter",
+      "empty": "No movements yet.",
+      "emptyFiltered": "No movements match this filter.",
+      "more": "Show more",
+      "viewTransaction": "View the transaction on BscScan",
+      "daysNote": "Days in UTC; times shown in your time zone."
+    },
+    "categories": {
+      "deposit": "Deposit",
+      "withdrawal": "Withdrawal",
+      "withdrawal_fee": "Withdrawal fee",
+      "trade": "Held for a trade",
+      "trade_result": "Trade result",
+      "performance_fee": "Performance fee",
+      "referral_reward_gen1": "Referral reward: first generation",
+      "referral_reward_gen2": "Referral reward: second generation",
+      "joining_reward": "Joining reward",
+      "challenge_reward": "Challenge reward",
+      "correction": "Correction"
+    },
+    "statement": {
+      "title": "Statement",
+      "intro": "Choose the period in the history above, then download the statement or show it for printing.",
+      "csv": "Download CSV",
+      "print": "Show for printing",
+      "printNow": "Print or save as PDF",
+      "period": "Period: {from} to {to} (UTC)",
+      "allTime": "All time",
+      "beginning": "the beginning",
+      "today": "today",
+      "generated": "Made on {time} (UTC)",
+      "back": "Back to the wallet",
+      "rows": "{count} movements",
+      "truncated": "The statement shows the first 20,000 movements only. Choose a shorter period."
     }
   }
 }

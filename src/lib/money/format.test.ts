@@ -25,6 +25,34 @@ describe('formatUsdt', () => {
     expect(formatUsdt(parseUsdt(input))).toEqual({ text, sign });
   });
 
+  it.each([
+    ['0', '0.00', 'zero'],
+    ['5', '5.00', 'positive'],
+    ['1042.5', '1,042.50', 'positive'],
+    ['1042.509', '1,042.50', 'positive'],
+    ['1042.999999', '1,042.99', 'positive'],
+    ['0.009999', '0.00', 'zero'],
+    ['-30.129', '30.12', 'negative'],
+    ['-0.001', '0.00', 'zero'],
+  ])('%s is shown short as %s (%s): cut, never rounded up', (input, text, sign) => {
+    expect(formatUsdt(parseUsdt(input), 'short')).toEqual({ text, sign });
+  });
+
+  it('never shows a short amount larger than the exact one', () => {
+    const max = 99_999_999_999_999_999_999n;
+    fc.assert(
+      fc.property(fc.bigInt({ min: 0n, max }), (micro) => {
+        const digits = micro.toString().padStart(7, '0');
+        const input = `${digits.slice(0, -6)}.${digits.slice(-6)}`;
+        const shown = formatUsdt(parseUsdt(input), 'short').text.replaceAll(',', '');
+        return (
+          parseUsdt(shown).lte(parseUsdt(input)) &&
+          parseUsdt(input).minus(parseUsdt(shown)).lt(0.01)
+        );
+      }),
+    );
+  });
+
   it('treats the difference of equal amounts as zero, never as negative', () => {
     const amount = parseUsdt('7.25');
     expect(formatUsdt(subtractUsdt(amount, amount))).toEqual({ text: '0.00', sign: 'zero' });

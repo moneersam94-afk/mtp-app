@@ -294,14 +294,17 @@ export type Database = {
       };
       ledger_transaction_types: {
         Row: {
+          category: string;
           description: string;
           key: string;
         };
         Insert: {
+          category: string;
           description: string;
           key: string;
         };
         Update: {
+          category?: string;
           description?: string;
           key?: string;
         };
@@ -579,6 +582,39 @@ export type Database = {
         Returns: {
           address: string;
           currency: string;
+        }[];
+      };
+      get_my_wallet_history: {
+        Args: {
+          p_before?: number;
+          p_category?: string;
+          p_from?: string;
+          p_limit?: number;
+          p_to?: string;
+        };
+        Returns: {
+          account: string;
+          amount: string;
+          category: string;
+          created_at: string;
+          entry_id: number;
+          tx_hash: string;
+          type: string;
+        }[];
+      };
+      get_my_wallet_stats: {
+        Args: never;
+        Returns: {
+          challenge_rewards: string;
+          deposits: string;
+          joining_rewards: string;
+          performance_fees: string;
+          referral_rewards_gen1: string;
+          referral_rewards_gen2: string;
+          trade_result: string;
+          trade_result_this_month: string;
+          withdrawal_fees: string;
+          withdrawals: string;
         }[];
       };
       get_settings: {

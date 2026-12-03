@@ -22,8 +22,8 @@ slow_post() {
     commit;"
 }
 
-sql -c "insert into public.ledger_transaction_types (key, description)
-          values ('concurrency_test', 'Concurrency test only.');
+sql -c "insert into public.ledger_transaction_types (key, description, category)
+          values ('concurrency_test', 'Concurrency test only.', 'platform');
         insert into auth.users (id) values ('$user');
         select private.post_transaction('concurrency_test', 'concurrency-fund', jsonb_build_array(
           jsonb_build_object('account', private.ledger_account('owner_capital'), 'amount', '100'),

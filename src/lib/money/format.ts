@@ -9,19 +9,25 @@ export type FormattedAmount = {
 /**
  * Formats an amount for display, with Western digits in both languages.
  *
- * It works on the exact text, so nothing is rounded: at least two decimals are shown, and
- * further ones only when they are not zero. Whether long amounts should be shortened on
- * screen depends on the open rounding decision (before task 1.2).
+ * It works on the exact text, so nothing is ever rounded:
+ *   - "exact" (history, statements): at least two decimals, and every further one that is
+ *     not zero;
+ *   - "short" (balances and totals, approved by the owner for task 1.4): two decimals, the
+ *     rest cut off, so a balance is never shown as more than it is.
  */
-export function formatUsdt(amount: Usdt): FormattedAmount {
+export function formatUsdt(amount: Usdt, precision: 'exact' | 'short' = 'exact'): FormattedAmount {
   const exact = serializeUsdt(amount);
   const negative = exact.startsWith('-');
   const [whole = '0', fraction = ''] = (negative ? exact.slice(1) : exact).split('.');
   const grouped = whole.replace(/\B(?=(?:\d{3})+$)/g, ',');
-  const decimals = fraction.replace(/0+$/, '').padEnd(2, '0');
+  const decimals =
+    precision === 'short'
+      ? fraction.padEnd(2, '0').slice(0, 2)
+      : fraction.replace(/0+$/, '').padEnd(2, '0');
+  const shownZero = /^[0,]+$/.test(grouped) && /^0+$/.test(decimals);
 
   return {
     text: `${grouped}.${decimals}`,
-    sign: negative ? 'negative' : amount.isZero() ? 'zero' : 'positive',
+    sign: amount.isZero() || shownZero ? 'zero' : negative ? 'negative' : 'positive',
   };
 }

@@ -34,7 +34,7 @@ create function pg_temp.transactions() returns bigint language sql as
   $$ select count(*) from public.ledger_transactions $$;
 
 -- A type for moving user money in these tests; real ones come with their tasks.
-insert into public.ledger_transaction_types (key, description) values ('test_move', 'Test only.');
+insert into public.ledger_transaction_types (key, description, category) values ('test_move', 'Test only.', 'platform');
 
 insert into auth.users (id) values
   ('00000000-0000-4000-8000-00000000000a'),

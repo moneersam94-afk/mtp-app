@@ -14,6 +14,7 @@ const VALUES = 'supabase/migrations/20261203100300_settings_values.sql';
 const PROFILES = 'supabase/migrations/20261204100000_profiles.sql';
 const LEDGER = 'supabase/migrations/20261205100000_ledger.sql';
 const DEPOSITS = 'supabase/migrations/20261206100000_deposits.sql';
+const WALLET = 'supabase/migrations/20261207100000_wallet.sql';
 
 const mutations = [
   [
@@ -553,6 +554,55 @@ const mutations = [
     DEPOSITS,
     "delete from public.feature_requirements\nwhere feature = 'deposits' and setting_key = 'deposits.confirmations';\n",
     '',
+  ],
+  [
+    "another user's movements are in the history",
+    WALLET,
+    "  join public.ledger_accounts a on a.id = e.account_id and a.owner_id = me\n  join public.ledger_transactions t on t.id = e.transaction_id\n  join public.ledger_transaction_types ty on ty.key = t.type\n  where ty.category <> 'platform'\n    and (p_category",
+    "  join public.ledger_accounts a on a.id = e.account_id and a.owner_id is not null\n  join public.ledger_transactions t on t.id = e.transaction_id\n  join public.ledger_transaction_types ty on ty.key = t.type\n  where ty.category <> 'platform'\n    and (p_category",
+  ],
+  [
+    "amounts are shown from the platform's side",
+    WALLET,
+    '    (-e.amount)::numeric(20, 6)::text,',
+    '    e.amount::numeric(20, 6)::text,',
+  ],
+  [
+    'pages overlap',
+    WALLET,
+    'and (p_before is null or e.id < p_before)',
+    'and (p_before is null or e.id <= p_before)',
+  ],
+  [
+    'the oldest comes first',
+    WALLET,
+    '  order by e.id desc\n  limit p_limit;',
+    '  order by e.id\n  limit p_limit;',
+  ],
+  [
+    'corrections count as deposits',
+    WALLET,
+    "filter (where m.category = 'deposit')",
+    "filter (where m.category in ('deposit', 'correction'))",
+  ],
+  [
+    'visitors may read a wallet',
+    WALLET,
+    'grant execute on function public.get_my_wallet_history(text, timestamptz, timestamptz, bigint, integer) to authenticated;',
+    'grant execute on function public.get_my_wallet_history(text, timestamptz, timestamptz, bigint, integer) to authenticated, anon;',
+  ],
+  ['a type may have no category', WALLET, '  alter column category set not null,\n', ''],
+  [
+    'any category is accepted',
+    WALLET,
+    "    'correction', 'platform'\n  ));",
+    "    'correction', 'platform', 'bonus'\n  ));",
+  ],
+  [
+    'the history accepts a page of any size',
+    WALLET,
+    '  if p_limit is null or p_limit < 1 or p_limit > 1000 then',
+    '  if p_limit is null or p_limit < 1 then',
   ],
 ];
 
