@@ -48,6 +48,132 @@ export type Database = {
         };
         Relationships: [];
       };
+      deposit_addresses: {
+        Row: {
+          address: string;
+          created_at: string;
+          currency: string;
+          id: number;
+          provider: string;
+          provider_reference: string | null;
+          user_id: string;
+        };
+        Insert: {
+          address: string;
+          created_at?: string;
+          currency: string;
+          id?: never;
+          provider: string;
+          provider_reference?: string | null;
+          user_id: string;
+        };
+        Update: {
+          address?: string;
+          created_at?: string;
+          currency?: string;
+          id?: never;
+          provider?: string;
+          provider_reference?: string | null;
+          user_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'deposit_addresses_user_id_fkey';
+            columns: ['user_id'];
+            isOneToOne: false;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+      deposits: {
+        Row: {
+          address: string;
+          amount: number | null;
+          created_at: string;
+          currency: string;
+          fee: number | null;
+          hold_reason: string | null;
+          id: number;
+          ledger_transaction_id: number | null;
+          provider: string;
+          provider_payment_id: string;
+          received_at: string | null;
+          release_reason: string | null;
+          release_transaction_id: number | null;
+          released_at: string | null;
+          released_by: string | null;
+          reported_amount: string;
+          status: string;
+          tx_hash: string | null;
+          user_id: string | null;
+        };
+        Insert: {
+          address: string;
+          amount?: number | null;
+          created_at?: string;
+          currency: string;
+          fee?: number | null;
+          hold_reason?: string | null;
+          id?: never;
+          ledger_transaction_id?: number | null;
+          provider: string;
+          provider_payment_id: string;
+          received_at?: string | null;
+          release_reason?: string | null;
+          release_transaction_id?: number | null;
+          released_at?: string | null;
+          released_by?: string | null;
+          reported_amount: string;
+          status: string;
+          tx_hash?: string | null;
+          user_id?: string | null;
+        };
+        Update: {
+          address?: string;
+          amount?: number | null;
+          created_at?: string;
+          currency?: string;
+          fee?: number | null;
+          hold_reason?: string | null;
+          id?: never;
+          ledger_transaction_id?: number | null;
+          provider?: string;
+          provider_payment_id?: string;
+          received_at?: string | null;
+          release_reason?: string | null;
+          release_transaction_id?: number | null;
+          released_at?: string | null;
+          released_by?: string | null;
+          reported_amount?: string;
+          status?: string;
+          tx_hash?: string | null;
+          user_id?: string | null;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'deposits_ledger_transaction_id_fkey';
+            columns: ['ledger_transaction_id'];
+            isOneToOne: false;
+            referencedRelation: 'ledger_transactions';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'deposits_release_transaction_id_fkey';
+            columns: ['release_transaction_id'];
+            isOneToOne: false;
+            referencedRelation: 'ledger_transactions';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'deposits_user_id_fkey';
+            columns: ['user_id'];
+            isOneToOne: false;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
       feature_requirements: {
         Row: {
           feature: string;
@@ -444,6 +570,39 @@ export type Database = {
           value_type: string;
           version_id: number;
         }[];
+      };
+      record_deposit: {
+        Args: {
+          p_address: string;
+          p_amount: string;
+          p_currency: string;
+          p_fee: string;
+          p_payment_id: string;
+          p_provider: string;
+          p_received_at?: string;
+          p_tx_hash?: string;
+        };
+        Returns: number;
+      };
+      register_deposit_address: {
+        Args: {
+          p_address: string;
+          p_currency: string;
+          p_provider: string;
+          p_provider_reference?: string;
+          p_user_id: string;
+        };
+        Returns: number;
+      };
+      release_held_deposit: {
+        Args: {
+          p_amount?: string;
+          p_deposit_id: number;
+          p_reason: string;
+          p_request_id: string;
+          p_user_id?: string;
+        };
+        Returns: number;
       };
       set_settings: {
         Args: {

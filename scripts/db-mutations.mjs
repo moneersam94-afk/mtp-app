@@ -13,6 +13,7 @@ const SETTINGS = 'supabase/migrations/20261203100200_settings.sql';
 const VALUES = 'supabase/migrations/20261203100300_settings_values.sql';
 const PROFILES = 'supabase/migrations/20261204100000_profiles.sql';
 const LEDGER = 'supabase/migrations/20261205100000_ledger.sql';
+const DEPOSITS = 'supabase/migrations/20261206100000_deposits.sql';
 
 const mutations = [
   [
@@ -394,6 +395,102 @@ const mutations = [
     LEDGER,
     'create trigger create_ledger_accounts after insert on public.profiles\n  for each row execute function private.create_user_ledger_accounts();\n',
     '',
+  ],
+  [
+    'deposits are credited while settings are missing',
+    DEPOSITS,
+    "    if exists (select private.missing_settings('deposits')) then",
+    '    if false then',
+  ],
+  [
+    'the minimum is not enforced',
+    DEPOSITS,
+    "    elsif v_amount < private.setting_numeric('deposits.min_amount') then",
+    '    elsif false then',
+  ],
+  [
+    'the minimum itself is held',
+    DEPOSITS,
+    "    elsif v_amount < private.setting_numeric('deposits.min_amount') then",
+    "    elsif v_amount <= private.setting_numeric('deposits.min_amount') then",
+  ],
+  [
+    'the review threshold is not enforced',
+    DEPOSITS,
+    "    elsif v_amount > private.setting_numeric('aml.review_threshold') then",
+    '    elsif false then',
+  ],
+  [
+    'a wrong coin is credited',
+    DEPOSITS,
+    "  elsif owner_address.currency <> p_currency then\n    reason := 'wrong_asset';",
+    "  elsif false then\n    reason := 'wrong_asset';",
+  ],
+  [
+    'custody is booked without the fee',
+    DEPOSITS,
+    "        'amount', (v_amount - v_fee)::text),",
+    "        'amount', v_amount::text),",
+  ],
+  [
+    'a repeated notification is processed again',
+    DEPOSITS,
+    '  if found then\n    if existing.address = p_address',
+    '  if false then\n    if existing.address = p_address',
+  ],
+  [
+    'a known payment accepts another amount',
+    DEPOSITS,
+    '      and existing.reported_amount = p_amount\n',
+    '',
+  ],
+  [
+    'a held deposit goes to the user',
+    DEPOSITS,
+    "        case when reason is null then private.ledger_account('available', owner_address.user_id)",
+    "        case when true then private.ledger_account('available', owner_address.user_id)",
+  ],
+  [
+    'releasing needs no fresh code',
+    DEPOSITS,
+    "private.require_permission('deposits.review', true)",
+    "private.require_permission('deposits.review', false)",
+  ],
+  [
+    'releasing needs no reason',
+    DEPOSITS,
+    "  if coalesce(pg_catalog.char_length(pg_catalog.btrim(p_reason)), 0) < 3 then\n    raise exception 'A reason is required'",
+    "  if false then\n    raise exception 'A reason is required'",
+  ],
+  [
+    'a deposit can be released twice',
+    DEPOSITS,
+    "  if deposit.status <> 'held' then",
+    '  if false then',
+  ],
+  [
+    'a release is not audited under its name',
+    DEPOSITS,
+    "    'deposit.release', 'deposit', deposit.id::text,",
+    "    'deposit.released', 'deposit', deposit.id::text,",
+  ],
+  [
+    'a deposit can be edited',
+    DEPOSITS,
+    '      new.reported_amount, new.tx_hash, new.received_at, new.ledger_transaction_id, new.created_at)',
+    '      old.reported_amount, new.tx_hash, new.received_at, new.ledger_transaction_id, new.created_at)',
+  ],
+  [
+    'an address can move to another user',
+    DEPOSITS,
+    "    raise exception 'Address % is already linked to another account or coin', p_address\n      using errcode = 'PT409';",
+    '    return existing.id;',
+  ],
+  [
+    'signed-in users can record deposits',
+    DEPOSITS,
+    'grant execute on function public.record_deposit(text, text, text, text, text, text, text, timestamptz) to service_role;',
+    'grant execute on function public.record_deposit(text, text, text, text, text, text, text, timestamptz) to service_role, authenticated;',
   ],
 ];
 
