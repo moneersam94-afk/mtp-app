@@ -23,7 +23,7 @@ A task is done when its acceptance criteria pass, its tests are green and the ow
 
 ## Phase 1 — Core money loop (real space)
 
-- [ ] **1.1 Auth.** Email OTP and Google OAuth. Referral cookie (30 days) survives the OAuth redirect and binds the referrer at first signup. TOTP enrollment.
+- [x] **1.1 Auth.** Email OTP and Google OAuth. Referral cookie (30 days) survives the OAuth redirect and binds the referrer at first signup. TOTP enrollment.
   - Accept: e2e signup via each method with `?ref=` stores the correct `referrer_id`. The referrer cannot be changed afterwards.
 - [ ] **1.2 Ledger core.** Tables `ledger_accounts`, `ledger_transactions`, `ledger_entries`, and a `post_transaction()` function that enforces zero-sum. Balance views.
   - Accept: invariant tests pass. An unbalanced post is rejected.
