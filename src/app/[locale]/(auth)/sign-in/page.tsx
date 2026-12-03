@@ -6,7 +6,6 @@ import { SignInForm } from '@/components/auth/sign-in-form';
 import { AFTER_SIGN_IN_PATH, safeNextPath, withLocale } from '@/lib/auth/paths';
 import { parseReferralCode, REFERRAL_COOKIE } from '@/lib/auth/referral';
 import { readLocale } from '@/lib/read-locale';
-import { googleClientId } from '@/lib/supabase/env';
 import { supabaseServer } from '@/lib/supabase/server';
 
 type Props = PageProps<'/[locale]/sign-in'>;
@@ -27,6 +26,9 @@ export default async function SignInPage({ params, searchParams }: Props) {
     parseReferralCode(String(query.ref ?? '')) ??
     parseReferralCode((await cookies()).get(REFERRAL_COOKIE)?.value) ??
     '';
+
+  // Read on every request, not built in: see GOOGLE_CLIENT_ID in src/env/schema.ts.
+  const googleClientId = process.env.GOOGLE_CLIENT_ID || undefined;
 
   // The proxy sends a signed-in visitor here only when the account still needs its
   // authenticator code, so the form starts at that step.

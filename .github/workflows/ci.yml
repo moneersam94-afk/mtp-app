@@ -79,7 +79,7 @@ jobs:
             echo "NEXT_PUBLIC_SUPABASE_URL=$url"
             echo "NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=$key"
             # Not a real client: the tests replace Google's script with a stand-in.
-            echo "NEXT_PUBLIC_GOOGLE_CLIENT_ID=000000000000-e2estandin.apps.googleusercontent.com"
+            echo "GOOGLE_CLIENT_ID=000000000000-e2estandin.apps.googleusercontent.com"
           } > .env.local
       - run: pnpm e2e
       # The production build is left over from the previous step.

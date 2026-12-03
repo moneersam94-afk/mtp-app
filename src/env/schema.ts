@@ -17,7 +17,8 @@ const publishableKey = z
   .regex(/^sb_publishable_[A-Za-z0-9_-]+$/, 'must be a Supabase publishable key');
 
 // A Google OAuth client ID for a web application. Public by design: Google shows it to
-// every visitor of the sign-in page.
+// every visitor of the sign-in page. Not NEXT_PUBLIC_: the sign-in page reads it on each
+// request, so it can change without a new build (the Apple audit starts without it).
 const googleClientId = z
   .string()
   .regex(/^[0-9]+-[a-z0-9]+\.apps\.googleusercontent\.com$/, 'must be a Google OAuth client ID');
@@ -27,7 +28,7 @@ const schema = z.object({
   NEXT_PUBLIC_SUPABASE_URL: z.url('must be a URL'),
   NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: publishableKey,
   // Optional: without it the sign-in page offers email only.
-  NEXT_PUBLIC_GOOGLE_CLIENT_ID: googleClientId.optional(),
+  GOOGLE_CLIENT_ID: googleClientId.optional(),
 });
 
 export type Env = z.infer<typeof schema>;

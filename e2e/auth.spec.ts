@@ -129,7 +129,7 @@ for (const locale of locales) {
       });
 
       test('Google sign-up binds the inviter', async ({ page, context }) => {
-        test.skip(!googleClientId, 'NEXT_PUBLIC_GOOGLE_CLIENT_ID is not set for this build');
+        test.skip(!googleClientId, 'GOOGLE_CLIENT_ID is not set');
         const code = await inviter();
         const email = newEmail('google');
         // What Supabase Auth would answer after checking Google's token: a real session of a

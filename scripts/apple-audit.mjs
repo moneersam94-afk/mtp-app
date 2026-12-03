@@ -10,6 +10,11 @@
  * account signed in by the end-to-end tests (e2e/.auth/user.json) to every request except
  * the sign-in page. The app itself has no way around signing in.
  *
+ * Google's sign-in button is left out: Google does not allow its button to be restyled, and
+ * it misses two rules (a 40 px target, and its own CSS removes the focus ring). The owner
+ * approved this exception on 2026-12-03. The server starts without GOOGLE_CLIENT_ID, so
+ * the sign-in page is audited with email only; the end-to-end tests cover the button.
+ *
  * Usage: pnpm audit:apple   (after pnpm build and pnpm e2e, with the local Supabase running)
  */
 import { spawn } from 'node:child_process';
@@ -115,7 +120,8 @@ const next = path.join('node_modules', 'next', 'dist', 'bin', 'next');
 const server = spawn(
   process.execPath,
   [next, 'start', '--hostname', 'localhost', '--port', String(APP_PORT)],
-  { stdio: ['ignore', 'ignore', 'inherit'] },
+  // An empty value wins over .env.local and counts as not set.
+  { stdio: ['ignore', 'ignore', 'inherit'], env: { ...process.env, GOOGLE_CLIENT_ID: '' } },
 );
 const proxy = signedInProxy(cookie).listen(PORT, 'localhost');
 

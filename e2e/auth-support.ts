@@ -18,7 +18,7 @@ export { STORAGE_STATE } from './storage-state';
 const env = parseEnv(readFileSync('.env.local', 'utf8'));
 const supabaseUrl = env.NEXT_PUBLIC_SUPABASE_URL!;
 const publishableKey = env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY!;
-export const googleClientId = env.NEXT_PUBLIC_GOOGLE_CLIENT_ID || undefined;
+export const googleClientId = env.GOOGLE_CLIENT_ID || undefined;
 const MAILPIT = 'http://127.0.0.1:54324';
 
 /** Every test account has its own address, so tests never wait for each other's codes. */

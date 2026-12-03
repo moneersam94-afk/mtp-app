@@ -57,7 +57,7 @@ Supabase لا ينقل إعدادات تسجيل الدخول من `supabase/con
 APP_ENV=local
 NEXT_PUBLIC_SUPABASE_URL=https://xelwgkzxtifgjttfuglg.supabase.co
 NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=<المفتاح العام من Project Settings → API Keys، يبدأ بـ sb_publishable_>
-NEXT_PUBLIC_GOOGLE_CLIENT_ID=<Client ID من الخطوة 2>
+GOOGLE_CLIENT_ID=<Client ID من الخطوة 2>
 ```
 
 ثم:
