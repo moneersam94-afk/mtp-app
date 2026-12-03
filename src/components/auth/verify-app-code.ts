@@ -11,15 +11,16 @@ export async function verifyAppCode(
   code: string,
   onlyFactorId?: string,
 ): Promise<'ok' | 'wrong' | 'too-many'> {
-  const { data, error } = await supabase.auth.mfa.listFactors();
-  if (error) return 'wrong';
-  const factors = data.totp.filter((factor) => !onlyFactorId || factor.id === onlyFactorId);
+  // One named device: also one that is still being added, which the list leaves out.
+  let factorIds = onlyFactorId ? [onlyFactorId] : [];
+  if (!onlyFactorId) {
+    const { data, error } = await supabase.auth.mfa.listFactors();
+    if (error) return 'wrong';
+    factorIds = data.totp.map((factor) => factor.id);
+  }
 
-  for (const factor of factors) {
-    const { error: verifyError } = await supabase.auth.mfa.challengeAndVerify({
-      factorId: factor.id,
-      code,
-    });
+  for (const factorId of factorIds) {
+    const { error: verifyError } = await supabase.auth.mfa.challengeAndVerify({ factorId, code });
     if (!verifyError) return 'ok';
     if (verifyError.status === 429) return 'too-many';
   }

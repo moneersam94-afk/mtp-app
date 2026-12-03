@@ -151,6 +151,8 @@ export async function signInWithEmail(
   const since = new Date(Date.now() - 1000);
   await page.getByRole('button', { name: auth(locale).signIn.sendCode }).click();
   await expect(page.getByRole('heading', { name: auth(locale).signIn.codeTitle })).toBeVisible();
-  await page.getByLabel(auth(locale).signIn.code).fill(await readCode(email, since));
+  await page
+    .getByLabel(auth(locale).signIn.code, { exact: true })
+    .fill(await readCode(email, since));
   await page.getByRole('button', { name: auth(locale).signIn.verify }).click();
 }

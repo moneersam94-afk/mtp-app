@@ -94,7 +94,12 @@ export default async function proxy(request: NextRequest) {
             )
           : handleLocale(request);
     } else if (!session.signedIn || session.needsSecondFactor) {
-      const next = new URLSearchParams({ next: `${pathname}${search}` });
+      // The invitation code is already kept in its cookie; carried on in the address, it
+      // would set the cookie again after the sign-up has used it.
+      const forwarded = new URLSearchParams(search);
+      forwarded.delete('ref');
+      const query = forwarded.size > 0 ? `?${forwarded}` : '';
+      const next = new URLSearchParams({ next: `${pathname}${query}` });
       response = redirect(request, withLocale(locale, SIGN_IN_PATH), `?${next}`);
     } else {
       response = handleLocale(request);

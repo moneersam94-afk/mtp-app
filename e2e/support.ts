@@ -1,4 +1,5 @@
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
+import { parseEnv } from 'node:util';
 
 import type { Page } from '@playwright/test';
 
@@ -22,6 +23,12 @@ export const allPages = (locale: Locale) => [
   { path: localized(locale, ACCOUNT_PATH), title: messages[locale].shell.account },
 ];
 
+// The app's own backend is not a third party.
+const supabaseOrigin = existsSync('.env.local')
+  ? new URL(parseEnv(readFileSync('.env.local', 'utf8')).NEXT_PUBLIC_SUPABASE_URL ?? 'http://none')
+      .origin
+  : null;
+
 /** Collects everything that should never happen while a page loads. */
 export function watchProblems(page: Page, baseURL: string): string[] {
   const problems: string[] = [];
@@ -36,7 +43,7 @@ export function watchProblems(page: Page, baseURL: string): string[] {
   });
   page.on('request', (request) => {
     const { origin, protocol } = new URL(request.url());
-    if (protocol.startsWith('http') && origin !== baseURL) {
+    if (protocol.startsWith('http') && origin !== baseURL && origin !== supabaseOrigin) {
       problems.push(`third party: ${request.url()}`);
     }
   });

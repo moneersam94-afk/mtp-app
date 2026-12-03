@@ -85,7 +85,7 @@ for (const locale of locales) {
 
         await signInWithEmail(page, locale, email, { from: target, expectedReferralCode: code });
         // Back where the visitor was going.
-        await expect(page).toHaveURL(new RegExp(`${localized(locale, '/real/wallet')}\\?ref=`));
+        await expect(page).toHaveURL(new RegExp(`${localized(locale, '/real/wallet')}$`));
         expect(profileOf(email)).toMatchObject({ referrerCode: code, settled: true });
         expect((await context.cookies()).map((cookie) => cookie.name)).not.toContain('ref');
 
@@ -121,7 +121,7 @@ for (const locale of locales) {
         await page.goto(localized(locale, '/sign-in'));
         await page.getByLabel(t.signIn.email).fill(newEmail('wrong-code'));
         await page.getByRole('button', { name: t.signIn.sendCode }).click();
-        await page.getByLabel(t.signIn.code).fill('000000');
+        await page.getByLabel(t.signIn.code, { exact: true }).fill('000000');
         await page.getByRole('button', { name: t.signIn.verify }).click();
         await expect(page.getByText(t.errors.wrongCode)).toBeVisible();
         await expect(page.getByRole('button', { name: /\d+/ })).toBeVisible();
@@ -141,15 +141,18 @@ for (const locale of locales) {
         });
 
         await page.goto(localized(locale, `/sign-in?ref=${code}`));
-        await page.getByRole('button', { name: 'Google (stand-in)' }).click();
+        const google = page.getByRole('button', { name: 'Google (stand-in)' });
+        await expect(google).toBeVisible();
+        const hashedNonce = await page.evaluate(
+          () =>
+            (window as unknown as { __googleOptions?: { nonce: string } }).__googleOptions?.nonce,
+        );
+        await google.click();
         await expect(page).toHaveURL(new RegExp(`${home}$`));
 
         expect(tokenRequest).toMatchObject({ provider: 'google', id_token: 'stand-in-credential' });
-        const options = await page.evaluate(
-          () => (window as unknown as { __googleOptions?: { nonce: string } }).__googleOptions,
-        );
         // Google receives the hash; Supabase Auth receives the value itself.
-        expect(options?.nonce).toBe(sha256(tokenRequest!.nonce!));
+        expect(hashedNonce).toBe(sha256(tokenRequest!.nonce!));
         expect(profileOf(email)).toMatchObject({ referrerCode: code, settled: true });
       });
 
@@ -167,7 +170,7 @@ for (const locale of locales) {
         await page.getByRole('button', { name: t.security.add }).click();
         const secret = (await page.getByTestId('totp-secret').textContent())!.trim();
         const totp = new TOTP({ secret: Secret.fromBase32(secret) });
-        await page.getByLabel(t.signIn.code).fill(totp.generate());
+        await page.getByLabel(t.signIn.code, { exact: true }).fill(totp.generate());
         await page.getByRole('button', { name: t.security.turnOn }).click();
         await expect(page.getByText(t.security.added)).toBeVisible();
         await expect(page.getByText(t.security.device.replace('{number}', '1'))).toBeVisible();
@@ -180,13 +183,13 @@ for (const locale of locales) {
         await expect(page.getByRole('heading', { name: t.signIn.secondFactorTitle })).toBeVisible();
         // The app's pages stay closed until the second code.
         await expectStillAtSignIn(page, locale);
-        await page.getByLabel(t.signIn.code).fill(await freshCode(totp));
+        await page.getByLabel(t.signIn.code, { exact: true }).fill(await freshCode(totp));
         await page.getByRole('button', { name: t.signIn.verify }).click();
         await expect(page).toHaveURL(new RegExp(`${home}$`));
 
         await page.goto(localized(locale, '/account/settings'));
         await page.getByRole('button', { name: t.security.remove }).click();
-        await page.getByLabel(t.signIn.code).fill(await freshCode(totp));
+        await page.getByLabel(t.signIn.code, { exact: true }).fill(await freshCode(totp));
         await page.getByRole('button', { name: t.security.confirmRemove }).click();
         await expect(page.getByText(t.security.removed)).toBeVisible();
         await expect(page.getByTestId('two-factor-off')).toBeVisible();
