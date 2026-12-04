@@ -312,5 +312,130 @@
       "rows": "{count} movements",
       "truncated": "The statement shows the first 20,000 movements only. Choose a shorter period."
     }
+  },
+  "admin": {
+    "badge": "Admin",
+    "navigation": "Admin",
+    "backToApp": "Back to the app",
+    "trades": {
+      "title": "Managed trades",
+      "new": "New trade",
+      "empty": "No trades yet.",
+      "list": "Trades, newest first",
+      "columns": {
+        "code": "Code",
+        "instrument": "Instrument",
+        "phase": "Status",
+        "joined": "Joined",
+        "cap": "Cap",
+        "closes": "Entry closes"
+      },
+      "phases": {
+        "scheduled": "Scheduled",
+        "accepting": "Accepting entries",
+        "entry_closed": "Entry closed",
+        "executed": "Executed",
+        "closed": "Closed",
+        "cancelled": "Cancelled"
+      },
+      "form": {
+        "instrument": "Instrument",
+        "code": "Code",
+        "codeHint": "Leave it empty to draw one: 8 letters and digits.",
+        "opens": "Entry opens",
+        "opensHint": "Leave it empty to open now. Your local time.",
+        "closes": "Entry closes",
+        "closesHint": "Your local time.",
+        "cap": "Cap (USDT)",
+        "capHint": "The most the whole trade takes.",
+        "min": "Minimum per user (USDT)",
+        "max": "Maximum per user (USDT)",
+        "level": "Stop-loss level (price)",
+        "loss": "Max loss (%)",
+        "lossHint": "The most a participant can lose, as a share of what they put in.",
+        "auto": "Auto-participation allowed",
+        "exempt": "Does not count in the weekly quota",
+        "noteAr": "Note in Arabic (optional)",
+        "noteEn": "Note in English (optional)",
+        "submit": "Create the trade"
+      },
+      "detail": {
+        "terms": "Terms",
+        "window": "Entry window",
+        "perUser": "Per user",
+        "stopLoss": "Stop-loss",
+        "maxLoss": "max loss {percent}%",
+        "auto": "Auto-participation",
+        "quota": "Weekly quota",
+        "yes": "Allowed",
+        "no": "Not allowed",
+        "counts": "Counts",
+        "exempt": "Does not count",
+        "participants": "Participants",
+        "joined": "Joined",
+        "notes": "Notes",
+        "created": "Created",
+        "executed": "Executed",
+        "cancelled": "Cancelled",
+        "cancelReason": "Reason for cancelling",
+        "back": "All trades",
+        "actions": "Actions"
+      },
+      "limits": {
+        "title": "Change the cap or the stop-loss",
+        "hint": "Participants are told. Once anyone has joined, the stop-loss can only be tightened: give a max loss no higher than now.",
+        "cap": "New cap (USDT)",
+        "level": "New stop-loss level",
+        "loss": "New max loss (%)",
+        "emptyHint": "Leave a field empty to keep it.",
+        "submit": "Save the change",
+        "done": "Saved. Participants will be told."
+      },
+      "closeEntry": {
+        "title": "Close entry now",
+        "hint": "Nobody can join after this.",
+        "submit": "Close entry",
+        "done": "Entry is closed."
+      },
+      "execute": {
+        "title": "Mark as executed",
+        "hint": "Entry closes, and the trade can no longer be cancelled.",
+        "submit": "Mark executed",
+        "done": "The trade is marked executed."
+      },
+      "cancel": {
+        "title": "Cancel the trade",
+        "hint": "Every amount goes back to its participant in full. Needs a code from your authenticator app.",
+        "submit": "Cancel and refund",
+        "done": "Cancelled. Participations refunded: {count}."
+      },
+      "reason": "Reason",
+      "reasonHint": "Kept in the audit log.",
+      "appCode": "Code from the authenticator app",
+      "instruments": {
+        "title": "Instruments",
+        "hint": "An instrument that is off cannot be used in new trades. Trades already made keep theirs.",
+        "on": "On",
+        "off": "Off",
+        "turnOn": "Switch on",
+        "turnOff": "Switch off",
+        "confirm": "Confirm",
+        "cancel": "Back"
+      }
+    },
+    "errors": {
+      "generic": "Something went wrong. Try again.",
+      "reason": "Write a reason of at least 3 characters.",
+      "amount": "Enter a number above zero, with at most {decimals} decimals.",
+      "required": "Fill in this field.",
+      "notAvailable": "New trades are closed: a setting trades need is still empty, or the kill switch is on.",
+      "invalid": "The database refused these values.",
+      "conflict": "This trade has changed. Reload the page and look again.",
+      "freshCode": "Enter a new code from your authenticator app.",
+      "wrongAppCode": "The code is wrong. Enter the code the app shows now.",
+      "tooMany": "Too many attempts. Wait a little, then try again.",
+      "codeTaken": "Another open trade uses this code.",
+      "loadFailed": "The trades could not be loaded. Reload the page."
+    }
   }
 }

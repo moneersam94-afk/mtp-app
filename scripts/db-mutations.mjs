@@ -15,6 +15,8 @@ const PROFILES = 'supabase/migrations/20261204100000_profiles.sql';
 const LEDGER = 'supabase/migrations/20261205100000_ledger.sql';
 const DEPOSITS = 'supabase/migrations/20261206100000_deposits.sql';
 const WALLET = 'supabase/migrations/20261207100000_wallet.sql';
+const TRADES = 'supabase/migrations/20261208100000_trades.sql';
+const LEDGER_OWNER = 'supabase/migrations/20261208090000_ledger_check_as_owner.sql';
 
 const mutations = [
   [
@@ -603,6 +605,120 @@ const mutations = [
     WALLET,
     '  if p_limit is null or p_limit < 1 or p_limit > 1000 then',
     '  if p_limit is null or p_limit < 1 then',
+  ],
+  [
+    'anyone may create a trade',
+    TRADES,
+    "  perform private.require_permission('trades.manage');\n  if private.trade_action_seen(p_request_id, null, 'create') then",
+    "  if private.trade_action_seen(p_request_id, null, 'create') then",
+  ],
+  [
+    'trades open while their settings are empty',
+    TRADES,
+    "  perform private.require_feature('trades');\n",
+    '',
+  ],
+  [
+    'the kill switch does not stop new trades',
+    TRADES,
+    "  if private.setting_boolean('risk.kill_switch') then",
+    '  if false then',
+  ],
+  [
+    'a disabled instrument is accepted',
+    TRADES,
+    'where key = p_instrument and is_enabled)',
+    'where key = p_instrument)',
+  ],
+  [
+    'a trade may exceed the largest size',
+    TRADES,
+    "    and cap > private.setting_numeric('risk.max_trade_size')",
+    '    and false',
+  ],
+  [
+    'one user may take more than the cap',
+    TRADES,
+    '  if max_amount > new_cap then',
+    '  if false then',
+  ],
+  [
+    'two open trades share a code',
+    TRADES,
+    "  elsif exists (select 1 from public.trades t where t.code = new_code and t.status = 'open') then",
+    '  elsif false then',
+  ],
+  [
+    'a repeated request creates a second trade',
+    TRADES,
+    '  if not found then\n    return false;',
+    '  if true then\n    return false;',
+  ],
+  [
+    'the cap drops below what has joined',
+    TRADES,
+    '    if new_cap < joined then',
+    '    if false then',
+  ],
+  [
+    'the stop-loss loosens after joins',
+    TRADES,
+    '    if participants > 0 and (p_max_loss_percent is null or new_percent > trade.max_loss_percent) then',
+    '    if false then',
+  ],
+  [
+    'participants are not told of changes',
+    TRADES,
+    "  where p.trade_id = p_trade_id and p.status = 'active'\n  on conflict",
+    "  where p.trade_id = p_trade_id and p.status = 'active' and false\n  on conflict",
+  ],
+  [
+    'cancelling needs no fresh code',
+    TRADES,
+    "  perform private.require_permission('trades.manage', true);",
+    "  perform private.require_permission('trades.manage');",
+  ],
+  [
+    'an executed trade can be cancelled',
+    TRADES,
+    "  if trade.status <> 'open' then\n    raise exception 'Only a trade that was not executed",
+    "  if trade.status = 'cancelled' then\n    raise exception 'Only a trade that was not executed",
+  ],
+  [
+    'a cancel refunds nobody',
+    TRADES,
+    "    where trade_id = trade.id and status = 'active'\n    order by id\n    for update",
+    "    where trade_id = trade.id and status = 'active' and false\n    order by id\n    for update",
+  ],
+  [
+    'a trade is executed before entry opens',
+    TRADES,
+    '  if trade.entry_opens_at > pg_catalog.now() then',
+    '  if false then',
+  ],
+  [
+    'a finished trade can be edited',
+    TRADES,
+    "    if old.status in ('closed', 'cancelled') then",
+    '    if false then',
+  ],
+  [
+    'entry can be reopened',
+    TRADES,
+    '    if new.entry_closes_at > old.entry_closes_at then',
+    '    if false then',
+  ],
+  [
+    'visitors may read the admin list',
+    TRADES,
+    'grant execute on function public.admin_list_trades(bigint) to authenticated;',
+    'grant execute on function public.admin_list_trades(bigint) to authenticated, anon;',
+  ],
+  [
+    'the balance check runs as the caller, who may not read the ledger',
+    LEDGER_OWNER,
+    'alter function private.ledger_check_balanced() security definer;',
+    'alter function private.ledger_check_balanced() security invoker;',
   ],
 ];
 

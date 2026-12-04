@@ -41,7 +41,8 @@ select is_empty(
       -- Open to signed-in users; each checks who is calling itself. The settings API
       -- (task 0.5), settling the referrer at sign-up (task 1.1), reading one's own
       -- balances (task 1.2), one's deposit address and releasing held deposits (task 1.3),
-      -- and one's wallet history and totals (task 1.4).
+      -- one's wallet history and totals (task 1.4), and the instruments and the admin's
+      -- trade actions (task 1.5).
       and not (
         api_role = 'authenticated'
         and p.oid in (
@@ -54,7 +55,15 @@ select is_empty(
             'public.get_my_deposit_address()',
             'public.get_my_wallet_history(text, timestamptz, timestamptz, bigint, integer)',
             'public.get_my_wallet_stats()',
-            'public.release_held_deposit(bigint, text, uuid, text, uuid)'
+            'public.release_held_deposit(bigint, text, uuid, text, uuid)',
+            'public.get_instruments()',
+            'public.admin_list_trades(bigint)',
+            'public.create_trade(text, text, timestamptz, timestamptz, text, text, text, text, text, boolean, boolean, text, text, uuid)',
+            'public.update_trade_limits(bigint, text, text, text, text, uuid)',
+            'public.close_trade_entry(bigint, text, uuid)',
+            'public.mark_trade_executed(bigint, uuid)',
+            'public.cancel_trade(bigint, text, uuid)',
+            'public.set_instrument_enabled(text, boolean, text)'
           ]) as signature
           where to_regprocedure(signature) is not null
         )
