@@ -288,11 +288,13 @@ stable
 security definer
 set search_path = ''
 as $$
+declare
+  -- Read first: a setting call inside the query would be run by the planner, too.
+  since timestamptz := pg_catalog.now() - private.setting_duration('security.code_entry_window');
+  allowed numeric := private.setting_numeric('security.code_entry_attempts');
 begin
   if (select count(*) from public.trade_code_attempts a
-      where a.user_id = p_user
-        and a.attempted_at > pg_catalog.now() - private.setting_duration('security.code_entry_window'))
-     >= private.setting_numeric('security.code_entry_attempts')
+      where a.user_id = p_user and a.attempted_at > since) >= allowed
   then
     raise exception 'Too many wrong codes. Try again later.' using errcode = 'PT429', hint = 'too_many_codes';
   end if;
