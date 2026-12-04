@@ -123,6 +123,8 @@ select results_eq(
       ('referral.welcome_fee', '"10"'),
       ('referral.welcome_period', '"P30D"'),
       ('risk.kill_switch', 'false'),
+      ('security.code_entry_attempts', '"5"'),
+      ('security.code_entry_window', '"PT15M"'),
       ('withdrawals.fee', '"4"'),
       ('withdrawals.min_amount', '"5"'),
       ('withdrawals.paused', 'false')
@@ -137,7 +139,6 @@ select results_eq(
       ('aml.blocked_countries'), ('aml.review_threshold'), ('deposits.confirmations'),
       ('fees.increase_notice'), ('legal.retention_period'), ('levels.downgrade_notice'),
       ('marketing.monthly_budget'), ('risk.max_open_exposure'), ('risk.max_trade_size'),
-      ('security.code_entry_attempts'), ('security.code_entry_window'),
       ('security.login_attempts'), ('security.login_window'), ('security.otp_attempts'),
       ('security.otp_window'), ('security.withdrawal_request_attempts'),
       ('security.withdrawal_request_window'), ('support.response_target'),

@@ -33,7 +33,7 @@ A task is done when its acceptance criteria pass, its tests are green and the ow
   - Accept: displayed numbers equal the ledger for seeded scenarios.
 - [x] **1.5 Managed trades — admin.** Create a trade (instrument, code, window, cap, per-user min/max, stop-loss and max-loss %, auto-participation allowed). Edit the cap or stop-loss with notifications. Close the code early. Cancel with refund.
   - Accept: every action is audited and participants are notified.
-- [ ] **1.6 Managed trades — user.** Trade card showing cap, time left and stop-loss. Join by code. Auto-participation settings. Effective cap = min(level, remaining, per-user max, available). Rate-limited code entry.
+- [x] **1.6 Managed trades — user.** Trade card showing cap, time left and stop-loss. Join by code. Auto-participation settings. Effective cap = min(level, remaining, per-user max, available). Rate-limited code entry.
   - Accept: joining after expiry fails. Simultaneous joins never exceed the cap (concurrency test).
 - [ ] **1.7 Close & distribute.** Result in USD or %, distribution preview, TOTP confirm. Pro-rata P/L, fee snapshot (level vs welcome), referral split (Phase 2 shares default to 0 until enabled), platform revenue. Corrections as new transactions.
   - Accept: the numeric examples from the spec reproduce exactly. A loss trade charges no fee. Invariants hold.
