@@ -1,7 +1,78 @@
-import { PlaceholderScreen, screenMetadata } from '@/components/shell/placeholder-screen';
+import { NextIntlClientProvider } from 'next-intl';
+import { getMessages, getTranslations } from 'next-intl/server';
+
+import { screenMetadata } from '@/components/shell/placeholder-screen';
+import { AutoParticipationForm } from '@/components/trades/auto-participation-form';
+import { TradeBoard } from '@/components/trades/trade-board';
+import { LimitsSummary, MyTrades } from '@/components/trades/trade-sections';
+import type { AutoSettings, MyTrade, TradeCard, TradingLimits } from '@/components/trades/types';
+import { buttonStyles } from '@/components/ui/button-styles';
+import { Notice } from '@/components/ui/display';
+import { Link } from '@/i18n/navigation';
+import { parseUsdt } from '@/lib/money';
+import { screens } from '@/lib/navigation';
+import { readLocale } from '@/lib/read-locale';
+import { supabaseServer } from '@/lib/supabase/server';
 
 export const generateMetadata = screenMetadata('realTrades');
 
-export default function Page({ params }: PageProps<'/[locale]/real/trades'>) {
-  return <PlaceholderScreen screen="realTrades" params={params} />;
+// Every amount and limit on this screen comes from the database (task 1.6).
+export default async function Page({ params }: PageProps<'/[locale]/real/trades'>) {
+  const locale = await readLocale(params);
+  const t = await getTranslations({ locale });
+  const supabase = await supabaseServer();
+  const { language, money, auth, trades } = await getMessages();
+
+  const [limits, cards, mine, auto, instruments] = await Promise.all([
+    supabase.rpc('get_my_trading_limits'),
+    supabase.rpc('get_trade_cards'),
+    supabase.rpc('get_my_trades'),
+    supabase.rpc('get_my_auto_participation'),
+    supabase.rpc('get_instruments'),
+  ]);
+  const failed = limits.error || cards.error || mine.error || auto.error || instruments.error;
+  const myLimits = limits.data?.[0] as TradingLimits | undefined;
+
+  return (
+    <>
+      <h1 className="text-xl font-semibold">{t('screens.realTrades.title')}</h1>
+      {failed || !myLimits ? (
+        <Notice kind="error" title={t('trades.errors.loadFailed')} />
+      ) : (
+        <NextIntlClientProvider messages={{ language, money, auth, trades }}>
+          {myLimits.kill_switch ? (
+            <Notice kind="error" title={t('trades.status.pausedTitle')}>
+              {t('trades.status.pausedText')}
+            </Notice>
+          ) : (
+            !myLimits.trades_open && (
+              <Notice title={t('trades.status.closedTitle')}>
+                {t('trades.status.closedText')}
+              </Notice>
+            )
+          )}
+          {parseUsdt(myLimits.available).isZero() && (
+            <Notice title={t('trades.status.noBalanceTitle')}>
+              <p>{t('trades.status.noBalanceText')}</p>
+              <Link
+                href={screens.wallet}
+                className={buttonStyles({ variant: 'secondary', className: 'mt-2' })}
+              >
+                {t('trades.status.toWallet')}
+              </Link>
+            </Notice>
+          )}
+          <LimitsSummary locale={locale} limits={myLimits} />
+          <TradeBoard cards={(cards.data ?? []) as TradeCard[]} limits={myLimits} />
+          <MyTrades locale={locale} trades={(mine.data ?? []) as MyTrade[]} />
+          <AutoParticipationForm
+            settings={(auto.data?.[0] as AutoSettings | undefined) ?? null}
+            instruments={(instruments.data ?? [])
+              .filter((instrument) => instrument.is_enabled)
+              .map((instrument) => instrument.key)}
+          />
+        </NextIntlClientProvider>
+      )}
+    </>
+  );
 }

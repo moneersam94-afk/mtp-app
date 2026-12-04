@@ -7,6 +7,7 @@ import {
   apiSession,
   freshCode,
   newEmail,
+  openTrades,
   signInWithEmail,
   sql,
   standInForGoogle,
@@ -22,20 +23,6 @@ function localInput(hoursFromNow: number): string {
   const date = new Date(Date.now() + hoursFromNow * 3_600_000);
   const pad = (n: number) => String(n).padStart(2, '0');
   return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}T${pad(date.getHours())}:${pad(date.getMinutes())}`;
-}
-
-/** Trades need their settings (task 0.5). The first test to get here gives them values. */
-function openTrades() {
-  sql(`insert into public.setting_versions (setting_key, value, effective_at, reason, request_id)
-    select s.key,
-      case s.value_type
-        when 'decimal' then to_jsonb(least(coalesce(s.max_value, 1000), 1000)::text)
-        when 'integer' then '"5"'::jsonb
-        when 'duration' then '"PT15M"'::jsonb
-      end,
-      now(), 'End-to-end test values', gen_random_uuid()
-    from public.settings s
-    where s.key in (select private.missing_settings('trades'))`);
 }
 
 /** Someone who joined the trade with 100 USDT, written directly (joining itself is tested in trades-join.spec.ts). */

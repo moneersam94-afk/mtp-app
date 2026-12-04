@@ -21,12 +21,17 @@ export function DirectionProvider({ dir, children }: { dir: 'rtl' | 'ltr'; child
  */
 export function Sheet({
   trigger,
+  open,
+  onOpenChange,
   title,
   description,
   closeLabel,
   children,
 }: {
-  trigger: ReactNode;
+  /** What opens it. Without one, the caller opens it through `open`. */
+  trigger?: ReactNode;
+  open?: boolean;
+  onOpenChange?: (open: boolean) => void;
   title: string;
   description?: string;
   closeLabel: string;
@@ -35,8 +40,8 @@ export function Sheet({
   const container = useSpaceContainer();
 
   return (
-    <Dialog.Root>
-      <Dialog.Trigger asChild>{trigger}</Dialog.Trigger>
+    <Dialog.Root {...(open !== undefined && { open })} {...(onOpenChange && { onOpenChange })}>
+      {trigger && <Dialog.Trigger asChild>{trigger}</Dialog.Trigger>}
       <Dialog.Portal container={container}>
         <Dialog.Overlay className={scrimClass} />
         <Dialog.Content

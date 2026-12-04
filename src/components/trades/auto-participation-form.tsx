@@ -1,0 +1,135 @@
+'use client';
+
+import { useTranslations } from 'next-intl';
+import { useState, type FormEvent } from 'react';
+
+import { Button } from '@/components/ui/button';
+import { Notice } from '@/components/ui/display';
+import { Checkbox, ChoiceGroup, CodeField, Radio } from '@/components/ui/field';
+import { useRouter } from '@/i18n/navigation';
+import { parseUsdt } from '@/lib/money';
+import { supabaseBrowser } from '@/lib/supabase/browser';
+import { isAutoPercent, joinErrorKey, type JoinErrorKey } from '@/lib/trades/join';
+
+import type { AutoSettings } from './types';
+
+/** Joining automatically when a trade opens: on or off, a share, and which instruments. */
+export function AutoParticipationForm({
+  settings,
+  instruments,
+}: {
+  settings: AutoSettings | null;
+  instruments: string[];
+}) {
+  const t = useTranslations('trades');
+  const router = useRouter();
+  const [enabled, setEnabled] = useState(settings?.enabled ?? false);
+  const [percent, setPercent] = useState(settings ? parseUsdt(settings.percent).toFixed() : '');
+  const [onlySome, setOnlySome] = useState(Boolean(settings?.instruments));
+  const [chosen, setChosen] = useState<string[]>(settings?.instruments ?? []);
+  const [problems, setProblems] = useState({ percent: false, instruments: false });
+  const [outcome, setOutcome] = useState<'saved' | JoinErrorKey | null>(null);
+  const [busy, setBusy] = useState(false);
+
+  async function submit(event: FormEvent) {
+    event.preventDefault();
+    // Switched off, the share is kept as it was: it matters only when switched on again.
+    const share = enabled || isAutoPercent(percent) ? percent.trim() : settings?.percent;
+    const found = {
+      percent: enabled && !isAutoPercent(percent),
+      instruments: enabled && onlySome && chosen.length === 0,
+    };
+    setProblems(found);
+    if (found.percent || found.instruments) return;
+    setOutcome(null);
+    if (!share) {
+      // Never set up and staying off: nothing to save.
+      setOutcome('saved');
+      return;
+    }
+    setBusy(true);
+    const { error } = await supabaseBrowser().rpc('set_my_auto_participation', {
+      p_enabled: enabled,
+      p_percent: share,
+      // Null means every instrument.
+      p_instruments: (onlySome && chosen.length > 0 ? chosen : null) as string[],
+    });
+    setBusy(false);
+    if (error) {
+      setOutcome(joinErrorKey(error));
+      return;
+    }
+    setOutcome('saved');
+    router.refresh();
+  }
+
+  return (
+    <section aria-labelledby="auto-title" className="flex flex-col gap-3">
+      <h2 id="auto-title" className="text-lg font-semibold">
+        {t('auto.title')}
+      </h2>
+      <p className="text-muted-foreground">{t('auto.intro')}</p>
+      {outcome &&
+        (outcome === 'saved' ? (
+          <Notice title={t('auto.saved')} />
+        ) : (
+          <Notice kind="error" title={t(`errors.${outcome}`)} />
+        ))}
+      <form className="flex flex-col gap-4 rounded-xl bg-card p-4" onSubmit={submit} noValidate>
+        <Checkbox
+          label={t('auto.enabled')}
+          checked={enabled}
+          onChange={(event) => setEnabled(event.target.checked)}
+        />
+        <CodeField
+          label={t('auto.percent')}
+          hint={t('auto.percentHint')}
+          inputMode="decimal"
+          autoComplete="off"
+          value={percent}
+          onChange={(event) => setPercent(event.target.value)}
+          {...(problems.percent && { error: t('auto.percentError') })}
+        />
+        <ChoiceGroup legend={t('auto.instruments')}>
+          <Radio
+            name="auto-instruments"
+            label={t('auto.all')}
+            checked={!onlySome}
+            onChange={() => setOnlySome(false)}
+          />
+          <Radio
+            name="auto-instruments"
+            label={t('auto.some')}
+            checked={onlySome}
+            onChange={() => setOnlySome(true)}
+          />
+        </ChoiceGroup>
+        {onlySome && (
+          <div className="grid gap-x-4 sm:grid-cols-2">
+            {instruments.map((key) => (
+              <Checkbox
+                key={key}
+                label={key}
+                checked={chosen.includes(key)}
+                onChange={(event) =>
+                  setChosen((current) =>
+                    event.target.checked
+                      ? [...current, key]
+                      : current.filter((other) => other !== key),
+                  )
+                }
+              />
+            ))}
+          </div>
+        )}
+        {problems.instruments && <p className="text-sm text-destructive">{t('auto.pickOne')}</p>}
+        <p className="text-sm text-muted-foreground">{t('auto.rules')}</p>
+        <div>
+          <Button type="submit" busy={busy}>
+            {t('auto.save')}
+          </Button>
+        </div>
+      </form>
+    </section>
+  );
+}
