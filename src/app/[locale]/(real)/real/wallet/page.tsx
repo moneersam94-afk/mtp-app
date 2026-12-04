@@ -1,6 +1,7 @@
 import { getTranslations } from 'next-intl/server';
 
 import { screenMetadata } from '@/components/shell/placeholder-screen';
+import { buttonStyles } from '@/components/ui/button-styles';
 import { Notice } from '@/components/ui/display';
 import { DepositAddress } from '@/components/wallet/deposit-address';
 import {
@@ -11,6 +12,7 @@ import {
   type Balances,
   type Stats,
 } from '@/components/wallet/wallet-sections';
+import { Link } from '@/i18n/navigation';
 import { readLocale } from '@/lib/read-locale';
 import { supabaseServer } from '@/lib/supabase/server';
 import { historyArguments, readHistoryFilter, type HistoryRow } from '@/lib/wallet/history';
@@ -43,6 +45,11 @@ export default async function Page({ params, searchParams }: PageProps<'/[locale
       ) : (
         <>
           <WalletSummary locale={locale} balances={balances.data[0] as Balances} />
+          <div>
+            <Link href="/real/wallet/withdraw" className={buttonStyles({ variant: 'secondary' })}>
+              {t('wallet.withdrawLink')}
+            </Link>
+          </div>
           <DepositAddress locale={locale} />
           <WalletStats locale={locale} stats={stats.data[0] as Stats} />
           <WalletHistory
