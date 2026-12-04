@@ -2,7 +2,7 @@ begin;
 
 create extension if not exists pgtap with schema extensions;
 
-select plan(69);
+select plan(70);
 
 create function pg_temp.sign_in(user_id uuid, aal text, code_seconds_ago integer)
 returns void
@@ -161,6 +161,17 @@ select is(
     'true:levels.silver.performance_fee', 'true:referral.welcome_fee', 'true:withdrawals.fee'
   ],
   'every fee a user pays needs notice before it goes up'
+);
+
+-- The values approved with task 1.8 are the first each of these settings ever had: none was
+-- given a default before the owner chose it.
+select is(
+  (select count(*)::integer from public.setting_versions where setting_key in (
+    'withdrawals.daily_amount_limit', 'withdrawals.daily_count_limit',
+    'withdrawals.address_change_freeze', 'security.withdrawal_request_attempts',
+    'security.withdrawal_request_window', 'withdrawals.email_code_ttl',
+    'withdrawals.email_code_attempts')),
+  7, 'each withdrawal limit has only the value the owner approved'
 );
 
 -- Features stay closed while a value they need is missing.
