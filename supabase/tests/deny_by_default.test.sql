@@ -79,7 +79,19 @@ select is_empty(
             'public.attach_trade_proof(bigint, text, uuid)',
             'public.admin_trade_result(bigint)',
             'public.admin_trade_corrections(bigint)',
-            'public.admin_trade_proofs(bigint)'
+            'public.admin_trade_proofs(bigint)',
+            -- Withdrawals, the subscriber's side (task 1.8a). review_withdrawal_address checks
+            -- the withdrawals.manage permission itself.
+            'public.request_withdrawal_address(text, uuid)',
+            'public.cancel_withdrawal_address_request(bigint)',
+            'public.review_withdrawal_address(bigint, boolean, text, uuid)',
+            'public.preview_withdrawal(text)',
+            'public.request_withdrawal(text, uuid)',
+            'public.confirm_email_code(text, bigint, text)',
+            'public.cancel_withdrawal(bigint)',
+            'public.get_my_withdrawal_addresses()',
+            'public.get_my_withdrawals()',
+            'public.get_my_withdrawal_limits()'
           ]) as signature
           where to_regprocedure(signature) is not null
         )

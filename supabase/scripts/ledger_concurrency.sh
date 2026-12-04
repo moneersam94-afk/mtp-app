@@ -8,6 +8,7 @@
 #   3. Two joins of 60 into a trade with a cap of 100 (task 1.6): one joins, the cap holds.
 #   4. One user with one trade left this week joins two trades at once: one joins.
 #   5. The admin closes the same trade twice at once (task 1.7): it pays out once.
+#   6. Two withdrawals of 60 from a balance of 100 at once (task 1.8a): one is held.
 set -euo pipefail
 
 user='00000000-0000-4000-8000-0000000000c1'
@@ -165,6 +166,39 @@ test "$paid" = "1" || { echo "::error::The profit was paid $paid times"; exit 1;
 balance=$(sql -c "select balance from public.ledger_accounts where id = private.ledger_account('available', '$closer')")
 test "$balance" = "104.250000" || { echo "::error::The balance is $balance, not 104.250000"; exit 1; }
 echo "   one close at +10%, the other refused; balance $balance"
+
+echo "6. Two withdrawals of 60 from 100 at the same moment"
+withdrawer='00000000-0000-4000-8000-0000000000c6'
+fund "$withdrawer" 100
+sql -c "insert into public.kyc_status (user_id, status) values ('$withdrawer', 'approved');
+        insert into public.withdrawal_addresses (user_id, address, status, is_change, request_id,
+          created_at, email_confirmed_at, reviewed_at)
+        values ('$withdrawer', '0x' || repeat('c6', 20), 'approved', false, gen_random_uuid(),
+          now() - interval '2 hours', now() - interval '2 hours', now() - interval '2 hours');" >/dev/null
+# As the user, with a two-factor code passed just now.
+slow_withdraw() {
+  sql -c "begin;
+    select set_config('request.jwt.claims', json_build_object('sub', '$withdrawer', 'role', 'authenticated',
+      'aal', 'aal2', 'amr', json_build_array(json_build_object('method', 'totp',
+      'timestamp', extract(epoch from now())::bigint)))::text, true);
+    select public.request_withdrawal('$1', gen_random_uuid());
+    select pg_sleep(2);
+    commit;"
+}
+slow_withdraw 60 >/tmp/withdraw-a.out 2>&1 &
+first=$!
+sleep 0.5
+slow_withdraw 60 >/tmp/withdraw-b.out 2>&1 &
+second=$!
+a=0; wait "$first" || a=$?
+b=0; wait "$second" || b=$?
+cat /tmp/withdraw-a.out /tmp/withdraw-b.out
+test "$a" -eq 0 || { echo "::error::The first withdrawal failed"; exit 1; }
+test "$b" -ne 0 || { echo "::error::Both withdrawals were held"; exit 1; }
+grep -q 'The amount is more than your available balance' /tmp/withdraw-b.out   || { echo "::error::The second withdrawal failed for another reason"; exit 1; }
+held=$(sql -c "select balance from public.ledger_accounts where id = private.ledger_account('pending_withdrawal', '$withdrawer')")
+test "$held" = "60.000000" || { echo "::error::$held held for withdrawal, not 60.000000"; exit 1; }
+echo "   one withdrawal held, the other refused; $held held"
 
 problems=$(sql -c "select count(*) from private.ledger_problems()")
 test "$problems" -eq 0 || { echo "::error::The ledger has $problems problem(s)"; exit 1; }

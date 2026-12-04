@@ -125,6 +125,13 @@ select results_eq(
       ('risk.kill_switch', 'false'),
       ('security.code_entry_attempts', '"5"'),
       ('security.code_entry_window', '"PT15M"'),
+      ('security.withdrawal_request_attempts', '"5"'),
+      ('security.withdrawal_request_window', '"PT1H"'),
+      ('withdrawals.address_change_freeze', '"PT48H"'),
+      ('withdrawals.daily_amount_limit', '"10000"'),
+      ('withdrawals.daily_count_limit', '"3"'),
+      ('withdrawals.email_code_attempts', '"5"'),
+      ('withdrawals.email_code_ttl', '"PT15M"'),
       ('withdrawals.fee', '"4"'),
       ('withdrawals.min_amount', '"5"'),
       ('withdrawals.paused', 'false')
@@ -140,10 +147,7 @@ select results_eq(
       ('fees.increase_notice'), ('legal.retention_period'), ('levels.downgrade_notice'),
       ('marketing.monthly_budget'), ('risk.max_open_exposure'), ('risk.max_trade_size'),
       ('security.login_attempts'), ('security.login_window'), ('security.otp_attempts'),
-      ('security.otp_window'), ('security.withdrawal_request_attempts'),
-      ('security.withdrawal_request_window'), ('support.response_target'),
-      ('withdrawals.address_change_freeze'), ('withdrawals.daily_amount_limit'),
-      ('withdrawals.daily_count_limit')
+      ('security.otp_window'), ('support.response_target')
   $$,
   'every value nobody gave is still empty'
 );
@@ -173,9 +177,10 @@ select throws_ok(
   $$ select private.require_feature('deposits') $$,
   'PT503', 'This feature is not available yet', 'deposits stay closed while values are missing'
 );
-select throws_ok(
+-- Since task 1.8 withdrawals have every value; approved identity (task 1.9) keeps them closed.
+select lives_ok(
   $$ select private.require_feature('withdrawals') $$,
-  'PT503', 'This feature is not available yet', 'withdrawals stay closed while values are missing'
+  'withdrawals have every value they need'
 );
 select throws_ok(
   $$ select private.missing_settings('no_such_feature') $$,

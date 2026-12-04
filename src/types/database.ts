@@ -75,6 +75,27 @@ export type Database = {
         };
         Relationships: [];
       };
+      blocked_withdrawal_addresses: {
+        Row: {
+          address: string;
+          created_at: string;
+          created_by: string | null;
+          reason: string;
+        };
+        Insert: {
+          address: string;
+          created_at?: string;
+          created_by?: string | null;
+          reason: string;
+        };
+        Update: {
+          address?: string;
+          created_at?: string;
+          created_by?: string | null;
+          reason?: string;
+        };
+        Relationships: [];
+      };
       chain_scan_state: {
         Row: {
           chain: string;
@@ -222,6 +243,42 @@ export type Database = {
           },
         ];
       };
+      email_challenges: {
+        Row: {
+          attempts: number;
+          code_hash: string;
+          confirmed_at: string | null;
+          created_at: string;
+          expires_at: string;
+          id: number;
+          purpose: string;
+          target_id: number;
+          user_id: string;
+        };
+        Insert: {
+          attempts?: number;
+          code_hash: string;
+          confirmed_at?: string | null;
+          created_at?: string;
+          expires_at: string;
+          id?: never;
+          purpose: string;
+          target_id: number;
+          user_id: string;
+        };
+        Update: {
+          attempts?: number;
+          code_hash?: string;
+          confirmed_at?: string | null;
+          created_at?: string;
+          expires_at?: string;
+          id?: never;
+          purpose?: string;
+          target_id?: number;
+          user_id?: string;
+        };
+        Relationships: [];
+      };
       feature_requirements: {
         Row: {
           feature: string;
@@ -265,6 +322,32 @@ export type Database = {
           sort_order?: number;
         };
         Relationships: [];
+      };
+      kyc_status: {
+        Row: {
+          status: string;
+          updated_at: string;
+          user_id: string;
+        };
+        Insert: {
+          status: string;
+          updated_at?: string;
+          user_id: string;
+        };
+        Update: {
+          status?: string;
+          updated_at?: string;
+          user_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'kyc_status_user_id_fkey';
+            columns: ['user_id'];
+            isOneToOne: true;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+        ];
       };
       ledger_accounts: {
         Row: {
@@ -1038,6 +1121,189 @@ export type Database = {
           },
         ];
       };
+      withdrawal_addresses: {
+        Row: {
+          address: string;
+          created_at: string;
+          email_confirmed_at: string | null;
+          frozen_until: string | null;
+          id: number;
+          is_change: boolean;
+          request_id: string;
+          review_reason: string | null;
+          review_request_id: string | null;
+          reviewed_at: string | null;
+          reviewed_by: string | null;
+          status: string;
+          user_id: string;
+        };
+        Insert: {
+          address: string;
+          created_at?: string;
+          email_confirmed_at?: string | null;
+          frozen_until?: string | null;
+          id?: never;
+          is_change: boolean;
+          request_id: string;
+          review_reason?: string | null;
+          review_request_id?: string | null;
+          reviewed_at?: string | null;
+          reviewed_by?: string | null;
+          status?: string;
+          user_id: string;
+        };
+        Update: {
+          address?: string;
+          created_at?: string;
+          email_confirmed_at?: string | null;
+          frozen_until?: string | null;
+          id?: never;
+          is_change?: boolean;
+          request_id?: string;
+          review_reason?: string | null;
+          review_request_id?: string | null;
+          reviewed_at?: string | null;
+          reviewed_by?: string | null;
+          status?: string;
+          user_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'withdrawal_addresses_user_id_fkey';
+            columns: ['user_id'];
+            isOneToOne: false;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+      withdrawal_user_controls: {
+        Row: {
+          address_locked: boolean;
+          daily_amount_limit: number | null;
+          daily_count_limit: number | null;
+          paused: boolean;
+          reason: string;
+          updated_at: string;
+          updated_by: string | null;
+          user_id: string;
+        };
+        Insert: {
+          address_locked?: boolean;
+          daily_amount_limit?: number | null;
+          daily_count_limit?: number | null;
+          paused?: boolean;
+          reason: string;
+          updated_at?: string;
+          updated_by?: string | null;
+          user_id: string;
+        };
+        Update: {
+          address_locked?: boolean;
+          daily_amount_limit?: number | null;
+          daily_count_limit?: number | null;
+          paused?: boolean;
+          reason?: string;
+          updated_at?: string;
+          updated_by?: string | null;
+          user_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'withdrawal_user_controls_user_id_fkey';
+            columns: ['user_id'];
+            isOneToOne: true;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+      withdrawals: {
+        Row: {
+          address: string;
+          address_id: number;
+          amount: number;
+          created_at: string;
+          email_confirmed_at: string | null;
+          end_reason: string | null;
+          fee: number;
+          fee_percent: number;
+          finished_at: string | null;
+          hold_transaction_id: number;
+          id: number;
+          net: number;
+          release_transaction_id: number | null;
+          request_id: string;
+          status: string;
+          user_id: string;
+        };
+        Insert: {
+          address: string;
+          address_id: number;
+          amount: number;
+          created_at?: string;
+          email_confirmed_at?: string | null;
+          end_reason?: string | null;
+          fee: number;
+          fee_percent: number;
+          finished_at?: string | null;
+          hold_transaction_id: number;
+          id?: never;
+          net: number;
+          release_transaction_id?: number | null;
+          request_id: string;
+          status?: string;
+          user_id: string;
+        };
+        Update: {
+          address?: string;
+          address_id?: number;
+          amount?: number;
+          created_at?: string;
+          email_confirmed_at?: string | null;
+          end_reason?: string | null;
+          fee?: number;
+          fee_percent?: number;
+          finished_at?: string | null;
+          hold_transaction_id?: number;
+          id?: never;
+          net?: number;
+          release_transaction_id?: number | null;
+          request_id?: string;
+          status?: string;
+          user_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'withdrawals_address_id_fkey';
+            columns: ['address_id'];
+            isOneToOne: false;
+            referencedRelation: 'withdrawal_addresses';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'withdrawals_hold_transaction_id_fkey';
+            columns: ['hold_transaction_id'];
+            isOneToOne: false;
+            referencedRelation: 'ledger_transactions';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'withdrawals_release_transaction_id_fkey';
+            columns: ['release_transaction_id'];
+            isOneToOne: false;
+            referencedRelation: 'ledger_transactions';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'withdrawals_user_id_fkey';
+            columns: ['user_id'];
+            isOneToOne: false;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
     };
     Views: {
       [_ in never]: never;
@@ -1120,6 +1386,14 @@ export type Database = {
         Args: { p_reason: string; p_request_id: string; p_trade_id: number };
         Returns: number;
       };
+      cancel_withdrawal: {
+        Args: { p_withdrawal_id: number };
+        Returns: undefined;
+      };
+      cancel_withdrawal_address_request: {
+        Args: { p_address_id: number };
+        Returns: undefined;
+      };
       close_trade: {
         Args: {
           p_note_ar: string;
@@ -1135,6 +1409,10 @@ export type Database = {
       close_trade_entry: {
         Args: { p_reason: string; p_request_id: string; p_trade_id: number };
         Returns: undefined;
+      };
+      confirm_email_code: {
+        Args: { p_code: string; p_purpose: string; p_target_id: number };
+        Returns: string;
       };
       correct_trade_result: {
         Args: {
@@ -1276,6 +1554,54 @@ export type Database = {
           withdrawals: string;
         }[];
       };
+      get_my_withdrawal_addresses: {
+        Args: never;
+        Returns: {
+          address: string;
+          code_expires_at: string;
+          created_at: string;
+          frozen_until: string;
+          id: number;
+          is_change: boolean;
+          review_reason: string;
+          reviewed_at: string;
+          status: string;
+        }[];
+      };
+      get_my_withdrawal_limits: {
+        Args: never;
+        Returns: {
+          address_locked: boolean;
+          available: string;
+          daily_amount_limit: string;
+          daily_amount_used: string;
+          daily_count_limit: number;
+          daily_count_used: number;
+          fee_percent: string;
+          frozen_until: string;
+          kyc_approved: boolean;
+          min_amount: string;
+          open: boolean;
+          paused: boolean;
+          user_paused: boolean;
+        }[];
+      };
+      get_my_withdrawals: {
+        Args: never;
+        Returns: {
+          address: string;
+          amount: string;
+          code_expires_at: string;
+          created_at: string;
+          end_reason: string;
+          fee: string;
+          fee_percent: string;
+          finished_at: string;
+          id: number;
+          net: string;
+          status: string;
+        }[];
+      };
       get_settings: {
         Args: never;
         Returns: {
@@ -1343,6 +1669,15 @@ export type Database = {
           shortfall: string;
         }[];
       };
+      preview_withdrawal: {
+        Args: { p_amount: string };
+        Returns: {
+          amount: string;
+          fee: string;
+          fee_percent: string;
+          net: string;
+        }[];
+      };
       record_deposit: {
         Args: {
           p_address: string;
@@ -1365,6 +1700,23 @@ export type Database = {
           p_user_id?: string;
         };
         Returns: number;
+      };
+      request_withdrawal: {
+        Args: { p_amount: string; p_request_id: string };
+        Returns: number;
+      };
+      request_withdrawal_address: {
+        Args: { p_address: string; p_request_id: string };
+        Returns: number;
+      };
+      review_withdrawal_address: {
+        Args: {
+          p_address_id: number;
+          p_approve: boolean;
+          p_reason: string;
+          p_request_id: string;
+        };
+        Returns: undefined;
       };
       set_instrument_enabled: {
         Args: { p_enabled: boolean; p_key: string; p_reason: string };
