@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
-import { getTranslations } from 'next-intl/server';
+import { NextIntlClientProvider } from 'next-intl';
+import { getMessages, getTranslations } from 'next-intl/server';
 
 import { buttonStyles } from '@/components/ui/button-styles';
 import { Notice } from '@/components/ui/display';
@@ -31,6 +32,8 @@ export default async function WithdrawPage({ params }: Props) {
   const locale = await readLocale(params);
   const t = await getTranslations({ locale, namespace: 'wallet.withdraw' });
   const supabase = await supabaseServer();
+  // The forms run in the browser: they get the shared texts and this screen's own.
+  const { language, money, auth, wallet } = await getMessages();
 
   const [limits, addresses, withdrawals, factors] = await Promise.all([
     supabase.rpc('get_my_withdrawal_limits'),
@@ -53,7 +56,9 @@ export default async function WithdrawPage({ params }: Props) {
       ) : !current.open ? (
         <Notice title={t('closed')} />
       ) : (
-        <>
+        <NextIntlClientProvider
+          messages={{ language, money, auth, wallet: { withdraw: wallet.withdraw } }}
+        >
           {!hasAppCode && (
             <Notice kind="error" title={t('twoFactor')}>
               <Link href="/account/settings" className="underline">
@@ -75,7 +80,7 @@ export default async function WithdrawPage({ params }: Props) {
             }
           />
           <MyWithdrawals rows={(withdrawals.data ?? []) as WithdrawalRow[]} />
-        </>
+        </NextIntlClientProvider>
       )}
       <div>
         <Link href="/real/wallet" className={buttonStyles({ variant: 'secondary' })}>
