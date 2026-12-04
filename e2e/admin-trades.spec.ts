@@ -42,12 +42,12 @@ function openTrades() {
 function seedParticipant(tradeId: string, email: string) {
   const user = userId(email);
   sql(`insert into public.ledger_transaction_types (key, description, category)
-    values ('e2e_join', 'End-to-end test: into a trade.', 'trade') on conflict do nothing`);
+    values ('test_trade_join', 'End-to-end test: into a trade.', 'trade') on conflict do nothing`);
   sql(`select private.post_transaction('deposit', 'e2e-trade-dep-${user}', jsonb_build_array(
     jsonb_build_object('account', private.ledger_account('custody:self'), 'amount', '100'),
     jsonb_build_object('account', private.ledger_account('available', '${user}'), 'amount', '-100')))`);
   sql(`insert into public.trade_participations (trade_id, user_id, amount, join_transaction_id)
-    values (${tradeId}, '${user}', 100, private.post_transaction('e2e_join', 'e2e-trade-join-${user}',
+    values (${tradeId}, '${user}', 100, private.post_transaction('test_trade_join', 'e2e-trade-join-${user}',
       jsonb_build_array(
         jsonb_build_object('account', private.ledger_account('available', '${user}'), 'amount', '100'),
         jsonb_build_object('account', private.ledger_account('in_trades', '${user}'), 'amount', '-100'))))`);
