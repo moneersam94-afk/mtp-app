@@ -50,7 +50,8 @@ Two spaces in one app, switched from the top bar:
 - Self-custody wallet (decided 2026-12-04, replaces NOWPayments): USDT on BNB Smart Chain (BEP20), the official
   contract only (`0x55d398326f99059fF775485246999027B3197955`, 18 decimals). One permanent address per user,
   derived from the owner's seed at the user's index. **No private key or seed on any server**: the database holds
-  a pool of addresses generated from the public key, a chain watcher credits deposits, and the owner's local
+  a pool of addresses that the owner's local wallet tool derives from the seed on the owner's computer and
+  imports (addresses only), a chain watcher credits deposits, and the same local
   wallet tool (`tools/wallet`) sweeps deposits and sends withdrawals with the seed on the owner's own computer.
 - Chain watcher: a Supabase Edge Function on a schedule. Credits only Transfer events of the official contract,
   from finalized blocks, seen identically by two independent read-only RPC providers.
