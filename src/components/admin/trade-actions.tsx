@@ -79,7 +79,9 @@ function OutcomeNotice({ outcome }: { outcome: Outcome | null }) {
   if (outcome.kind === 'done') return <Notice title={outcome.text} />;
   return (
     <Notice kind="error" title={t(`errors.${outcome.key}`)}>
-      {outcome.key === 'invalid' && outcome.detail && <bdi dir="ltr">{outcome.detail}</bdi>}
+      {(outcome.key === 'invalid' || outcome.key === 'generic') && outcome.detail && (
+        <bdi dir="ltr">{outcome.detail}</bdi>
+      )}
     </Notice>
   );
 }

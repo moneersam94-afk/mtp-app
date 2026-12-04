@@ -150,6 +150,13 @@ for (const locale of locales) {
       await cancel.getByLabel(t.trades.reason, { exact: true }).fill('Market closed early');
       await cancel.getByLabel(t.trades.appCode, { exact: true }).fill(await freshCode(totp));
       await cancel.getByRole('button', { name: t.trades.cancel.submit }).click();
+      // Either the trade is cancelled, or the form says why not: a failure shows its words.
+      const cancelled = page
+        .getByTestId('trade-phase')
+        .filter({ hasText: t.trades.phases.cancelled });
+      const refused = cancel.getByRole('alert');
+      await expect(cancelled.or(refused)).toBeVisible({ timeout: 15_000 });
+      expect(await refused.allInnerTexts()).toEqual([]);
       await expect(page.getByTestId('trade-phase')).toHaveText(t.trades.phases.cancelled);
 
       const balance = (code: string) =>
