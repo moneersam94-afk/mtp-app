@@ -31,7 +31,7 @@ A task is done when its acceptance criteria pass, its tests are green and the ow
   - Accept: a repeated event credits once. A fake USDT contract is ignored. A transfer seen by one provider only, or not yet finalized, is not credited. A sub-minimum amount is held. The tool refuses a contract that does not match.
 - [x] **1.4 Wallet UI.** Total plus four balances (available, in trades, pending withdrawal, pending rewards), stats, filterable history, CSV/PDF statement.
   - Accept: displayed numbers equal the ledger for seeded scenarios.
-- [ ] **1.5 Managed trades — admin.** Create a trade (instrument, code, window, cap, per-user min/max, stop-loss and max-loss %, auto-participation allowed). Edit the cap or stop-loss with notifications. Close the code early. Cancel with refund.
+- [x] **1.5 Managed trades — admin.** Create a trade (instrument, code, window, cap, per-user min/max, stop-loss and max-loss %, auto-participation allowed). Edit the cap or stop-loss with notifications. Close the code early. Cancel with refund.
   - Accept: every action is audited and participants are notified.
 - [ ] **1.6 Managed trades — user.** Trade card showing cap, time left and stop-loss. Join by code. Auto-participation settings. Effective cap = min(level, remaining, per-user max, available). Rate-limited code entry.
   - Accept: joining after expiry fails. Simultaneous joins never exceed the cap (concurrency test).
