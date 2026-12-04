@@ -764,7 +764,12 @@ const mutations = [
     'level, private.join_fee(p_user, level), not trade.quota_exempt, private.quota_week()',
     'level, private.join_fee(p_user, level), true, private.quota_week()',
   ],
-  ['the trade minimum is not checked', JOINS, '  if p_amount < trade.min_per_user then', '  if false then'],
+  [
+    'the trade minimum is not checked',
+    JOINS,
+    '  if p_amount < trade.min_per_user then',
+    '  if false then',
+  ],
   [
     'the level cap is ignored',
     JOINS,
@@ -795,7 +800,12 @@ const mutations = [
     '    insert into public.trade_code_attempts (user_id, code)\n    values (p_user, pg_catalog.left(normalized, 32));\n',
     '',
   ],
-  ['the wrong-code limit is not checked', JOINS, '  perform private.check_code_attempts(p_user);\n', ''],
+  [
+    'the wrong-code limit is not checked',
+    JOINS,
+    '  perform private.check_code_attempts(p_user);\n',
+    '',
+  ],
   [
     'the kill switch does not stop joining',
     JOINS,
