@@ -47,8 +47,14 @@ export async function addAuthenticator(
   await page.getByRole('button', { name: auth.security.add }).click();
   const secret = (await page.getByTestId('totp-secret').textContent())!.trim();
   const totp = new TOTP({ secret: Secret.fromBase32(secret) });
-  await page.getByLabel(auth.signIn.code, { exact: true }).fill(totp.generate());
-  await page.getByRole('button', { name: auth.security.turnOn }).click();
-  await expect(page.getByText(auth.security.added)).toBeVisible();
+  // A code typed in the last seconds of its 30-second period can expire on the way to the
+  // server; then the form stays, and the next try uses a code with time left.
+  await expect(async () => {
+    const left = 30 - (Math.floor(Date.now() / 1000) % 30);
+    if (left < 5) await page.waitForTimeout(left * 1000 + 500);
+    await page.getByLabel(auth.signIn.code, { exact: true }).fill(totp.generate());
+    await page.getByRole('button', { name: auth.security.turnOn }).click();
+    await expect(page.getByText(auth.security.added)).toBeVisible({ timeout: 5_000 });
+  }).toPass({ timeout: 45_000 });
   return totp;
 }
