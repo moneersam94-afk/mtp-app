@@ -1109,7 +1109,11 @@ export type Database = {
         }[];
       };
       attach_trade_proof: {
-        Args: { p_object_path: string; p_request_id: string; p_trade_id: number };
+        Args: {
+          p_object_path: string;
+          p_request_id: string;
+          p_trade_id: number;
+        };
         Returns: undefined;
       };
       cancel_trade: {
