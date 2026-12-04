@@ -4,6 +4,7 @@ import { parseEnv } from 'node:util';
 
 import { expect, type BrowserContext, type Page } from '@playwright/test';
 import { createClient, type Session } from '@supabase/supabase-js';
+import { type TOTP } from 'otpauth';
 
 import type { Locale } from '../src/i18n/routing';
 import { localized, messages } from './support';
@@ -164,4 +165,11 @@ export async function signInWithEmail(
     .getByLabel(auth(locale).signIn.code, { exact: true })
     .fill(await readCode(email, since));
   await page.getByRole('button', { name: auth(locale).signIn.verify }).click();
+}
+
+/** A code from the next 30-second period, so no code is ever used twice. */
+export async function freshCode(totp: TOTP): Promise<string> {
+  const left = 30 - (Math.floor(Date.now() / 1000) % 30);
+  await new Promise((resolve) => setTimeout(resolve, left * 1000 + 500));
+  return totp.generate();
 }

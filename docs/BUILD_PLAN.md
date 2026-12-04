@@ -41,6 +41,8 @@ A task is done when its acceptance criteria pass, its tests are green and the ow
   - Accept: full e2e flow. Limits enforced server-side. Fee booked to revenue.
 - [ ] **1.9 KYC (manual).** Upload ID and selfie to a private bucket. Admin review screen. States: unverified → in review → approved/rejected with a reason.
   - Accept: withdrawal is blocked unless approved. Only the admin role can read documents.
+- [ ] **1.9b Subscribers (admin).** Added by the owner on 2026-12-04. Search by name, email, referral code or deposit address. Full profile: account details, the four balances and history from the ledger, trades, deposits, withdrawals, referrer and referees, 2FA and KYC status, abuse flags. KYC documents open only through short-lived signed links, and every opening is audited. Temporary suspension with a reason and a fresh 2FA code: it stops new trades and does not hold funds unless decided separately. Future staff roles see only what their permissions allow.
+  - Accept: every document view and suspension is in the audit log. A user without the permission cannot open the list or a profile.
 - [ ] **1.10 Notifications v1.** Outbox table written in the same transaction as each event, a worker sending in-app (Realtime), email (Resend) and web push. Bilingual templates. Preferences with security and money locked on.
   - Accept: a deposit, trade close and withdrawal each produce one notification per enabled channel, with no duplicates.
 - [ ] **1.11 Public results page.** Every closed trade with its result (profits and losses) and attached proof.

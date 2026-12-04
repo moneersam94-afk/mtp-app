@@ -218,6 +218,27 @@ export type Database = {
           },
         ];
       };
+      instruments: {
+        Row: {
+          category: string;
+          is_enabled: boolean;
+          key: string;
+          sort_order: number;
+        };
+        Insert: {
+          category: string;
+          is_enabled?: boolean;
+          key: string;
+          sort_order: number;
+        };
+        Update: {
+          category?: string;
+          is_enabled?: boolean;
+          key?: string;
+          sort_order?: number;
+        };
+        Relationships: [];
+      };
       ledger_accounts: {
         Row: {
           balance: number;
@@ -363,6 +384,36 @@ export type Database = {
             referencedColumns: ['key'];
           },
         ];
+      };
+      notification_outbox: {
+        Row: {
+          created_at: string;
+          dedupe_key: string;
+          delivered_at: string | null;
+          event: string;
+          id: number;
+          payload: Json;
+          user_id: string;
+        };
+        Insert: {
+          created_at?: string;
+          dedupe_key: string;
+          delivered_at?: string | null;
+          event: string;
+          id?: never;
+          payload?: Json;
+          user_id: string;
+        };
+        Update: {
+          created_at?: string;
+          dedupe_key?: string;
+          delivered_at?: string | null;
+          event?: string;
+          id?: never;
+          payload?: Json;
+          user_id?: string;
+        };
+        Relationships: [];
       };
       permissions: {
         Row: {
@@ -536,6 +587,170 @@ export type Database = {
         };
         Relationships: [];
       };
+      trade_actions: {
+        Row: {
+          action: string;
+          created_at: string;
+          created_by: string;
+          request_id: string;
+          trade_id: number;
+        };
+        Insert: {
+          action: string;
+          created_at?: string;
+          created_by: string;
+          request_id: string;
+          trade_id: number;
+        };
+        Update: {
+          action?: string;
+          created_at?: string;
+          created_by?: string;
+          request_id?: string;
+          trade_id?: number;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'trade_actions_trade_id_fkey';
+            columns: ['trade_id'];
+            isOneToOne: false;
+            referencedRelation: 'trades';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+      trade_participations: {
+        Row: {
+          amount: number;
+          id: number;
+          join_transaction_id: number;
+          joined_at: string;
+          refund_transaction_id: number | null;
+          status: string;
+          trade_id: number;
+          user_id: string;
+        };
+        Insert: {
+          amount: number;
+          id?: never;
+          join_transaction_id: number;
+          joined_at?: string;
+          refund_transaction_id?: number | null;
+          status?: string;
+          trade_id: number;
+          user_id: string;
+        };
+        Update: {
+          amount?: number;
+          id?: never;
+          join_transaction_id?: number;
+          joined_at?: string;
+          refund_transaction_id?: number | null;
+          status?: string;
+          trade_id?: number;
+          user_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'trade_participations_join_transaction_id_fkey';
+            columns: ['join_transaction_id'];
+            isOneToOne: false;
+            referencedRelation: 'ledger_transactions';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'trade_participations_refund_transaction_id_fkey';
+            columns: ['refund_transaction_id'];
+            isOneToOne: false;
+            referencedRelation: 'ledger_transactions';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'trade_participations_trade_id_fkey';
+            columns: ['trade_id'];
+            isOneToOne: false;
+            referencedRelation: 'trades';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+      trades: {
+        Row: {
+          allow_auto: boolean;
+          cancel_reason: string | null;
+          cancelled_at: string | null;
+          cap: number;
+          code: string;
+          created_at: string;
+          created_by: string;
+          entry_closes_at: string;
+          entry_opens_at: string;
+          executed_at: string | null;
+          id: number;
+          instrument: string;
+          max_loss_percent: number;
+          max_per_user: number;
+          min_per_user: number;
+          note_ar: string | null;
+          note_en: string | null;
+          quota_exempt: boolean;
+          status: string;
+          stop_loss_level: number;
+        };
+        Insert: {
+          allow_auto: boolean;
+          cancel_reason?: string | null;
+          cancelled_at?: string | null;
+          cap: number;
+          code: string;
+          created_at?: string;
+          created_by: string;
+          entry_closes_at: string;
+          entry_opens_at: string;
+          executed_at?: string | null;
+          id?: never;
+          instrument: string;
+          max_loss_percent: number;
+          max_per_user: number;
+          min_per_user: number;
+          note_ar?: string | null;
+          note_en?: string | null;
+          quota_exempt?: boolean;
+          status?: string;
+          stop_loss_level: number;
+        };
+        Update: {
+          allow_auto?: boolean;
+          cancel_reason?: string | null;
+          cancelled_at?: string | null;
+          cap?: number;
+          code?: string;
+          created_at?: string;
+          created_by?: string;
+          entry_closes_at?: string;
+          entry_opens_at?: string;
+          executed_at?: string | null;
+          id?: never;
+          instrument?: string;
+          max_loss_percent?: number;
+          max_per_user?: number;
+          min_per_user?: number;
+          note_ar?: string | null;
+          note_en?: string | null;
+          quota_exempt?: boolean;
+          status?: string;
+          stop_loss_level?: number;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'trades_instrument_fkey';
+            columns: ['instrument'];
+            isOneToOne: false;
+            referencedRelation: 'instruments';
+            referencedColumns: ['key'];
+          },
+        ];
+      };
       user_roles: {
         Row: {
           granted_at: string;
@@ -567,6 +782,67 @@ export type Database = {
       [_ in never]: never;
     };
     Functions: {
+      admin_list_trades: {
+        Args: { p_trade_id?: number };
+        Returns: {
+          allow_auto: boolean;
+          cancel_reason: string;
+          cancelled_at: string;
+          cap: string;
+          code: string;
+          created_at: string;
+          entry_closes_at: string;
+          entry_opens_at: string;
+          executed_at: string;
+          id: number;
+          instrument: string;
+          joined: string;
+          max_loss_percent: string;
+          max_per_user: string;
+          min_per_user: string;
+          note_ar: string;
+          note_en: string;
+          participants: number;
+          phase: string;
+          quota_exempt: boolean;
+          stop_loss_level: string;
+        }[];
+      };
+      cancel_trade: {
+        Args: { p_reason: string; p_request_id: string; p_trade_id: number };
+        Returns: number;
+      };
+      close_trade_entry: {
+        Args: { p_reason: string; p_request_id: string; p_trade_id: number };
+        Returns: undefined;
+      };
+      create_trade: {
+        Args: {
+          p_allow_auto: boolean;
+          p_cap: string;
+          p_code: string;
+          p_entry_closes_at: string;
+          p_entry_opens_at: string;
+          p_instrument: string;
+          p_max_loss_percent: string;
+          p_max_per_user: string;
+          p_min_per_user: string;
+          p_note_ar: string;
+          p_note_en: string;
+          p_quota_exempt: boolean;
+          p_request_id: string;
+          p_stop_loss_level: string;
+        };
+        Returns: number;
+      };
+      get_instruments: {
+        Args: never;
+        Returns: {
+          category: string;
+          is_enabled: boolean;
+          key: string;
+        }[];
+      };
       get_my_balances: {
         Args: never;
         Returns: {
@@ -635,6 +911,10 @@ export type Database = {
           version_id: number;
         }[];
       };
+      mark_trade_executed: {
+        Args: { p_request_id: string; p_trade_id: number };
+        Returns: undefined;
+      };
       record_deposit: {
         Args: {
           p_address: string;
@@ -658,6 +938,10 @@ export type Database = {
         };
         Returns: number;
       };
+      set_instrument_enabled: {
+        Args: { p_enabled: boolean; p_key: string; p_reason: string };
+        Returns: undefined;
+      };
       set_settings: {
         Args: {
           p_changes: Json;
@@ -668,6 +952,17 @@ export type Database = {
         Returns: Json;
       };
       settle_referral: { Args: { p_code: string }; Returns: string };
+      update_trade_limits: {
+        Args: {
+          p_cap: string;
+          p_max_loss_percent: string;
+          p_reason: string;
+          p_request_id: string;
+          p_stop_loss_level: string;
+          p_trade_id: number;
+        };
+        Returns: undefined;
+      };
       watcher_addresses: { Args: never; Returns: string[] };
       watcher_advance: {
         Args: { p_from: number; p_to: number };

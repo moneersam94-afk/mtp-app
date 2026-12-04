@@ -6,6 +6,7 @@ import { Secret, TOTP } from 'otpauth';
 import {
   apiSession,
   clientOfPage,
+  freshCode,
   googleClientId,
   newEmail,
   openSignIn,
@@ -18,13 +19,6 @@ import { localized, locales, messages, watchProblems } from './support';
 const visitor = { storageState: { cookies: [], origins: [] } };
 const sha256 = (value: string) => createHash('sha256').update(value).digest('hex');
 const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
-
-/** A code from the next 30-second period, so no code is ever used twice. */
-async function freshCode(totp: TOTP): Promise<string> {
-  const left = 30 - (Math.floor(Date.now() / 1000) % 30);
-  await wait(left * 1000 + 500);
-  return totp.generate();
-}
 
 async function inviter(): Promise<string> {
   const email = newEmail('inviter');
