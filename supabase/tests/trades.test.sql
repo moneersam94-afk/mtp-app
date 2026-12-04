@@ -2,7 +2,7 @@ begin;
 
 create extension if not exists pgtap with schema extensions;
 
-select plan(87);
+select plan(90);
 
 create function pg_temp.sign_in(user_id uuid, aal text, code_seconds_ago integer)
 returns void
@@ -436,6 +436,24 @@ select ok(
     and not has_table_privilege('authenticated', 'public.notification_outbox', 'SELECT'),
   'signed-in users call the functions, which check permissions; nobody reads the tables directly'
 );
+
+-- Through the API role, as the app calls it. The balance check of each ledger transaction
+-- waits for the commit, when the caller (who may not read the ledger) is back in charge;
+-- firing the waiting checks while still that role is what a commit does.
+select set_config('test.api_trade', pg_temp.new_trade()::text, true);
+select pg_temp.join_trade(current_setting('test.api_trade')::bigint, '00000000-0000-4000-8000-00000000000a', '10');
+set local role authenticated;
+select is(
+  public.cancel_trade(current_setting('test.api_trade')::bigint, 'Through the API', gen_random_uuid()),
+  1, 'a cancel through the API role refunds the participant'
+);
+select lives_ok(
+  $$ set constraints all immediate $$,
+  'and its ledger transaction passes the balance check at commit, whoever called'
+);
+reset role;
+set constraints all deferred;
+select is(pg_temp.bal('in_trades', '00000000-0000-4000-8000-00000000000a'), 0.000000, 'nothing is left in the trade');
 
 -- The kill switch stops new trades at once. Last: a setting changes once per moment.
 insert into public.setting_versions (setting_key, value, effective_at, reason, request_id)

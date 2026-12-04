@@ -16,6 +16,7 @@ const LEDGER = 'supabase/migrations/20261205100000_ledger.sql';
 const DEPOSITS = 'supabase/migrations/20261206100000_deposits.sql';
 const WALLET = 'supabase/migrations/20261207100000_wallet.sql';
 const TRADES = 'supabase/migrations/20261208100000_trades.sql';
+const LEDGER_OWNER = 'supabase/migrations/20261208090000_ledger_check_as_owner.sql';
 
 const mutations = [
   [
@@ -712,6 +713,12 @@ const mutations = [
     TRADES,
     'grant execute on function public.admin_list_trades(bigint) to authenticated;',
     'grant execute on function public.admin_list_trades(bigint) to authenticated, anon;',
+  ],
+  [
+    'the balance check runs as the caller, who may not read the ledger',
+    LEDGER_OWNER,
+    'alter function private.ledger_check_balanced() security definer;',
+    'alter function private.ledger_check_balanced() security invoker;',
   ],
 ];
 
