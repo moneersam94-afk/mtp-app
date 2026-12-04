@@ -12,21 +12,23 @@ import type { AdminTrade } from '@/lib/admin/load';
 import { adminErrorKey, isPositiveDecimal, isReason, type AdminErrorKey } from '@/lib/admin/trades';
 import { supabaseBrowser } from '@/lib/supabase/browser';
 
-type Outcome =
+export type Outcome =
   | { kind: 'done'; text: string }
   | { kind: 'error'; key: AdminErrorKey | 'wrongAppCode' | 'tooMany'; detail?: string };
 
-const SIX_DIGITS = /^[0-9]{6}$/;
+export const SIX_DIGITS = /^[0-9]{6}$/;
+
+type CallError = { code?: string; message?: string; hint?: string } | null;
 
 /** One action: its own request id, its own answer. A new id after each success. */
-function useAction() {
+export function useAction() {
   const [requestId, setRequestId] = useState(() => crypto.randomUUID());
   const [busy, setBusy] = useState(false);
   const [outcome, setOutcome] = useState<Outcome | null>(null);
   const router = useRouter();
 
   async function run(
-    call: (requestId: string) => PromiseLike<{ error: { code?: string; message?: string } | null }>,
+    call: (requestId: string) => PromiseLike<{ error: CallError }>,
     /** Read after the call, so it can say what the call returned. */
     done: () => string,
   ) {
@@ -48,10 +50,20 @@ function useAction() {
     return true;
   }
 
-  return { busy, setBusy, outcome, setOutcome, run };
+  /** Checks a fresh authenticator code first: the database refuses these actions without one. */
+  async function verifyCode(code: string): Promise<boolean> {
+    setBusy(true);
+    const verified = await verifyAppCode(supabaseBrowser(), code);
+    setBusy(false);
+    if (verified === 'ok') return true;
+    setOutcome({ kind: 'error', key: verified === 'too-many' ? 'tooMany' : 'wrongAppCode' });
+    return false;
+  }
+
+  return { busy, setBusy, outcome, setOutcome, run, verifyCode, requestId };
 }
 
-function Section({
+export function Section({
   id,
   title,
   hint,
@@ -73,7 +85,7 @@ function Section({
   );
 }
 
-function OutcomeNotice({ outcome }: { outcome: Outcome | null }) {
+export function OutcomeNotice({ outcome }: { outcome: Outcome | null }) {
   const t = useTranslations('admin');
   if (!outcome) return null;
   if (outcome.kind === 'done') return <Notice title={outcome.text} />;
@@ -86,7 +98,31 @@ function OutcomeNotice({ outcome }: { outcome: Outcome | null }) {
   );
 }
 
-function ReasonField({
+export function ReasonField({
+  value,
+  onChange,
+  error,
+  label,
+}: {
+  value: string;
+  onChange: (value: string) => void;
+  error: boolean;
+  label?: string;
+}) {
+  const t = useTranslations('admin');
+  return (
+    <TextField
+      label={label ?? t('trades.reason')}
+      hint={t('trades.reasonHint')}
+      value={value}
+      onChange={(event) => onChange(event.target.value)}
+      {...(error && { error: t('errors.reason') })}
+    />
+  );
+}
+
+/** The six digits from the authenticator app, for the actions that need a fresh code. */
+export function AppCodeField({
   value,
   onChange,
   error,
@@ -96,13 +132,16 @@ function ReasonField({
   error: boolean;
 }) {
   const t = useTranslations('admin');
+  const authT = useTranslations('auth');
   return (
-    <TextField
-      label={t('trades.reason')}
-      hint={t('trades.reasonHint')}
+    <CodeField
+      label={t('trades.appCode')}
+      inputMode="numeric"
+      autoComplete="one-time-code"
+      maxLength={6}
       value={value}
-      onChange={(event) => onChange(event.target.value)}
-      {...(error && { error: t('errors.reason') })}
+      onChange={(event) => onChange(event.target.value.replace(/\D/g, ''))}
+      {...(error && { error: authT('signIn.codeError') })}
     />
   );
 }
@@ -260,7 +299,6 @@ function ExecuteForm({ trade }: { trade: AdminTrade }) {
 
 function CancelForm({ trade }: { trade: AdminTrade }) {
   const t = useTranslations('admin');
-  const authT = useTranslations('auth');
   const action = useAction();
   const [reason, setReason] = useState('');
   const [code, setCode] = useState('');
@@ -272,22 +310,11 @@ function CancelForm({ trade }: { trade: AdminTrade }) {
     setProblems(found);
     if (found.reason || found.code) return;
 
-    // A fresh code first: the database refuses a cancel without one.
-    action.setBusy(true);
-    const supabase = supabaseBrowser();
-    const verified = await verifyAppCode(supabase, code);
-    action.setBusy(false);
-    if (verified !== 'ok') {
-      action.setOutcome({
-        kind: 'error',
-        key: verified === 'too-many' ? 'tooMany' : 'wrongAppCode',
-      });
-      return;
-    }
+    if (!(await action.verifyCode(code))) return;
     let refunded = 0;
     await action.run(
       async (requestId) => {
-        const result = await supabase.rpc('cancel_trade', {
+        const result = await supabaseBrowser().rpc('cancel_trade', {
           p_trade_id: trade.id,
           p_reason: reason.trim(),
           p_request_id: requestId,
@@ -305,15 +332,7 @@ function CancelForm({ trade }: { trade: AdminTrade }) {
       <OutcomeNotice outcome={action.outcome} />
       <form className="flex flex-col gap-3" onSubmit={submit} noValidate>
         <ReasonField value={reason} onChange={setReason} error={problems.reason} />
-        <CodeField
-          label={t('trades.appCode')}
-          inputMode="numeric"
-          autoComplete="one-time-code"
-          maxLength={6}
-          value={code}
-          onChange={(event) => setCode(event.target.value.replace(/\D/g, ''))}
-          {...(problems.code && { error: authT('signIn.codeError') })}
-        />
+        <AppCodeField value={code} onChange={setCode} error={problems.code} />
         <div>
           <Button type="submit" variant="destructive" busy={action.busy}>
             {t('trades.cancel.submit')}
