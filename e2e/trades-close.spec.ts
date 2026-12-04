@@ -32,6 +32,18 @@ const PIXEL = Buffer.from(
   'base64',
 );
 
+/**
+ * Enters a result and asks for the preview. Retried as a whole: right after a page load the
+ * form may not be interactive yet, and a click then does nothing.
+ */
+async function preview(form: Locator, field: string, button: string, value: string) {
+  await expect(async () => {
+    await form.getByLabel(field, { exact: true }).fill(value);
+    await form.getByRole('button', { name: button }).click();
+    await expect(form.getByTestId('result-line').first()).toBeVisible({ timeout: 3_000 });
+  }).toPass({ timeout: 30_000 });
+}
+
 /** Waits for the action to finish: the expected change, or the form's own error (shown in full). */
 async function settled(done: Locator, form: Locator) {
   const refused = form.getByRole('alert');
@@ -80,14 +92,12 @@ for (const locale of locales) {
       const close = page.getByRole('region', { name: t.close.title });
 
       // A loss past the declared max-loss (5%) asks for a reason before anything moves.
-      await close.getByLabel(t.close.percent, { exact: true }).fill('-6');
-      await close.getByRole('button', { name: t.result.preview }).click();
+      await preview(close, t.close.percent, t.result.preview, '-6');
       await expect(close.getByText(t.close.overLimit.replace('{percent}', '5.00'))).toBeVisible();
       await expect(close.getByTestId('line-returned')).toHaveText(exact('94'));
 
       // A profit of 2.5%: 2.5 profit, the 15% fee fixed at joining is 0.375, 102.125 back.
-      await close.getByLabel(t.close.percent, { exact: true }).fill('2.5');
-      await close.getByRole('button', { name: t.result.preview }).click();
+      await preview(close, t.close.percent, t.result.preview, '2.5');
       await expect(close.getByTestId('line-fee')).toHaveText(exact('0.375'));
       await expect(close.getByTestId('line-returned')).toHaveText(exact('102.125'));
       await expect(close.getByText(t.close.overLimit.replace('{percent}', '5.00'))).toBeHidden();
@@ -112,8 +122,7 @@ for (const locale of locales) {
 
       // A correction to 2%: the difference (0.425) is taken back as new transactions.
       const correct = page.getByRole('region', { name: t.correct.title });
-      await correct.getByLabel(t.correct.percent, { exact: true }).fill('2');
-      await correct.getByRole('button', { name: t.result.preview }).click();
+      await preview(correct, t.correct.percent, t.result.preview, '2');
       await expect(correct.getByTestId('line-change')).toContainText(exact('0.425'));
       await correct.getByLabel(t.reason, { exact: true }).fill('Wrong close price entered');
       await correct.getByLabel(t.appCode, { exact: true }).fill(await freshCode(totp));
