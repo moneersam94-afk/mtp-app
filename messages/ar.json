@@ -243,7 +243,74 @@
       "warning": "أي عملة أخرى أو شبكة أخرى قد تضيع ولا يمكن استردادها. المبالغ الأقل من الحد الأدنى تنتظر مراجعة الأدمن.",
       "closed": "الإيداع لم يُفتح بعد.",
       "noAddress": "لا يتوفر عنوان إيداع الآن. حاول بعد قليل.",
-      "error": "تعذّر عرض عنوانك. حاول مرة أخرى."
+      "error": "تعذّر عرض عنوانك. حاول مرة أخرى.",
+      "qrAlt": "رمز QR لعنوان الإيداع"
+    },
+    "balances": {
+      "title": "رصيدك",
+      "total": "الرصيد الكلي",
+      "totalNote": "المتاح + في الصفقات + قيد السحب",
+      "available": "المتاح",
+      "in_trades": "في الصفقات",
+      "pending_withdrawal": "قيد السحب",
+      "pending_rewards": "مكافآت معلّقة",
+      "pendingRewardsNote": "لا تُسحب حتى تُعتمد، ولا تدخل في الرصيد الكلي."
+    },
+    "stats": {
+      "title": "إحصائيات",
+      "deposits": "إجمالي الإيداعات",
+      "withdrawals": "إجمالي السحوبات",
+      "tradeResult": "صافي نتائج الصفقات",
+      "tradeResultThisMonth": "نتيجة الصفقات هذا الشهر",
+      "performanceFees": "عمولات الأداء المدفوعة",
+      "withdrawalFees": "رسوم السحب المدفوعة",
+      "referralGen1": "مكافآت الإحالة: الجيل الأول",
+      "referralGen2": "مكافآت الإحالة: الجيل الثاني",
+      "joiningRewards": "مكافآت الانضمام",
+      "challengeRewards": "مكافآت التحديات",
+      "monthNote": "الشهر بتوقيت UTC."
+    },
+    "history": {
+      "title": "سجل الحركات",
+      "category": "النوع",
+      "allCategories": "كل الأنواع",
+      "from": "من يوم",
+      "to": "إلى يوم",
+      "apply": "تطبيق",
+      "reset": "مسح التصفية",
+      "empty": "لا توجد حركات بعد.",
+      "emptyFiltered": "لا توجد حركات بهذه التصفية.",
+      "more": "عرض المزيد",
+      "viewTransaction": "عرض العملية على BscScan",
+      "daysNote": "الأيام بتوقيت UTC، والأوقات المعروضة بتوقيتك."
+    },
+    "categories": {
+      "deposit": "إيداع",
+      "withdrawal": "سحب",
+      "withdrawal_fee": "رسوم سحب",
+      "trade": "حجز صفقة",
+      "trade_result": "نتيجة صفقة",
+      "performance_fee": "عمولة أداء",
+      "referral_reward_gen1": "مكافأة إحالة: الجيل الأول",
+      "referral_reward_gen2": "مكافأة إحالة: الجيل الثاني",
+      "joining_reward": "مكافأة انضمام",
+      "challenge_reward": "مكافأة تحدٍّ",
+      "correction": "تصحيح"
+    },
+    "statement": {
+      "title": "كشف الحساب",
+      "intro": "اختر الفترة في سجل الحركات أعلاه، ثم نزّل الكشف أو اعرضه للطباعة.",
+      "csv": "تنزيل CSV",
+      "print": "عرض للطباعة",
+      "printNow": "اطبع أو احفظ PDF",
+      "period": "الفترة: من {from} إلى {to} (UTC)",
+      "allTime": "كل الفترات",
+      "beginning": "البداية",
+      "today": "اليوم",
+      "generated": "أُنشئ في {time} (UTC)",
+      "back": "العودة إلى المحفظة",
+      "rows": "{count} حركة",
+      "truncated": "يعرض الكشف أول 20,000 حركة فقط. اختر فترة أقصر."
     }
   }
 }

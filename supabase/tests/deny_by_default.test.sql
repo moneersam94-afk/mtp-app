@@ -40,7 +40,8 @@ select is_empty(
       and has_function_privilege(api_role, p.oid, 'EXECUTE')
       -- Open to signed-in users; each checks who is calling itself. The settings API
       -- (task 0.5), settling the referrer at sign-up (task 1.1), reading one's own
-      -- balances (task 1.2), one's deposit address and releasing held deposits (task 1.3).
+      -- balances (task 1.2), one's deposit address and releasing held deposits (task 1.3),
+      -- and one's wallet history and totals (task 1.4).
       and not (
         api_role = 'authenticated'
         and p.oid in (
@@ -51,6 +52,8 @@ select is_empty(
             'public.settle_referral(text)',
             'public.get_my_balances()',
             'public.get_my_deposit_address()',
+            'public.get_my_wallet_history(text, timestamptz, timestamptz, bigint, integer)',
+            'public.get_my_wallet_stats()',
             'public.release_held_deposit(bigint, text, uuid, text, uuid)'
           ]) as signature
           where to_regprocedure(signature) is not null

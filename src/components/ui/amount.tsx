@@ -8,14 +8,17 @@ import { cn } from '@/lib/utils';
 export function Amount({
   value,
   size = 'text',
+  precision = 'exact',
   className,
 }: {
   value: Usdt;
   size?: 'text' | 'hero';
+  /** "short" for balances and totals: two decimals, cut. */
+  precision?: 'exact' | 'short';
   className?: string;
 }) {
   const t = useTranslations('money');
-  const { text, sign } = formatUsdt(value);
+  const { text, sign } = formatUsdt(value, precision);
   const shown = sign === 'negative' ? `−${text}` : text;
 
   if (size === 'text') {
