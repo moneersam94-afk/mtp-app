@@ -288,7 +288,7 @@
       "deposit": "Deposit",
       "withdrawal": "Withdrawal",
       "withdrawal_fee": "Withdrawal fee",
-      "trade": "Held for a trade",
+      "trade": "Trade amount",
       "trade_result": "Trade result",
       "performance_fee": "Performance fee",
       "referral_reward_gen1": "Referral reward: first generation",
@@ -421,6 +421,65 @@
         "turnOff": "Switch off",
         "confirm": "Confirm",
         "cancel": "Back"
+      },
+      "result": {
+        "actions": "The result",
+        "title": "Result",
+        "percent": "Result",
+        "corrected": "Corrected {count, plural, one {once} other {# times}}",
+        "closedAt": "Closed",
+        "overLimitReason": "Why the loss passed the max-loss",
+        "notes": "Notes on the result",
+        "lines": "Each participant's share",
+        "preview": "Preview the distribution",
+        "previewTitle": "Preview: nothing has moved yet",
+        "percentHint": "A percent with at most 4 decimals, like 2.5 or -1.25. Never below -100.",
+        "percentError": "Enter a percent with at most 4 decimals, not below -100.",
+        "noParticipants": "Nobody joined this trade: closing it moves no money.",
+        "participants": "Participants",
+        "totalNet": "Net to participants",
+        "totalFee": "Performance fees",
+        "revenue": "Platform revenue",
+        "totalChange": "Total change",
+        "shortfall": "Not recoverable (platform loss)",
+        "unknownUser": "Unknown user",
+        "amount": "Amount in",
+        "result": "Profit or loss",
+        "fee": "Fee",
+        "returned": "Back to balance",
+        "shares": "Referral shares",
+        "change": "Change"
+      },
+      "close": {
+        "title": "Close and distribute",
+        "hint": "Enter the trade's real result. Preview each participant's share, then confirm with a code from your authenticator app. A closed trade is locked: a later fix is a correction.",
+        "percent": "Result (%)",
+        "overLimit": "This loss is above the declared max-loss of {percent}%. Give the reason: it is kept with the trade.",
+        "overLimitReason": "Why the loss passed the max-loss",
+        "noteAr": "Note in Arabic (optional)",
+        "noteEn": "Note in English (optional)",
+        "submit": "Close and distribute",
+        "done": "Closed. Participants settled: {count}."
+      },
+      "correct": {
+        "title": "Correct the result",
+        "hint": "Only if the result entered was wrong. The difference is posted as new transactions with your reason; nothing earlier is edited. If a participant's balance cannot cover what is taken back, the rest is booked as the platform's loss.",
+        "percent": "Correct result (%)",
+        "submit": "Post the correction",
+        "done": "Corrected. Participants affected: {count}.",
+        "list": "Corrections"
+      },
+      "proof": {
+        "title": "Attach a proof",
+        "hint": "A screenshot or statement of the real trade. Private: only admins can open it.",
+        "file": "Proof file",
+        "fileHint": "PNG, JPEG, WebP or PDF, up to 10 MB. Optional when closing: you can attach it later.",
+        "fileError": "Choose a PNG, JPEG, WebP or PDF file of up to 10 MB.",
+        "submit": "Attach",
+        "done": "The proof is attached.",
+        "list": "Proofs",
+        "missing": "No proof attached",
+        "open": "Proof {number}"
       }
     },
     "errors": {
@@ -435,7 +494,9 @@
       "wrongAppCode": "The code is wrong. Enter the code the app shows now.",
       "tooMany": "Too many attempts. Wait a little, then try again.",
       "codeTaken": "Another open trade uses this code.",
-      "loadFailed": "The trades could not be loaded. Reload the page."
+      "loadFailed": "The trades could not be loaded. Reload the page.",
+      "overLimit": "This loss is above the declared max-loss: give the reason.",
+      "sameResult": "The trade already has this result."
     }
   },
   "trades": {
@@ -545,7 +606,12 @@
         "executed": "In progress",
         "closed": "Closed",
         "cancelled": "Cancelled"
-      }
+      },
+      "result": "Result {percent}%",
+      "profitLoss": "Profit or loss",
+      "feePaid": "Fee",
+      "returned": "Back to your balance",
+      "corrected": "Result corrected"
     },
     "auto": {
       "title": "Auto-participation",

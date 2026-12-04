@@ -18,6 +18,7 @@ const WALLET = 'supabase/migrations/20261207100000_wallet.sql';
 const TRADES = 'supabase/migrations/20261208100000_trades.sql';
 const LEDGER_OWNER = 'supabase/migrations/20261208090000_ledger_check_as_owner.sql';
 const JOINS = 'supabase/migrations/20261209100000_trade_joins.sql';
+const CLOSE = 'supabase/migrations/20261211100000_trade_close.sql';
 
 const mutations = [
   [
@@ -584,7 +585,7 @@ const mutations = [
   ],
   [
     'corrections count as deposits',
-    WALLET,
+    CLOSE,
     "filter (where m.category = 'deposit')",
     "filter (where m.category in ('deposit', 'correction'))",
   ],
@@ -699,19 +700,19 @@ const mutations = [
   ],
   [
     'a finished trade can be edited',
-    TRADES,
+    CLOSE,
     "    if old.status in ('closed', 'cancelled') then",
     '    if false then',
   ],
   [
     'entry can be reopened',
-    TRADES,
+    CLOSE,
     '    if new.entry_closes_at > old.entry_closes_at then',
     '    if false then',
   ],
   [
     'visitors may read the admin list',
-    TRADES,
+    CLOSE,
     'grant execute on function public.admin_list_trades(bigint) to authenticated;',
     'grant execute on function public.admin_list_trades(bigint) to authenticated, anon;',
   ],
@@ -754,8 +755,8 @@ const mutations = [
   ],
   [
     'a cancelled trade keeps its quota slot',
-    JOINS,
-    "    and p.counts_in_quota and p.status = 'active';",
+    CLOSE,
+    "    and p.counts_in_quota and p.status in ('active', 'closed');",
     '    and p.counts_in_quota;',
   ],
   [
@@ -853,6 +854,176 @@ const mutations = [
     JOINS,
     'grant execute on function public.join_trade(text, text, uuid) to authenticated;',
     'grant execute on function public.join_trade(text, text, uuid) to authenticated, anon;',
+  ],
+  // Task 1.7: closing a trade, distributing the result, corrections and proofs.
+  [
+    'closing does not lock the trade',
+    CLOSE,
+    "  select * into trade from public.trades t where t.id = p_trade_id for update;\n  if not found then\n    raise exception 'Unknown trade: %', p_trade_id using errcode = 'no_data_found';\n  end if;\n  if trade.status <> 'executed' then",
+    "  select * into trade from public.trades t where t.id = p_trade_id;\n  if not found then\n    raise exception 'Unknown trade: %', p_trade_id using errcode = 'no_data_found';\n  end if;\n  if trade.status <> 'executed' then",
+  ],
+  [
+    'closing needs no fresh code',
+    CLOSE,
+    "  perform private.require_permission('trades.manage', true);\n  if private.trade_action_seen(p_request_id, p_trade_id, 'close') then",
+    "  perform private.require_permission('trades.manage');\n  if private.trade_action_seen(p_request_id, p_trade_id, 'close') then",
+  ],
+  [
+    'correcting needs no fresh code',
+    CLOSE,
+    "  perform private.require_permission('trades.manage', true);\n  if private.trade_action_seen(p_request_id, p_trade_id, 'correct') then",
+    "  perform private.require_permission('trades.manage');\n  if private.trade_action_seen(p_request_id, p_trade_id, 'correct') then",
+  ],
+  [
+    'a preview for anyone',
+    CLOSE,
+    "  perform private.require_permission('trades.manage');\n  select * into trade from public.trades t where t.id = p_trade_id;\n",
+    '  select * into trade from public.trades t where t.id = p_trade_id;\n',
+  ],
+  [
+    'a loss pays a fee',
+    CLOSE,
+    'pg_catalog.trunc(b.profit * p_fee_percent / 100, 6) as fee',
+    'pg_catalog.trunc((b.profit + b.loss) * p_fee_percent / 100, 6) as fee',
+  ],
+  [
+    'fees are rounded up',
+    CLOSE,
+    'pg_catalog.trunc(b.profit * p_fee_percent / 100, 6) as fee',
+    'pg_catalog.round(b.profit * p_fee_percent / 100, 6) as fee',
+  ],
+  [
+    'losses are rounded up',
+    CLOSE,
+    'least(p_amount, pg_catalog.trunc(p_amount * -p_result_percent / 100, 6))',
+    'least(p_amount, pg_catalog.ceil(p_amount * -p_result_percent / 100 * 1000000) / 1000000)',
+  ],
+  ['a result below -100% is accepted', CLOSE, '  if percent < -100 then', '  if false then'],
+  [
+    'a result with five decimals is accepted',
+    CLOSE,
+    "(\\.[0-9]{1,4})?$' then\n    raise exception 'The result is a percent",
+    "(\\.[0-9]{1,5})?$' then\n    raise exception 'The result is a percent",
+  ],
+  [
+    'the fee is not the one fixed at joining',
+    CLOSE,
+    '      p.amount, p.fee_percent, p_result_percent, r.first_percent, r.second_percent) s',
+    '      p.amount, 15, p_result_percent, r.first_percent, r.second_percent) s',
+  ],
+  [
+    'a loss past the max-loss needs no reason',
+    CLOSE,
+    '  if -percent > trade.max_loss_percent\n    and coalesce(',
+    '  if false\n    and coalesce(',
+  ],
+  [
+    'a closed trade can be closed again',
+    CLOSE,
+    "  if trade.status <> 'executed' then\n    raise exception 'Only an executed trade can be closed",
+    "  if trade.status not in ('executed', 'closed') then\n    raise exception 'Only an executed trade can be closed",
+  ],
+  [
+    'participations stay active after closing',
+    CLOSE,
+    "    update public.trade_participations set status = 'closed' where id = line.participation_id;\n",
+    '',
+  ],
+  [
+    'participants are not told of the closing',
+    CLOSE,
+    "    values (line.user_id, 'trade.closed',",
+    "    values (line.user_id, 'trade.closing',",
+  ],
+  [
+    'the closing is not audited under its name',
+    CLOSE,
+    "  perform private.audit('trade.close', 'trade',",
+    "  perform private.audit('trade.closed', 'trade',",
+  ],
+  [
+    'the profit does not come from the trading account',
+    CLOSE,
+    '      private.entry(trading, line.profit)\n',
+    "      private.entry(private.ledger_account('owner_capital'), line.profit)\n",
+  ],
+  [
+    'referral shares are paid while switched off',
+    CLOSE,
+    "  referral_on := private.setting_boolean('referral.enabled');",
+    '  referral_on := true;',
+  ],
+  [
+    'the second generation gets the first generation share',
+    CLOSE,
+    "private.setting_numeric('ranks.member.gen2_share')",
+    "private.setting_numeric('ranks.member.gen1_share')",
+  ],
+  [
+    'referral shares come from the referee',
+    CLOSE,
+    "    perform private.post_trade_movement('referral_share_first', key || 'first',\n      private.entry(revenue, line.first_amount)",
+    "    perform private.post_trade_movement('referral_share_first', key || 'first',\n      private.entry(private.ledger_account('available', line.user_id), line.first_amount)",
+  ],
+  [
+    'a correction compares with the first result, not the latest',
+    CLOSE,
+    '    where l.participation_id = line.participation_id and l.version = new_version - 1;',
+    '    where l.participation_id = line.participation_id and l.version = 0;',
+  ],
+  [
+    'a correction takes more than the balance',
+    CLOSE,
+    '  taken numeric := least(p_amount, greatest(private.available_balance(p_user), 0));',
+    '  taken numeric := p_amount;',
+  ],
+  [
+    'the shortfall is not recorded',
+    CLOSE,
+    '      short_user, short_first, short_second\n    );',
+    '      0, short_first, short_second\n    );',
+  ],
+  [
+    'corrections are left out of the wallet totals',
+    CLOSE,
+    "        when 'trade_result_correction' then 'trade_result'",
+    "        when 'no_such_type' then 'trade_result'",
+  ],
+  [
+    'a closed trade frees its quota slot',
+    CLOSE,
+    "    and p.counts_in_quota and p.status in ('active', 'closed');",
+    "    and p.counts_in_quota and p.status = 'active';",
+  ],
+  [
+    'result lines can be edited',
+    CLOSE,
+    'create trigger guard before update or delete on public.trade_settlement_lines\n  for each row execute function private.guard_trade_history();\n',
+    '',
+  ],
+  [
+    "a proof from another trade's folder",
+    CLOSE,
+    "    or p_object_path !~ ('^' || p_trade_id::text || '/",
+    "    or p_object_path !~ ('^[0-9]+' || '/",
+  ],
+  [
+    'a proof that was never uploaded',
+    CLOSE,
+    "  if not exists (select 1 from storage.objects o where o.bucket_id = 'trade-proofs' and o.name = p_object_path) then",
+    '  if false then',
+  ],
+  [
+    'anyone may upload a proof',
+    CLOSE,
+    "  with check (bucket_id = 'trade-proofs' and (select public.i_have_permission('trades.manage')));",
+    "  with check (bucket_id = 'trade-proofs');",
+  ],
+  [
+    'visitors may ask for permissions',
+    CLOSE,
+    'grant execute on function public.i_have_permission(text) to authenticated;',
+    'grant execute on function public.i_have_permission(text) to authenticated, anon;',
   ],
 ];
 

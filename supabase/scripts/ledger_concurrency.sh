@@ -7,6 +7,7 @@
 #   2. The same request twice at once: one transaction, and both callers get its id.
 #   3. Two joins of 60 into a trade with a cap of 100 (task 1.6): one joins, the cap holds.
 #   4. One user with one trade left this week joins two trades at once: one joins.
+#   5. The admin closes the same trade twice at once (task 1.7): it pays out once.
 set -euo pipefail
 
 user='00000000-0000-4000-8000-0000000000c1'
@@ -129,6 +130,41 @@ grep -q 'No trades left this week' /tmp/quota-b.out || { echo "::error::The seco
 used=$(sql -c "select private.quota_used('$joiner')")
 test "$used" = "5" || { echo "::error::$used trades used of 5"; exit 1; }
 echo "   one join, the other refused; $used of 5 used"
+
+echo "5. The same trade closed twice at the same moment"
+sql -c "select private.bootstrap_owner('$owner', 'Concurrency test owner');" >/dev/null
+closer='00000000-0000-4000-8000-0000000000c5'
+fund "$closer" 100
+closing=$(new_trade CONCUR5 100)
+sql -c "select private.join_trade_as($closing, '$closer', 50, 'code', gen_random_uuid());
+        update public.trades set status = 'executed', executed_at = now() where id = $closing;" >/dev/null
+# As the owner, with a two-factor code passed just now.
+slow_close() {
+  sql -c "begin;
+    select set_config('request.jwt.claims', json_build_object('sub', '$owner', 'role', 'authenticated',
+      'aal', 'aal2', 'amr', json_build_array(json_build_object('method', 'totp',
+      'timestamp', extract(epoch from now())::bigint)))::text, true);
+    select public.close_trade($closing, '$1', null, null, null, null, gen_random_uuid());
+    select pg_sleep(2);
+    commit;"
+}
+slow_close 10 >/tmp/close-a.out 2>&1 &
+first=$!
+sleep 0.5
+slow_close 20 >/tmp/close-b.out 2>&1 &
+second=$!
+a=0; wait "$first" || a=$?
+b=0; wait "$second" || b=$?
+cat /tmp/close-a.out /tmp/close-b.out
+test "$a" -eq 0 || { echo "::error::The first close failed"; exit 1; }
+test "$b" -ne 0 || { echo "::error::Both closes succeeded"; exit 1; }
+grep -q 'Only an executed trade can be closed' /tmp/close-b.out || { echo "::error::The second close failed for another reason"; exit 1; }
+paid=$(sql -c "select count(*) from public.ledger_transactions where reference_type = 'trade'
+  and reference_id = '$closing' and type = 'trade_profit'")
+test "$paid" = "1" || { echo "::error::The profit was paid $paid times"; exit 1; }
+balance=$(sql -c "select balance from public.ledger_accounts where id = private.ledger_account('available', '$closer')")
+test "$balance" = "104.250000" || { echo "::error::The balance is $balance, not 104.250000"; exit 1; }
+echo "   one close at +10%, the other refused; balance $balance"
 
 problems=$(sql -c "select count(*) from private.ledger_problems()")
 test "$problems" -eq 0 || { echo "::error::The ledger has $problems problem(s)"; exit 1; }

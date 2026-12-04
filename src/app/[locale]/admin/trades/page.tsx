@@ -5,7 +5,7 @@ import { InstrumentSwitches } from '@/components/admin/instrument-switches';
 import { PhaseTag } from '@/components/admin/phase-tag';
 import { Amount } from '@/components/ui/amount';
 import { buttonStyles } from '@/components/ui/button-styles';
-import { DataTable, Notice } from '@/components/ui/display';
+import { DataTable, Notice, Tag } from '@/components/ui/display';
 import { LocalTime } from '@/components/wallet/local-time';
 import { Link } from '@/i18n/navigation';
 import { loadAdminTrades } from '@/lib/admin/load';
@@ -63,7 +63,16 @@ export default async function Page({ params }: PageProps<'/[locale]/admin/trades
                 </Link>
               ),
               instrument: <bdi dir="ltr">{trade.instrument}</bdi>,
-              phase: <PhaseTag phase={trade.phase} />,
+              phase: (
+                <span className="inline-flex flex-wrap gap-1">
+                  <PhaseTag phase={trade.phase} />
+                  {trade.phase === 'closed' && trade.proofs === 0 && (
+                    <span data-testid="trade-awaiting-proof">
+                      <Tag>{t('trades.proof.missing')}</Tag>
+                    </span>
+                  )}
+                </span>
+              ),
               joined: <Amount value={parseUsdt(trade.joined)} />,
               cap: <Amount value={parseUsdt(trade.cap)} />,
               closes: <LocalTime iso={trade.entry_closes_at} locale={locale} />,

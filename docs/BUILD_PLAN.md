@@ -35,7 +35,7 @@ A task is done when its acceptance criteria pass, its tests are green and the ow
   - Accept: every action is audited and participants are notified.
 - [x] **1.6 Managed trades — user.** Trade card showing cap, time left and stop-loss. Join by code. Auto-participation settings. Effective cap = min(level, remaining, per-user max, available). Rate-limited code entry.
   - Accept: joining after expiry fails. Simultaneous joins never exceed the cap (concurrency test).
-- [ ] **1.7 Close & distribute.** Result in USD or %, distribution preview, TOTP confirm. Pro-rata P/L, fee snapshot (level vs welcome), referral split (Phase 2 shares default to 0 until enabled), platform revenue. Corrections as new transactions.
+- [x] **1.7 Close & distribute.** Result in USD or %, distribution preview, TOTP confirm. Pro-rata P/L, fee snapshot (level vs welcome), referral split (Phase 2 shares default to 0 until enabled), platform revenue. Corrections as new transactions. (Owner, 2026-12-04: the result is entered as a percent only, with up to 4 decimals; the proof is optional and can be attached later.)
   - Accept: the numeric examples from the spec reproduce exactly. A loss trade charges no fee. Invariants hold.
 - [ ] **1.8 Withdrawals (manual send).** Request (TOTP + email confirm, min 5, 4% fee shown with net), cancel while pending, admin queue, approve/reject, CSV export for the local wallet tool, which sends the batch and returns TxIDs to import, mark sent. Address change flow with freeze and admin approval. Daily amount/count limits, blocked addresses, global/per-user pause.
   - Accept: full e2e flow. Limits enforced server-side. Fee booked to revenue.

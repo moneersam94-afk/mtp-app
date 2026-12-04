@@ -63,10 +63,11 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - run: pnpm exec playwright install --with-deps chromium webkit
       # Every page needs an account: the tests sign in against a local Supabase (Auth, the
-      # database and Mailpit, which catches the code emails). Nothing here reaches staging.
+      # database, Storage for trade proofs, and Mailpit, which catches the code emails).
+      # Nothing here reaches staging.
       - run: >-
           pnpm exec supabase start
-          -x studio,imgproxy,edge-runtime,logflare,vector,supavisor,realtime,storage-api,postgres-meta
+          -x studio,imgproxy,edge-runtime,logflare,vector,supavisor,realtime,postgres-meta
       - name: Point the app at the local Supabase
         run: |
           status=$(pnpm exec supabase status -o env)

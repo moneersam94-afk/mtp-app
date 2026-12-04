@@ -43,8 +43,8 @@ insert into auth.users (id) values
 -- The chart of accounts.
 
 select is(
-  (select count(*)::integer from public.ledger_accounts where owner_id is null), 10,
-  'the platform has its ten accounts (pending_deposits and custody:self came with task 1.3)'
+  (select count(*)::integer from public.ledger_accounts where owner_id is null), 11,
+  'the platform has its eleven accounts (task 1.3 added pending_deposits and custody:self, task 1.7 correction_losses)'
 );
 select results_eq(
   $$ select code, kind, non_negative from public.ledger_accounts

@@ -690,6 +690,44 @@ export type Database = {
         };
         Relationships: [];
       };
+      trade_corrections: {
+        Row: {
+          created_at: string;
+          created_by: string;
+          id: number;
+          reason: string;
+          result_percent: number;
+          trade_id: number;
+          version: number;
+        };
+        Insert: {
+          created_at?: string;
+          created_by: string;
+          id?: never;
+          reason: string;
+          result_percent: number;
+          trade_id: number;
+          version: number;
+        };
+        Update: {
+          created_at?: string;
+          created_by?: string;
+          id?: never;
+          reason?: string;
+          result_percent?: number;
+          trade_id?: number;
+          version?: number;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'trade_corrections_trade_id_fkey';
+            columns: ['trade_id'];
+            isOneToOne: false;
+            referencedRelation: 'trades';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
       trade_participations: {
         Row: {
           amount: number;
@@ -763,12 +801,132 @@ export type Database = {
           },
         ];
       };
+      trade_proofs: {
+        Row: {
+          created_at: string;
+          created_by: string;
+          id: number;
+          object_path: string;
+          trade_id: number;
+        };
+        Insert: {
+          created_at?: string;
+          created_by: string;
+          id?: never;
+          object_path: string;
+          trade_id: number;
+        };
+        Update: {
+          created_at?: string;
+          created_by?: string;
+          id?: never;
+          object_path?: string;
+          trade_id?: number;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'trade_proofs_trade_id_fkey';
+            columns: ['trade_id'];
+            isOneToOne: false;
+            referencedRelation: 'trades';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+      trade_settlement_lines: {
+        Row: {
+          amount: number;
+          created_at: string;
+          fee: number;
+          fee_percent: number;
+          first_amount: number;
+          first_percent: number;
+          first_shortfall: number;
+          first_user: string | null;
+          id: number;
+          loss: number;
+          participation_id: number;
+          profit: number;
+          result_percent: number;
+          second_amount: number;
+          second_percent: number;
+          second_shortfall: number;
+          second_user: string | null;
+          trade_id: number;
+          user_id: string;
+          user_shortfall: number;
+          version: number;
+        };
+        Insert: {
+          amount: number;
+          created_at?: string;
+          fee: number;
+          fee_percent: number;
+          first_amount: number;
+          first_percent: number;
+          first_shortfall?: number;
+          first_user?: string | null;
+          id?: never;
+          loss: number;
+          participation_id: number;
+          profit: number;
+          result_percent: number;
+          second_amount: number;
+          second_percent: number;
+          second_shortfall?: number;
+          second_user?: string | null;
+          trade_id: number;
+          user_id: string;
+          user_shortfall?: number;
+          version: number;
+        };
+        Update: {
+          amount?: number;
+          created_at?: string;
+          fee?: number;
+          fee_percent?: number;
+          first_amount?: number;
+          first_percent?: number;
+          first_shortfall?: number;
+          first_user?: string | null;
+          id?: never;
+          loss?: number;
+          participation_id?: number;
+          profit?: number;
+          result_percent?: number;
+          second_amount?: number;
+          second_percent?: number;
+          second_shortfall?: number;
+          second_user?: string | null;
+          trade_id?: number;
+          user_id?: string;
+          user_shortfall?: number;
+          version?: number;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'trade_settlement_lines_participation_id_fkey';
+            columns: ['participation_id'];
+            isOneToOne: false;
+            referencedRelation: 'trade_participations';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'trade_settlement_lines_trade_id_fkey';
+            columns: ['trade_id'];
+            isOneToOne: false;
+            referencedRelation: 'trades';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
       trades: {
         Row: {
           allow_auto: boolean;
           cancel_reason: string | null;
           cancelled_at: string | null;
           cap: number;
+          closed_at: string | null;
           code: string;
           created_at: string;
           created_by: string;
@@ -782,7 +940,11 @@ export type Database = {
           min_per_user: number;
           note_ar: string | null;
           note_en: string | null;
+          over_limit_reason: string | null;
           quota_exempt: boolean;
+          result_note_ar: string | null;
+          result_note_en: string | null;
+          result_percent: number | null;
           status: string;
           stop_loss_level: number;
         };
@@ -791,6 +953,7 @@ export type Database = {
           cancel_reason?: string | null;
           cancelled_at?: string | null;
           cap: number;
+          closed_at?: string | null;
           code: string;
           created_at?: string;
           created_by: string;
@@ -804,7 +967,11 @@ export type Database = {
           min_per_user: number;
           note_ar?: string | null;
           note_en?: string | null;
+          over_limit_reason?: string | null;
           quota_exempt?: boolean;
+          result_note_ar?: string | null;
+          result_note_en?: string | null;
+          result_percent?: number | null;
           status?: string;
           stop_loss_level: number;
         };
@@ -813,6 +980,7 @@ export type Database = {
           cancel_reason?: string | null;
           cancelled_at?: string | null;
           cap?: number;
+          closed_at?: string | null;
           code?: string;
           created_at?: string;
           created_by?: string;
@@ -826,7 +994,11 @@ export type Database = {
           min_per_user?: number;
           note_ar?: string | null;
           note_en?: string | null;
+          over_limit_reason?: string | null;
           quota_exempt?: boolean;
+          result_note_ar?: string | null;
+          result_note_en?: string | null;
+          result_percent?: number | null;
           status?: string;
           stop_loss_level?: number;
         };
@@ -878,7 +1050,9 @@ export type Database = {
           cancel_reason: string;
           cancelled_at: string;
           cap: string;
+          closed_at: string;
           code: string;
+          corrections: number;
           created_at: string;
           entry_closes_at: string;
           entry_opens_at: string;
@@ -891,19 +1065,85 @@ export type Database = {
           min_per_user: string;
           note_ar: string;
           note_en: string;
+          over_limit_reason: string;
           participants: number;
           phase: string;
+          proofs: number;
           quota_exempt: boolean;
+          result_note_ar: string;
+          result_note_en: string;
+          result_percent: string;
           stop_loss_level: string;
         }[];
+      };
+      admin_trade_corrections: {
+        Args: { p_trade_id: number };
+        Returns: {
+          created_at: string;
+          reason: string;
+          result_percent: string;
+          version: number;
+        }[];
+      };
+      admin_trade_proofs: {
+        Args: { p_trade_id: number };
+        Returns: {
+          created_at: string;
+          object_path: string;
+        }[];
+      };
+      admin_trade_result: {
+        Args: { p_trade_id: number };
+        Returns: {
+          amount: string;
+          email: string;
+          fee: string;
+          first_share: string;
+          loss: string;
+          net: string;
+          participation_id: number;
+          profit: string;
+          returned: string;
+          second_share: string;
+          shortfall: string;
+        }[];
+      };
+      attach_trade_proof: {
+        Args: {
+          p_object_path: string;
+          p_request_id: string;
+          p_trade_id: number;
+        };
+        Returns: undefined;
       };
       cancel_trade: {
         Args: { p_reason: string; p_request_id: string; p_trade_id: number };
         Returns: number;
       };
+      close_trade: {
+        Args: {
+          p_note_ar: string;
+          p_note_en: string;
+          p_over_limit_reason: string;
+          p_proof_path: string;
+          p_request_id: string;
+          p_result_percent: string;
+          p_trade_id: number;
+        };
+        Returns: number;
+      };
       close_trade_entry: {
         Args: { p_reason: string; p_request_id: string; p_trade_id: number };
         Returns: undefined;
+      };
+      correct_trade_result: {
+        Args: {
+          p_reason: string;
+          p_request_id: string;
+          p_result_percent: string;
+          p_trade_id: number;
+        };
+        Returns: number;
       };
       create_trade: {
         Args: {
@@ -968,14 +1208,22 @@ export type Database = {
         Args: never;
         Returns: {
           amount: string;
+          closed_at: string;
           code: string;
+          corrected: boolean;
           entry_closes_at: string;
+          fee: string;
           fee_percent: string;
           instrument: string;
           joined_at: string;
+          loss: string;
           max_loss_percent: string;
+          net: string;
           participation_id: number;
           phase: string;
+          profit: string;
+          result_percent: string;
+          returned: string;
           source: string;
           status: string;
           stop_loss_level: string;
@@ -1069,6 +1317,7 @@ export type Database = {
           stop_loss_level: string;
         }[];
       };
+      i_have_permission: { Args: { p_permission: string }; Returns: boolean };
       join_trade: {
         Args: { p_amount: string; p_code: string; p_request_id: string };
         Returns: number;
@@ -1076,6 +1325,23 @@ export type Database = {
       mark_trade_executed: {
         Args: { p_request_id: string; p_trade_id: number };
         Returns: undefined;
+      };
+      preview_trade_result: {
+        Args: { p_result_percent: string; p_trade_id: number };
+        Returns: {
+          amount: string;
+          change: string;
+          email: string;
+          fee: string;
+          first_share: string;
+          loss: string;
+          net: string;
+          participation_id: number;
+          profit: string;
+          returned: string;
+          second_share: string;
+          shortfall: string;
+        }[];
       };
       record_deposit: {
         Args: {

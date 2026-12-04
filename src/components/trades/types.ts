@@ -29,7 +29,19 @@ export type TradingLimits = Omit<
 };
 
 /** A trade the subscriber joined (public.get_my_trades). */
-export type MyTrade = Functions['get_my_trades']['Returns'][number];
+export type MyTrade = Omit<
+  Functions['get_my_trades']['Returns'][number],
+  'closed_at' | 'result_percent' | 'profit' | 'loss' | 'fee' | 'net' | 'returned'
+> & {
+  /** All null until the trade closes; then the latest result, after any correction. */
+  closed_at: string | null;
+  result_percent: string | null;
+  profit: string | null;
+  loss: string | null;
+  fee: string | null;
+  net: string | null;
+  returned: string | null;
+};
 
 /** Auto-participation as the subscriber set it (public.get_my_auto_participation). */
 export type AutoSettings = Omit<

@@ -1,11 +1,11 @@
 import { getTranslations } from 'next-intl/server';
 
-import { Amount } from '@/components/ui/amount';
+import { Amount, ProfitLoss } from '@/components/ui/amount';
 import { Tag } from '@/components/ui/display';
 import { Row } from '@/components/ui/list';
 import { LocalTime } from '@/components/wallet/local-time';
 import type { Locale } from '@/i18n/routing';
-import { parseUsdt } from '@/lib/money';
+import { parseUsdt, subtractUsdt } from '@/lib/money';
 
 import type { MyTrade, TradingLimits } from './types';
 
@@ -55,6 +55,44 @@ export async function LimitsSummary({ locale, limits }: { locale: Locale; limits
   );
 }
 
+/** A closed trade's outcome for the person: the result, the fee and what came back. */
+async function TradeOutcome({ locale, trade }: { locale: Locale; trade: MyTrade }) {
+  const t = await getTranslations({ locale, namespace: 'trades.mine' });
+  if (trade.result_percent === null || trade.returned === null) return null;
+  const result = subtractUsdt(parseUsdt(trade.profit ?? '0'), parseUsdt(trade.loss ?? '0'));
+
+  return (
+    <dl className="grid grid-cols-3 gap-2 text-sm" data-testid="my-trade-outcome">
+      <div className="flex flex-col">
+        <dt className="text-muted-foreground">
+          {t('result', { percent: trade.result_percent })}
+          {trade.corrected && (
+            <>
+              {' · '}
+              <span data-testid="my-trade-corrected">{t('corrected')}</span>
+            </>
+          )}
+        </dt>
+        <dd data-testid="my-trade-result">
+          <ProfitLoss value={result} />
+        </dd>
+      </div>
+      <div className="flex flex-col">
+        <dt className="text-muted-foreground">{t('feePaid')}</dt>
+        <dd data-testid="my-trade-fee">
+          <Amount value={parseUsdt(trade.fee ?? '0')} />
+        </dd>
+      </div>
+      <div className="flex flex-col">
+        <dt className="text-muted-foreground">{t('returned')}</dt>
+        <dd data-testid="my-trade-returned">
+          <Amount value={parseUsdt(trade.returned)} />
+        </dd>
+      </div>
+    </dl>
+  );
+}
+
 /** Every trade the person joined, newest first, with the fee fixed when they joined. */
 export async function MyTrades({ locale, trades }: { locale: Locale; trades: MyTrade[] }) {
   const t = await getTranslations({ locale, namespace: 'trades.mine' });
@@ -93,6 +131,7 @@ export async function MyTrades({ locale, trades }: { locale: Locale; trades: MyT
                 <span>{t('fee', { fee: parseUsdt(trade.fee_percent).toFixed() })}</span>
                 <LocalTime iso={trade.joined_at} locale={locale} />
               </div>
+              <TradeOutcome locale={locale} trade={trade} />
             </li>
           ))}
         </ul>

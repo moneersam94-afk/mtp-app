@@ -3,13 +3,15 @@ import { getTranslations } from 'next-intl/server';
 import { notFound } from 'next/navigation';
 
 import { PhaseTag } from '@/components/admin/phase-tag';
+import { ResultLines } from '@/components/admin/result-lines';
 import { TradeActions } from '@/components/admin/trade-actions';
+import { TradeResultActions } from '@/components/admin/trade-result-actions';
 import { Amount } from '@/components/ui/amount';
-import { Notice } from '@/components/ui/display';
+import { Notice, Tag } from '@/components/ui/display';
 import { Group, Row } from '@/components/ui/list';
 import { LocalTime } from '@/components/wallet/local-time';
 import { Link } from '@/i18n/navigation';
-import { loadAdminTrades } from '@/lib/admin/load';
+import { loadAdminTrades, loadTradeResult } from '@/lib/admin/load';
 import { parseUsdt } from '@/lib/money';
 import { readLocale } from '@/lib/read-locale';
 
@@ -31,6 +33,7 @@ export default async function Page({ params }: PageProps<'/[locale]/admin/trades
   const { trades, failed } = await loadAdminTrades(tradeId((await params).id));
   const trade = trades[0];
   if (!trade && !failed) notFound();
+  const result = trade?.phase === 'closed' ? await loadTradeResult(trade.id) : null;
 
   return (
     <>
@@ -117,7 +120,96 @@ export default async function Page({ params }: PageProps<'/[locale]/admin/trades
             )}
           </Group>
 
+          {result && (
+            <>
+              <Group title={t('trades.result.title')}>
+                <Row
+                  label={t('trades.result.percent')}
+                  {...(trade.corrections > 0 && {
+                    note: t('trades.result.corrected', { count: trade.corrections }),
+                  })}
+                >
+                  <bdi dir="ltr" className="tabular-nums" data-testid="trade-result-percent">
+                    {`${trade.result_percent}%`}
+                  </bdi>
+                </Row>
+                <Row label={t('trades.result.closedAt')}>
+                  <LocalTime iso={trade.closed_at} locale={locale} />
+                </Row>
+                {trade.over_limit_reason && (
+                  <Row label={t('trades.result.overLimitReason')}>
+                    <p>{trade.over_limit_reason}</p>
+                  </Row>
+                )}
+                {(trade.result_note_ar || trade.result_note_en) && (
+                  <Row label={t('trades.result.notes')}>
+                    <div className="flex flex-col gap-1">
+                      {trade.result_note_ar && <p dir="rtl">{trade.result_note_ar}</p>}
+                      {trade.result_note_en && <p dir="ltr">{trade.result_note_en}</p>}
+                    </div>
+                  </Row>
+                )}
+                <Row label={t('trades.proof.list')}>
+                  {result.proofs.length === 0 ? (
+                    <span data-testid="trade-no-proof">
+                      <Tag>{t('trades.proof.missing')}</Tag>
+                    </span>
+                  ) : (
+                    <ul className="flex flex-col gap-1">
+                      {result.proofs.map((proof, index) => (
+                        <li key={proof.object_path}>
+                          {proof.url ? (
+                            <a
+                              href={proof.url}
+                              target="_blank"
+                              rel="noreferrer"
+                              className="underline underline-offset-4"
+                              data-testid="trade-proof"
+                            >
+                              {t('trades.proof.open', { number: index + 1 })}
+                            </a>
+                          ) : (
+                            t('trades.proof.open', { number: index + 1 })
+                          )}{' '}
+                          <span className="text-sm text-muted-foreground">
+                            <LocalTime iso={proof.created_at} locale={locale} />
+                          </span>
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                </Row>
+              </Group>
+
+              {result.failed ? (
+                <Notice kind="error" title={t('errors.loadFailed')} />
+              ) : (
+                <section aria-labelledby="lines-title" className="flex flex-col gap-2">
+                  <h2 id="lines-title" className="text-lg font-semibold">
+                    {t('trades.result.lines')}
+                  </h2>
+                  <ResultLines lines={result.lines} mode="close" />
+                </section>
+              )}
+
+              {result.corrections.length > 0 && (
+                <Group title={t('trades.correct.list')}>
+                  {result.corrections.map((correction) => (
+                    <Row
+                      key={correction.version}
+                      label={`${correction.result_percent}%`}
+                      note={correction.reason}
+                    >
+                      <LocalTime iso={correction.created_at} locale={locale} />
+                    </Row>
+                  ))}
+                </Group>
+              )}
+            </>
+          )}
+
           <TradeActions trade={trade} />
+          <TradeResultActions trade={trade} />
         </>
       )}
     </>
