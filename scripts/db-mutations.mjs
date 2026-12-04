@@ -712,7 +712,7 @@ const mutations = [
   ],
   [
     'visitors may read the admin list',
-    TRADES,
+    CLOSE,
     'grant execute on function public.admin_list_trades(bigint) to authenticated;',
     'grant execute on function public.admin_list_trades(bigint) to authenticated, anon;',
   ],
