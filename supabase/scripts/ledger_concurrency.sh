@@ -5,6 +5,8 @@
 #
 #   1. Two spends of 60 from a balance of 100: exactly one succeeds, the balance ends at 40.
 #   2. The same request twice at once: one transaction, and both callers get its id.
+#   3. Two joins of 60 into a trade with a cap of 100 (task 1.6): one joins, the cap holds.
+#   4. One user with one trade left this week joins two trades at once: one joins.
 set -euo pipefail
 
 user='00000000-0000-4000-8000-0000000000c1'
@@ -60,6 +62,73 @@ test "$count" -eq 1 || { echo "::error::$count transactions for one request"; ex
 balance=$(sql -c "select balance from public.ledger_accounts where id = private.ledger_account('available', '$user')")
 test "$balance" = "30.000000" || { echo "::error::The balance is $balance, not 30.000000"; exit 1; }
 echo "   one transaction ($ids) for both callers; balance $balance"
+
+# Trades for sections 3 and 4, written directly: this tests the join, not trade creation.
+owner='00000000-0000-4000-8000-0000000000c0'
+sql -c "insert into auth.users (id) values ('$owner');" >/dev/null
+new_trade() {
+  sql -c "insert into public.trades (instrument, code, entry_opens_at, entry_closes_at, cap, min_per_user,
+            max_per_user, stop_loss_level, max_loss_percent, allow_auto, created_by)
+          values ('XAU/USD', '$1', now() - interval '1 minute', now() + interval '1 day', $2, 10, $2, 1950, 5,
+            false, '$owner') returning id;" | head -n 1
+}
+fund() {
+  sql -c "insert into auth.users (id) values ('$1');
+          select private.post_transaction('deposit', 'concurrency-fund-$1', jsonb_build_array(
+            jsonb_build_object('account', private.ledger_account('custody:self'), 'amount', '$2'),
+            jsonb_build_object('account', private.ledger_account('available', '$1'), 'amount', '-$2')));" >/dev/null
+}
+# Joins, holding the locks for two seconds before committing.
+slow_join() {
+  sql -c "begin;
+    select private.join_trade_as($1, '$2', $3, 'code', gen_random_uuid());
+    select pg_sleep(2);
+    commit;"
+}
+
+echo "3. Two joins of 60 into a trade with a cap of 100"
+trade=$(new_trade CONCUR3 100)
+joiner_a='00000000-0000-4000-8000-0000000000c2'
+joiner_b='00000000-0000-4000-8000-0000000000c3'
+fund "$joiner_a" 100
+fund "$joiner_b" 100
+slow_join "$trade" "$joiner_a" 60 >/tmp/join-a.out 2>&1 &
+first=$!
+sleep 0.5
+slow_join "$trade" "$joiner_b" 60 >/tmp/join-b.out 2>&1 &
+second=$!
+a=0; wait "$first" || a=$?
+b=0; wait "$second" || b=$?
+cat /tmp/join-a.out /tmp/join-b.out
+test "$a" -eq 0 || { echo "::error::The first join failed"; exit 1; }
+test "$b" -ne 0 || { echo "::error::Both joins succeeded"; exit 1; }
+grep -q 'The most you can put into this trade now is 40.000000' /tmp/join-b.out   || { echo "::error::The second join failed for another reason"; exit 1; }
+joined=$(sql -c "select sum(amount) from public.trade_participations where trade_id = $trade")
+test "$joined" = "60.000000" || { echo "::error::$joined joined a trade with a cap of 100"; exit 1; }
+echo "   one join, the other refused; $joined joined"
+
+echo "4. One trade left this week, two joins at once"
+joiner='00000000-0000-4000-8000-0000000000c4'
+fund "$joiner" 1000
+for n in 1 2 3 4; do
+  sql -c "select private.join_trade_as($(new_trade CONCUR4$n 100), '$joiner', 10, 'code', gen_random_uuid());" >/dev/null
+done
+left_a=$(new_trade CONCUR4A 100)
+left_b=$(new_trade CONCUR4B 100)
+slow_join "$left_a" "$joiner" 10 >/tmp/quota-a.out 2>&1 &
+first=$!
+sleep 0.5
+slow_join "$left_b" "$joiner" 10 >/tmp/quota-b.out 2>&1 &
+second=$!
+a=0; wait "$first" || a=$?
+b=0; wait "$second" || b=$?
+cat /tmp/quota-a.out /tmp/quota-b.out
+test "$a" -eq 0 || { echo "::error::The first join failed"; exit 1; }
+test "$b" -ne 0 || { echo "::error::Both joins succeeded past the weekly quota"; exit 1; }
+grep -q 'No trades left this week' /tmp/quota-b.out || { echo "::error::The second join failed for another reason"; exit 1; }
+used=$(sql -c "select private.quota_used('$joiner')")
+test "$used" = "5" || { echo "::error::$used trades used of 5"; exit 1; }
+echo "   one join, the other refused; $used of 5 used"
 
 problems=$(sql -c "select count(*) from private.ledger_problems()")
 test "$problems" -eq 0 || { echo "::error::The ledger has $problems problem(s)"; exit 1; }

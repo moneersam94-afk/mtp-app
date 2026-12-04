@@ -38,7 +38,7 @@ function openTrades() {
     where s.key in (select private.missing_settings('trades'))`);
 }
 
-/** Someone who joined the trade with 100 USDT, written as task 1.6 will write it. */
+/** Someone who joined the trade with 100 USDT, written directly (joining itself is tested in trades-join.spec.ts). */
 function seedParticipant(tradeId: string, email: string) {
   const user = userId(email);
   sql(`insert into public.ledger_transaction_types (key, description, category)
@@ -46,11 +46,13 @@ function seedParticipant(tradeId: string, email: string) {
   sql(`select private.post_transaction('deposit', 'e2e-trade-dep-${user}', jsonb_build_array(
     jsonb_build_object('account', private.ledger_account('custody:self'), 'amount', '100'),
     jsonb_build_object('account', private.ledger_account('available', '${user}'), 'amount', '-100')))`);
-  sql(`insert into public.trade_participations (trade_id, user_id, amount, join_transaction_id)
+  sql(`insert into public.trade_participations (trade_id, user_id, amount, join_transaction_id,
+      source, join_request_id, level, fee_percent, counts_in_quota, quota_week)
     values (${tradeId}, '${user}', 100, private.post_transaction('test_trade_join', 'e2e-trade-join-${user}',
       jsonb_build_array(
         jsonb_build_object('account', private.ledger_account('available', '${user}'), 'amount', '100'),
-        jsonb_build_object('account', private.ledger_account('in_trades', '${user}'), 'amount', '-100'))))`);
+        jsonb_build_object('account', private.ledger_account('in_trades', '${user}'), 'amount', '-100'))),
+      'code', gen_random_uuid(), 'bronze', 15, true, private.quota_week())`);
   return user;
 }
 

@@ -17,6 +17,7 @@ const DEPOSITS = 'supabase/migrations/20261206100000_deposits.sql';
 const WALLET = 'supabase/migrations/20261207100000_wallet.sql';
 const TRADES = 'supabase/migrations/20261208100000_trades.sql';
 const LEDGER_OWNER = 'supabase/migrations/20261208090000_ledger_check_as_owner.sql';
+const JOINS = 'supabase/migrations/20261209100000_trade_joins.sql';
 
 const mutations = [
   [
@@ -719,6 +720,129 @@ const mutations = [
     LEDGER_OWNER,
     'alter function private.ledger_check_balanced() security definer;',
     'alter function private.ledger_check_balanced() security invoker;',
+  ],
+  // Task 1.6: joining trades and auto-participation.
+  [
+    'joins do not lock the trade',
+    JOINS,
+    'from public.trades where id = p_trade_id for update;',
+    'from public.trades where id = p_trade_id;',
+  ],
+  [
+    'joins do not lock the user',
+    JOINS,
+    '  perform 1 from public.profiles where id = p_user for update;\n',
+    '',
+  ],
+  [
+    'joining after entry closes',
+    JOINS,
+    "  if trade.status <> 'open' or pg_catalog.now() >= trade.entry_closes_at then",
+    "  if trade.status <> 'open' then",
+  ],
+  [
+    'joining before entry opens',
+    JOINS,
+    '  if pg_catalog.now() < trade.entry_opens_at then',
+    '  if false then',
+  ],
+  [
+    'the weekly quota is not checked',
+    JOINS,
+    '    if quota is not null and private.quota_used(p_user) >= quota then',
+    '    if false then',
+  ],
+  [
+    'a cancelled trade keeps its quota slot',
+    JOINS,
+    "    and p.counts_in_quota and p.status = 'active';",
+    '    and p.counts_in_quota;',
+  ],
+  [
+    'a quota-exempt trade counts',
+    JOINS,
+    'level, private.join_fee(p_user, level), not trade.quota_exempt, private.quota_week()',
+    'level, private.join_fee(p_user, level), true, private.quota_week()',
+  ],
+  ['the trade minimum is not checked', JOINS, '  if p_amount < trade.min_per_user then', '  if false then'],
+  [
+    'the level cap is ignored',
+    JOINS,
+    'coalesce(private.level_trade_cap(p_level), t.cap),',
+    't.cap,',
+  ],
+  [
+    'what is left of the cap is ignored',
+    JOINS,
+    "    t.cap - coalesce((select sum(p.amount) from public.trade_participations p\n                      where p.trade_id = t.id and p.status = 'active'), 0),\n",
+    '',
+  ],
+  [
+    'the available balance is ignored',
+    JOINS,
+    "    t.max_per_user,\n    (select a.balance from public.ledger_accounts a where a.id = private.ledger_account('available', p_user))\n",
+    '    t.max_per_user\n',
+  ],
+  [
+    'the welcome fee is ignored',
+    JOINS,
+    "    fee := least(fee, private.setting_numeric('referral.welcome_fee'));\n",
+    '',
+  ],
+  [
+    'wrong codes are not counted',
+    JOINS,
+    '    insert into public.trade_code_attempts (user_id, code)\n    values (p_user, pg_catalog.left(normalized, 32));\n',
+    '',
+  ],
+  ['the wrong-code limit is not checked', JOINS, '  perform private.check_code_attempts(p_user);\n', ''],
+  [
+    'the kill switch does not stop joining',
+    JOINS,
+    "  if private.setting_boolean('risk.kill_switch') then\n    raise exception 'Joining trades is paused'",
+    "  if false then\n    raise exception 'Joining trades is paused'",
+  ],
+  [
+    'the kill switch does not stop auto-participation',
+    JOINS,
+    "  if exists (select private.missing_settings('trades')) or private.setting_boolean('risk.kill_switch') then",
+    "  if exists (select private.missing_settings('trades')) then",
+  ],
+  [
+    'auto-participation runs twice for a trade',
+    JOINS,
+    '    insert into public.trade_auto_runs (trade_id) values (trade.id);\n',
+    '',
+  ],
+  [
+    'auto-participation ignores the chosen instruments',
+    JOINS,
+    '        and (a.instruments is null or trade.instrument = any (a.instruments))\n',
+    '',
+  ],
+  [
+    'auto-participation ignores the queue',
+    JOINS,
+    '      order by a.enabled_at, a.user_id',
+    '      order by a.user_id',
+  ],
+  [
+    'auto-participation ignores the quota',
+    JOINS,
+    '        if quota is not null and private.quota_used(member.user_id) >= quota then',
+    '        if false then',
+  ],
+  [
+    'the terms fixed at joining can change',
+    JOINS,
+    'create trigger guard_terms before update on public.trade_participations\n  for each row execute function private.guard_participation_terms();\n',
+    '',
+  ],
+  [
+    'visitors may join trades',
+    JOINS,
+    'grant execute on function public.join_trade(text, text, uuid) to authenticated;',
+    'grant execute on function public.join_trade(text, text, uuid) to authenticated, anon;',
   ],
 ];
 

@@ -57,17 +57,19 @@ create function pg_temp.trade(p_id bigint) returns public.trades language sql as
 create function pg_temp.phase(p_id bigint) returns text language sql as
   $$ select private.trade_phase(t) from public.trades t where t.id = p_id $$;
 
--- Joining comes in task 1.6; here a participation is written as it will be.
+-- A participation written directly, so these tests do not depend on joining (task 1.6).
 insert into public.ledger_transaction_types (key, description, category) values
   ('test_join', 'Test: into a trade.', 'trade');
 
 create function pg_temp.join_trade(p_trade bigint, p_user uuid, p_amount text) returns void language sql as $$
-  insert into public.trade_participations (trade_id, user_id, amount, join_transaction_id)
+  insert into public.trade_participations (trade_id, user_id, amount, join_transaction_id,
+    source, join_request_id, level, fee_percent, counts_in_quota, quota_week)
   values (p_trade, p_user, p_amount::numeric, private.post_transaction(
     'test_join', 'test-join:' || p_trade || ':' || p_user,
     jsonb_build_array(
       pg_temp.e(private.ledger_account('available', p_user), p_amount),
-      pg_temp.e(private.ledger_account('in_trades', p_user), '-' || p_amount))));
+      pg_temp.e(private.ledger_account('in_trades', p_user), '-' || p_amount))),
+    'code', gen_random_uuid(), 'bronze', 15, true, private.quota_week());
 $$;
 
 insert into auth.users (id) values
