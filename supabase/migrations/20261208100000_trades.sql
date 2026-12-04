@@ -219,7 +219,7 @@ immutable
 set search_path = ''
 as $$
 begin
-  if value is null or value !~ ('^(0|[1-9][0-9]{0,19})(\.[0-9]{1,' || decimals || '})?$') then
+  if value is null or value !~ ('^(0|[1-9][0-9]{0,19})(\.[0-9]{1,' || decimals::text || '})?$') then
     raise exception '% must be a decimal string with at most % decimals', what, decimals
       using errcode = 'invalid_parameter_value';
   end if;
