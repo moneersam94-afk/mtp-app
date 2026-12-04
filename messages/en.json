@@ -437,5 +437,130 @@
       "codeTaken": "Another open trade uses this code.",
       "loadFailed": "The trades could not be loaded. Reload the page."
     }
+  },
+  "trades": {
+    "limits": {
+      "title": "Your limits",
+      "level": "Level",
+      "levels": {
+        "bronze": "Bronze",
+        "silver": "Silver",
+        "gold": "Gold",
+        "platinum": "Platinum",
+        "diamond": "Diamond"
+      },
+      "tradesLeft": "{left} of {total} trades left this week",
+      "unlimited": "No weekly trade limit",
+      "quotaReset": "The week starts again on Monday at 00:00 UTC.",
+      "fee": "Performance fee on profit",
+      "feeNote": "Fixed when you join a trade. No fee on a loss.",
+      "levelCap": "Most per trade at your level",
+      "noLevelCap": "Set by each trade",
+      "available": "Available to join"
+    },
+    "status": {
+      "pausedTitle": "Joining trades is paused",
+      "pausedText": "New joins and auto-participation are stopped for now. Your balance and withdrawals are not affected.",
+      "closedTitle": "Trades are not open yet",
+      "closedText": "Joining opens once the platform's settings are complete.",
+      "noBalanceTitle": "Deposit to join real trades",
+      "noBalanceText": "Your available balance is zero.",
+      "toWallet": "Go to the wallet",
+      "quotaTitle": "No trades left this week"
+    },
+    "code": {
+      "title": "Enter a trade code",
+      "label": "Trade code",
+      "hint": "Letters and digits, from the notice or the trade card.",
+      "submit": "Find the trade",
+      "notFound": "No open trade has this code. Check it and try again.",
+      "entryClosed": "Entry to this trade is closed."
+    },
+    "list": {
+      "title": "Open trades",
+      "emptyTitle": "No open trades right now",
+      "emptyText": "You will get a notice when a new trade opens. Meanwhile, you can try the trader's trades in demo.",
+      "toDemo": "Try in demo"
+    },
+    "card": {
+      "code": "Code",
+      "copy": "Copy the code",
+      "copied": "Code copied",
+      "closesIn": "Entry closes in",
+      "opensIn": "Entry opens in",
+      "closesAt": "Entry closes",
+      "remaining": "Left of the cap",
+      "perUser": "Per person",
+      "stopLoss": "Planned stop-loss",
+      "maxLoss": "Most you can lose",
+      "maxLossValue": "{percent}% of what you put in",
+      "yourMax": "Most you can put in now",
+      "joined": "You joined with",
+      "join": "Join",
+      "scheduled": "Not open yet",
+      "auto": "Open to auto-participation",
+      "exempt": "Does not count in your weekly trades",
+      "note": "Trader's note",
+      "dayAndTime": "{days} d {time}"
+    },
+    "join": {
+      "title": "Join {instrument}",
+      "close": "Close",
+      "amount": "Amount (USDT)",
+      "amountHint": "From {min} to {max}.",
+      "useMax": "Use the most",
+      "lossEstimate": "If the stop-loss is hit, you lose up to {amount} USDT.",
+      "risk": "Trading carries risk. Past results do not guarantee future ones.",
+      "final": "The amount stays in the trade until it closes. You cannot add to it or leave it.",
+      "confirm": "I saw the stop-loss and understand I can lose up to this amount.",
+      "confirmError": "Confirm that you saw the stop-loss.",
+      "submit": "Join with this amount",
+      "done": "You joined the trade."
+    },
+    "errors": {
+      "amount": "Enter an amount with at most 6 decimals.",
+      "already_joined": "You already joined this trade.",
+      "entry_closed": "Entry to this trade is closed.",
+      "not_open_yet": "Entry to this trade has not opened yet.",
+      "quota": "No trades left this week. The week starts again on Monday.",
+      "below_min": "The amount is below this trade's minimum.",
+      "above_allowed": "The amount is above what you can put in now. Reload the page to see the current limit.",
+      "too_many_codes": "Too many wrong codes. Wait a little, then try again.",
+      "paused": "Joining trades is paused for now.",
+      "notAvailable": "Trades are not open yet.",
+      "generic": "Something went wrong. Try again.",
+      "loadFailed": "The trades could not be loaded. Reload the page."
+    },
+    "mine": {
+      "title": "Your trades",
+      "empty": "You have not joined a trade yet.",
+      "fee": "Fee fixed at {fee}%",
+      "code": "By code",
+      "auto": "Automatic",
+      "refunded": "Amount returned",
+      "phases": {
+        "scheduled": "Scheduled",
+        "accepting": "Accepting entries",
+        "entry_closed": "Entry closed",
+        "executed": "In progress",
+        "closed": "Closed",
+        "cancelled": "Cancelled"
+      }
+    },
+    "auto": {
+      "title": "Auto-participation",
+      "intro": "When a trade that allows it opens, you join it automatically with a share of your available balance, within the same limits as joining by code.",
+      "enabled": "Turn on auto-participation",
+      "percent": "Share of the available balance (%)",
+      "percentHint": "Above 0 and up to 100, with at most 2 decimals.",
+      "percentError": "Enter a share above 0 and up to 100.",
+      "instruments": "Instruments",
+      "all": "All instruments",
+      "some": "Only the ones I choose",
+      "pickOne": "Choose at least one instrument.",
+      "rules": "A trade is skipped, with a notice, when your share is below its minimum, its cap is full or no trades are left this week. When many join at once, those who turned it on first go first.",
+      "save": "Save",
+      "saved": "Saved."
+    }
   }
 }

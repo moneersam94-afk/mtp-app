@@ -48,6 +48,33 @@ export type Database = {
         };
         Relationships: [];
       };
+      auto_participation: {
+        Row: {
+          enabled: boolean;
+          enabled_at: string | null;
+          instruments: string[] | null;
+          percent: number;
+          updated_at: string;
+          user_id: string;
+        };
+        Insert: {
+          enabled: boolean;
+          enabled_at?: string | null;
+          instruments?: string[] | null;
+          percent: number;
+          updated_at?: string;
+          user_id: string;
+        };
+        Update: {
+          enabled?: boolean;
+          enabled_at?: string | null;
+          instruments?: string[] | null;
+          percent?: number;
+          updated_at?: string;
+          user_id?: string;
+        };
+        Relationships: [];
+      };
       chain_scan_state: {
         Row: {
           chain: string;
@@ -619,33 +646,95 @@ export type Database = {
           },
         ];
       };
+      trade_auto_runs: {
+        Row: {
+          ran_at: string;
+          trade_id: number;
+        };
+        Insert: {
+          ran_at?: string;
+          trade_id: number;
+        };
+        Update: {
+          ran_at?: string;
+          trade_id?: number;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'trade_auto_runs_trade_id_fkey';
+            columns: ['trade_id'];
+            isOneToOne: true;
+            referencedRelation: 'trades';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+      trade_code_attempts: {
+        Row: {
+          attempted_at: string;
+          code: string;
+          id: number;
+          user_id: string;
+        };
+        Insert: {
+          attempted_at?: string;
+          code: string;
+          id?: never;
+          user_id: string;
+        };
+        Update: {
+          attempted_at?: string;
+          code?: string;
+          id?: never;
+          user_id?: string;
+        };
+        Relationships: [];
+      };
       trade_participations: {
         Row: {
           amount: number;
+          counts_in_quota: boolean;
+          fee_percent: number;
           id: number;
+          join_request_id: string | null;
           join_transaction_id: number;
           joined_at: string;
+          level: string;
+          quota_week: string;
           refund_transaction_id: number | null;
+          source: string;
           status: string;
           trade_id: number;
           user_id: string;
         };
         Insert: {
           amount: number;
+          counts_in_quota: boolean;
+          fee_percent: number;
           id?: never;
+          join_request_id?: string | null;
           join_transaction_id: number;
           joined_at?: string;
+          level: string;
+          quota_week: string;
           refund_transaction_id?: number | null;
+          source: string;
           status?: string;
           trade_id: number;
           user_id: string;
         };
         Update: {
           amount?: number;
+          counts_in_quota?: boolean;
+          fee_percent?: number;
           id?: never;
+          join_request_id?: string | null;
           join_transaction_id?: number;
           joined_at?: string;
+          level?: string;
+          quota_week?: string;
           refund_transaction_id?: number | null;
+          source?: string;
           status?: string;
           trade_id?: number;
           user_id?: string;
@@ -835,12 +924,27 @@ export type Database = {
         };
         Returns: number;
       };
+      find_trade_by_code: {
+        Args: { p_code: string };
+        Returns: {
+          id: number;
+        }[];
+      };
       get_instruments: {
         Args: never;
         Returns: {
           category: string;
           is_enabled: boolean;
           key: string;
+        }[];
+      };
+      get_my_auto_participation: {
+        Args: never;
+        Returns: {
+          enabled: boolean;
+          enabled_at: string;
+          instruments: string[];
+          percent: string;
         }[];
       };
       get_my_balances: {
@@ -858,6 +962,37 @@ export type Database = {
         Returns: {
           address: string;
           currency: string;
+        }[];
+      };
+      get_my_trades: {
+        Args: never;
+        Returns: {
+          amount: string;
+          code: string;
+          entry_closes_at: string;
+          fee_percent: string;
+          instrument: string;
+          joined_at: string;
+          max_loss_percent: string;
+          participation_id: number;
+          phase: string;
+          source: string;
+          status: string;
+          stop_loss_level: string;
+          trade_id: number;
+        }[];
+      };
+      get_my_trading_limits: {
+        Args: never;
+        Returns: {
+          available: string;
+          kill_switch: boolean;
+          level: string;
+          level_trade_cap: string;
+          performance_fee: string;
+          trades_open: boolean;
+          used_this_week: number;
+          weekly_trades: number;
         }[];
       };
       get_my_wallet_history: {
@@ -911,6 +1046,33 @@ export type Database = {
           version_id: number;
         }[];
       };
+      get_trade_cards: {
+        Args: never;
+        Returns: {
+          allow_auto: boolean;
+          cap: string;
+          code: string;
+          entry_closes_at: string;
+          entry_opens_at: string;
+          id: number;
+          instrument: string;
+          max_loss_percent: string;
+          max_per_user: string;
+          min_per_user: string;
+          my_allowed: string;
+          my_amount: string;
+          note_ar: string;
+          note_en: string;
+          phase: string;
+          quota_exempt: boolean;
+          remaining: string;
+          stop_loss_level: string;
+        }[];
+      };
+      join_trade: {
+        Args: { p_amount: string; p_code: string; p_request_id: string };
+        Returns: number;
+      };
       mark_trade_executed: {
         Args: { p_request_id: string; p_trade_id: number };
         Returns: undefined;
@@ -940,6 +1102,10 @@ export type Database = {
       };
       set_instrument_enabled: {
         Args: { p_enabled: boolean; p_key: string; p_reason: string };
+        Returns: undefined;
+      };
+      set_my_auto_participation: {
+        Args: { p_enabled: boolean; p_instruments: string[]; p_percent: string };
         Returns: undefined;
       };
       set_settings: {

@@ -173,3 +173,18 @@ export async function freshCode(totp: TOTP): Promise<string> {
   await new Promise((resolve) => setTimeout(resolve, left * 1000 + 500));
   return totp.generate();
 }
+
+/** Trades need their settings (task 0.5). The first test to get here gives them values. */
+export function openTrades() {
+  sql(`insert into public.setting_versions (setting_key, value, effective_at, reason, request_id)
+    select s.key,
+      case s.value_type
+        when 'decimal' then to_jsonb(least(coalesce(s.max_value, 1000), 1000)::text)
+        when 'integer' then '"5"'::jsonb
+        when 'duration' then '"PT15M"'::jsonb
+      end,
+      now(), 'End-to-end test values', gen_random_uuid()
+    from public.settings s
+    where s.key in (select private.missing_settings('trades'))
+    on conflict do nothing`);
+}
