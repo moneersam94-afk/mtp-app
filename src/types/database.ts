@@ -827,9 +827,24 @@ export type Database = {
         ];
       };
       notification_events: {
-        Row: { category: string; event: string; in_app: boolean; locked: boolean };
-        Insert: { category: string; event: string; in_app: boolean; locked: boolean };
-        Update: { category?: string; event?: string; in_app?: boolean; locked?: boolean };
+        Row: {
+          category: string;
+          event: string;
+          in_app: boolean;
+          locked: boolean;
+        };
+        Insert: {
+          category: string;
+          event: string;
+          in_app: boolean;
+          locked: boolean;
+        };
+        Update: {
+          category?: string;
+          event?: string;
+          in_app?: boolean;
+          locked?: boolean;
+        };
         Relationships: [];
       };
       notification_outbox: {

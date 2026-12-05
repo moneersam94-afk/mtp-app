@@ -55,6 +55,10 @@
   --tracking-*: initial;
   --leading-*: initial;
 
+  /* Apple's 44x44 touch target (buttons 4). In pixels, so it does not grow with the text size
+     and the top bar keeps room for the content when text is at 200%. */
+  --spacing-touch: 44px;
+
   --radius-*: initial;
   --radius-sm: 8px;
   --radius-md: 10px;

@@ -2,7 +2,7 @@
 
 import { Bell } from 'lucide-react';
 import { useTranslations } from 'next-intl';
-import { useCallback, useState } from 'react';
+import { useCallback, useRef, useState } from 'react';
 
 import { Link, usePathname } from '@/i18n/navigation';
 import { supabaseBrowser } from '@/lib/supabase/browser';
@@ -29,9 +29,12 @@ export function NotificationBell({
     setUnread(initialUnread);
   }
 
+  // Answers can come back out of order: only the newest question may set the number.
+  const asked = useRef(0);
   const refresh = useCallback(async () => {
+    const question = ++asked.current;
     const { data, error } = await supabaseBrowser().rpc('get_my_unread_count');
-    if (!error && typeof data === 'number') setUnread(data);
+    if (question === asked.current && !error && typeof data === 'number') setUnread(data);
     window.dispatchEvent(new Event(NOTIFICATIONS_CHANGED));
   }, []);
   useNotificationChanges(userId, refresh);

@@ -33,7 +33,7 @@ type Props = {
 };
 
 const controlClass =
-  'pressable inline-flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-md px-2 hover:bg-muted';
+  'pressable inline-flex min-h-touch min-w-touch items-center justify-center gap-2 rounded-md px-2 hover:bg-muted';
 
 /**
  * The frame around every screen. The space is always shown as a color and as words, so

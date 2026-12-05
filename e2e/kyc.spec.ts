@@ -170,8 +170,13 @@ for (const locale of locales) {
       const revoke = admin
         .locator(`[data-testid="admin-kyc"][data-id="${second}"]`)
         .getByTestId('kyc-revoke');
-      await revoke.getByLabel(k.reason, { exact: true }).fill('The document is forged');
-      await revoke.getByLabel(appCode, { exact: true }).fill(await freshCode(totp));
+      // The code first: by the time it is ready the screen has long taken over the fields, so
+      // the reason typed next is not lost.
+      const revokeCode = await freshCode(totp);
+      const reason = revoke.getByLabel(k.reason, { exact: true });
+      await reason.fill('The document is forged');
+      await revoke.getByLabel(appCode, { exact: true }).fill(revokeCode);
+      await expect(reason).toHaveValue('The document is forged');
       await revoke.getByRole('button', { name: k.revoke.button }).click();
       await expect(admin.locator(`[data-testid="admin-kyc"][data-id="${second}"]`)).toHaveCount(0, {
         timeout: 15_000,

@@ -79,12 +79,13 @@ for (const locale of locales) {
           and event = 'deposit.credited'`),
       ).toBe('0');
 
-      // A new trade reaches everyone, until trades are muted in the app.
-      const first = newTrade(me, 'N');
-      await expect.poll(() => delivered(me, first)).toBe('1');
-
       await page.goto(localized(locale, '/account/notifications/preferences'));
       await expect(page.getByRole('heading', { level: 1 })).toHaveText(t.preferences.title);
+
+      // A new trade reaches everyone, until trades are muted in the app. It is made on this
+      // screen: on the center it refreshes the list, and that can cut a navigation short.
+      const first = newTrade(me, 'N');
+      await expect.poll(() => delivered(me, first)).toBe('1');
       const security = page.locator(
         '[data-testid="preference-switch"][data-category="security"][data-channel="in_app"]',
       );
