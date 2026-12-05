@@ -143,8 +143,9 @@ export function NotificationList({
         !row.readAt && (!ids || ids.includes(row.id)) ? { ...row, readAt: now } : row,
       ),
     );
+    // The bell reads its number again, then tells every screen, this list included, to
+    // refresh once.
     window.dispatchEvent(new Event(NOTIFICATIONS_READ));
-    router.refresh();
   }
 
   async function loadMore() {
