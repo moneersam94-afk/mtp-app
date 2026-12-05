@@ -55,10 +55,31 @@ for (const locale of locales) {
       await expect(bell).toBeVisible();
       await subscribed;
 
+      // New trades made by other tests reach this account too, so the bell is checked
+      // against the account's own unread count in the database, not a fixed number.
+      const unread = () =>
+        Number(
+          sql(
+            `select count(*) from public.notifications where user_id = '${me}' and read_at is null`,
+          ),
+        );
+      const bellFollowsDatabase = () =>
+        expect
+          .poll(
+            async () => {
+              const badge = bell.getByTestId('unread-count');
+              const shown = (await badge.count()) > 0 ? Number(await badge.textContent()) : 0;
+              return shown === unread();
+            },
+            { timeout: 15_000 },
+          )
+          .toBe(true);
+
       // A deposit is credited while the page is open: the bell and the list follow at once.
       sql(`insert into public.notification_outbox (user_id, event, payload, dedupe_key)
         values ('${me}', 'deposit.credited', '{"amount": "1250.5"}', 'e2e-deposit-${me}')`);
-      await expect(bell.getByTestId('unread-count')).toHaveText('1', { timeout: 15_000 });
+      await expect(bell.getByTestId('unread-count')).toBeVisible({ timeout: 15_000 });
+      await bellFollowsDatabase();
       const item = page.locator('[data-testid="notification"][data-event="deposit.credited"]');
       await expect(item).toContainText(t.events.deposit.credited.title);
       await expect(item).toContainText('1,250.50');
@@ -73,7 +94,7 @@ for (const locale of locales) {
 
       await item.getByTestId('mark-read').click();
       await expect(item).toHaveAttribute('data-read', 'true');
-      await expect(bell.getByTestId('unread-count')).toHaveCount(0);
+      await bellFollowsDatabase();
       expect(
         sql(`select count(*) from public.notifications where user_id = '${me}' and read_at is null
           and event = 'deposit.credited'`),
