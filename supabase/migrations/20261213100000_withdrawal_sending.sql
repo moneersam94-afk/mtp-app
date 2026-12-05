@@ -392,7 +392,7 @@ declare
   w public.withdrawals;
   new_id bigint;
   body text;
-  lines text[] := '{}';
+  lines text[] := '{}'::text[];
   sum_net numeric(20, 6) := 0;
   seen_id bigint;
 begin
@@ -477,8 +477,8 @@ set search_path = ''
 as $$
 declare
   item jsonb;
-  ids bigint[] := '{}';
-  hashes text[] := '{}';
+  ids bigint[] := '{}'::bigint[];
+  hashes text[] := '{}'::text[];
   w public.withdrawals;
   changed public.withdrawals;
   tx text;
