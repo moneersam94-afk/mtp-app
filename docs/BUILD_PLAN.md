@@ -52,6 +52,10 @@ A task is done when its acceptance criteria pass, its tests are green and the ow
   - Accept: the signals are written only by the server; a user cannot read another account's devices; every review is in the audit log; the thresholds come from settings.
 - [ ] **1.10 Notifications v1.** Outbox table written in the same transaction as each event, a worker sending in-app (Realtime), email (Resend) and web push. Bilingual templates. Preferences with security and money locked on.
   - Accept: a deposit, trade close and withdrawal each produce one notification per enabled channel, with no duplicates.
+  - [ ] **1.10a Engine, in-app center and preferences.** Split by the owner on 2026-12-05. In-app delivery is written in the database from the outbox, in the same transaction. A bell with a live unread count (Realtime) and a center page with a category filter and mark as read. Texts live in the messages files, in the language saved on the account. New events: deposit credited, held and released, and a new trade with its code to everyone. Preferences by category and channel, with security and money locked on; email and push shown as coming. Admin alerts go to the admin's own center. At most 30 notifications per user per hour (setting; security and money are never limited). Read notifications are deleted after 12 months (setting).
+    - Accept: each event reaches the center once; a muted category stops arriving; locked categories cannot be muted; a user reads and marks only their own.
+  - [ ] **1.10b Email (Resend).** Needs the sending domain with SPF, DKIM and DMARC. Sends the email channel from the outbox, including the confirmation codes.
+  - [ ] **1.10c Web push (VAPID).** Push subscriptions, the install guide for iPhone, quiet hours and a daily digest.
 - [ ] **1.11 Public results page.** Every closed trade with its result (profits and losses) and attached proof.
 - [ ] **1.12 Admin dashboard & reconciliation.** KPIs. A daily UTC job comparing ledger totals to admin-entered external balances. Alerts on mismatch, new withdrawal, pending deposit, or admin login from a new device.
   - Accept: an injected mismatch raises an alert.

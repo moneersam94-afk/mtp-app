@@ -33,6 +33,10 @@ export const allPages = (locale: Locale) => [
     path: localized(locale, '/account/settings/profile'),
     title: messages[locale].profile.page.title,
   },
+  {
+    path: localized(locale, '/account/notifications/preferences'),
+    title: messages[locale].notifications.preferences.title,
+  },
 ];
 
 // The app's own backend is not a third party.
