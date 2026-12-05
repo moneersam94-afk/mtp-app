@@ -67,7 +67,9 @@ select results_eq(
   $$,
   $$
     values
-      ('challenges.unverified_reward_window', '"P14D"'::jsonb),
+      ('auth.password_attempts', '"5"'::jsonb),
+      ('auth.password_window', '"PT15M"'),
+      ('challenges.unverified_reward_window', '"P14D"'),
       ('demo.performance_fee', '"15"'),
       ('demo.reset_period', '"P7D"'),
       ('demo.starting_balance', '"10000"'),

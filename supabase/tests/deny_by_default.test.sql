@@ -146,7 +146,29 @@ select is_empty(
             'public.get_my_unread_count()',
             'public.mark_my_notifications_read(bigint[])',
             'public.get_my_notification_preferences()',
-            'public.set_my_notification_preference(text, text, boolean)'
+            'public.set_my_notification_preference(text, text, boolean)',
+            -- Sign-in and security (task 1.9e): each reads or changes only the caller's
+            -- own account; the password checks count wrong tries.
+            'public.get_my_account_setup()',
+            'public.get_my_sign_in_methods()',
+            'public.check_my_password(text)',
+            'public.check_my_security_code(text)',
+            'public.unlink_my_google()',
+            'public.password_sign_in_open(text)',
+            'public.note_password_failure(text)'
+          ]) as signature
+          where to_regprocedure(signature) is not null
+        )
+      )
+      -- Before signing in (task 1.9e): whether the password may still be tried for an
+      -- address, and counting a wrong one. Both know only a hash of the address.
+      and not (
+        api_role = 'anon'
+        and p.oid in (
+          select to_regprocedure(signature)
+          from unnest(array[
+            'public.password_sign_in_open(text)',
+            'public.note_password_failure(text)'
           ]) as signature
           where to_regprocedure(signature) is not null
         )

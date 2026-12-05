@@ -26,6 +26,7 @@ const USERNAMES = 'supabase/migrations/20261215100000_usernames.sql';
 const SUBSCRIBERS = 'supabase/migrations/20261216100000_subscribers.sql';
 const DEVICES = 'supabase/migrations/20261217100000_devices.sql';
 const NOTIFICATIONS = 'supabase/migrations/20261218100000_notifications.sql';
+const PASSWORDS = 'supabase/migrations/20261219100000_passwords.sql';
 
 const mutations = [
   [
@@ -3206,6 +3207,176 @@ const mutations = [
     NOTIFICATIONS,
     'grant execute on function public.get_my_notifications(text, bigint, integer) to authenticated;',
     'grant execute on function public.get_my_notifications(text, bigint, integer) to authenticated, anon;',
+  ],
+  [
+    'an account still signing up is told',
+    PASSWORDS,
+    '\n    and new.email_confirmed_at is not null\n',
+    '\n',
+  ],
+  [
+    'a changed password is called set',
+    PASSWORDS,
+    "case when coalesce(old.encrypted_password, '') = '' then 'security.password_set'",
+    "case when true then 'security.password_set'",
+  ],
+  [
+    'an unchanged password is told',
+    PASSWORDS,
+    '\n    and new.encrypted_password is distinct from old.encrypted_password',
+    '',
+  ],
+  [
+    'a new Google account is told it linked',
+    PASSWORDS,
+    "if new.provider = 'google' and exists (\n      select 1 from auth.identities i where i.user_id = new.user_id and i.id <> new.id\n    ) then",
+    "if new.provider = 'google' then",
+  ],
+  [
+    'unlinking Google is not told',
+    PASSWORDS,
+    "elsif old.provider = 'google' and exists",
+    'elsif false and exists',
+  ],
+  ['an app not yet confirmed is told', PASSWORDS, " and old.status <> 'verified' then", ' then'],
+  [
+    'removing an unconfirmed app is told',
+    PASSWORDS,
+    "elsif old.factor_type = 'totp' and old.status = 'verified'",
+    "elsif old.factor_type = 'totp'",
+  ],
+  [
+    'Google accounts must choose a password',
+    PASSWORDS,
+    "coalesce(u.encrypted_password, '') = ''\n      and exists",
+    "coalesce(u.encrypted_password, '') = ''\n      or exists",
+  ],
+  [
+    'accounts with a password must choose one',
+    PASSWORDS,
+    "    coalesce(u.encrypted_password, '') = ''\n      and exists",
+    '    true\n      and exists',
+  ],
+  [
+    'anyone reads the account setup',
+    PASSWORDS,
+    "returns table (username text, needs_password boolean)\nlanguage plpgsql\nstable\nsecurity definer\nset search_path = ''\nas $$\ndeclare\n  me uuid := auth.uid();\nbegin\n  if me is null then",
+    "returns table (username text, needs_password boolean)\nlanguage plpgsql\nstable\nsecurity definer\nset search_path = ''\nas $$\ndeclare\n  me uuid := auth.uid();\nbegin\n  if false then",
+  ],
+  [
+    'the limit is never reached',
+    PASSWORDS,
+    "private.setting_numeric('auth.password_attempts')::integer - recent",
+    "private.setting_numeric('auth.password_attempts')::integer",
+  ],
+  [
+    'the window is ignored',
+    PASSWORDS,
+    "\n    and f.failed_at > pg_catalog.now() - private.setting_duration('auth.password_window');",
+    ';',
+  ],
+  [
+    'failures keep adding rows',
+    PASSWORDS,
+    '  if tries_left > 0 then\n    insert',
+    '  if true then\n    insert',
+  ],
+  ['one try too many', PASSWORDS, 'return tries_left > 1;', 'return tries_left > 0;'],
+  [
+    'the address is case-sensitive',
+    PASSWORDS,
+    "pg_catalog.convert_to(pg_catalog.lower(pg_catalog.btrim(p_email)), 'UTF8')",
+    "pg_catalog.convert_to(pg_catalog.btrim(p_email), 'UTF8')",
+  ],
+  [
+    'an empty address is counted',
+    PASSWORDS,
+    '  if p_email is null or pg_catalog.length(pg_catalog.btrim(p_email)) not between 3 and 320 then',
+    '  if p_email is null then',
+  ],
+  [
+    'a wrong current password is not counted',
+    PASSWORDS,
+    '  insert into public.password_failures (email_hash) values (hash);\n  return false;\nend;\n$$;\n\n-- Checks the code',
+    '  return false;\nend;\n$$;\n\n-- Checks the code',
+  ],
+  [
+    'the current password is checked past the limit',
+    PASSWORDS,
+    "  if private.password_tries_left(hash) = 0 then\n    raise exception 'Too many wrong passwords.",
+    "  if false then\n    raise exception 'Too many wrong passwords.",
+  ],
+  [
+    'any current password passes',
+    PASSWORDS,
+    'extensions.crypt(p_password, account.encrypted_password) = account.encrypted_password',
+    'true',
+  ],
+  [
+    'visitors check passwords',
+    PASSWORDS,
+    'grant execute on function public.check_my_password(text) to authenticated;',
+    'grant execute on function public.check_my_password(text) to anon, authenticated;',
+  ],
+  [
+    'visitors read the counts',
+    PASSWORDS,
+    'revoke all on table public.password_failures from public, anon, authenticated, service_role;',
+    'grant select on table public.password_failures to anon;',
+  ],
+  [
+    'old counts are never cleared',
+    PASSWORDS,
+    '  delete from public.password_failures f\n  where f.failed_at <',
+    '  delete from public.password_failures f\n  where false and f.failed_at <',
+  ],
+  [
+    'security notices may be muted',
+    PASSWORDS,
+    "('security.password_changed', 'security', true, true)",
+    "('security.password_changed', 'security', false, true)",
+  ],
+  [
+    'Google is unlinked from its only way in',
+    PASSWORDS,
+    "  if not exists (select 1 from auth.identities i where i.user_id = me and i.provider = 'email')\n    and not exists",
+    '  if false and not exists',
+  ],
+  [
+    'anyone unlinks Google',
+    PASSWORDS,
+    'grant execute on function public.unlink_my_google() to authenticated;',
+    'grant execute on function public.unlink_my_google() to anon, authenticated;',
+  ],
+  [
+    'unlinking reports nothing to unlink',
+    PASSWORDS,
+    "  if not exists (select 1 from auth.identities i where i.user_id = me and i.provider = 'google') then\n    raise exception 'Google is not linked",
+    "  if false then\n    raise exception 'Google is not linked",
+  ],
+  [
+    'any security code passes',
+    PASSWORDS,
+    "    and pg_catalog.encode(\n      pg_catalog.sha224(pg_catalog.convert_to(account.email || p_code, 'UTF8')), 'hex'\n    ) = account.reauthentication_token\n",
+    '\n',
+  ],
+  [
+    'an expired security code passes',
+    PASSWORDS,
+    "    and account.reauthentication_sent_at > pg_catalog.now() - interval '10 minutes'\n",
+    '',
+  ],
+  [
+    'wrong security codes are not counted',
+    PASSWORDS,
+    '  insert into public.password_failures (email_hash) values (hash);\n  return false;\nend;\n$$;\n\n-- Clears counts',
+    '  return false;\nend;\n$$;\n\n-- Clears counts',
+  ],
+  [
+    'anyone checks security codes',
+    PASSWORDS,
+    'grant execute on function public.check_my_security_code(text) to authenticated;',
+    'grant execute on function public.check_my_security_code(text) to anon, authenticated;',
   ],
 ];
 

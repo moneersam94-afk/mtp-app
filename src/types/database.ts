@@ -957,6 +957,24 @@ export type Database = {
           },
         ];
       };
+      password_failures: {
+        Row: {
+          email_hash: string;
+          failed_at: string;
+          id: number;
+        };
+        Insert: {
+          email_hash: string;
+          failed_at?: string;
+          id?: never;
+        };
+        Update: {
+          email_hash?: string;
+          failed_at?: string;
+          id?: never;
+        };
+        Relationships: [];
+      };
       permissions: {
         Row: {
           description: string;
@@ -2255,6 +2273,8 @@ export type Database = {
         Args: { p_batch_id: number; p_reason: string; p_request_id: string };
         Returns: number;
       };
+      check_my_password: { Args: { p_password: string }; Returns: boolean };
+      check_my_security_code: { Args: { p_code: string }; Returns: boolean };
       check_username: { Args: { p_username: string }; Returns: string };
       close_trade: {
         Args: {
@@ -2322,6 +2342,13 @@ export type Database = {
           key: string;
         }[];
       };
+      get_my_account_setup: {
+        Args: never;
+        Returns: {
+          needs_password: boolean;
+          username: string;
+        }[];
+      };
       get_my_auto_participation: {
         Args: never;
         Returns: {
@@ -2387,6 +2414,14 @@ export type Database = {
           next_change_at: string;
           username: string;
           username_changed_at: string;
+        }[];
+      };
+      get_my_sign_in_methods: {
+        Args: never;
+        Returns: {
+          google_email: string;
+          has_email: boolean;
+          has_password: boolean;
         }[];
       };
       get_my_suspension: {
@@ -2578,6 +2613,8 @@ export type Database = {
         Args: { p_request_id: string; p_trade_id: number };
         Returns: undefined;
       };
+      note_password_failure: { Args: { p_email: string }; Returns: boolean };
+      password_sign_in_open: { Args: { p_email: string }; Returns: boolean };
       preview_trade_result: {
         Args: { p_result_percent: string; p_trade_id: number };
         Returns: {
@@ -2784,6 +2821,7 @@ export type Database = {
         Args: { p_address: string };
         Returns: undefined;
       };
+      unlink_my_google: { Args: never; Returns: undefined };
       update_trade_limits: {
         Args: {
           p_cap: string;
