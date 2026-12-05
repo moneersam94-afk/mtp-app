@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 import {
   activeSuspension,
   isShortSearch,
+  readDeviceReport,
   readProfile,
   readSearch,
   readUserId,
@@ -36,6 +37,7 @@ describe('a refusal from the database', () => {
     [{ code: 'PT409', hint: 'already_suspended' }, 'alreadySuspended'],
     [{ code: 'PT409', hint: 'not_suspended' }, 'notSuspended'],
     [{ code: 'PT409', hint: 'no_picture' }, 'noPicture'],
+    [{ code: 'PT409', hint: 'no_flag' }, 'noFlag'],
     [{ code: 'PT409', hint: 'something_else' }, 'generic'],
     [{ code: '22023', hint: 'reason' }, 'reason'],
     [{ code: '22023', hint: 'ends_at' }, 'endsAt'],
@@ -92,5 +94,23 @@ describe('the profile document', () => {
   it('finds the suspension in force', () => {
     expect(activeSuspension(readProfile(profile)!)?.id).toBe(1);
     expect(activeSuspension(readProfile({ ...profile, suspensions: [] })!)).toBeNull();
+  });
+});
+
+describe('the device report', () => {
+  const report = {
+    devices: [],
+    networks: [],
+    flags: [{ kind: 'shared_device', subject: '4', accounts: [], review: null }],
+  };
+
+  it('is read when its lists are there and its flags are known', () => {
+    expect(readDeviceReport(report)?.flags[0]?.kind).toBe('shared_device');
+  });
+
+  it('is refused otherwise', () => {
+    expect(readDeviceReport(null)).toBeNull();
+    expect(readDeviceReport({ ...report, devices: null })).toBeNull();
+    expect(readDeviceReport({ ...report, flags: [{ kind: 'something_else' }] })).toBeNull();
   });
 });

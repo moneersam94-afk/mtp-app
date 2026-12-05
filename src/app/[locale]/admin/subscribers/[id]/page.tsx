@@ -5,14 +5,23 @@ import type { ReactNode } from 'react';
 
 import { Avatar } from '@/components/account/avatar';
 import { PhaseTag } from '@/components/admin/phase-tag';
-import { PictureActions, SuspensionActions } from '@/components/admin/subscriber-actions';
+import {
+  PictureActions,
+  ReviewFlagForm,
+  SuspensionActions,
+} from '@/components/admin/subscriber-actions';
 import { Amount, ProfitLoss } from '@/components/ui/amount';
 import { DataTable, Notice, Tag } from '@/components/ui/display';
 import { Group, Row } from '@/components/ui/list';
 import { LocalTime } from '@/components/wallet/local-time';
 import { Link } from '@/i18n/navigation';
 import { loadSubscriber } from '@/lib/admin/load';
-import { activeSuspension, readUserId, type SubscriberProfile } from '@/lib/admin/subscribers';
+import {
+  activeSuspension,
+  readUserId,
+  type DeviceReport,
+  type SubscriberProfile,
+} from '@/lib/admin/subscribers';
 import { avatarUrl } from '@/lib/avatar';
 import type { KycStatus } from '@/lib/kyc';
 import { parseUsdt } from '@/lib/money';
@@ -46,7 +55,7 @@ export default async function Page({ params }: Props) {
   const userId = readUserId((await params).id);
   if (!userId) notFound();
   const t = await getTranslations({ locale, namespace: 'admin.subscribers' });
-  const { profile, failed } = await loadSubscriber(userId);
+  const { profile, devices, failed } = await loadSubscriber(userId);
 
   return (
     <>
@@ -59,7 +68,7 @@ export default async function Page({ params }: Props) {
       {failed || !profile ? (
         <Notice kind="error" title={t('loadFailed')} />
       ) : (
-        <Profile profile={profile} locale={locale} t={t} />
+        <Profile profile={profile} devices={devices} locale={locale} t={t} />
       )}
     </>
   );
@@ -67,10 +76,12 @@ export default async function Page({ params }: Props) {
 
 async function Profile({
   profile,
+  devices,
   locale,
   t,
 }: {
   profile: SubscriberProfile;
+  devices: DeviceReport | null;
   locale: Locale;
   t: T;
 }) {
@@ -279,8 +290,9 @@ async function Profile({
             )}
           </>
         )}
-        <p className="text-sm text-muted-foreground">{t('flags.devicesLater')}</p>
       </Card>
+
+      <Devices report={devices} userId={account.id} locale={locale} t={t} />
 
       <Card title={t('sections.referral')} id="referral">
         <p>
@@ -445,6 +457,145 @@ async function Profile({
         />
       </List>
     </article>
+  );
+}
+
+/** The device section (task 1.9d): each device, the accounts on it, the addresses, the flags. */
+function Devices({
+  report,
+  userId,
+  locale,
+  t,
+}: {
+  report: DeviceReport | null;
+  userId: string;
+  locale: Locale;
+  t: T;
+}) {
+  const time = (iso: string) => <LocalTime iso={iso} locale={locale} />;
+  const person = (p: { id: string; username: string | null; email: string }) => (
+    <Link
+      href={`/admin/subscribers/${p.id}`}
+      className="inline-flex min-h-11 items-center underline underline-offset-4"
+    >
+      <bdi>{p.username ?? p.email}</bdi>
+    </Link>
+  );
+  return (
+    <Card title={t('devices.title')} id="devices">
+      <p className="text-muted-foreground">{t('devices.intro')}</p>
+      {!report ? (
+        <Notice kind="error" title={t('loadFailed')} />
+      ) : (
+        <>
+          <div className="flex flex-col gap-3" data-testid="device-flags">
+            <h3 className="font-semibold">{t('devices.flags')}</h3>
+            {report.flags.length === 0 && (
+              <p className="text-muted-foreground">{t('devices.noFlags')}</p>
+            )}
+            {report.flags.map((flag) => (
+              <div
+                key={`${flag.kind}-${flag.subject}`}
+                className="flex flex-col gap-2 rounded-md border p-3"
+                data-testid="device-flag"
+                data-kind={flag.kind}
+              >
+                <p className="font-semibold">
+                  {t(`devices.kinds.${flag.kind}`, { count: flag.count ?? 0 })}
+                  {flag.kind === 'shared_network' && (
+                    <>
+                      {' · '}
+                      <bdi dir="ltr">{flag.subject}</bdi>
+                    </>
+                  )}
+                  {(flag.kind === 'shared_device' || flag.kind === 'referral_same_device') && (
+                    <> · {t('devices.device', { id: flag.subject })}</>
+                  )}
+                </p>
+                {flag.accounts.length > 0 && (
+                  <ul className="flex flex-wrap gap-x-4">
+                    {flag.accounts.map((account) => (
+                      <li key={account.id}>{person(account)}</li>
+                    ))}
+                  </ul>
+                )}
+                {flag.review ? (
+                  <p className="text-sm text-muted-foreground" data-testid="device-flag-review">
+                    {t('devices.reviewed', { email: flag.review.reviewed_by })} ·{' '}
+                    {time(flag.review.reviewed_at)} · <bdi>{flag.review.reason}</bdi>
+                  </p>
+                ) : (
+                  <ReviewFlagForm userId={userId} kind={flag.kind} subject={flag.subject} />
+                )}
+              </div>
+            ))}
+          </div>
+          {report.devices.length === 0 ? (
+            <p className="text-muted-foreground" data-testid="no-devices">
+              {t('devices.none')}
+            </p>
+          ) : (
+            <ul className="divide-y" data-testid="device-list">
+              {report.devices.map((device) => (
+                <li key={device.id} className="flex flex-col gap-1 py-3" data-testid="device">
+                  <span className="font-semibold">
+                    {t('devices.device', { id: String(device.id) })}
+                  </span>
+                  <span className="text-sm text-muted-foreground">
+                    {t('devices.firstSeen')} {time(device.first_seen_at)} · {t('devices.lastSeen')}{' '}
+                    {time(device.last_seen_at)}
+                  </span>
+                  <span className="text-sm text-muted-foreground">
+                    {t('devices.ip')}: <bdi dir="ltr">{device.ip ?? '—'}</bdi>
+                    {device.country && (
+                      <>
+                        {' · '}
+                        {t('devices.country')}: <bdi dir="ltr">{device.country}</bdi>
+                      </>
+                    )}
+                    {device.fingerprint && (
+                      <>
+                        {' · '}
+                        {t('devices.fingerprint')}:{' '}
+                        <bdi dir="ltr">{device.fingerprint.slice(0, 12)}</bdi>
+                      </>
+                    )}
+                  </span>
+                  <span className="text-sm">
+                    {device.others.length === 0 ? (
+                      t('devices.alone')
+                    ) : (
+                      <>
+                        {t('devices.others')}:{' '}
+                        {device.others.map((other, index) => (
+                          <span key={other.id}>
+                            {index > 0 && ', '}
+                            {person(other)}
+                          </span>
+                        ))}
+                      </>
+                    )}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          )}
+          {report.networks.length > 0 && (
+            <div className="flex flex-col gap-1">
+              <h3 className="font-semibold">{t('devices.networks')}</h3>
+              <ul>
+                {report.networks.map((network) => (
+                  <li key={network.ip}>
+                    <bdi dir="ltr">{network.ip}</bdi> ·{' '}
+                    {t('devices.networkAccounts', { count: network.accounts })}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+        </>
+      )}
+    </Card>
   );
 }
 

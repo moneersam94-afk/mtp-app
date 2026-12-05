@@ -960,8 +960,7 @@
       "flags": {
         "sameIdNumber": "The same ID number on other accounts",
         "sameWithdrawalAddress": "The same withdrawal address on other accounts",
-        "none": "No flags.",
-        "devicesLater": "The shared-device flag comes in task 1.9d."
+        "none": "No flags."
       },
       "referral": {
         "referrer": "Invited by",
@@ -1012,7 +1011,8 @@
       "done": {
         "suspended": "The account is suspended.",
         "lifted": "The suspension is lifted.",
-        "pictureRemoved": "The picture is removed."
+        "pictureRemoved": "The picture is removed.",
+        "flagReviewed": "The flag is marked reviewed."
       },
       "errors": {
         "generic": "Something went wrong. Reload the page and try again.",
@@ -1024,7 +1024,8 @@
         "noPicture": "There is no picture any more. Reload the page.",
         "notFound": "This account does not exist.",
         "wrongAppCode": "The code is wrong. Enter the current code from the authenticator app.",
-        "tooMany": "Too many attempts. Wait a little and try again."
+        "tooMany": "Too many attempts. Wait a little and try again.",
+        "noFlag": "This flag is no longer raised. Reload the page."
       },
       "depositStatus": {
         "credited": "Credited",
@@ -1054,6 +1055,32 @@
       "sources": {
         "code": "By code",
         "auto": "Auto-participation"
+      },
+      "devices": {
+        "title": "Devices and networks",
+        "intro": "Signals for your review only: a flag never blocks anything. Families and offices share devices and networks.",
+        "none": "No device recorded yet.",
+        "device": "Device {id}",
+        "firstSeen": "First seen",
+        "lastSeen": "Last seen",
+        "fingerprint": "Fingerprint",
+        "ip": "Latest IP address",
+        "country": "Country",
+        "others": "Also used by",
+        "alone": "Only this account",
+        "networks": "IP addresses in the last 30 days",
+        "networkAccounts": "{count, plural, one {# account} other {# accounts}}",
+        "flags": "Flags",
+        "noFlags": "No device flags.",
+        "kinds": {
+          "shared_device": "A device used by other accounts",
+          "many_devices": "Seen on {count} devices in the last 30 days",
+          "referral_same_device": "Shares a device with their referrer or a referee",
+          "shared_network": "{count} accounts on the same IP address (a weak signal)"
+        },
+        "reviewed": "Reviewed by {email}",
+        "review": "Mark reviewed",
+        "reviewReason": "What you found"
       }
     }
   },

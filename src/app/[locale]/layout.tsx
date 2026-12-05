@@ -4,6 +4,7 @@ import { getMessages, getTranslations, setRequestLocale } from 'next-intl/server
 import localFont from 'next/font/local';
 import { notFound } from 'next/navigation';
 
+import { DeviceFingerprint } from '@/components/shell/device-fingerprint';
 import { DirectionProvider } from '@/components/ui/overlay';
 import { themeColors } from '@/design/theme-colors';
 import { directions, routing } from '@/i18n/routing';
@@ -69,6 +70,7 @@ export default async function LocaleLayout({ children, params }: LayoutProps<'/[
       <body>
         <NextIntlClientProvider messages={{ language, money, auth }}>
           <DirectionProvider dir={directions[locale]}>{children}</DirectionProvider>
+          <DeviceFingerprint />
         </NextIntlClientProvider>
       </body>
     </html>

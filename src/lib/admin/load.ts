@@ -1,6 +1,6 @@
 import { notFound } from 'next/navigation';
 
-import { readProfile } from '@/lib/admin/subscribers';
+import { readDeviceReport, readProfile } from '@/lib/admin/subscribers';
 import { supabaseServer } from '@/lib/supabase/server';
 import type { Database } from '@/types/database';
 
@@ -140,8 +140,16 @@ export async function loadSubscribers(query: string) {
  */
 export async function loadSubscriber(userId: string) {
   const supabase = await supabaseServer();
-  const opened = await supabase.rpc('admin_open_subscriber', { p_user: userId });
+  const [opened, devices] = await Promise.all([
+    supabase.rpc('admin_open_subscriber', { p_user: userId }),
+    supabase.rpc('admin_subscriber_devices', { p_user: userId }),
+  ]);
   if (opened.error?.code === '42501' || opened.error?.code === 'P0002') notFound();
   const profile = readProfile(opened.data);
-  return { profile, failed: Boolean(opened.error) || !profile };
+  // The device section (task 1.9d) may fail on its own; the rest of the profile still shows.
+  return {
+    profile,
+    devices: readDeviceReport(devices.data),
+    failed: Boolean(opened.error) || !profile,
+  };
 }

@@ -12,12 +12,14 @@ export type SubscriberErrorKey =
   | 'alreadySuspended'
   | 'notSuspended'
   | 'noPicture'
+  | 'noFlag'
   | 'notFound';
 
 const CONFLICTS: Record<string, SubscriberErrorKey> = {
   already_suspended: 'alreadySuspended',
   not_suspended: 'notSuspended',
   no_picture: 'noPicture',
+  no_flag: 'noFlag',
 };
 
 /**
@@ -194,3 +196,44 @@ export function readProfile(value: unknown): SubscriberProfile | null {
 /** The suspension in force, if any. */
 export const activeSuspension = (profile: SubscriberProfile) =>
   profile.suspensions.find((suspension) => suspension.active) ?? null;
+
+export const FLAG_KINDS = [
+  'shared_device',
+  'many_devices',
+  'referral_same_device',
+  'shared_network',
+] as const;
+export type FlagKind = (typeof FLAG_KINDS)[number];
+
+/** What admin_subscriber_devices returns (task 1.9d). Flags never block anything. */
+export type DeviceReport = {
+  devices: {
+    id: number;
+    first_seen_at: string;
+    last_seen_at: string;
+    country: string | null;
+    ip: string | null;
+    fingerprint: string | null;
+    others: (Person & { last_seen_at: string })[];
+  }[];
+  networks: { ip: string; accounts: number }[];
+  flags: {
+    kind: FlagKind;
+    /** The device id or the IP address; empty for many_devices. */
+    subject: string;
+    count?: number;
+    accounts: Person[];
+    review: { reason: string; reviewed_at: string; reviewed_by: string } | null;
+  }[];
+};
+
+/** The device report as the database built it, or null when it does not fit. */
+export function readDeviceReport(value: unknown): DeviceReport | null {
+  if (!isRecord(value)) return null;
+  if (!Array.isArray(value.devices) || !Array.isArray(value.networks)) return null;
+  if (!Array.isArray(value.flags)) return null;
+  const kinds: readonly string[] = FLAG_KINDS;
+  if (!value.flags.every((flag) => isRecord(flag) && kinds.includes(String(flag.kind))))
+    return null;
+  return value as unknown as DeviceReport;
+}

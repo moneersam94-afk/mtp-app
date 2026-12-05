@@ -8,14 +8,18 @@ import { Button } from '@/components/ui/button';
 import { Notice } from '@/components/ui/display';
 import { TextField } from '@/components/ui/field';
 import { useRouter } from '@/i18n/navigation';
-import { subscriberErrorKey, type SubscriberErrorKey } from '@/lib/admin/subscribers';
+import {
+  subscriberErrorKey,
+  type FlagKind,
+  type SubscriberErrorKey,
+} from '@/lib/admin/subscribers';
 import { isReason, localInputToIso } from '@/lib/admin/trades';
 import { AVATAR_BUCKET } from '@/lib/avatar';
 import { supabaseBrowser } from '@/lib/supabase/browser';
 
 import { AppCodeField, SIX_DIGITS } from './trade-actions';
 
-type Done = 'suspended' | 'lifted' | 'pictureRemoved';
+type Done = 'suspended' | 'lifted' | 'pictureRemoved' | 'flagReviewed';
 type Problem = SubscriberErrorKey | 'wrongAppCode' | 'tooMany';
 type Outcome = { kind: 'done'; key: Done } | { kind: 'error'; key: Problem };
 type CallError = { code?: string; message?: string; hint?: string } | null;
@@ -274,6 +278,64 @@ function RemovePictureForm({ userId, action }: { userId: string; action: Action 
       <div>
         <Button type="submit" variant="secondary" busy={action.busy}>
           {t('picture.remove')}
+        </Button>
+      </div>
+    </form>
+  );
+}
+
+/** Marks one flag reviewed with what the admin found. The flag stays listed with it. */
+export function ReviewFlagForm({
+  userId,
+  kind,
+  subject,
+}: {
+  userId: string;
+  kind: FlagKind;
+  subject: string;
+}) {
+  const t = useTranslations('admin.subscribers');
+  const action = useSubscriberAction();
+  const [reason, setReason] = useState('');
+  const [problem, setProblem] = useState(false);
+
+  async function review(event: FormEvent) {
+    event.preventDefault();
+    setProblem(!isReason(reason));
+    if (!isReason(reason)) return;
+    const ok = await action.run(
+      null,
+      (requestId) =>
+        supabaseBrowser().rpc('review_device_flag', {
+          p_user: userId,
+          p_kind: kind,
+          p_subject: subject,
+          p_reason: reason.trim(),
+          p_request_id: requestId,
+        }),
+      'flagReviewed',
+    );
+    if (ok) setReason('');
+  }
+
+  return (
+    <form
+      className="flex flex-col gap-3"
+      onSubmit={review}
+      noValidate
+      data-testid="review-flag-form"
+      data-kind={kind}
+    >
+      <ActionNotice outcome={action.outcome} />
+      <Reason
+        label={t('devices.reviewReason')}
+        value={reason}
+        onChange={setReason}
+        error={problem}
+      />
+      <div>
+        <Button type="submit" variant="secondary" busy={action.busy}>
+          {t('devices.review')}
         </Button>
       </div>
     </form>

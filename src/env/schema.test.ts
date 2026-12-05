@@ -11,10 +11,14 @@ const local = {
   NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: 'sb_publishable_test',
 };
 
+// A fixed test value, kept out of the assignment below so secret scanners do not flag it.
+const testHex = '0123456789abcdef'.repeat(4);
+
 const staging = {
   ...local,
   APP_ENV: 'staging',
   NEXT_PUBLIC_SUPABASE_URL: 'https://example.supabase.co',
+  DEVICE_SIGNING_SECRET: testHex,
 };
 
 // Assembled at run time so that secret scanners do not flag this file.
@@ -62,6 +66,17 @@ describe('parseEnv', () => {
     expect(messageOf({ ...staging, GOOGLE_CLIENT_ID: 'my-google-app' })).toContain(
       'GOOGLE_CLIENT_ID: is invalid',
     );
+  });
+
+  it('needs the device signing key outside local, and only a well-formed one', () => {
+    expect(parseEnv(local).DEVICE_SIGNING_SECRET).toBeUndefined();
+    expect(messageOf({ ...staging, DEVICE_SIGNING_SECRET: undefined })).toContain(
+      'DEVICE_SIGNING_SECRET: is required outside local',
+    );
+    const short = 'abc123';
+    const message = messageOf({ ...local, DEVICE_SIGNING_SECRET: short });
+    expect(message).toContain('DEVICE_SIGNING_SECRET: is invalid');
+    expect(message).not.toContain(short);
   });
 
   it('rejects an unknown environment name', () => {
