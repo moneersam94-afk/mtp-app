@@ -711,25 +711,34 @@ export type Database = {
       };
       profiles: {
         Row: {
+          avatar_path: string | null;
           created_at: string;
           id: string;
           referral_code: string;
           referral_settled_at: string | null;
           referrer_id: string | null;
+          username: string | null;
+          username_changed_at: string | null;
         };
         Insert: {
+          avatar_path?: string | null;
           created_at?: string;
           id: string;
           referral_code: string;
           referral_settled_at?: string | null;
           referrer_id?: string | null;
+          username?: string | null;
+          username_changed_at?: string | null;
         };
         Update: {
+          avatar_path?: string | null;
           created_at?: string;
           id?: string;
           referral_code?: string;
           referral_settled_at?: string | null;
           referrer_id?: string | null;
+          username?: string | null;
+          username_changed_at?: string | null;
         };
         Relationships: [
           {
@@ -738,6 +747,13 @@ export type Database = {
             isOneToOne: false;
             referencedRelation: 'profiles';
             referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'profiles_username_claimed';
+            columns: ['username', 'id'];
+            isOneToOne: false;
+            referencedRelation: 'username_claims';
+            referencedColumns: ['username', 'user_id'];
           },
         ];
       };
@@ -1290,6 +1306,74 @@ export type Database = {
           },
         ];
       };
+      username_changes: {
+        Row: {
+          changed_at: string;
+          id: number;
+          new_username: string;
+          old_username: string | null;
+          request_id: string;
+          user_id: string;
+        };
+        Insert: {
+          changed_at?: string;
+          id?: never;
+          new_username: string;
+          old_username?: string | null;
+          request_id: string;
+          user_id: string;
+        };
+        Update: {
+          changed_at?: string;
+          id?: never;
+          new_username?: string;
+          old_username?: string | null;
+          request_id?: string;
+          user_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'username_changes_new_username_user_id_fkey';
+            columns: ['new_username', 'user_id'];
+            isOneToOne: false;
+            referencedRelation: 'username_claims';
+            referencedColumns: ['username', 'user_id'];
+          },
+          {
+            foreignKeyName: 'username_changes_user_id_fkey';
+            columns: ['user_id'];
+            isOneToOne: false;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+      username_claims: {
+        Row: {
+          claimed_at: string;
+          user_id: string;
+          username: string;
+        };
+        Insert: {
+          claimed_at?: string;
+          user_id: string;
+          username: string;
+        };
+        Update: {
+          claimed_at?: string;
+          user_id?: string;
+          username?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'username_claims_user_id_fkey';
+            columns: ['user_id'];
+            isOneToOne: false;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
       withdrawal_actions: {
         Row: {
           action: string;
@@ -1798,6 +1882,8 @@ export type Database = {
         };
         Returns: undefined;
       };
+      avatar_can_remove: { Args: { p_name: string }; Returns: boolean };
+      avatar_can_upload: { Args: { p_name: string }; Returns: boolean };
       block_withdrawal_address: {
         Args: { p_address: string; p_reason: string };
         Returns: undefined;
@@ -1818,6 +1904,7 @@ export type Database = {
         Args: { p_batch_id: number; p_reason: string; p_request_id: string };
         Returns: number;
       };
+      check_username: { Args: { p_username: string }; Returns: string };
       close_trade: {
         Args: {
           p_note_ar: string;
@@ -1920,6 +2007,15 @@ export type Database = {
           status: string;
           submissions_today: number;
           submitted_at: string;
+        }[];
+      };
+      get_my_profile: {
+        Args: never;
+        Returns: {
+          avatar_path: string;
+          next_change_at: string;
+          username: string;
+          username_changed_at: string;
         }[];
       };
       get_my_trades: {
@@ -2223,6 +2319,11 @@ export type Database = {
       set_my_auto_participation: {
         Args: { p_enabled: boolean; p_instruments: string[]; p_percent: string };
         Returns: undefined;
+      };
+      set_my_avatar: { Args: { p_path: string }; Returns: undefined };
+      set_my_username: {
+        Args: { p_request_id: string; p_username: string };
+        Returns: string;
       };
       set_settings: {
         Args: {

@@ -117,7 +117,15 @@ select is_empty(
             'public.admin_list_kyc(text)',
             'public.admin_open_kyc_document(bigint)',
             'public.review_kyc(bigint, boolean, text, uuid)',
-            'public.revoke_kyc(bigint, text, uuid)'
+            'public.revoke_kyc(bigint, text, uuid)',
+            -- Username and picture (task 1.9c). The two storage checks are called by the
+            -- storage policies as the user.
+            'public.check_username(text)',
+            'public.set_my_username(text, uuid)',
+            'public.get_my_profile()',
+            'public.avatar_can_upload(text)',
+            'public.avatar_can_remove(text)',
+            'public.set_my_avatar(text)'
           ]) as signature
           where to_regprocedure(signature) is not null
         )
