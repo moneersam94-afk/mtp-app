@@ -49,6 +49,7 @@ const ROUTES = [
   '/admin/trades',
   '/en/admin/withdrawals',
   '/admin/kyc',
+  '/en/admin/subscribers',
 ];
 const STORAGE_STATE = path.join('e2e', '.auth', 'user.json');
 const ADMIN_STORAGE_STATE = path.join('e2e', '.auth', 'admin.json');
