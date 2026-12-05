@@ -234,7 +234,7 @@ create index password_failures_recent on public.password_failures (email_hash, f
 create function private.email_hash(p_email text)
 returns bytea
 language plpgsql
-immutable
+stable
 set search_path = ''
 as $$
 begin
