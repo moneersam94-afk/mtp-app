@@ -900,6 +900,161 @@
         "wrongAppCode": "The code is not right. Enter the current code from your authenticator app.",
         "tooMany": "Too many attempts. Wait a little, then try again."
       }
+    },
+    "subscribers": {
+      "title": "Subscribers",
+      "intro": "Find a subscriber and open their profile. Every opening is recorded in the audit log.",
+      "search": "Search",
+      "searchLabel": "Username, email, referral code, deposit address or the name on an identity document",
+      "searchHint": "At least 3 characters. Without a search, the newest 50 accounts show.",
+      "short": "Type at least 3 characters.",
+      "empty": "No subscriber matches the search.",
+      "loadFailed": "The subscribers could not be loaded. Reload the page.",
+      "noUsername": "No username",
+      "suspendedTag": "Suspended",
+      "joined": "Joined",
+      "back": "Back to subscribers",
+      "sections": {
+        "account": "Account",
+        "balances": "Balances",
+        "suspension": "Temporary suspension",
+        "picture": "Profile picture",
+        "kyc": "Identity verification",
+        "flags": "Abuse flags",
+        "referral": "Referral",
+        "trades": "Trades",
+        "deposits": "Deposits",
+        "withdrawals": "Withdrawals",
+        "addresses": "Addresses",
+        "history": "Ledger history"
+      },
+      "account": {
+        "email": "Email",
+        "username": "Username",
+        "createdAt": "Signed up",
+        "lastSignIn": "Last sign-in",
+        "referralCode": "Referral code",
+        "twoFactor": "Two-factor",
+        "on": "On",
+        "off": "Off",
+        "roles": "Roles",
+        "none": "—",
+        "withdrawalControls": "Own withdrawal settings",
+        "paused": "Withdrawals paused",
+        "addressLocked": "Address locked"
+      },
+      "balances": {
+        "available": "Available",
+        "in_trades": "In trades",
+        "pending_withdrawal": "Pending withdrawal",
+        "pending_rewards": "Pending rewards"
+      },
+      "kyc": {
+        "status": "Status",
+        "name": "Name",
+        "country": "Country",
+        "submittedAt": "Submitted",
+        "reason": "Reason",
+        "open": "Open the identity review"
+      },
+      "flags": {
+        "sameIdNumber": "The same ID number on other accounts",
+        "sameWithdrawalAddress": "The same withdrawal address on other accounts",
+        "none": "No flags.",
+        "devicesLater": "The shared-device flag comes in task 1.9d."
+      },
+      "referral": {
+        "referrer": "Invited by",
+        "noReferrer": "Signed up without an invitation",
+        "referees": "Invited ({count})",
+        "secondGeneration": "Second generation: {count}",
+        "noReferees": "Has not invited anyone yet."
+      },
+      "lists": {
+        "empty": "Nothing yet.",
+        "latest": "The latest 100 only.",
+        "amount": "Amount",
+        "status": "Status",
+        "date": "Date",
+        "result": "Result",
+        "code": "Code",
+        "fee": "Fee",
+        "net": "Net",
+        "address": "Address",
+        "type": "Type",
+        "account": "Account"
+      },
+      "addresses": {
+        "deposit": "Deposit address",
+        "withdrawal": "Withdrawal addresses"
+      },
+      "suspension": {
+        "active": "Suspended from new trades",
+        "until": "Ends at",
+        "noEnd": "No end date",
+        "none": "Not suspended.",
+        "explain": "A suspension stops new trades only. Open trades settle as usual; sign-in and withdrawals stay available.",
+        "reason": "Reason (internal, the subscriber does not see it)",
+        "endsAt": "Ends at (optional)",
+        "endsAtHint": "In your local time. Leave empty to keep it until you lift it.",
+        "suspend": "Suspend",
+        "lift": "Lift the suspension",
+        "liftReason": "Reason for lifting",
+        "history": "History",
+        "by": "By {email}",
+        "liftedAt": "Lifted"
+      },
+      "picture": {
+        "remove": "Remove picture",
+        "reason": "Reason for removing",
+        "none": "No picture."
+      },
+      "done": {
+        "suspended": "The account is suspended.",
+        "lifted": "The suspension is lifted.",
+        "pictureRemoved": "The picture is removed."
+      },
+      "errors": {
+        "generic": "Something went wrong. Reload the page and try again.",
+        "freshCode": "Enter a new code from the authenticator app.",
+        "reason": "Write a reason of at least 3 characters.",
+        "endsAt": "Choose a time in the future.",
+        "alreadySuspended": "This account is already suspended. Reload the page.",
+        "notSuspended": "This account is not suspended. Reload the page.",
+        "noPicture": "There is no picture any more. Reload the page.",
+        "notFound": "This account does not exist.",
+        "wrongAppCode": "The code is wrong. Enter the current code from the authenticator app.",
+        "tooMany": "Too many attempts. Wait a little and try again."
+      },
+      "depositStatus": {
+        "credited": "Credited",
+        "held": "Held for review",
+        "released": "Released"
+      },
+      "holdReasons": {
+        "below_minimum": "Below the minimum",
+        "wrong_asset": "Wrong coin or network",
+        "unknown_address": "Unknown address",
+        "review_threshold": "Above the review threshold",
+        "deposits_closed": "Deposits were closed"
+      },
+      "addressStatus": {
+        "awaiting_email": "Awaiting email confirmation",
+        "pending_review": "Awaiting review",
+        "approved": "Approved",
+        "rejected": "Rejected",
+        "cancelled": "Cancelled",
+        "replaced": "Replaced"
+      },
+      "participationStatus": {
+        "active": "Open",
+        "refunded": "Refunded",
+        "closed": "Settled"
+      },
+      "sources": {
+        "code": "By code",
+        "auto": "Auto-participation"
+      }
     }
   },
   "trades": {
@@ -930,7 +1085,10 @@
       "noBalanceTitle": "Deposit to join real trades",
       "noBalanceText": "Your available balance is zero.",
       "toWallet": "Go to the wallet",
-      "quotaTitle": "No trades left this week"
+      "quotaTitle": "No trades left this week",
+      "suspendedTitle": "Your account is suspended from new trades for now",
+      "suspendedText": "Your open trades settle as usual, and you can withdraw. Contact support for details.",
+      "suspendedUntil": "The suspension ends at:"
     },
     "code": {
       "title": "Enter a trade code",
@@ -993,7 +1151,8 @@
       "paused": "Joining trades is paused for now.",
       "notAvailable": "Trades are not open yet.",
       "generic": "Something went wrong. Try again.",
-      "loadFailed": "The trades could not be loaded. Reload the page."
+      "loadFailed": "The trades could not be loaded. Reload the page.",
+      "suspended": "Your account is suspended from new trades for now."
     },
     "mine": {
       "title": "Your trades",
