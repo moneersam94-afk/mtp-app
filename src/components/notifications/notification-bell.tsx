@@ -25,13 +25,9 @@ export function NotificationBell({
 }) {
   const t = useTranslations('notifications.bell');
   const current = usePathname().startsWith('/account/notifications');
+  // The server's number is used only until the bell reads its own. A later server render
+  // can be older than the bell's last answer (refreshes overlap), so it is not followed.
   const [unread, setUnread] = useState(initialUnread);
-  // A new server render (after a refresh) brings a newer count.
-  const [rendered, setRendered] = useState(initialUnread);
-  if (rendered !== initialUnread) {
-    setRendered(initialUnread);
-    setUnread(initialUnread);
-  }
 
   // Answers can come back out of order: only the newest question may set the number.
   const asked = useRef(0);

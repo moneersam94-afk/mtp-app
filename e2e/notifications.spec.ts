@@ -79,7 +79,10 @@ for (const locale of locales) {
           and event = 'deposit.credited'`),
       ).toBe('0');
 
-      await page.goto(localized(locale, '/account/notifications/preferences'));
+      // The list's last refresh may still be landing; WebKit counts it as a navigation.
+      await expect(async () => {
+        await page.goto(localized(locale, '/account/notifications/preferences'));
+      }).toPass({ timeout: 15_000 });
       await expect(page.getByRole('heading', { level: 1 })).toHaveText(t.preferences.title);
 
       // A new trade reaches everyone, until trades are muted in the app. It is made on this
