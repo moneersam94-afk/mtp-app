@@ -1,8 +1,10 @@
 import { CircleUserRound } from 'lucide-react';
-import { useTranslations } from 'next-intl';
+import { NextIntlClientProvider, useMessages, useTranslations } from 'next-intl';
 import type { ReactNode } from 'react';
 
 import { Avatar } from '@/components/account/avatar';
+import { LanguageSync } from '@/components/notifications/language-sync';
+import { NotificationBell } from '@/components/notifications/notification-bell';
 import { SpaceBadge } from '@/components/ui/display';
 import { SpaceContainer } from '@/components/ui/space-container';
 import { Link } from '@/i18n/navigation';
@@ -13,6 +15,7 @@ import {
   type AccountScreen,
   type Space,
 } from '@/lib/navigation';
+import type { NotificationBadge } from '@/lib/my-notifications';
 
 import { LanguageSuggestion } from './language-suggestion';
 import { LanguageSwitch } from './language-switch';
@@ -24,6 +27,8 @@ type Props = {
   area: 'space' | 'account';
   /** The account's name and picture for the header; the plain icon when not known. */
   profile?: { username: string | null; avatarUrl: string | null } | null;
+  /** The bell and its unread count; left out when they cannot be read. */
+  notifications?: NotificationBadge | null;
   children: ReactNode;
 };
 
@@ -34,8 +39,9 @@ const controlClass =
  * The frame around every screen. The space is always shown as a color and as words, so
  * demo money can never be mistaken for real money, even without color vision.
  */
-export function Shell({ space, area, profile, children }: Props) {
+export function Shell({ space, area, profile, notifications, children }: Props) {
   const t = useTranslations();
+  const { notifications: notificationMessages } = useMessages();
   const spaceItems = tabs[space].map((screen) => ({ screen, label: t(`screens.${screen}.tab`) }));
   const accountItems = (Object.keys(accountScreens) as AccountScreen[]).map((screen) => ({
     screen,
@@ -61,6 +67,18 @@ export function Shell({ space, area, profile, children }: Props) {
           </div>
           <div className="ms-auto flex flex-wrap items-center justify-end gap-1">
             <LanguageSwitch className={controlClass} />
+            {notifications && (
+              <NextIntlClientProvider
+                messages={{ notifications: { bell: notificationMessages.bell } }}
+              >
+                <LanguageSync userId={notifications.userId} />
+                <NotificationBell
+                  userId={notifications.userId}
+                  initialUnread={notifications.unread}
+                  className={controlClass}
+                />
+              </NextIntlClientProvider>
+            )}
             <Link
               href={ACCOUNT_PATH}
               className={controlClass}

@@ -1343,5 +1343,174 @@
         "generic": "The picture could not be saved. Try again later."
       }
     }
+  },
+  "notifications": {
+    "bell": {
+      "label": "Notifications",
+      "unread": "{count, plural, =0 {No unread notifications} one {# unread notification} other {# unread notifications}}"
+    },
+    "center": {
+      "title": "Notification center",
+      "filter": "Category",
+      "all": "All",
+      "markAll": "Mark all as read",
+      "markRead": "Mark as read",
+      "unread": "Unread",
+      "open": "Open",
+      "more": "Show older",
+      "emptyTitle": "No notifications here",
+      "emptyText": "When something happens to your account, money or trades, you will see it here.",
+      "loadFailed": "Notifications could not be loaded. Try again in a moment.",
+      "actionFailed": "That did not work. Try again.",
+      "preferences": "Notification settings",
+      "live": "New notifications appear here as they arrive."
+    },
+    "categories": {
+      "security": "Security",
+      "money": "Money",
+      "trades": "Trades",
+      "team": "Team",
+      "levels": "Levels",
+      "academy": "Academy",
+      "demo": "Demo",
+      "announcements": "Announcements",
+      "admin": "Admin alerts"
+    },
+    "channels": {
+      "in_app": "In the app",
+      "email": "Email",
+      "push": "Push"
+    },
+    "preferences": {
+      "title": "Notification settings",
+      "intro": "Choose which notifications reach you, and where.",
+      "locked": "Always on. These protect your account and your balance.",
+      "soon": "Coming soon",
+      "saveFailed": "Not saved. Try again.",
+      "back": "Back to notifications",
+      "loadFailed": "Settings could not be loaded. Try again in a moment."
+    },
+    "events": {
+      "security": {
+        "email_code": {
+          "title": "Confirmation code sent",
+          "body": "We sent a confirmation code to your email."
+        }
+      },
+      "account": {
+        "suspended": {
+          "title": "Account suspended",
+          "body": "{hasEnd, select, yes {Your account is suspended until <when></when>.} other {Your account is suspended.}} Contact support if you have questions."
+        },
+        "unsuspended": {
+          "title": "Suspension lifted",
+          "body": "Your account works as usual again."
+        }
+      },
+      "kyc": {
+        "approved": {
+          "title": "Identity verified",
+          "body": "Your identity is verified. You can now request withdrawals."
+        },
+        "rejected": {
+          "title": "Identity not verified",
+          "body": "Reason: {reason}. You can send your documents again."
+        },
+        "revoked": {
+          "title": "Verification withdrawn",
+          "body": "Your identity verification was withdrawn. Reason: {reason}."
+        }
+      },
+      "withdrawal": {
+        "address_approved": {
+          "title": "Withdrawal address approved",
+          "body": "{hasFreeze, select, yes {You can withdraw to it from <when></when>.} other {You can withdraw to it now.}}"
+        },
+        "address_rejected": {
+          "title": "Withdrawal address rejected",
+          "body": "Reason: {reason}."
+        },
+        "requested": {
+          "title": "Withdrawal requested",
+          "body": "You asked to withdraw <n>{amount}</n> USDT. Fee <n>{fee}</n> USDT, you receive <n>{net}</n> USDT once it is approved."
+        },
+        "approved": {
+          "title": "Withdrawal approved",
+          "body": "Your withdrawal of <n>{net}</n> USDT is approved and will be sent soon."
+        },
+        "rejected": {
+          "title": "Withdrawal rejected",
+          "body": "Your withdrawal request was rejected and its amount is back in your available balance. Reason: {reason}."
+        },
+        "sent": {
+          "title": "Withdrawal sent",
+          "body": "<n>{net}</n> USDT was sent to your address."
+        }
+      },
+      "deposit": {
+        "credited": {
+          "title": "Deposit received",
+          "body": "<n>{amount}</n> USDT was added to your available balance."
+        },
+        "held": {
+          "title": "Deposit under review",
+          "body": "We received <n>{amount}</n> USDT and are holding it because {reason, select, below_minimum {it is below the minimum} wrong_asset {it came on the wrong coin or network} review_threshold {it is above the review threshold} deposits_closed {deposits were closed} other {it needs a review}}. We will tell you once it is reviewed."
+        },
+        "released": {
+          "title": "Deposit released",
+          "body": "<n>{amount}</n> USDT was added to your available balance after review."
+        }
+      },
+      "trade": {
+        "new": {
+          "title": "New trade: {instrument}",
+          "body": "Code <n>{code}</n>. You can join until <when></when>."
+        },
+        "auto_joined": {
+          "title": "Joined automatically",
+          "body": "Auto-participation put <n>{amount}</n> USDT into a new trade."
+        },
+        "auto_skipped": {
+          "title": "Auto-participation skipped a trade",
+          "body": "{reason, select, quota {You have no trades left this week. It resumes next week.} other {The trade could not be joined automatically.}}"
+        },
+        "limits_changed": {
+          "title": "Trade limits changed",
+          "body": "A trade you joined has new limits: cap <n>{cap}</n> USDT, stop-loss <n>{stopLoss}</n>, max loss <n>{maxLoss}%</n>."
+        },
+        "closed": {
+          "title": "Trade closed",
+          "body": "Result <n>{percent}%</n>. <n>{returned}</n> USDT is back in your available balance, after the fee if any."
+        },
+        "cancelled": {
+          "title": "Trade cancelled",
+          "body": "The trade was cancelled before it ran. <n>{amount}</n> USDT is back in your available balance."
+        },
+        "corrected": {
+          "title": "Trade result corrected",
+          "body": "The result of a trade you joined was corrected to <n>{percent}%</n>. Change to your balance: <n>{change}</n> USDT."
+        }
+      },
+      "referral": {
+        "share": {
+          "title": "Team share received",
+          "body": "You earned <n>{amount}</n> USDT from the platform fee on a {generation, select, second {second-generation} other {first-generation}} member's profitable trade."
+        },
+        "share_corrected": {
+          "title": "Team share corrected",
+          "body": "A {generation, select, second {second-generation} other {first-generation}} share was corrected by <n>{change}</n> USDT."
+        }
+      },
+      "admin": {
+        "withdrawal_problem": {
+          "title": "Withdrawal needs attention",
+          "body": "{problem, select, failed {A sent withdrawal failed on the network.} not_seen {A sent withdrawal was not found on the network.} mismatch {A sent withdrawal does not match its request.} other {A withdrawal has a problem.}} Open the withdrawals page."
+        }
+      },
+      "unknown": {
+        "title": "Notification",
+        "body": "Open the app for the details."
+      }
+    }
   }
 }
