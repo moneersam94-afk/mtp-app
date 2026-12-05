@@ -19,6 +19,8 @@ const staging = {
   APP_ENV: 'staging',
   NEXT_PUBLIC_SUPABASE_URL: 'https://example.supabase.co',
   DEVICE_SIGNING_SECRET: testHex,
+  // Cloudflare's published test key, which always passes.
+  TURNSTILE_SITE_KEY: '1x00000000000000000000AA',
 };
 
 // Assembled at run time so that secret scanners do not flag this file.
@@ -77,6 +79,16 @@ describe('parseEnv', () => {
     const message = messageOf({ ...local, DEVICE_SIGNING_SECRET: short });
     expect(message).toContain('DEVICE_SIGNING_SECRET: is invalid');
     expect(message).not.toContain(short);
+  });
+
+  it('needs the Turnstile site key outside local, and only a well-formed one', () => {
+    expect(parseEnv(local).TURNSTILE_SITE_KEY).toBeUndefined();
+    expect(messageOf({ ...staging, TURNSTILE_SITE_KEY: undefined })).toContain(
+      'TURNSTILE_SITE_KEY: is required outside local',
+    );
+    expect(messageOf({ ...local, TURNSTILE_SITE_KEY: 'my-site' })).toContain(
+      'TURNSTILE_SITE_KEY: is invalid',
+    );
   });
 
   it('rejects an unknown environment name', () => {

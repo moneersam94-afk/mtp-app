@@ -5,6 +5,7 @@ import { cookies } from 'next/headers';
 import { SignInForm } from '@/components/auth/sign-in-form';
 import { AFTER_SIGN_IN_PATH, safeNextPath, withLocale } from '@/lib/auth/paths';
 import { parseReferralCode, REFERRAL_COOKIE } from '@/lib/auth/referral';
+import { turnstileSiteKey } from '@/lib/auth/turnstile';
 import { readLocale } from '@/lib/read-locale';
 import { supabaseServer } from '@/lib/supabase/server';
 
@@ -44,9 +45,11 @@ export default async function SignInPage({ params, searchParams }: Props) {
       </div>
       <SignInForm
         locale={locale}
+        mode="sign-in"
         next={next}
-        initialStep={needsSecondFactor ? 'second-factor' : 'email'}
+        initialStep={needsSecondFactor ? 'second-factor' : 'start'}
         initialReferralCode={referralCode}
+        turnstileSiteKey={turnstileSiteKey()}
         {...(googleClientId && { googleClientId })}
       />
     </>

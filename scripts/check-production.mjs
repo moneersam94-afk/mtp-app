@@ -16,6 +16,8 @@ const env = {
   NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: 'sb_publishable_placeholder',
   // Made fresh for each run: production needs one, and none is ever written down.
   DEVICE_SIGNING_SECRET: randomBytes(32).toString('hex'),
+  // Cloudflare's published test key, which always passes.
+  TURNSTILE_SITE_KEY: '1x00000000000000000000AA',
 };
 
 const build = spawnSync(process.execPath, [next, 'build'], { env, stdio: 'inherit' });

@@ -23,8 +23,9 @@ describe('splitLocale', () => {
 });
 
 describe('isPublicPath', () => {
-  it('opens only the sign-in page', () => {
+  it('opens only the sign-in and sign-up pages', () => {
     expect(isPublicPath('/sign-in')).toBe(true);
+    expect(isPublicPath('/sign-up')).toBe(true);
     for (const path of ['/', '/demo', '/real/wallet', '/account', '/sign-in/x', '/design']) {
       expect(isPublicPath(path), path).toBe(false);
     }
@@ -63,6 +64,8 @@ describe('safeNextPath', () => {
     ' /real',
     '/sign-in',
     '/en/sign-in?next=/real',
+    '/sign-up',
+    '/en/sign-up',
     '/welcome',
     '/en/welcome?next=/real',
   ])('refuses anything that could lead elsewhere or loop: %s', (value) => {

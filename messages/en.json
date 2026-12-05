@@ -177,14 +177,13 @@
   "auth": {
     "signIn": {
       "title": "Sign in",
-      "intro": "Use your email or your Google account. If you have no account yet, we create one for you.",
+      "intro": "Sign in with your email and password, or with your Google account.",
       "email": "Email",
       "emailError": "Enter a valid email, like name@example.com",
       "referralCode": "Referral code (optional)",
       "referralHint": "From the person who invited you. It is linked only when your account is created, and never changes after that.",
       "sendCode": "Send code",
       "or": "or",
-      "codeTitle": "Enter the code",
       "codeSent": "We sent a 6-digit code to {email}. It is valid for 10 minutes.",
       "code": "Code",
       "codeError": "The code has 6 digits.",
@@ -194,7 +193,11 @@
       "changeEmail": "Use another email",
       "secondFactorTitle": "Authenticator code",
       "secondFactorText": "Open your authenticator app and enter the code it shows for this account.",
-      "googleLoading": "Loading the Google button…"
+      "googleLoading": "Loading the Google button…",
+      "submit": "Sign in",
+      "forgot": "Forgot your password?",
+      "useCode": "Sign in with a code sent to your email instead",
+      "noAccount": "New here?"
     },
     "errors": {
       "wrongCode": "The code is wrong or has expired. Ask for a new one.",
@@ -202,7 +205,12 @@
       "tooMany": "Too many attempts. Wait a little, then try again.",
       "emailNotSent": "The code could not be sent. Check the email and try again.",
       "google": "Signing in with Google did not work. Try again, or use your email.",
-      "generic": "Something went wrong. Try again."
+      "generic": "Something went wrong. Try again.",
+      "wrongPassword": "The email or the password is wrong.",
+      "passwordLocked": "Too many wrong passwords. Sign in with a code sent to your email, or reset your password.",
+      "notConfirmed": "This email is not confirmed yet. Enter the code we sent, or ask for a new one.",
+      "weakPassword": "This password is too easy to guess. Choose another one.",
+      "human": "We could not check that you are a person. Wait a moment, then try again."
     },
     "referral": {
       "invalidTitle": "We did not find that referral code",
@@ -230,6 +238,94 @@
       "lost": "If you lose your phone and have no backup device, contact support.",
       "added": "Two-factor authentication is on.",
       "removed": "The device was removed."
+    },
+    "signUp": {
+      "title": "Create an account",
+      "intro": "Choose a password, then confirm your email with a 6-digit code.",
+      "submit": "Create the account",
+      "alreadyHint": "If this email already has an account, no code is sent. Sign in instead.",
+      "haveAccount": "Already have an account?",
+      "confirmAgain": "Send the confirmation code again"
+    },
+    "emailCode": {
+      "title": "Sign in with a code",
+      "intro": "We send a 6-digit code to your email. It works only for an account that already exists.",
+      "back": "Sign in with your password"
+    },
+    "reset": {
+      "title": "Reset your password",
+      "intro": "Enter your account's email. We send a 6-digit code to it.",
+      "newTitle": "Choose a new password",
+      "newText": "After saving, every other device is signed out.",
+      "save": "Save the password"
+    },
+    "codeTitles": {
+      "email": "Enter the sign-in code",
+      "signup": "Confirm your email",
+      "recovery": "Enter the reset code"
+    },
+    "password": {
+      "label": "Password",
+      "new": "New password",
+      "current": "Current password",
+      "rule": "At least {min} characters. A phrase of a few words is easy to remember.",
+      "show": "Show the password",
+      "missing": "Enter your password.",
+      "problems": {
+        "short": "Use at least {min} characters.",
+        "long": "This password is too long. Use a shorter one.",
+        "common": "This password is too easy to guess. Choose another one.",
+        "email": "Do not use your email in the password."
+      },
+      "title": "Password",
+      "isSet": "A password is set for this account.",
+      "notSet": "No password yet. You sign in with Google.",
+      "notSetShort": "No password yet",
+      "reminderTitle": "Add a password",
+      "reminder": "With a password you can still sign in if you lose access to your Google account.",
+      "change": "Change the password",
+      "forgot": "Forgot the current password?",
+      "set": "Add a password",
+      "setTitle": "Choose a password",
+      "setIntro": "Your account now needs a password. You use it with your email to sign in.",
+      "setSubmit": "Save and continue",
+      "codeNote": "To confirm, we send a 6-digit code to {email}.",
+      "continue": "Continue",
+      "cancel": "Cancel",
+      "save": "Save the password",
+      "tooMany": "Too many wrong passwords. Wait 15 minutes, or use “Forgot the current password?”.",
+      "done": {
+        "changed": "Your password was changed. Every other device was signed out.",
+        "set": "Your password was saved. Every other device was signed out."
+      }
+    },
+    "google": {
+      "title": "Google",
+      "linkedTo": "Linked to {email}.",
+      "notLinked": "No Google account is linked.",
+      "unlink": "Unlink Google",
+      "onlyWay": "Google is your only way to sign in. Add a password before unlinking it.",
+      "sameEmail": "Only the Google account with your email, {email}, can be linked.",
+      "unavailable": "Signing in with Google is not available right now.",
+      "linked": "Google is linked. You can sign in with it now.",
+      "unlinked": "Google was unlinked.",
+      "errors": {
+        "otherEmail": "That Google account uses another email. Choose the one with this account's email.",
+        "google": "Linking Google did not work. Try again.",
+        "lastMethod": "Google is your only way to sign in. Add a password first."
+      }
+    },
+    "devices": {
+      "title": "Other devices",
+      "intro": "Signed in on a device you no longer use, or do not recognize? Sign it out. This device stays signed in.",
+      "signOutOthers": "Sign out every other device",
+      "done": "Every other device was signed out."
+    },
+    "securityPage": {
+      "title": "Sign-in and security",
+      "intro": "How you sign in, and what protects your account.",
+      "link": "Password, Google, two-factor authentication and devices",
+      "loadFailed": "This page could not be loaded. Try again."
     }
   },
   "wallet": {
@@ -1395,6 +1491,30 @@
         "email_code": {
           "title": "Confirmation code sent",
           "body": "We sent a confirmation code to your email."
+        },
+        "password_set": {
+          "title": "Password added",
+          "body": "A password was added to your account. If this was not you, reset your password and contact support."
+        },
+        "password_changed": {
+          "title": "Password changed",
+          "body": "Your account's password was changed. If this was not you, reset your password and contact support."
+        },
+        "google_linked": {
+          "title": "Google linked",
+          "body": "A Google account was linked for signing in. If this was not you, unlink it and change your password."
+        },
+        "google_unlinked": {
+          "title": "Google unlinked",
+          "body": "Google was unlinked from your account. If this was not you, contact support."
+        },
+        "two_factor_on": {
+          "title": "Authenticator app added",
+          "body": "An authenticator app was added for two-factor authentication. If this was not you, contact support."
+        },
+        "two_factor_off": {
+          "title": "Authenticator app removed",
+          "body": "An authenticator app was removed from your account. If this was not you, contact support."
         }
       },
       "account": {

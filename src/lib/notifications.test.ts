@@ -12,10 +12,12 @@ import {
   notificationParts,
 } from './notifications';
 
-const migration = readFileSync(
-  new URL('../../supabase/migrations/20261218100000_notifications.sql', import.meta.url),
-  'utf8',
-);
+// Every migration that adds events to the catalog.
+const migration = ['20261218100000_notifications.sql', '20261219100000_passwords.sql']
+  .map((name) =>
+    readFileSync(new URL(`../../supabase/migrations/${name}`, import.meta.url), 'utf8'),
+  )
+  .join('\n');
 const seeded = [
   ...migration.matchAll(
     /^ {2}\('([a-z_]+\.[a-z_]+)', '([a-z_]+)', (?:true|false), (?:true|false)\)/gm,
@@ -95,7 +97,10 @@ describe('notificationParts', () => {
     );
     expect(notificationParts('trade.new', {}).href).toBe('/real/trades');
     expect(notificationParts('kyc.approved', {}).href).toBe('/account/settings/identity');
-    expect(notificationParts('security.email_code', {}).href).toBeNull();
+    expect(notificationParts('security.password_changed', {}).href).toBe(
+      '/account/settings/security',
+    );
+    expect(notificationParts('unknown.x', {}).href).toBeNull();
   });
 
   it('copes with a payload that is not an object', () => {

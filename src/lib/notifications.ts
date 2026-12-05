@@ -8,6 +8,12 @@ import { formatUsdt } from '@/lib/money/format';
  */
 export const notificationEvents = [
   'security.email_code',
+  'security.password_set',
+  'security.password_changed',
+  'security.google_linked',
+  'security.google_unlinked',
+  'security.two_factor_on',
+  'security.two_factor_off',
   'account.suspended',
   'account.unsuspended',
   'kyc.approved',
@@ -102,6 +108,7 @@ const moment = (value: unknown): string | null =>
   typeof value === 'string' && !Number.isNaN(Date.parse(value)) ? value : null;
 
 const links: Partial<Record<string, string>> = {
+  security: '/account/settings/security',
   account: '/account/settings',
   kyc: '/account/settings/identity',
   deposit: '/real/wallet',

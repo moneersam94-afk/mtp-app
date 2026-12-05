@@ -9,6 +9,7 @@ import {
   isPublicPath,
   safeNextPath,
   SIGN_IN_PATH,
+  SIGN_UP_PATH,
   splitLocale,
   WELCOME_PATH,
   withLocale,
@@ -39,11 +40,12 @@ const handleLocale = createMiddleware(routing);
 type Cookie = { name: string; value: string; options?: CookieOptions };
 
 /**
- * Holds the id of the account this browser last saw with a username, so the database is
- * asked once per sign-in, not on every page. Only a convenience: an account that skipped
- * the choice has no name, and nothing else depends on it.
+ * Holds the id of the account this browser last saw fully set up (a password where one is
+ * needed, and a username), so the database is asked once per sign-in, not on every page.
+ * Only a convenience: Supabase Auth and the database check every request on their own.
+ * Renamed from "mtp-username" with task 1.9e, so every account is asked again once.
  */
-const USERNAME_COOKIE = 'mtp-username';
+const SETUP_COOKIE = 'mtp-setup';
 
 /**
  * Reads the session from the cookies and refreshes it when it is about to expire. The new
@@ -82,20 +84,22 @@ const isOpening = (request: NextRequest) =>
   request.method === 'GET' && !request.headers.has('next-action');
 
 /**
- * Whether the signed-in account still has to choose a username (task 1.9c): "choose" sends
- * it to the welcome page, "chosen" remembers the answer in this browser. When the database
- * cannot be asked, the page opens: the choice waits for the next page.
+ * Whether the signed-in account still has to set something up before the app opens: a
+ * password for an email account made before passwords (task 1.9e), or a username (task
+ * 1.9c). "choose" sends it to the welcome page, "chosen" remembers the answer in this
+ * browser. When the database cannot be asked, the page opens: the setup waits for the next.
  */
-async function usernameState(
+async function setupState(
   request: NextRequest,
   session: Session,
 ): Promise<'known' | 'choose' | 'chosen'> {
-  if (!session.userId || request.cookies.get(USERNAME_COOKIE)?.value === session.userId) {
+  if (!session.userId || request.cookies.get(SETUP_COOKIE)?.value === session.userId) {
     return 'known';
   }
-  const { data, error } = await session.supabase.rpc('get_my_profile');
-  if (error) return 'known';
-  return data?.[0]?.username ? 'chosen' : 'choose';
+  const { data, error } = await session.supabase.rpc('get_my_account_setup');
+  const setup = data?.[0];
+  if (error || !setup) return 'known';
+  return setup.username && !setup.needs_password ? 'chosen' : 'choose';
 }
 
 /**
@@ -192,20 +196,20 @@ export default async function proxy(request: NextRequest) {
       forwarded.delete('ref');
       const query = forwarded.size > 0 ? `?${forwarded}` : '';
       const next = new URLSearchParams({ next: `${pathname}${query}` });
-      response = redirect(request, withLocale(locale, SIGN_IN_PATH), `?${next}`);
+      // An invitation is for someone new: it opens the sign-up page (task 1.9e).
+      const entry = referralCode && !session.signedIn ? SIGN_UP_PATH : SIGN_IN_PATH;
+      response = redirect(request, withLocale(locale, entry), `?${next}`);
     } else {
-      const username =
-        path === WELCOME_PATH || !isOpening(request)
-          ? 'known'
-          : await usernameState(request, session);
-      if (username === 'choose') {
+      const setup =
+        path === WELCOME_PATH || !isOpening(request) ? 'known' : await setupState(request, session);
+      if (setup === 'choose') {
         const next = new URLSearchParams({ next: `${pathname}${search}` });
         response = redirect(request, withLocale(locale, WELCOME_PATH), `?${next}`);
       } else {
         response = handleLocale(request);
         if (isOpening(request)) opener = session;
-        if (username === 'chosen' && session.userId) {
-          response.cookies.set(USERNAME_COOKIE, session.userId, {
+        if (setup === 'chosen' && session.userId) {
+          response.cookies.set(SETUP_COOKIE, session.userId, {
             path: '/',
             sameSite: 'lax',
             httpOnly: true,

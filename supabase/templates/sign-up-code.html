@@ -1,0 +1,24 @@
+<!doctype html>
+<html>
+  <body
+    style="
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Tahoma, Arial, sans-serif;
+      line-height: 1.6;
+    "
+  >
+    <div dir="rtl" lang="ar">
+      <p>رمز تأكيد بريدك لإنشاء الحساب:</p>
+      <p style="font-size: 28px; font-weight: 600; letter-spacing: 4px" dir="ltr">{{ .Token }}</p>
+      <p>صالح لمدة 10 دقائق. إن لم تُنشئ حسابًا فتجاهل هذه الرسالة، ولا تشاركه مع أحد.</p>
+    </div>
+    <hr />
+    <div dir="ltr" lang="en">
+      <p>Your code to confirm your email and create the account:</p>
+      <p style="font-size: 28px; font-weight: 600; letter-spacing: 4px">{{ .Token }}</p>
+      <p>
+        It is valid for 10 minutes. If you did not create an account, ignore this email and share it
+        with no one.
+      </p>
+    </div>
+  </body>
+</html>
