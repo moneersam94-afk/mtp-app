@@ -1965,7 +1965,11 @@ export type Database = {
         Returns: number;
       };
       return_withdrawal: {
-        Args: { p_reason: string; p_request_id: string; p_withdrawal_id: number };
+        Args: {
+          p_reason: string;
+          p_request_id: string;
+          p_withdrawal_id: number;
+        };
         Returns: undefined;
       };
       review_withdrawal_address: {
