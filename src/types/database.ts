@@ -826,6 +826,12 @@ export type Database = {
           },
         ];
       };
+      notification_events: {
+        Row: { category: string; event: string; in_app: boolean; locked: boolean };
+        Insert: { category: string; event: string; in_app: boolean; locked: boolean };
+        Update: { category?: string; event?: string; in_app?: boolean; locked?: boolean };
+        Relationships: [];
+      };
       notification_outbox: {
         Row: {
           created_at: string;
@@ -854,7 +860,87 @@ export type Database = {
           payload?: Json;
           user_id?: string;
         };
+        Relationships: [
+          {
+            foreignKeyName: 'notification_outbox_event_known';
+            columns: ['event'];
+            isOneToOne: false;
+            referencedRelation: 'notification_events';
+            referencedColumns: ['event'];
+          },
+        ];
+      };
+      notification_preferences: {
+        Row: {
+          category: string;
+          channel: string;
+          enabled: boolean;
+          updated_at: string;
+          user_id: string;
+        };
+        Insert: {
+          category: string;
+          channel: string;
+          enabled: boolean;
+          updated_at?: string;
+          user_id: string;
+        };
+        Update: {
+          category?: string;
+          channel?: string;
+          enabled?: boolean;
+          updated_at?: string;
+          user_id?: string;
+        };
         Relationships: [];
+      };
+      notifications: {
+        Row: {
+          category: string;
+          created_at: string;
+          event: string;
+          id: number;
+          outbox_id: number;
+          payload: Json;
+          read_at: string | null;
+          user_id: string;
+        };
+        Insert: {
+          category: string;
+          created_at?: string;
+          event: string;
+          id?: never;
+          outbox_id: number;
+          payload: Json;
+          read_at?: string | null;
+          user_id: string;
+        };
+        Update: {
+          category?: string;
+          created_at?: string;
+          event?: string;
+          id?: never;
+          outbox_id?: number;
+          payload?: Json;
+          read_at?: string | null;
+          user_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'notifications_event_fkey';
+            columns: ['event'];
+            isOneToOne: false;
+            referencedRelation: 'notification_events';
+            referencedColumns: ['event'];
+          },
+          {
+            foreignKeyName: 'notifications_outbox_id_fkey';
+            columns: ['outbox_id'];
+            isOneToOne: true;
+            referencedRelation: 'notification_outbox';
+            referencedColumns: ['id'];
+          },
+        ];
       };
       permissions: {
         Row: {
@@ -876,6 +962,7 @@ export type Database = {
           avatar_path: string | null;
           created_at: string;
           id: string;
+          language: string;
           referral_code: string;
           referral_settled_at: string | null;
           referrer_id: string | null;
@@ -886,6 +973,7 @@ export type Database = {
           avatar_path?: string | null;
           created_at?: string;
           id: string;
+          language?: string;
           referral_code: string;
           referral_settled_at?: string | null;
           referrer_id?: string | null;
@@ -896,6 +984,7 @@ export type Database = {
           avatar_path?: string | null;
           created_at?: string;
           id?: string;
+          language?: string;
           referral_code?: string;
           referral_settled_at?: string | null;
           referrer_id?: string | null;
@@ -2256,6 +2345,26 @@ export type Database = {
           submitted_at: string;
         }[];
       };
+      get_my_notification_preferences: {
+        Args: never;
+        Returns: {
+          category: string;
+          channel: string;
+          enabled: boolean;
+          locked: boolean;
+        }[];
+      };
+      get_my_notifications: {
+        Args: { p_before?: number; p_category?: string; p_limit?: number };
+        Returns: {
+          category: string;
+          created_at: string;
+          event: string;
+          id: number;
+          payload: Json;
+          read_at: string;
+        }[];
+      };
       get_my_profile: {
         Args: never;
         Returns: {
@@ -2311,6 +2420,7 @@ export type Database = {
           weekly_trades: number;
         }[];
       };
+      get_my_unread_count: { Args: never; Returns: number };
       get_my_wallet_history: {
         Args: {
           p_before?: number;
@@ -2443,6 +2553,10 @@ export type Database = {
       kyc_can_upload: { Args: { p_name: string }; Returns: boolean };
       lift_suspension: {
         Args: { p_reason: string; p_request_id: string; p_user: string };
+        Returns: number;
+      };
+      mark_my_notifications_read: {
+        Args: { p_ids?: number[] };
         Returns: number;
       };
       mark_trade_executed: {
@@ -2600,6 +2714,11 @@ export type Database = {
         Returns: undefined;
       };
       set_my_avatar: { Args: { p_path: string }; Returns: undefined };
+      set_my_language: { Args: { p_language: string }; Returns: undefined };
+      set_my_notification_preference: {
+        Args: { p_category: string; p_channel: string; p_enabled: boolean };
+        Returns: undefined;
+      };
       set_my_username: {
         Args: { p_request_id: string; p_username: string };
         Returns: string;

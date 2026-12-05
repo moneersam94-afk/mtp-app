@@ -102,6 +102,8 @@ select results_eq(
       ('levels.silver.performance_fee', '"14"'),
       ('levels.silver.trade_cap', '"2500"'),
       ('levels.silver.weekly_trades', '"8"'),
+      ('notifications.hourly_limit', '"30"'),
+      ('notifications.retention', '"P12M"'),
       ('platform.maintenance_mode', 'false'),
       ('profile.username_change_period', '"P30D"'),
       ('ranks.active_window', '"P30D"'),

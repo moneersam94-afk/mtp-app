@@ -139,7 +139,14 @@ select is_empty(
             'public.admin_subscriber_devices(uuid)',
             'public.review_device_flag(uuid, text, text, text, uuid)',
             -- Any signed-in account, with a signature only the app's server can make.
-            'public.record_device_signal(text, text, text, text, bigint, text)'
+            'public.record_device_signal(text, text, text, text, bigint, text)',
+            -- The caller's own notifications, preferences and language (task 1.10a).
+            'public.set_my_language(text)',
+            'public.get_my_notifications(text, bigint, integer)',
+            'public.get_my_unread_count()',
+            'public.mark_my_notifications_read(bigint[])',
+            'public.get_my_notification_preferences()',
+            'public.set_my_notification_preference(text, text, boolean)'
           ]) as signature
           where to_regprocedure(signature) is not null
         )

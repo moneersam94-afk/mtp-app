@@ -25,6 +25,7 @@ const KYC = 'supabase/migrations/20261214100000_kyc.sql';
 const USERNAMES = 'supabase/migrations/20261215100000_usernames.sql';
 const SUBSCRIBERS = 'supabase/migrations/20261216100000_subscribers.sql';
 const DEVICES = 'supabase/migrations/20261217100000_devices.sql';
+const NOTIFICATIONS = 'supabase/migrations/20261218100000_notifications.sql';
 
 const mutations = [
   [
@@ -2986,6 +2987,225 @@ const mutations = [
     DEVICES,
     'revoke all on function private.device_signing_key() from public, anon, authenticated, service_role;\n',
     'grant usage on schema private to authenticated;\ngrant execute on function private.device_signing_key() to authenticated;\n',
+  ],
+  [
+    'the email code shows in the app',
+    NOTIFICATIONS,
+    "('security.email_code', 'security', true, false)",
+    "('security.email_code', 'security', true, true)",
+  ],
+  [
+    'money may be muted',
+    NOTIFICATIONS,
+    "('withdrawal.approved', 'money', true, true)",
+    "('withdrawal.approved', 'money', false, true)",
+  ],
+  [
+    'a trade result may be muted',
+    NOTIFICATIONS,
+    "('trade.closed', 'trades', true, true)",
+    "('trade.closed', 'trades', false, true)",
+  ],
+  [
+    'any event may be written',
+    NOTIFICATIONS,
+    'alter table public.notification_outbox\n  add constraint notification_outbox_event_known\n  foreign key (event) references public.notification_events (event);\n',
+    '',
+  ],
+  [
+    'anyone reads every notification',
+    NOTIFICATIONS,
+    'using (user_id = (select auth.uid()));',
+    'using (true);',
+  ],
+  [
+    'visitors read notifications',
+    NOTIFICATIONS,
+    'grant select on public.notifications to authenticated;',
+    'grant select on public.notifications to authenticated, anon;',
+  ],
+  [
+    'signed-in users write notifications',
+    NOTIFICATIONS,
+    'grant select on public.notifications to authenticated;',
+    'grant select, update on public.notifications to authenticated;',
+  ],
+  [
+    'the catalog can change',
+    NOTIFICATIONS,
+    "  if tg_table_name = 'notification_events' then\n    raise exception",
+    '  if false then\n    raise exception',
+  ],
+  [
+    'a notification is read twice',
+    NOTIFICATIONS,
+    '    old.read_at is not null or new.read_at is null\n',
+    '    new.read_at is null\n',
+  ],
+  [
+    "a notification's content can change",
+    NOTIFICATIONS,
+    "    or (pg_catalog.to_jsonb(new) - 'read_at') <> (pg_catalog.to_jsonb(old) - 'read_at')\n",
+    '',
+  ],
+  [
+    'an unread notification can be deleted',
+    NOTIFICATIONS,
+    '    old.read_at is null\n    or old.created_at',
+    '    false\n    or old.created_at',
+  ],
+  [
+    'the email-only check is skipped',
+    NOTIFICATIONS,
+    '  if not ev.in_app then\n    return new;\n  end if;\n  if not ev.locked',
+    '  if not ev.locked',
+  ],
+  [
+    'muting is ignored',
+    NOTIFICATIONS,
+    "where p.user_id = new.user_id and p.category = ev.category and p.channel = 'in_app' and not p.enabled",
+    'where false',
+  ],
+  [
+    'muting one channel mutes the app',
+    NOTIFICATIONS,
+    "and p.channel = 'in_app' and not p.enabled",
+    'and not p.enabled',
+  ],
+  ['no hourly limit', NOTIFICATIONS, '      if recent >= hourly then', '      if false then'],
+  [
+    'the hourly limit counts locked events',
+    NOTIFICATIONS,
+    "        and n.created_at > pg_catalog.now() - interval '1 hour'\n        and not e.locked;",
+    "        and n.created_at > pg_catalog.now() - interval '1 hour';",
+  ],
+  [
+    'the limit counts every account',
+    NOTIFICATIONS,
+    '      where n.user_id = new.user_id\n        and n.created_at',
+    '      where true\n        and n.created_at',
+  ],
+  [
+    'the hourly limit never ends',
+    NOTIFICATIONS,
+    "        and n.created_at > pg_catalog.now() - interval '1 hour'",
+    "        and n.created_at > pg_catalog.now() - interval '1 year'",
+  ],
+  [
+    'locked events obey the limit',
+    NOTIFICATIONS,
+    '  if not ev.locked then\n    if exists',
+    '  if true then\n    if exists',
+  ],
+  ['a deposit is not announced', NOTIFICATIONS, "    ev := 'deposit.credited';", '    return new;'],
+  [
+    'a deposit shows its gross amount',
+    NOTIFICATIONS,
+    "'amount', (new.amount - coalesce(new.fee, 0))::numeric(20, 6)::text);\n  elsif tg_op = 'INSERT' and new.status = 'held'",
+    "'amount', (new.amount + 1)::numeric(20, 6)::text);\n  elsif tg_op = 'INSERT' and new.status = 'held'",
+  ],
+  [
+    'a held deposit has no reason',
+    NOTIFICATIONS,
+    "'amount', new.amount::numeric(20, 6)::text, 'reason', new.hold_reason);",
+    "'amount', new.amount::numeric(20, 6)::text);",
+  ],
+  ['a release is not announced', NOTIFICATIONS, "    ev := 'deposit.released';", '    return new;'],
+  [
+    'a new trade reaches no one',
+    NOTIFICATIONS,
+    '  from public.profiles p\n  on conflict (dedupe_key) do nothing;',
+    '  from public.profiles p where false\n  on conflict (dedupe_key) do nothing;',
+  ],
+  [
+    'a new trade has no code',
+    NOTIFICATIONS,
+    "pg_catalog.jsonb_build_object('trade_id', new.id, 'code', new.code, 'instrument', new.instrument,",
+    "pg_catalog.jsonb_build_object('trade_id', new.id, 'instrument', new.instrument,",
+  ],
+  [
+    'a visitor sets a language',
+    NOTIFICATIONS,
+    "    raise exception 'Sign in first' using errcode = 'insufficient_privilege';\n  end if;\n  if p_language is null",
+    '  end if;\n  if p_language is null',
+  ],
+  [
+    'any language is kept',
+    NOTIFICATIONS,
+    "  if p_language is null or p_language not in ('ar', 'en') then",
+    '  if p_language is null then',
+  ],
+  [
+    "an account reads others' notifications",
+    NOTIFICATIONS,
+    '  where n.user_id = me\n    and (p_category is null or n.category = p_category)',
+    '  where (p_category is null or n.category = p_category)',
+  ],
+  [
+    'the category filter is ignored',
+    NOTIFICATIONS,
+    '    and (p_category is null or n.category = p_category)\n',
+    '',
+  ],
+  [
+    'paging repeats a page',
+    NOTIFICATIONS,
+    '    and (p_before is null or n.id < p_before)',
+    '    and (p_before is null or n.id <= p_before)',
+  ],
+  [
+    'oldest first',
+    NOTIFICATIONS,
+    '  order by n.id desc\n  limit p_limit;',
+    '  order by n.id\n  limit p_limit;',
+  ],
+  [
+    'any page size',
+    NOTIFICATIONS,
+    '  if p_limit is null or p_limit < 1 or p_limit > 100 then',
+    '  if p_limit is null or p_limit < 1 then',
+  ],
+  [
+    'the unread count includes read ones',
+    NOTIFICATIONS,
+    '    where n.user_id = me and n.read_at is null);',
+    '    where n.user_id = me);',
+  ],
+  [
+    'marking reaches other accounts',
+    NOTIFICATIONS,
+    '  where n.user_id = me and n.read_at is null\n    and (p_ids is null',
+    '  where n.read_at is null\n    and (p_ids is null',
+  ],
+  [
+    'marking listed ones marks all',
+    NOTIFICATIONS,
+    '    and (p_ids is null or n.id = any (p_ids));',
+    '    and true;',
+  ],
+  [
+    'security may be switched off',
+    NOTIFICATIONS,
+    "  if p_category in ('security', 'money') then",
+    "  if p_category in ('security') then",
+  ],
+  [
+    'a preference is not kept',
+    NOTIFICATIONS,
+    '  do update set enabled = excluded.enabled, updated_at = pg_catalog.now();',
+    '  do nothing;',
+  ],
+  [
+    'the clean-up removes unread ones',
+    NOTIFICATIONS,
+    "  where n.read_at is not null\n    and n.created_at < pg_catalog.now() - private.setting_duration('notifications.retention');\n  get diagnostics removed",
+    "  where n.created_at < pg_catalog.now() - private.setting_duration('notifications.retention');\n  get diagnostics removed",
+  ],
+  [
+    'visitors read their notifications',
+    NOTIFICATIONS,
+    'grant execute on function public.get_my_notifications(text, bigint, integer) to authenticated;',
+    'grant execute on function public.get_my_notifications(text, bigint, integer) to authenticated, anon;',
   ],
 ];
 
