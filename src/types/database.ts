@@ -342,7 +342,7 @@ export type Database = {
           device_id: number;
           fingerprint_hash: string | null;
           id: number;
-          ip: unknown | null;
+          ip: unknown;
           ip_cleared_at: string | null;
           seen_at: string;
           seen_on: string;
@@ -353,7 +353,7 @@ export type Database = {
           device_id: number;
           fingerprint_hash?: string | null;
           id?: never;
-          ip?: unknown | null;
+          ip?: unknown;
           ip_cleared_at?: string | null;
           seen_at?: string;
           seen_on: string;
@@ -364,7 +364,7 @@ export type Database = {
           device_id?: number;
           fingerprint_hash?: string | null;
           id?: never;
-          ip?: unknown | null;
+          ip?: unknown;
           ip_cleared_at?: string | null;
           seen_at?: string;
           seen_on?: string;

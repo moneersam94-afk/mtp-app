@@ -3,6 +3,7 @@
  * The values are placeholders: nothing real is contacted.
  */
 import { spawn, spawnSync } from 'node:child_process';
+import { randomBytes } from 'node:crypto';
 import path from 'node:path';
 
 const PORT = 3102;
@@ -13,6 +14,8 @@ const env = {
   APP_ENV: 'production',
   NEXT_PUBLIC_SUPABASE_URL: 'https://example.supabase.co',
   NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: 'sb_publishable_placeholder',
+  // Made fresh for each run: production needs one, and none is ever written down.
+  DEVICE_SIGNING_SECRET: randomBytes(32).toString('hex'),
 };
 
 const build = spawnSync(process.execPath, [next, 'build'], { env, stdio: 'inherit' });
