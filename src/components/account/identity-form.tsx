@@ -1,7 +1,7 @@
 'use client';
 
-import { useLocale, useTranslations } from 'next-intl';
-import { useMemo, useRef, useState, type FormEvent } from 'react';
+import { useTranslations } from 'next-intl';
+import { useRef, useState, type FormEvent } from 'react';
 
 import { Button } from '@/components/ui/button';
 import { Notice } from '@/components/ui/display';
@@ -11,7 +11,6 @@ import {
   acceptedTypes,
   checkFile,
   cleanName,
-  countryOptions,
   DOCUMENT_TYPES,
   isBirthDate,
   kycErrorKey,
@@ -40,11 +39,18 @@ const sameFiles = (a: Files, b: Files, kinds: FileKind[]) => kinds.every((k) => 
  * cannot read them back), then the database checks everything again and records the
  * submission (supabase/migrations/..._kyc.sql).
  */
-export function IdentityForm({ userId, today }: { userId: string; today: string }) {
+export function IdentityForm({
+  userId,
+  today,
+  countries,
+}: {
+  userId: string;
+  today: string;
+  /** Named and sorted on the server, so the browser shows the same list it rendered. */
+  countries: { code: string; name: string }[];
+}) {
   const t = useTranslations('identity.form');
-  const locale = useLocale();
   const router = useRouter();
-  const countries = useMemo(() => countryOptions(locale), [locale]);
   const [type, setType] = useState<DocumentType>('national_id');
   const [name, setName] = useState('');
   const [birthDate, setBirthDate] = useState('');

@@ -473,7 +473,11 @@ export function WithdrawForm({
       {blocked ? (
         <Notice title={t(`blocked.${blocked}`)}>
           {blocked === 'kyc' && (
-            <Link href="/account/settings/identity" className="underline" data-testid="kyc-link">
+            <Link
+              href="/account/settings/identity"
+              className="inline-flex min-h-11 items-center underline underline-offset-4"
+              data-testid="kyc-link"
+            >
               {t('kycLink')}
             </Link>
           )}

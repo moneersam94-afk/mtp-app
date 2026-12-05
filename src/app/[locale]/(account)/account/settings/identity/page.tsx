@@ -8,7 +8,7 @@ import { Notice } from '@/components/ui/display';
 import { Group, Row } from '@/components/ui/list';
 import { LocalTime } from '@/components/wallet/local-time';
 import { Link } from '@/i18n/navigation';
-import type { KycStatus } from '@/lib/kyc';
+import { countryOptions, type KycStatus } from '@/lib/kyc';
 import { readLocale } from '@/lib/read-locale';
 import { supabaseServer } from '@/lib/supabase/server';
 
@@ -65,7 +65,11 @@ export default async function IdentityPage({ params }: Props) {
           )}
           {current.can_submit ? (
             <NextIntlClientProvider messages={{ language, identity }}>
-              <IdentityForm userId={userId} today={new Date().toISOString().slice(0, 10)} />
+              <IdentityForm
+                userId={userId}
+                today={new Date().toISOString().slice(0, 10)}
+                countries={countryOptions(locale)}
+              />
             </NextIntlClientProvider>
           ) : (
             status !== 'in_review' &&
