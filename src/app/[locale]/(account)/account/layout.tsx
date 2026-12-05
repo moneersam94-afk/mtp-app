@@ -1,6 +1,7 @@
 import { cookies } from 'next/headers';
 
 import { Shell } from '@/components/shell/shell';
+import { readMyProfile } from '@/lib/my-profile';
 import { parseSpace, SPACE_COOKIE } from '@/lib/preferences';
 import { readLocale } from '@/lib/read-locale';
 
@@ -12,9 +13,10 @@ export default async function AccountLayout({
 }: LayoutProps<'/[locale]/account'>) {
   await readLocale(params);
   const space = parseSpace((await cookies()).get(SPACE_COOKIE)?.value);
+  const profile = await readMyProfile();
 
   return (
-    <Shell space={space} area="account">
+    <Shell space={space} area="account" profile={profile}>
       {children}
     </Shell>
   );

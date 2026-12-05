@@ -63,6 +63,8 @@ describe('safeNextPath', () => {
     ' /real',
     '/sign-in',
     '/en/sign-in?next=/real',
+    '/welcome',
+    '/en/welcome?next=/real',
   ])('refuses anything that could lead elsewhere or loop: %s', (value) => {
     expect(safeNextPath(value)).toBeNull();
   });

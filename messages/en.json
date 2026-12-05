@@ -1103,5 +1103,59 @@
         "generic": "Something went wrong. Try again."
       }
     }
+  },
+  "profile": {
+    "welcome": {
+      "title": "Choose your username",
+      "intro": "A unique name that identifies you on the platform. You can change it later in your account settings.",
+      "submit": "Continue"
+    },
+    "username": {
+      "label": "Username",
+      "hint": "3 to 20 characters: lowercase English letters, digits, _ and . starting with a letter.",
+      "checking": "Checking the name…",
+      "status": {
+        "available": "This name is available",
+        "taken": "This name is taken",
+        "reserved": "This name is reserved",
+        "invalid": "This name does not follow the rules",
+        "yours": "This is your current name"
+      },
+      "errors": {
+        "invalid": "The name does not follow the rules under the field.",
+        "reserved": "This name is reserved. Choose another one.",
+        "taken": "This name is taken. Choose another one.",
+        "too_soon": "You cannot change your name yet.",
+        "too_soon_at": "You cannot change your name before {time}.",
+        "closed": "Changing usernames is paused for now.",
+        "generic": "The name could not be saved. Try again."
+      }
+    },
+    "page": {
+      "title": "Profile",
+      "link": "Name and picture",
+      "usernameTitle": "Username",
+      "current": "Current name",
+      "nextChange": "Next change possible after",
+      "canChange": "You can change your name now.",
+      "change": "Save the new name",
+      "saved": "Your name is saved.",
+      "loadFailed": "The profile could not be loaded.",
+      "back": "Back to settings"
+    },
+    "picture": {
+      "title": "Profile picture",
+      "hint": "JPG, PNG or WebP up to 5 MB. We cut it to a centred square and remove hidden data such as where it was taken.",
+      "choose": "Choose a picture",
+      "remove": "Remove picture",
+      "saved": "Your picture is saved.",
+      "removed": "Your picture is removed.",
+      "errors": {
+        "type": "Choose a JPG, PNG or WebP picture.",
+        "size": "The picture is larger than 5 MB.",
+        "read": "This picture could not be read. Try another one.",
+        "generic": "The picture could not be saved. Try again later."
+      }
+    }
   }
 }

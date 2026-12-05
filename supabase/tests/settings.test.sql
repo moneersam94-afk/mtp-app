@@ -98,6 +98,7 @@ select results_eq(
       ('levels.silver.trade_cap', '"2500"'),
       ('levels.silver.weekly_trades', '"8"'),
       ('platform.maintenance_mode', 'false'),
+      ('profile.username_change_period', '"P30D"'),
       ('ranks.active_window', '"P30D"'),
       ('ranks.ambassador.direct_active', '"5"'),
       ('ranks.ambassador.gen1_share', '"15"'),
