@@ -323,27 +323,196 @@ export type Database = {
         };
         Relationships: [];
       };
+      kyc_document_views: {
+        Row: {
+          document_id: number;
+          id: number;
+          viewed_at: string;
+          viewer: string;
+        };
+        Insert: {
+          document_id: number;
+          id?: never;
+          viewed_at?: string;
+          viewer: string;
+        };
+        Update: {
+          document_id?: number;
+          id?: never;
+          viewed_at?: string;
+          viewer?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'kyc_document_views_document_id_fkey';
+            columns: ['document_id'];
+            isOneToOne: false;
+            referencedRelation: 'kyc_documents';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'kyc_document_views_viewer_fkey';
+            columns: ['viewer'];
+            isOneToOne: false;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+      kyc_documents: {
+        Row: {
+          id: number;
+          kind: string;
+          object_path: string;
+          submission_id: number;
+        };
+        Insert: {
+          id?: never;
+          kind: string;
+          object_path: string;
+          submission_id: number;
+        };
+        Update: {
+          id?: never;
+          kind?: string;
+          object_path?: string;
+          submission_id?: number;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'kyc_documents_submission_id_fkey';
+            columns: ['submission_id'];
+            isOneToOne: false;
+            referencedRelation: 'kyc_submissions';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
       kyc_status: {
         Row: {
+          reason: string | null;
           status: string;
+          submission_id: number | null;
           updated_at: string;
           user_id: string;
         };
         Insert: {
+          reason?: string | null;
           status: string;
+          submission_id?: number | null;
           updated_at?: string;
           user_id: string;
         };
         Update: {
+          reason?: string | null;
           status?: string;
+          submission_id?: number | null;
           updated_at?: string;
           user_id?: string;
         };
         Relationships: [
           {
+            foreignKeyName: 'kyc_status_submission_id_fkey';
+            columns: ['submission_id'];
+            isOneToOne: false;
+            referencedRelation: 'kyc_submissions';
+            referencedColumns: ['id'];
+          },
+          {
             foreignKeyName: 'kyc_status_user_id_fkey';
             columns: ['user_id'];
             isOneToOne: true;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+      kyc_submissions: {
+        Row: {
+          birth_date: string;
+          country: string;
+          created_at: string;
+          document_type: string;
+          folder: string;
+          full_name: string;
+          id: number;
+          id_number_hash: string;
+          id_number_last4: string;
+          request_id: string;
+          review_reason: string | null;
+          review_request_id: string | null;
+          reviewed_at: string | null;
+          reviewed_by: string | null;
+          revoke_reason: string | null;
+          revoke_request_id: string | null;
+          revoked_at: string | null;
+          revoked_by: string | null;
+          status: string;
+          user_id: string;
+        };
+        Insert: {
+          birth_date: string;
+          country: string;
+          created_at?: string;
+          document_type: string;
+          folder: string;
+          full_name: string;
+          id?: never;
+          id_number_hash: string;
+          id_number_last4: string;
+          request_id: string;
+          review_reason?: string | null;
+          review_request_id?: string | null;
+          reviewed_at?: string | null;
+          reviewed_by?: string | null;
+          revoke_reason?: string | null;
+          revoke_request_id?: string | null;
+          revoked_at?: string | null;
+          revoked_by?: string | null;
+          status?: string;
+          user_id: string;
+        };
+        Update: {
+          birth_date?: string;
+          country?: string;
+          created_at?: string;
+          document_type?: string;
+          folder?: string;
+          full_name?: string;
+          id?: never;
+          id_number_hash?: string;
+          id_number_last4?: string;
+          request_id?: string;
+          review_reason?: string | null;
+          review_request_id?: string | null;
+          reviewed_at?: string | null;
+          reviewed_by?: string | null;
+          revoke_reason?: string | null;
+          revoke_request_id?: string | null;
+          revoked_at?: string | null;
+          revoked_by?: string | null;
+          status?: string;
+          user_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'kyc_submissions_reviewed_by_fkey';
+            columns: ['reviewed_by'];
+            isOneToOne: false;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'kyc_submissions_revoked_by_fkey';
+            columns: ['revoked_by'];
+            isOneToOne: false;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'kyc_submissions_user_id_fkey';
+            columns: ['user_id'];
+            isOneToOne: false;
             referencedRelation: 'profiles';
             referencedColumns: ['id'];
           },
@@ -1472,6 +1641,28 @@ export type Database = {
         Args: { p_address: string; p_label: string };
         Returns: undefined;
       };
+      admin_list_kyc: {
+        Args: { p_status?: string };
+        Returns: {
+          birth_date: string;
+          country: string;
+          created_at: string;
+          document_type: string;
+          documents: Json;
+          earlier_submissions: number;
+          email: string;
+          full_name: string;
+          id: number;
+          id_number_last4: string;
+          review_reason: string;
+          reviewed_at: string;
+          revoke_reason: string;
+          revoked_at: string;
+          same_number_users: number;
+          status: string;
+          user_id: string;
+        }[];
+      };
       admin_list_trades: {
         Args: { p_trade_id?: number };
         Returns: {
@@ -1557,6 +1748,10 @@ export type Database = {
           user_id: string;
           user_paused: boolean;
         }[];
+      };
+      admin_open_kyc_document: {
+        Args: { p_document_id: number };
+        Returns: string;
       };
       admin_trade_corrections: {
         Args: { p_trade_id: number };
@@ -1713,6 +1908,18 @@ export type Database = {
         Returns: {
           address: string;
           currency: string;
+        }[];
+      };
+      get_my_kyc: {
+        Args: never;
+        Returns: {
+          can_submit: boolean;
+          daily_limit: number;
+          document_type: string;
+          reason: string;
+          status: string;
+          submissions_today: number;
+          submitted_at: string;
         }[];
       };
       get_my_trades: {
@@ -1882,6 +2089,8 @@ export type Database = {
         Args: { p_amount: string; p_code: string; p_request_id: string };
         Returns: number;
       };
+      kyc_can_open: { Args: { p_name: string }; Returns: boolean };
+      kyc_can_upload: { Args: { p_name: string }; Returns: boolean };
       mark_trade_executed: {
         Args: { p_request_id: string; p_trade_id: number };
         Returns: undefined;
@@ -1972,6 +2181,15 @@ export type Database = {
         };
         Returns: undefined;
       };
+      review_kyc: {
+        Args: {
+          p_approve: boolean;
+          p_reason: string;
+          p_request_id: string;
+          p_submission_id: number;
+        };
+        Returns: string;
+      };
       review_withdrawal_address: {
         Args: {
           p_address_id: number;
@@ -1989,6 +2207,14 @@ export type Database = {
           p_withdrawal_ids: number[];
         };
         Returns: number;
+      };
+      revoke_kyc: {
+        Args: {
+          p_reason: string;
+          p_request_id: string;
+          p_submission_id: number;
+        };
+        Returns: string;
       };
       set_instrument_enabled: {
         Args: { p_enabled: boolean; p_key: string; p_reason: string };
@@ -2019,6 +2245,18 @@ export type Database = {
         Returns: undefined;
       };
       settle_referral: { Args: { p_code: string }; Returns: string };
+      submit_kyc: {
+        Args: {
+          p_birth_date: string;
+          p_country: string;
+          p_document_type: string;
+          p_folder: string;
+          p_full_name: string;
+          p_id_number: string;
+          p_request_id: string;
+        };
+        Returns: number;
+      };
       unblock_withdrawal_address: {
         Args: { p_address: string };
         Returns: undefined;

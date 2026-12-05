@@ -107,7 +107,17 @@ select is_empty(
             'public.admin_list_withdrawal_addresses()',
             'public.admin_list_withdrawal_batches()',
             'public.admin_withdrawal_batch_csv(bigint)',
-            'public.admin_withdrawal_controls()'
+            'public.admin_withdrawal_controls()',
+            -- Identity (task 1.9). The two storage checks are called by the storage
+            -- policies as the user; the admin's functions check kyc.review themselves.
+            'public.kyc_can_upload(text)',
+            'public.kyc_can_open(text)',
+            'public.submit_kyc(uuid, text, text, date, text, text, uuid)',
+            'public.get_my_kyc()',
+            'public.admin_list_kyc(text)',
+            'public.admin_open_kyc_document(bigint)',
+            'public.review_kyc(bigint, boolean, text, uuid)',
+            'public.revoke_kyc(bigint, text, uuid)'
           ]) as signature
           where to_regprocedure(signature) is not null
         )
