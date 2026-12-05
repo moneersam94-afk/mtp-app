@@ -303,6 +303,7 @@
       "title": "Google",
       "linkedTo": "مربوط بـ {email}.",
       "notLinked": "لا يوجد حساب Google مربوط.",
+      "link": "اربط Google",
       "unlink": "افصل Google",
       "onlyWay": "Google هو طريقتك الوحيدة للدخول. أضف كلمة مرور قبل فصله.",
       "sameEmail": "يمكن ربط حساب Google الذي يحمل بريدك فقط: {email}.",

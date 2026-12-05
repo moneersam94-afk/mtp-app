@@ -19,7 +19,9 @@ export function googleTokenEmail(credential: string): string | null {
   const part = credential.split('.')[1];
   if (!part) return null;
   try {
-    const json = atob(part.replace(/-/g, '+').replace(/_/g, '/'));
+    // Base64url without padding; not every browser's atob accepts it so.
+    const base64 = part.replace(/-/g, '+').replace(/_/g, '/');
+    const json = atob(base64.padEnd(base64.length + ((4 - (base64.length % 4)) % 4), '='));
     const payload = JSON.parse(json) as { email?: unknown; email_verified?: unknown };
     return typeof payload.email === 'string' && payload.email_verified !== false
       ? payload.email.trim().toLowerCase()
@@ -53,6 +55,8 @@ export function GoogleSettings({
   const router = useRouter();
   const [message, setMessage] = useState<Message | null>(null);
   const [busy, setBusy] = useState(false);
+  // Google's script is loaded only when asked for, not on every visit of this page.
+  const [linking, setLinking] = useState(false);
 
   async function link(credential: string, nonce: string) {
     setMessage(null);
@@ -143,12 +147,20 @@ export function GoogleSettings({
       ) : googleClientId ? (
         <>
           <p className="text-sm text-muted-foreground">{t('google.sameEmail', { email })}</p>
-          <GoogleButton
-            clientId={googleClientId}
-            locale={locale}
-            loadingText={t('signIn.googleLoading')}
-            onCredential={(credential, nonce) => void link(credential, nonce)}
-          />
+          {linking ? (
+            <GoogleButton
+              clientId={googleClientId}
+              locale={locale}
+              loadingText={t('signIn.googleLoading')}
+              onCredential={(credential, nonce) => void link(credential, nonce)}
+            />
+          ) : (
+            <div>
+              <Button variant="secondary" onClick={() => setLinking(true)}>
+                {t('google.link')}
+              </Button>
+            </div>
+          )}
         </>
       ) : (
         <p className="text-sm text-muted-foreground">{t('google.unavailable')}</p>

@@ -303,6 +303,7 @@
       "title": "Google",
       "linkedTo": "Linked to {email}.",
       "notLinked": "No Google account is linked.",
+      "link": "Link Google",
       "unlink": "Unlink Google",
       "onlyWay": "Google is your only way to sign in. Add a password before unlinking it.",
       "sameEmail": "Only the Google account with your email, {email}, can be linked.",
