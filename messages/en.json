@@ -361,11 +361,12 @@
         "blocked": {
           "paused": "Withdrawals are paused for now. Your balance stays safe; try again later.",
           "userPaused": "Withdrawals from your account are paused. Contact support.",
-          "kyc": "Verify your identity before your first withdrawal. Identity verification opens soon.",
+          "kyc": "Verify your identity before your first withdrawal.",
           "noAddress": "Set a withdrawal address first, and wait for its approval.",
           "frozen": "Withdrawals are paused for a while after an address change.",
           "twoFactor": "Turn on two-factor authentication first."
         },
+        "kycLink": "Verify my identity",
         "amount": "Amount (USDT)",
         "amountHint": "At least {min} USDT. The fee is {fee}% of the amount.",
         "amountError": "Enter an amount above zero with at most 6 decimals.",
@@ -825,6 +826,80 @@
           "platform": "Platform's"
         }
       }
+    },
+    "kyc": {
+      "title": "Identity",
+      "intro": "Check each submission against its documents. Opening a file is recorded, and its link works for 10 minutes.",
+      "loadFailed": "The submissions could not be loaded. Reload the page.",
+      "empty": "Nothing in this list.",
+      "lists": {
+        "in_review": "In review",
+        "approved": "Approved",
+        "rejected": "Rejected",
+        "revoked": "Revoked"
+      },
+      "sameNumber": "Same number on other accounts: {count}",
+      "earlier": "Earlier submissions: {count}",
+      "fields": {
+        "submitted": "Sent",
+        "documentType": "Document",
+        "fullName": "Full name",
+        "birthDate": "Date of birth",
+        "country": "Country of residence",
+        "idNumber": "Document number",
+        "reviewed": "Decided",
+        "reason": "Reason given to the user",
+        "revoked": "Revoked",
+        "revokeReason": "Reason for revoking"
+      },
+      "documentTypes": {
+        "passport": "Passport",
+        "national_id": "National ID card",
+        "driving_licence": "Driving licence"
+      },
+      "documents": {
+        "title": "Documents",
+        "hint": "Compare the name, the date of birth and the photo. Each opening is in the audit log.",
+        "open": "Show the {kind}",
+        "newTab": "Open in a new tab",
+        "failed": "The file could not be opened. Try again.",
+        "kinds": {
+          "front": "front",
+          "back": "back",
+          "selfie": "selfie"
+        }
+      },
+      "reason": "Reason",
+      "reasonHint": "The user reads it. Say what to fix, without internal notes.",
+      "approve": {
+        "title": "Approve",
+        "hint": "The user can withdraw after this. Needs a new code from your authenticator app.",
+        "button": "Approve"
+      },
+      "reject": {
+        "title": "Reject",
+        "hint": "The user can send new documents. No code needed.",
+        "button": "Reject"
+      },
+      "revoke": {
+        "title": "Revoke the approval",
+        "hint": "New withdrawals stop, and approved withdrawals cannot go into a batch. The user can send new documents.",
+        "button": "Revoke"
+      },
+      "done": {
+        "approved": "Approved. The user is told.",
+        "rejected": "Rejected. The user is told, with the reason.",
+        "revoked": "Revoked. The user is told, with the reason."
+      },
+      "errors": {
+        "generic": "Something went wrong. Reload the page and try again.",
+        "freshCode": "Enter a new code from your authenticator app.",
+        "reason": "Write a reason of at least 3 characters.",
+        "changed": "This submission changed meanwhile. Reload the page.",
+        "notFound": "This submission no longer exists.",
+        "wrongAppCode": "The code is not right. Enter the current code from your authenticator app.",
+        "tooMany": "Too many attempts. Wait a little, then try again."
+      }
     }
   },
   "trades": {
@@ -955,6 +1030,74 @@
       "rules": "A trade is skipped, with a notice, when your share is below its minimum, its cap is full or no trades are left this week. When many join at once, those who turned it on first go first.",
       "save": "Save",
       "saved": "Saved."
+    }
+  },
+  "identity": {
+    "title": "Identity verification",
+    "link": "Verify your identity",
+    "intro": "We check your identity once, before your first withdrawal. A person on our team reviews your documents by hand.",
+    "loadFailed": "Your verification could not be loaded. Try again in a moment.",
+    "closed": "Identity verification is not open yet.",
+    "statusLabel": "Status",
+    "submittedAt": "Sent",
+    "status": {
+      "unverified": "Not verified",
+      "in_review": "In review",
+      "approved": "Verified",
+      "rejected": "Not accepted",
+      "revoked": "Verification withdrawn"
+    },
+    "inReview": "We received your documents and are reviewing them. We will tell you when we decide.",
+    "approved": "Your identity is verified. You can withdraw.",
+    "rejected": "Your documents were not accepted. Send them again, with the reason in mind:",
+    "revoked": "Your verification was withdrawn, so withdrawals are stopped. Send your documents again. The reason:",
+    "dailyLimit": "You have sent {limit} submissions today, the most for one day. Try again tomorrow (days in UTC).",
+    "back": "Back to settings",
+    "form": {
+      "documentType": "Document",
+      "documentTypes": {
+        "passport": "Passport",
+        "national_id": "National ID card",
+        "driving_licence": "Driving licence"
+      },
+      "details": "Your details",
+      "fullName": "Full name",
+      "fullNameHint": "Exactly as written on the document.",
+      "birthDate": "Date of birth",
+      "country": "Country of residence",
+      "countryPick": "Choose a country",
+      "idNumber": "Document number",
+      "idNumberHint": "We keep only its last four characters.",
+      "files": "Photos",
+      "filesHint": "Clear photos with all four corners visible and nothing covered. JPG, PNG, WebP or PDF, up to 10 MB each.",
+      "fileKinds": {
+        "front": "Front of the document",
+        "back": "Back of the document",
+        "selfie": "A selfie holding the document"
+      },
+      "documentFileHint": "A photo or a PDF.",
+      "selfieHint": "A photo of your face with the document next to it. Not a PDF.",
+      "privacy": "Your documents are kept private. Only our review team can open them, and every opening is recorded.",
+      "submit": "Send for review",
+      "fileErrors": {
+        "missing": "Choose this file.",
+        "type": "Use JPG, PNG, WebP or PDF (a selfie cannot be a PDF).",
+        "size": "The file must be up to 10 MB."
+      },
+      "errors": {
+        "in_review": "Your documents are already being reviewed.",
+        "approved": "Your identity is already verified.",
+        "daily_limit": "You have reached today's limit of submissions. Try again tomorrow.",
+        "document_type": "Choose the document.",
+        "full_name": "Type the full name as on the document, 2 to 100 characters.",
+        "birth_date": "Enter a real date of birth, in the past.",
+        "country": "Choose the country you live in.",
+        "id_number": "Type the document number: 4 to 30 letters and digits.",
+        "files": "The files did not match the document. Choose them again and send.",
+        "closed": "Identity verification is not open yet.",
+        "upload": "A file could not be uploaded. Check your connection and try again.",
+        "generic": "Something went wrong. Try again."
+      }
     }
   }
 }

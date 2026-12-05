@@ -9,7 +9,7 @@ import { Button } from '@/components/ui/button';
 import { Notice, Tag } from '@/components/ui/display';
 import { CodeField } from '@/components/ui/field';
 import { Row } from '@/components/ui/list';
-import { useRouter } from '@/i18n/navigation';
+import { Link, useRouter } from '@/i18n/navigation';
 import type { Locale } from '@/i18n/routing';
 import type { Database } from '@/types/database';
 import { parseUsdt } from '@/lib/money';
@@ -471,7 +471,13 @@ export function WithdrawForm({
       {done && <Notice title={t('done')} />}
       <ProblemNotice problem={action.problem} />
       {blocked ? (
-        <Notice title={t(`blocked.${blocked}`)} />
+        <Notice title={t(`blocked.${blocked}`)}>
+          {blocked === 'kyc' && (
+            <Link href="/account/settings/identity" className="underline" data-testid="kyc-link">
+              {t('kycLink')}
+            </Link>
+          )}
+        </Notice>
       ) : !preview ? (
         <form className="flex flex-col gap-3" onSubmit={review} noValidate>
           <CodeField
