@@ -182,7 +182,8 @@ for (const locale of locales) {
         await expect(page.getByText(t.security.added)).toBeVisible();
         await expect(page.getByText(t.security.device.replace('{number}', '1'))).toBeVisible();
 
-        await page.getByRole('button', { name: t.signOut }).click();
+        await page.goto(localized(locale, '/account/settings'));
+        await page.getByRole('button', { name: t.signOut, exact: true }).click();
         await expect(page.getByRole('heading', { level: 1, name: t.signIn.title })).toBeVisible();
 
         await signInWithEmail(page, locale, email);

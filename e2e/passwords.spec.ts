@@ -183,12 +183,12 @@ for (const locale of locales) {
       await page.getByRole('button', { name: t.password.change }).click();
       await passwordField(page, t.password.current).fill('not the password at all');
       await passwordField(page, t.password.new).fill(NEW_PASSWORD);
-      await page.getByRole('button', { name: t.password.continue }).click();
+      await page.getByRole('button', { name: t.password.continue, exact: true }).click();
       await expect(page.getByText(t.errors.wrongPassword)).toBeVisible();
 
       await passwordField(page, t.password.current).fill(TEST_PASSWORD);
       const since = new Date(Date.now() - 1000);
-      await page.getByRole('button', { name: t.password.continue }).click();
+      await page.getByRole('button', { name: t.password.continue, exact: true }).click();
       await page.getByLabel(t.signIn.code, { exact: true }).fill('000000');
       await page.getByRole('button', { name: t.password.save }).click();
       await expect(page.getByText(t.errors.wrongCode)).toBeVisible();
@@ -225,6 +225,7 @@ for (const locale of locales) {
         sent = true;
         await route.abort();
       });
+      await page.getByRole('button', { name: t.google.link }).click();
       await page.getByRole('button', { name: 'Google (stand-in)' }).click();
       await expect(page.getByText(t.google.errors.otherEmail)).toBeVisible();
       expect(sent).toBe(false);
@@ -232,9 +233,12 @@ for (const locale of locales) {
       // The same address: Supabase Auth links it by itself. Google cannot be reached from a
       // test, so its answer is played here: the identity it would add, and a session of the
       // same account.
-      await context.unrouteAll({ behavior: 'wait' });
-      await standInForGoogle(context, googleToken(email));
-      await standInForTurnstile(page);
+      await context.unroute('**/auth/v1/token?grant_type=id_token');
+      // The stand-in hands over this token from now on (no reload: WebKit may keep the
+      // script it already loaded).
+      await page.evaluate((token) => {
+        (window as unknown as { __googleCredential?: string }).__googleCredential = token;
+      }, googleToken(email));
       const session = await apiSession(email);
       await context.route('**/auth/v1/token?grant_type=id_token', async (route) => {
         sql(`insert into auth.identities
@@ -244,7 +248,6 @@ for (const locale of locales) {
             'google', now(), now())`);
         await route.fulfill({ json: session });
       });
-      await page.reload();
       await page.getByRole('button', { name: 'Google (stand-in)' }).click();
       await expect(page.getByText(t.google.linked)).toBeVisible();
       await expect(page.getByTestId('google-state')).toHaveText(

@@ -41,7 +41,11 @@ export function newEmail(label: string): string {
 
 type MailpitMessage = { ID: string; Created: string };
 
-/** The six-digit code of the newest email sent to this address after `since`. */
+// Emails whose code was already read. An account made a moment ago leaves its confirmation
+// email inside the `since` margin, and its code must not be taken for the next one.
+const readEmails = new Set<string>();
+
+/** The six-digit code of the newest unread email sent to this address after `since`. */
 export async function readCode(email: string, since: Date): Promise<string> {
   const deadline = Date.now() + 15_000;
   while (Date.now() < deadline) {
@@ -49,13 +53,18 @@ export async function readCode(email: string, since: Date): Promise<string> {
       `${MAILPIT}/api/v1/search?query=${encodeURIComponent(`to:"${email}"`)}`,
     );
     const { messages: found } = (await search.json()) as { messages: MailpitMessage[] };
-    const latest = found.find((message) => new Date(message.Created) >= since);
+    const latest = found.find(
+      (message) => new Date(message.Created) >= since && !readEmails.has(message.ID),
+    );
     if (latest) {
       const message = (await (await fetch(`${MAILPIT}/api/v1/message/${latest.ID}`)).json()) as {
         Text: string;
       };
       const code = /\b(\d{6})\b/.exec(message.Text)?.[1];
-      if (code) return code;
+      if (code) {
+        readEmails.add(latest.ID);
+        return code;
+      }
     }
     await new Promise((resolve) => setTimeout(resolve, 250));
   }
@@ -157,7 +166,9 @@ export async function standInForGoogle(
           const button = document.createElement('button');
           button.type = 'button';
           button.textContent = 'Google (stand-in)';
-          button.onclick = () => window.__googleOptions.callback({ credential: ${JSON.stringify(credential)} });
+          button.onclick = () => window.__googleOptions.callback({
+            credential: window.__googleCredential ?? ${JSON.stringify(credential)},
+          });
           parent.replaceChildren(button);
         },
       } } };`,
