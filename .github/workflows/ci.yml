@@ -84,6 +84,12 @@ jobs:
             # Not a real client: the tests replace Google's script with a stand-in.
             echo "GOOGLE_CLIENT_ID=000000000000-e2estandin.apps.googleusercontent.com"
           } > .env.local
+          # Device signals (task 1.9d): a throwaway key made for this run, given to the app
+          # and to the local database's Vault. Never printed.
+          device_key=$(openssl rand -hex 32)
+          echo "DEVICE_SIGNING_SECRET=$device_key" >> .env.local
+          PGPASSWORD=postgres psql -h 127.0.0.1 -p 54322 -U postgres -d postgres -Atq \
+            -c "select vault.create_secret('$device_key', 'device_signing_key')" > /dev/null
       - run: pnpm e2e
       # The production build is left over from the previous step.
       - run: pnpm audit:apple
