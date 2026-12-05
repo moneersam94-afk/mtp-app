@@ -11,6 +11,7 @@ import {
   newEmail,
   openSignIn,
   profileOf,
+  passWelcome,
   signInWithEmail,
   standInForGoogle,
 } from './auth-support';
@@ -109,6 +110,8 @@ for (const locale of locales) {
         await expect(page.getByText(t.referral.invalidTitle)).toBeVisible();
         expect(profileOf(email)).toMatchObject({ referrerCode: '', settled: true });
         await page.getByRole('button', { name: t.referral.continue }).click();
+        await page.waitForURL((url) => !url.pathname.endsWith('/sign-in'));
+        await passWelcome(page, locale);
         await expect(page).toHaveURL(new RegExp(`${home}$`));
       });
 
@@ -143,6 +146,8 @@ for (const locale of locales) {
             (window as unknown as { __googleOptions?: { nonce: string } }).__googleOptions?.nonce,
         );
         await google.click();
+        await page.waitForURL((url) => !url.pathname.endsWith('/sign-in'));
+        await passWelcome(page, locale);
         await expect(page).toHaveURL(new RegExp(`${home}$`));
 
         expect(tokenRequest).toMatchObject({ provider: 'google', id_token: 'stand-in-credential' });

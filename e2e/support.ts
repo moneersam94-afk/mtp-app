@@ -25,6 +25,14 @@ export const allPages = (locale: Locale) => [
     path: localized(locale, '/real/wallet/withdraw'),
     title: messages[locale].wallet.withdraw.title,
   },
+  {
+    path: localized(locale, '/account/settings/identity'),
+    title: messages[locale].identity.title,
+  },
+  {
+    path: localized(locale, '/account/settings/profile'),
+    title: messages[locale].profile.page.title,
+  },
 ];
 
 // The app's own backend is not a third party.

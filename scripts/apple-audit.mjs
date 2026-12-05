@@ -45,6 +45,7 @@ const ROUTES = [
   '/en/sign-in',
   '/real/wallet/withdraw',
   '/en/account/settings/identity',
+  '/account/settings/profile',
   '/admin/trades',
   '/en/admin/withdrawals',
   '/admin/kyc',

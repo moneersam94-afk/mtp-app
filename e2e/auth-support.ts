@@ -144,12 +144,59 @@ export async function openSignIn(page: Page, locale: Locale, from?: string) {
   );
 }
 
+/** A username no other test account has (task 1.9c). */
+export function newUsername(label = 'user'): string {
+  return `${label}_${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`.slice(
+    0,
+    20,
+  );
+}
+
+/**
+ * Chooses a username when the page is the welcome page, which a new account sees before any
+ * other (task 1.9c), and waits until it has led on. Elsewhere it does nothing.
+ */
+export async function passWelcome(page: Page, locale: Locale, username = newUsername()) {
+  if (!new URL(page.url()).pathname.endsWith('/welcome')) return;
+  const t = messages[locale].profile;
+  await expect(page.getByRole('heading', { name: t.welcome.title })).toBeVisible();
+  await page.getByLabel(t.username.label).fill(username);
+  await page.getByRole('button', { name: t.welcome.submit }).click();
+  await page.waitForURL((url) => !url.pathname.endsWith('/welcome'));
+}
+
+/**
+ * Waits until the sign-in has led somewhere: away from the sign-in page, or to a step that
+ * stays on it (the authenticator code, or an unknown referral code). Then passes the
+ * welcome page of a new account, unless the test checks that page itself.
+ */
+async function afterSignIn(page: Page, locale: Locale, stopAtWelcome: boolean) {
+  const t = auth(locale);
+  const left = page
+    .waitForURL((url) => !url.pathname.endsWith('/sign-in'))
+    .then(() => true)
+    .catch(() => false);
+  const held = page
+    .getByRole('heading', { name: t.signIn.secondFactorTitle })
+    .or(page.getByText(t.referral.invalidTitle))
+    .waitFor()
+    .then(() => false)
+    .catch(() => false);
+  if (!(await Promise.race([left, held]))) return;
+  if (!stopAtWelcome) await passWelcome(page, locale);
+}
+
 /** Signs in on the sign-in page with an email code, as a person would. */
 export async function signInWithEmail(
   page: Page,
   locale: Locale,
   email: string,
-  options: { referralCode?: string; from?: string; expectedReferralCode?: string } = {},
+  options: {
+    referralCode?: string;
+    from?: string;
+    expectedReferralCode?: string;
+    stopAtWelcome?: boolean;
+  } = {},
 ) {
   await openSignIn(page, locale, options.from);
   await page.getByLabel(auth(locale).signIn.email).fill(email);
@@ -165,6 +212,7 @@ export async function signInWithEmail(
     .getByLabel(auth(locale).signIn.code, { exact: true })
     .fill(await readCode(email, since));
   await page.getByRole('button', { name: auth(locale).signIn.verify }).click();
+  await afterSignIn(page, locale, options.stopAtWelcome ?? false);
 }
 
 /** A code from the next 30-second period, so no code is ever used twice. */
