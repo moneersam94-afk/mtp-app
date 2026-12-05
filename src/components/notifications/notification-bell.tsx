@@ -2,12 +2,16 @@
 
 import { Bell } from 'lucide-react';
 import { useTranslations } from 'next-intl';
-import { useCallback, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 
 import { Link, usePathname } from '@/i18n/navigation';
 import { supabaseBrowser } from '@/lib/supabase/browser';
 
-import { NOTIFICATIONS_CHANGED, useNotificationChanges } from './use-notification-changes';
+import {
+  NOTIFICATIONS_CHANGED,
+  NOTIFICATIONS_READ,
+  useNotificationChanges,
+} from './use-notification-changes';
 
 /** The bell in the top bar. Its number follows the database live (task 1.10a). */
 export function NotificationBell({
@@ -38,6 +42,11 @@ export function NotificationBell({
     window.dispatchEvent(new Event(NOTIFICATIONS_CHANGED));
   }, []);
   useNotificationChanges(userId, refresh);
+  useEffect(() => {
+    const onRead = () => void refresh();
+    window.addEventListener(NOTIFICATIONS_READ, onRead);
+    return () => window.removeEventListener(NOTIFICATIONS_READ, onRead);
+  }, [refresh]);
 
   return (
     <Link

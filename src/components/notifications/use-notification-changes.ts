@@ -7,6 +7,11 @@ import { supabaseBrowser } from '@/lib/supabase/browser';
 
 /** Sent on the window when the account's notifications changed, for every screen to follow. */
 export const NOTIFICATIONS_CHANGED = 'mtp:notifications-changed';
+/**
+ * Sent on the window when this page marked notifications read. The bell reads its number
+ * again at once, without waiting for Realtime, which can come late or not at all.
+ */
+export const NOTIFICATIONS_READ = 'mtp:notifications-read';
 
 /**
  * Calls `onChange` when one of the account's notifications is added or read, here or in

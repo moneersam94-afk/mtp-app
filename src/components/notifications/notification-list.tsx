@@ -15,7 +15,7 @@ import { supabaseBrowser } from '@/lib/supabase/browser';
 import { cn } from '@/lib/utils';
 
 import { useNotificationText } from './notification-text';
-import { NOTIFICATIONS_CHANGED } from './use-notification-changes';
+import { NOTIFICATIONS_CHANGED, NOTIFICATIONS_READ } from './use-notification-changes';
 
 export type NotificationRow = {
   id: number;
@@ -143,6 +143,7 @@ export function NotificationList({
         !row.readAt && (!ids || ids.includes(row.id)) ? { ...row, readAt: now } : row,
       ),
     );
+    window.dispatchEvent(new Event(NOTIFICATIONS_READ));
     router.refresh();
   }
 
