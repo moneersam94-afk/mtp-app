@@ -73,6 +73,14 @@ export function AvatarEditor({
   const [busy, setBusy] = useState<'upload' | 'remove' | null>(null);
   const [problem, setProblem] = useState<Problem | null>(null);
   const [done, setDone] = useState<'saved' | 'removed' | null>(null);
+  // The file in use. The page sends it, but only after its refresh; until then the last
+  // upload or removal here is the truth, so a quick second change acts on the right file.
+  const [current, setCurrent] = useState(path);
+  const [sent, setSent] = useState(path);
+  if (path !== sent) {
+    setSent(path);
+    setCurrent(path);
+  }
 
   async function use(file: File) {
     setProblem(null);
@@ -110,14 +118,16 @@ export function AvatarEditor({
       setProblem('generic');
       return;
     }
-    if (path) await storage.remove([path]);
+    if (current) await storage.remove([current]);
+    setCurrent(next);
     setBusy(null);
     setDone('saved');
     router.refresh();
   }
 
   async function remove() {
-    if (!path) return;
+    const old = current;
+    if (!old) return;
     setProblem(null);
     setDone(null);
     setBusy('remove');
@@ -129,7 +139,8 @@ export function AvatarEditor({
       setProblem('generic');
       return;
     }
-    await supabase.storage.from(AVATAR_BUCKET).remove([path]);
+    await supabase.storage.from(AVATAR_BUCKET).remove([old]);
+    setCurrent(null);
     setBusy(null);
     setDone('removed');
     router.refresh();
@@ -148,7 +159,7 @@ export function AvatarEditor({
           >
             {t('choose')}
           </Button>
-          {path && (
+          {current && (
             <Button
               variant="secondary"
               busy={busy === 'remove'}

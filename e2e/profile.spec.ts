@@ -90,7 +90,10 @@ for (const locale of locales) {
       await field.fill(newUsername('third'));
       await page.getByTestId('username-submit').click();
       const [before] = t.username.errors.too_soon_at.split('{time}');
-      await expect(page.getByRole('alert')).toContainText(before!.trim());
+      // Inside the form: Next.js keeps a route announcer with the same role on every page.
+      await expect(page.getByTestId('username-form').getByRole('alert')).toContainText(
+        before!.trim(),
+      );
       const user = userId(email);
       expect(sql(`select username from public.profiles where id = '${user}'`)).toBe(second);
       expect(sql(`select count(*) from public.username_changes where user_id = '${user}'`)).toBe(

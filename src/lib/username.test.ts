@@ -21,7 +21,19 @@ describe('the username form', () => {
   });
 
   it('refuses what the database refuses', () => {
-    for (const name of ['ab', 'a'.repeat(21), '1abc', '_abc', 'ali..x', 'ali.', 'ali-x', 'ali x', 'عليabc', 'аli', 'Ali']) {
+    for (const name of [
+      'ab',
+      'a'.repeat(21),
+      '1abc',
+      '_abc',
+      'ali..x',
+      'ali.',
+      'ali-x',
+      'ali x',
+      'عليabc',
+      'аli',
+      'Ali',
+    ]) {
       expect(isUsernameForm(name), name).toBe(false);
     }
   });

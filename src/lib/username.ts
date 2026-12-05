@@ -45,7 +45,10 @@ export function usernameErrorKey(error: { code?: string; hint?: string } | null)
 export function retryAt(error: { hint?: string; details?: string } | null): string | null {
   if (error?.hint !== 'too_soon' || !error.details) return null;
   // PostgreSQL writes "2027-01-04 10:00:00.5+00"; JavaScript reads "2027-01-04T10:00:00.5+00:00".
-  const iso = error.details.trim().replace(' ', 'T').replace(/([+-]\d{2})$/, '$1:00');
+  const iso = error.details
+    .trim()
+    .replace(' ', 'T')
+    .replace(/([+-]\d{2})$/, '$1:00');
   const time = new Date(iso);
   return Number.isNaN(time.getTime()) ? null : time.toISOString();
 }
