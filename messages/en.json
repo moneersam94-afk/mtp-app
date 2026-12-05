@@ -399,7 +399,9 @@
           "codeExpired": "The email code expired. The amount is back in your available balance.",
           "tooManyCodes": "Too many wrong codes. The amount is back in your available balance."
         },
-        "cancel": "Cancel"
+        "cancel": "Cancel",
+        "txid": "Transaction",
+        "rejectedReason": "Reason: {reason}"
       },
       "errors": {
         "fresh_code": "The code from your authenticator app is no longer fresh. Enter a new one.",
@@ -615,6 +617,214 @@
       "loadFailed": "The trades could not be loaded. Reload the page.",
       "overLimit": "This loss is above the declared max-loss: give the reason.",
       "sameResult": "The trade already has this result."
+    },
+    "withdrawals": {
+      "title": "Withdrawals",
+      "intro": "Approve or reject requests, make a batch for the wallet tool, then record each TxID. A withdrawal counts as sent only once the chain watcher sees its transfer.",
+      "loadFailed": "The withdrawals could not be loaded. Reload the page.",
+      "status": {
+        "pending": "Waiting for approval",
+        "approved": "Approved",
+        "in_batch": "In a batch",
+        "broadcast": "On the network",
+        "sent": "Sent",
+        "rejected": "Rejected",
+        "cancelled": "Cancelled"
+      },
+      "row": {
+        "user": "User",
+        "amount": "Amount",
+        "fee": "Fee",
+        "net": "To send",
+        "to": "To",
+        "requested": "Requested",
+        "addressSince": "Address approved",
+        "sentBefore": "{count, plural, =0 {First withdrawal} one {# withdrawal sent before} other {# withdrawals sent before}}",
+        "kycMissing": "KYC not approved",
+        "userPaused": "Withdrawals paused for this user",
+        "batch": "Batch {id}",
+        "txid": "TxID",
+        "viewTx": "View on BscScan"
+      },
+      "problem": {
+        "failed": "Failed on chain",
+        "not_seen": "Not seen on chain in time",
+        "mismatch": "The transfer does not match. Check it by hand; nothing was booked."
+      },
+      "review": {
+        "title": "Waiting for approval",
+        "hint": "Check the user, the address and the amount. Both decisions need a fresh code. A rejection needs a reason, which the user sees, and gives the whole amount back.",
+        "empty": "No withdrawal is waiting for approval.",
+        "selectAll": "Choose all ({count})",
+        "select": "Choose withdrawal {id}",
+        "approve": "Approve ({count})",
+        "reject": "Reject ({count})",
+        "rejectReason": "Reason for rejecting (the user sees it)",
+        "approved": "{count, plural, one {# withdrawal approved.} other {# withdrawals approved.}}",
+        "rejected": "{count, plural, one {# withdrawal rejected. The amount is back with the user.} other {# withdrawals rejected. The amounts are back with the users.}}"
+      },
+      "batch": {
+        "title": "Approved, ready to send",
+        "hint": "Choose what to send now and make a batch. Download its file and open it with the wallet tool on your computer: the tool shows the same fingerprint and asks you to type the total.",
+        "empty": "No approved withdrawal is waiting.",
+        "reject": "An approved withdrawal can still be rejected until it enters a batch.",
+        "make": "Make a batch ({count})",
+        "made": "Batch {id} is ready. Download its file from the list of batches."
+      },
+      "batches": {
+        "title": "Batches",
+        "list": "Batches, newest first",
+        "empty": "No batches yet.",
+        "columns": {
+          "id": "Batch",
+          "created": "Made",
+          "items": "Withdrawals",
+          "total": "Total to send",
+          "fingerprint": "Fingerprint",
+          "progress": "Where they are"
+        },
+        "progress": "{waiting} waiting, {broadcast} on the network, {sent} sent",
+        "download": "Download batch {id}",
+        "downloadFailed": "The file could not be downloaded. Try again.",
+        "cancelTitle": "Cancel what was not sent",
+        "cancelHint": "Withdrawals without a TxID go back to approved; those with one stay. Cancel only when the wallet tool is not sending this batch.",
+        "cancelBatch": "Batch",
+        "cancel": "Cancel the unsent part",
+        "cancelled": "{count, plural, one {# withdrawal is approved again.} other {# withdrawals are approved again.}}"
+      },
+      "txids": {
+        "title": "Record TxIDs",
+        "hint": "Choose or paste the results file the wallet tool wrote. For a withdrawal you sent by hand from the vault, enter its number and TxID instead.",
+        "file": "Results file",
+        "paste": "Or paste the file's text",
+        "single": "Or one withdrawal sent by hand",
+        "withdrawalId": "Withdrawal number",
+        "txid": "TxID",
+        "preview": "{count, plural, one {# withdrawal will get a TxID.} other {# withdrawals will get a TxID.}}",
+        "submit": "Record",
+        "recorded": "{count, plural, one {# TxID recorded.} other {# TxIDs recorded.}} The chain watcher will confirm them.",
+        "problems": {
+          "header": "The first line must be withdrawal,tx_hash.",
+          "empty": "There is no withdrawal in it.",
+          "line": "Line {line} is not a withdrawal number and a TxID.",
+          "duplicate": "Line {line} repeats a withdrawal or a TxID.",
+          "single": "Enter a withdrawal number and a TxID: 0x and 64 characters.",
+          "both": "Use the file or one withdrawal, not both."
+        }
+      },
+      "inFlight": {
+        "title": "Being sent",
+        "hint": "In a batch, or on the network waiting for the chain watcher to confirm the transfer.",
+        "empty": "Nothing is being sent."
+      },
+      "return": {
+        "title": "Return to approved",
+        "hint": "Only for a transaction that failed, or was not seen in time. A failed one can never confirm. For one not seen, first check on BscScan that its nonce is already used by another transaction; if not, send the same batch again with the wallet tool instead: it broadcasts the same transaction again.",
+        "submit": "Return withdrawal {id}",
+        "done": "Withdrawal {id} is approved again."
+      },
+      "errors": {
+        "generic": "Something went wrong. Try again.",
+        "invalid": "The database refused these values.",
+        "reason": "Write a reason of at least 3 characters.",
+        "required": "Fill in this field.",
+        "freshCode": "Enter a new code from your authenticator app.",
+        "wrongAppCode": "The code is wrong. Enter the code the app shows now.",
+        "tooMany": "Too many attempts. Wait a little, then try again.",
+        "withdrawalChanged": "A withdrawal has changed meanwhile. Reload the page and look again.",
+        "kycMissing": "The user's KYC is not approved.",
+        "userPaused": "Withdrawals are paused for this user.",
+        "addressRefused": "This address is refused: it is blocked, or the platform's own.",
+        "txidUsed": "This TxID already pays another withdrawal.",
+        "txidFormat": "A TxID is 0x and 64 characters.",
+        "unknownUser": "No user has this email.",
+        "tooManyChosen": "Choose at most 200 at once.",
+        "noneChosen": "Choose at least one withdrawal.",
+        "notFound": "It no longer exists. Reload the page.",
+        "address": "Enter an address of 0x and 40 characters.",
+        "label": "Write a name of 2 to 100 characters.",
+        "count": "Enter a whole number of at least 1, or leave it empty."
+      },
+      "nav": {
+        "queue": "Requests and batches",
+        "addresses": "Address requests",
+        "controls": "Controls"
+      },
+      "addresses": {
+        "title": "Address requests",
+        "hint": "A user's withdrawal address, new or changed, is used only after you approve it. A change starts the freeze period.",
+        "empty": "No address request is waiting.",
+        "new": "New address",
+        "current": "Current address",
+        "none": "None yet",
+        "change": "Change of address",
+        "first": "First address",
+        "requested": "Requested",
+        "approve": "Approve",
+        "reject": "Reject",
+        "rejectReason": "Reason for rejecting (the user sees it)",
+        "approved": "The address is approved.",
+        "rejected": "The address request is rejected."
+      },
+      "controls": {
+        "title": "Withdrawal controls",
+        "loadFailed": "The controls could not be loaded. Reload the page.",
+        "pause": {
+          "title": "All withdrawals",
+          "hint": "Pausing stops new requests at once. Requests already made stay as they are.",
+          "on": "Withdrawals are paused.",
+          "off": "Withdrawals are open.",
+          "pause": "Pause withdrawals",
+          "resume": "Open withdrawals",
+          "paused": "Withdrawals are paused.",
+          "resumed": "Withdrawals are open again."
+        },
+        "senders": {
+          "title": "Sending addresses",
+          "hint": "The chain watcher counts a withdrawal as sent only when it comes from one of these: the payout account and the vault. Add only addresses whose seed you hold.",
+          "empty": "No sending address yet. Withdrawals cannot be confirmed until you add one.",
+          "address": "Address",
+          "label": "Name",
+          "add": "Add the address",
+          "added": "The address is added.",
+          "remove": "Remove {label}",
+          "removed": "The address is removed."
+        },
+        "blocked": {
+          "title": "Blocked addresses",
+          "hint": "No withdrawal goes to these addresses, and no user can save one.",
+          "empty": "No blocked address.",
+          "address": "Address",
+          "reason": "Reason",
+          "add": "Block the address",
+          "added": "The address is blocked.",
+          "remove": "Unblock {address}",
+          "removed": "The address is unblocked."
+        },
+        "users": {
+          "title": "One user",
+          "hint": "Pause one user's withdrawals, lock their address, or give them their own daily limits. Empty limits mean the platform's.",
+          "empty": "No user has their own controls.",
+          "email": "The user's email",
+          "paused": "Pause this user's withdrawals",
+          "locked": "Lock this user's address",
+          "dailyAmount": "Daily amount limit (USDT)",
+          "dailyCount": "Daily number of withdrawals",
+          "submit": "Save for this user",
+          "saved": "Saved for this user.",
+          "columns": {
+            "email": "User",
+            "paused": "Paused",
+            "locked": "Address locked",
+            "dailyAmount": "Daily amount",
+            "dailyCount": "Daily number",
+            "reason": "Reason"
+          },
+          "yes": "Yes",
+          "no": "No",
+          "platform": "Platform's"
+        }
+      }
     }
   },
   "trades": {

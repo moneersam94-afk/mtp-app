@@ -79,6 +79,8 @@ export type WithdrawalRow = {
   finished_at: string | null;
   end_reason: string | null;
   code_expires_at: string | null;
+  /** Only once the withdrawal is sent. */
+  tx_hash: string | null;
 };
 
 type Problem = WithdrawErrorKey | 'wrongAppCode' | 'tooMany';
@@ -578,6 +580,25 @@ export function MyWithdrawals({ rows }: { rows: WithdrawalRow[] }) {
                   </Row>
                 </div>
                 {ended && <p className="text-sm text-muted-foreground">{t(`ended.${ended}`)}</p>}
+                {row.status === 'rejected' && row.end_reason && (
+                  <p className="text-sm text-muted-foreground" data-testid="withdrawal-reason">
+                    {t('rejectedReason', { reason: row.end_reason })}
+                  </p>
+                )}
+                {row.status === 'sent' && row.tx_hash && (
+                  <a
+                    href={`https://bscscan.com/tx/${row.tx_hash}`}
+                    target="_blank"
+                    rel="noreferrer noopener"
+                    className="inline-flex min-h-11 items-center gap-2 underline underline-offset-4"
+                    data-testid="withdrawal-tx"
+                  >
+                    {t('txid')}:{' '}
+                    <bdi dir="ltr" className="font-mono text-sm">
+                      {row.tx_hash.slice(0, 10)}…{row.tx_hash.slice(-8)}
+                    </bdi>
+                  </a>
+                )}
                 {row.status === 'awaiting_email' && (
                   <EmailCode
                     purpose="withdrawal"
