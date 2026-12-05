@@ -6,7 +6,8 @@ import type { Locale } from '@/i18n/routing';
 
 const noSubscription = () => () => {};
 
-function format(iso: string, locale: Locale, timeZone?: string) {
+/** A moment as the person reads it, in their time zone unless another is given. */
+export function formatLocalTime(iso: string, locale: Locale, timeZone?: string) {
   return new Intl.DateTimeFormat(locale === 'ar' ? 'ar-u-nu-latn' : 'en', {
     dateStyle: 'medium',
     timeStyle: 'short',
@@ -21,8 +22,8 @@ function format(iso: string, locale: Locale, timeZone?: string) {
 export function LocalTime({ iso, locale }: { iso: string; locale: Locale }) {
   const text = useSyncExternalStore(
     noSubscription,
-    () => format(iso, locale),
-    () => `${format(iso, locale, 'UTC')} UTC`,
+    () => formatLocalTime(iso, locale),
+    () => `${formatLocalTime(iso, locale, 'UTC')} UTC`,
   );
   return <time dateTime={iso}>{text}</time>;
 }

@@ -2,6 +2,7 @@ import { CircleUserRound } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import type { ReactNode } from 'react';
 
+import { Avatar } from '@/components/account/avatar';
 import { SpaceBadge } from '@/components/ui/display';
 import { SpaceContainer } from '@/components/ui/space-container';
 import { Link } from '@/i18n/navigation';
@@ -18,7 +19,13 @@ import { LanguageSwitch } from './language-switch';
 import { NavLinks } from './nav-links';
 import { SpaceSwitcher } from './space-switcher';
 
-type Props = { space: Space; area: 'space' | 'account'; children: ReactNode };
+type Props = {
+  space: Space;
+  area: 'space' | 'account';
+  /** The account's name and picture for the header; the plain icon when not known. */
+  profile?: { username: string | null; avatarUrl: string | null } | null;
+  children: ReactNode;
+};
 
 const controlClass =
   'pressable inline-flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-md px-2 hover:bg-muted';
@@ -27,7 +34,7 @@ const controlClass =
  * The frame around every screen. The space is always shown as a color and as words, so
  * demo money can never be mistaken for real money, even without color vision.
  */
-export function Shell({ space, area, children }: Props) {
+export function Shell({ space, area, profile, children }: Props) {
   const t = useTranslations();
   const spaceItems = tabs[space].map((screen) => ({ screen, label: t(`screens.${screen}.tab`) }));
   const accountItems = (Object.keys(accountScreens) as AccountScreen[]).map((screen) => ({
@@ -59,7 +66,11 @@ export function Shell({ space, area, children }: Props) {
               className={controlClass}
               aria-current={area === 'account' ? 'true' : undefined}
             >
-              <CircleUserRound aria-hidden="true" className="size-5" />
+              {profile ? (
+                <Avatar username={profile.username} url={profile.avatarUrl} size="sm" />
+              ) : (
+                <CircleUserRound aria-hidden="true" className="size-5" />
+              )}
               <span className="sr-only sm:not-sr-only">{t('shell.account')}</span>
             </Link>
           </div>

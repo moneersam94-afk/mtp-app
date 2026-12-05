@@ -3,6 +3,12 @@ import type { Locale } from '@/i18n/routing';
 /** The only page a visitor can open without an account. The landing page comes in 1.13. */
 export const SIGN_IN_PATH = '/sign-in';
 
+/**
+ * Where an account without a username chooses one (task 1.9c). Every other page sends it
+ * here first; see src/proxy.ts.
+ */
+export const WELCOME_PATH = '/welcome';
+
 /** Where a signed-in account lands when no other page was asked for. */
 export const AFTER_SIGN_IN_PATH = '/demo';
 
@@ -48,6 +54,7 @@ export function safeNextPath(value: string | null | undefined): string | null {
     return null;
   }
   if (url.origin !== base) return null;
-  if (isPublicPath(splitLocale(url.pathname).path)) return null;
+  const path = splitLocale(url.pathname).path;
+  if (isPublicPath(path) || path === WELCOME_PATH) return null;
   return `${url.pathname}${url.search}`;
 }

@@ -10,6 +10,7 @@ import {
   safeNextPath,
   SIGN_IN_PATH,
   splitLocale,
+  WELCOME_PATH,
   withLocale,
 } from '@/lib/auth/paths';
 import {
@@ -19,10 +20,18 @@ import {
 } from '@/lib/auth/referral';
 import { homePath, LOCALE_COOKIE, SPACE_COOKIE } from '@/lib/preferences';
 import { supabasePublishableKey, supabaseUrl } from '@/lib/supabase/env';
+import type { Database } from '@/types/database';
 
 const handleLocale = createMiddleware(routing);
 
 type Cookie = { name: string; value: string; options?: CookieOptions };
+
+/**
+ * Holds the id of the account this browser last saw with a username, so the database is
+ * asked once per sign-in, not on every page. Only a convenience: an account that skipped
+ * the choice has no name, and nothing else depends on it.
+ */
+const USERNAME_COOKIE = 'mtp-username';
 
 /**
  * Reads the session from the cookies and refreshes it when it is about to expire. The new
@@ -30,7 +39,7 @@ type Cookie = { name: string; value: string; options?: CookieOptions };
  * collected for the response.
  */
 async function readSession(request: NextRequest, refreshed: Cookie[]) {
-  const supabase = createServerClient(supabaseUrl, supabasePublishableKey, {
+  const supabase = createServerClient<Database>(supabaseUrl, supabasePublishableKey, {
     cookies: {
       getAll: () => request.cookies.getAll(),
       setAll: (list) => {
@@ -41,15 +50,40 @@ async function readSession(request: NextRequest, refreshed: Cookie[]) {
   });
   // Checks the token's signature; it never trusts the cookie on its own.
   const { data } = await supabase.auth.getClaims();
-  if (!data?.claims) return { signedIn: false, needsSecondFactor: false };
-  if (data.claims.aal === 'aal2') return { signedIn: true, needsSecondFactor: false };
+  if (!data?.claims) return { signedIn: false, needsSecondFactor: false, supabase };
+  const userId = data.claims.sub;
+  if (data.claims.aal === 'aal2')
+    return { signedIn: true, needsSecondFactor: false, userId, supabase };
   // Signed in with the email code or Google only. Whether the account also has an
   // authenticator app is asked of Supabase Auth, not read from the cookie, which the
   // visitor could edit.
   const { data: verified } = await supabase.auth.getUser();
-  if (!verified.user) return { signedIn: false, needsSecondFactor: false };
+  if (!verified.user) return { signedIn: false, needsSecondFactor: false, supabase };
   const hasApp = (verified.user.factors ?? []).some((factor) => factor.status === 'verified');
-  return { signedIn: true, needsSecondFactor: hasApp };
+  return { signedIn: true, needsSecondFactor: hasApp, userId, supabase };
+}
+
+type Session = Awaited<ReturnType<typeof readSession>>;
+
+/** A page being opened, not a server action posted from one. */
+const isOpening = (request: NextRequest) =>
+  request.method === 'GET' && !request.headers.has('next-action');
+
+/**
+ * Whether the signed-in account still has to choose a username (task 1.9c): "choose" sends
+ * it to the welcome page, "chosen" remembers the answer in this browser. When the database
+ * cannot be asked, the page opens: the choice waits for the next page.
+ */
+async function usernameState(
+  request: NextRequest,
+  session: Session,
+): Promise<'known' | 'choose' | 'chosen'> {
+  if (!session.userId || request.cookies.get(USERNAME_COOKIE)?.value === session.userId) {
+    return 'known';
+  }
+  const { data, error } = await session.supabase.rpc('get_my_profile');
+  if (error) return 'known';
+  return data?.[0]?.username ? 'chosen' : 'choose';
 }
 
 function redirect(request: NextRequest, pathname: string, search = '') {
@@ -85,9 +119,8 @@ export default async function proxy(request: NextRequest) {
     if (isOpenPath(path)) {
       // A signed-in account has nothing to do on the sign-in page, but only a page being
       // opened is sent on: a server action posted from it must reach it.
-      const opening = request.method === 'GET' && !request.headers.has('next-action');
       response =
-        isPublicPath(path) && opening && session.signedIn && !session.needsSecondFactor
+        isPublicPath(path) && isOpening(request) && session.signedIn && !session.needsSecondFactor
           ? redirect(
               request,
               safeNextPath(searchParams.get('next')) ?? withLocale(locale, AFTER_SIGN_IN_PATH),
@@ -102,7 +135,24 @@ export default async function proxy(request: NextRequest) {
       const next = new URLSearchParams({ next: `${pathname}${query}` });
       response = redirect(request, withLocale(locale, SIGN_IN_PATH), `?${next}`);
     } else {
-      response = handleLocale(request);
+      const username =
+        path === WELCOME_PATH || !isOpening(request)
+          ? 'known'
+          : await usernameState(request, session);
+      if (username === 'choose') {
+        const next = new URLSearchParams({ next: `${pathname}${search}` });
+        response = redirect(request, withLocale(locale, WELCOME_PATH), `?${next}`);
+      } else {
+        response = handleLocale(request);
+        if (username === 'chosen' && session.userId) {
+          response.cookies.set(USERNAME_COOKIE, session.userId, {
+            path: '/',
+            sameSite: 'lax',
+            httpOnly: true,
+            secure: request.nextUrl.protocol === 'https:',
+          });
+        }
+      }
     }
   }
 
