@@ -75,6 +75,51 @@ export type Database = {
         };
         Relationships: [];
       };
+      avatar_removals: {
+        Row: {
+          avatar_path: string;
+          id: number;
+          reason: string;
+          removed_at: string;
+          removed_by: string;
+          request_id: string;
+          user_id: string;
+        };
+        Insert: {
+          avatar_path: string;
+          id?: never;
+          reason: string;
+          removed_at?: string;
+          removed_by: string;
+          request_id: string;
+          user_id: string;
+        };
+        Update: {
+          avatar_path?: string;
+          id?: never;
+          reason?: string;
+          removed_at?: string;
+          removed_by?: string;
+          request_id?: string;
+          user_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'avatar_removals_removed_by_fkey';
+            columns: ['removed_by'];
+            isOneToOne: false;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'avatar_removals_user_id_fkey';
+            columns: ['user_id'];
+            isOneToOne: false;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
       blocked_withdrawal_addresses: {
         Row: {
           address: string;
@@ -1306,6 +1351,70 @@ export type Database = {
           },
         ];
       };
+      user_suspensions: {
+        Row: {
+          created_at: string;
+          created_by: string;
+          ends_at: string | null;
+          id: number;
+          lift_reason: string | null;
+          lift_request_id: string | null;
+          lifted_at: string | null;
+          lifted_by: string | null;
+          reason: string;
+          request_id: string;
+          user_id: string;
+        };
+        Insert: {
+          created_at?: string;
+          created_by: string;
+          ends_at?: string | null;
+          id?: never;
+          lift_reason?: string | null;
+          lift_request_id?: string | null;
+          lifted_at?: string | null;
+          lifted_by?: string | null;
+          reason: string;
+          request_id: string;
+          user_id: string;
+        };
+        Update: {
+          created_at?: string;
+          created_by?: string;
+          ends_at?: string | null;
+          id?: never;
+          lift_reason?: string | null;
+          lift_request_id?: string | null;
+          lifted_at?: string | null;
+          lifted_by?: string | null;
+          reason?: string;
+          request_id?: string;
+          user_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'user_suspensions_created_by_fkey';
+            columns: ['created_by'];
+            isOneToOne: false;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'user_suspensions_lifted_by_fkey';
+            columns: ['lifted_by'];
+            isOneToOne: false;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'user_suspensions_user_id_fkey';
+            columns: ['user_id'];
+            isOneToOne: false;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
       username_changes: {
         Row: {
           changed_at: string;
@@ -1837,6 +1946,25 @@ export type Database = {
         Args: { p_document_id: number };
         Returns: string;
       };
+      admin_open_subscriber: { Args: { p_user: string }; Returns: Json };
+      admin_remove_avatar: {
+        Args: { p_reason: string; p_request_id: string; p_user: string };
+        Returns: string;
+      };
+      admin_search_subscribers: {
+        Args: { p_query?: string };
+        Returns: {
+          avatar_path: string;
+          created_at: string;
+          email: string;
+          full_name: string;
+          kyc_status: string;
+          referral_code: string;
+          suspended: boolean;
+          user_id: string;
+          username: string;
+        }[];
+      };
       admin_trade_corrections: {
         Args: { p_trade_id: number };
         Returns: {
@@ -1882,6 +2010,7 @@ export type Database = {
         };
         Returns: undefined;
       };
+      avatar_admin_can_remove: { Args: { p_name: string }; Returns: boolean };
       avatar_can_remove: { Args: { p_name: string }; Returns: boolean };
       avatar_can_upload: { Args: { p_name: string }; Returns: boolean };
       block_withdrawal_address: {
@@ -2016,6 +2145,13 @@ export type Database = {
           next_change_at: string;
           username: string;
           username_changed_at: string;
+        }[];
+      };
+      get_my_suspension: {
+        Args: never;
+        Returns: {
+          ends_at: string;
+          suspended: boolean;
         }[];
       };
       get_my_trades: {
@@ -2187,6 +2323,10 @@ export type Database = {
       };
       kyc_can_open: { Args: { p_name: string }; Returns: boolean };
       kyc_can_upload: { Args: { p_name: string }; Returns: boolean };
+      lift_suspension: {
+        Args: { p_reason: string; p_request_id: string; p_user: string };
+        Returns: number;
+      };
       mark_trade_executed: {
         Args: { p_request_id: string; p_trade_id: number };
         Returns: undefined;
@@ -2355,6 +2495,15 @@ export type Database = {
           p_full_name: string;
           p_id_number: string;
           p_request_id: string;
+        };
+        Returns: number;
+      };
+      suspend_user: {
+        Args: {
+          p_ends_at: string;
+          p_reason: string;
+          p_request_id: string;
+          p_user: string;
         };
         Returns: number;
       };

@@ -125,7 +125,16 @@ select is_empty(
             'public.get_my_profile()',
             'public.avatar_can_upload(text)',
             'public.avatar_can_remove(text)',
-            'public.set_my_avatar(text)'
+            'public.set_my_avatar(text)',
+            -- Subscribers (task 1.9b). The admin's functions check subscribers.read or
+            -- subscribers.manage themselves; the storage check is called by a storage policy.
+            'public.get_my_suspension()',
+            'public.suspend_user(uuid, text, timestamptz, uuid)',
+            'public.lift_suspension(uuid, text, uuid)',
+            'public.admin_remove_avatar(uuid, text, uuid)',
+            'public.avatar_admin_can_remove(text)',
+            'public.admin_search_subscribers(text)',
+            'public.admin_open_subscriber(uuid)'
           ]) as signature
           where to_regprocedure(signature) is not null
         )
