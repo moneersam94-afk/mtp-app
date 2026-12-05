@@ -28,6 +28,8 @@ e2e/.auth/
 # The owner's wallet settings and address pools stay on the owner's computer.
 tools/wallet/*.json
 !tools/wallet/wallet.config.example.json
+# The pool files the tool writes where it runs.
+pool-*.json
 .vercel/
 supabase/.temp/
 supabase/.branches/
@@ -40,3 +42,6 @@ supabase/.branches/
 Thumbs.db
 .idea/
 .vscode/
+
+# Withdrawal batches and their results: users' addresses, never in the repository (task 1.8b).
+withdrawals-batch-*.csv
