@@ -134,6 +134,7 @@ select results_eq(
       ('withdrawals.email_code_ttl', '"PT15M"'),
       ('withdrawals.fee', '"4"'),
       ('withdrawals.min_amount', '"5"'),
+      ('withdrawals.not_seen_after', '"PT24H"'),
       ('withdrawals.paused', 'false')
   $$,
   'every approved value is stored exactly'
