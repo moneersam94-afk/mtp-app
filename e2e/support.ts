@@ -34,6 +34,10 @@ export const allPages = (locale: Locale) => [
     title: messages[locale].profile.page.title,
   },
   {
+    path: localized(locale, '/account/settings/security'),
+    title: messages[locale].auth.securityPage.title,
+  },
+  {
     path: localized(locale, '/account/notifications/preferences'),
     title: messages[locale].notifications.preferences.title,
   },

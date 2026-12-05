@@ -43,6 +43,8 @@ const ROUTES = [
   '/en/design',
   '/sign-in',
   '/en/sign-in',
+  '/sign-up',
+  '/en/account/settings/security',
   '/real/wallet/withdraw',
   '/en/account/settings/identity',
   '/account/settings/profile',
@@ -102,12 +104,12 @@ function sessionCookie(file) {
     .join('; ');
 }
 
-/** Forwards every request to the app, signed in except on the sign-in page. */
+/** Forwards every request to the app, signed in except on the sign-in and sign-up pages. */
 function signedInProxy(cookie, adminCookie) {
   return http.createServer((request, response) => {
     const headers = { ...request.headers, host: `localhost:${APP_PORT}` };
     const url = request.url ?? '';
-    if (!/^\/(en\/)?sign-in(\?|$)/.test(url)) {
+    if (!/^\/(en\/)?sign-(in|up)(\?|$)/.test(url)) {
       const session = ADMIN_PATH.test(url) ? adminCookie : cookie;
       headers.cookie = [headers.cookie, session].filter(Boolean).join('; ');
     }
