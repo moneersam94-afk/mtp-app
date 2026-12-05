@@ -1,7 +1,8 @@
 'use client';
 
+import { CircleAlert } from 'lucide-react';
 import { useTranslations } from 'next-intl';
-import { useRef, useState, type FormEvent } from 'react';
+import { useId, useRef, useState, type FormEvent } from 'react';
 
 import { Button } from '@/components/ui/button';
 import { Notice } from '@/components/ui/display';
@@ -9,6 +10,7 @@ import { ChoiceGroup, CodeField, Radio, SelectField, TextField } from '@/compone
 import { useRouter } from '@/i18n/navigation';
 import {
   acceptedTypes,
+  birthDateFrom,
   checkFile,
   cleanName,
   DOCUMENT_TYPES,
@@ -53,7 +55,7 @@ export function IdentityForm({
   const router = useRouter();
   const [type, setType] = useState<DocumentType>('national_id');
   const [name, setName] = useState('');
-  const [birthDate, setBirthDate] = useState('');
+  const [birth, setBirth] = useState({ day: '', month: '', year: '' });
   const [country, setCountry] = useState('');
   const [idNumber, setIdNumber] = useState('');
   const [files, setFiles] = useState<Files>({});
@@ -63,6 +65,7 @@ export function IdentityForm({
   const [requestId, setRequestId] = useState(() => crypto.randomUUID());
   const uploaded = useRef<Uploaded | null>(null);
   const kinds = neededFiles(type);
+  const birthDate = birthDateFrom(birth.day, birth.month, birth.year) ?? '';
 
   function check(): Problems {
     const found: Problems = {};
@@ -162,15 +165,10 @@ export function IdentityForm({
           onChange={(event) => setName(event.target.value)}
           {...(problems.name && { error: t('errors.full_name') })}
         />
-        <TextField
-          type="date"
-          label={t('birthDate')}
-          autoComplete="bday"
-          min="1900-01-01"
-          max={today}
-          value={birthDate}
-          onChange={(event) => setBirthDate(event.target.value)}
-          {...(problems.birthDate && { error: t('errors.birth_date') })}
+        <BirthDateFields
+          value={birth}
+          onChange={setBirth}
+          error={problems.birthDate ? t('errors.birth_date') : null}
         />
         <SelectField
           label={t('country')}
@@ -231,5 +229,56 @@ export function IdentityForm({
         </Button>
       </div>
     </form>
+  );
+}
+
+type BirthParts = { day: string; month: string; year: string };
+
+/**
+ * A date of birth as three short fields, which people type faster than they scroll a
+ * calendar, and which the keyboard moves through one field at a time.
+ */
+function BirthDateFields({
+  value,
+  onChange,
+  error,
+}: {
+  value: BirthParts;
+  onChange: (value: BirthParts) => void;
+  error: string | null;
+}) {
+  const t = useTranslations('identity.form');
+  const id = useId();
+  const part = (key: keyof BirthParts, autoComplete: string, maxLength: number) => ({
+    inputMode: 'numeric' as const,
+    autoComplete,
+    maxLength,
+    value: value[key],
+    onChange: (event: { target: { value: string } }) =>
+      onChange({ ...value, [key]: event.target.value }),
+    ...(error && { 'aria-invalid': true as const }),
+  });
+
+  return (
+    <fieldset
+      className="flex min-w-0 flex-col gap-1"
+      aria-describedby={[`${id}-hint`, error && `${id}-error`].filter(Boolean).join(' ')}
+    >
+      <legend className="font-semibold">{t('birthDate')}</legend>
+      <p id={`${id}-hint`} className="text-sm text-muted-foreground">
+        {t('birthDateHint')}
+      </p>
+      <div className="flex flex-wrap gap-3">
+        <CodeField label={t('birthDay')} className="w-20" {...part('day', 'bday-day', 2)} />
+        <CodeField label={t('birthMonth')} className="w-20" {...part('month', 'bday-month', 2)} />
+        <CodeField label={t('birthYear')} className="w-28" {...part('year', 'bday-year', 4)} />
+      </div>
+      {error && (
+        <p id={`${id}-error`} className="flex items-start gap-1 text-sm text-destructive">
+          <CircleAlert aria-hidden="true" className="mt-1 size-4 shrink-0" />
+          <span>{error}</span>
+        </p>
+      )}
+    </fieldset>
   );
 }

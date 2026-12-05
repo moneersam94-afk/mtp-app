@@ -6,6 +6,7 @@ import {
   cleanName,
   COUNTRY_CODES,
   countryOptions,
+  birthDateFrom,
   isBirthDate,
   kycErrorKey,
   MAX_FILE_BYTES,
@@ -98,5 +99,35 @@ describe('kycErrorKey', () => {
     [null, 'generic'],
   ])('reads %j as %s', (error, key) => {
     expect(kycErrorKey(error)).toBe(key);
+  });
+});
+
+describe('the three birth date fields', () => {
+  it('joins day, month and year into one date, padding the short parts', () => {
+    expect(birthDateFrom('3', '2', '1990')).toBe('1990-02-03');
+    expect(birthDateFrom(' 27 ', '12', '1985')).toBe('1985-12-27');
+    expect(birthDateFrom('03', '02', '1990')).toBe('1990-02-03');
+  });
+
+  it('reads Arabic-Indic and Persian digits as 0-9', () => {
+    expect(birthDateFrom('٣', '٢', '١٩٩٠')).toBe('1990-02-03');
+    expect(birthDateFrom('۲۷', '۱۲', '۱۹۸۵')).toBe('1985-12-27');
+  });
+
+  it('refuses an empty part, letters, signs and a short or long year', () => {
+    expect(birthDateFrom('', '2', '1990')).toBeNull();
+    expect(birthDateFrom('3', '', '1990')).toBeNull();
+    expect(birthDateFrom('3', '2', '90')).toBeNull();
+    expect(birthDateFrom('3', '2', '19900')).toBeNull();
+    expect(birthDateFrom('123', '2', '1990')).toBeNull();
+    expect(birthDateFrom('3a', '2', '1990')).toBeNull();
+    expect(birthDateFrom('-3', '2', '1990')).toBeNull();
+    expect(birthDateFrom('3.5', '2', '1990')).toBeNull();
+  });
+
+  it('leaves the calendar to isBirthDate', () => {
+    expect(isBirthDate(birthDateFrom('30', '2', '1990') as string, '2026-12-05')).toBe(false);
+    expect(isBirthDate(birthDateFrom('29', '2', '2000') as string, '2026-12-05')).toBe(true);
+    expect(isBirthDate(birthDateFrom('1', '13', '1990') as string, '2026-12-05')).toBe(false);
   });
 });

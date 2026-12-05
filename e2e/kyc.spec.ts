@@ -28,7 +28,9 @@ for (const locale of locales) {
     await page.goto(localized(locale, '/account/settings/identity'));
     await page.getByLabel(f.documentTypes.national_id, { exact: true }).check();
     await page.getByLabel(f.fullName, { exact: true }).fill('  Test   Person ');
-    await page.getByLabel(f.birthDate, { exact: true }).fill('1990-02-03');
+    await page.getByLabel(f.birthDay, { exact: true }).fill('3');
+    await page.getByLabel(f.birthMonth, { exact: true }).fill('2');
+    await page.getByLabel(f.birthYear, { exact: true }).fill('1990');
     await page.getByLabel(f.country, { exact: true }).selectOption('SA');
     await page.getByLabel(f.idNumber, { exact: true }).fill('ab-12 3456');
     await page.getByTestId('identity-file-front').setInputFiles(picture('front.png'));

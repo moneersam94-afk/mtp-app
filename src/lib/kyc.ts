@@ -64,7 +64,27 @@ export function cleanName(value: string): string | null {
   return cleaned;
 }
 
-/** A date of birth as the date input gives it: from 1900 up to yesterday (UTC). */
+const EASTERN_DIGITS = /[\u0660-\u0669\u06F0-\u06F9]/g;
+
+/** Arabic-Indic and Persian digits, as some phone keyboards type them, become 0-9. */
+const westernDigits = (value: string) =>
+  value.replace(EASTERN_DIGITS, (digit) => String(digit.charCodeAt(0) & 0xf));
+
+/**
+ * The day, month and year fields as one ISO date (YYYY-MM-DD), or null when a part is not
+ * a number of the right length. Whether that date exists is isBirthDate's question.
+ */
+export function birthDateFrom(day: string, month: string, year: string): string | null {
+  const [d, m, y] = [day, month, year].map((part) => westernDigits(part.trim())) as [
+    string,
+    string,
+    string,
+  ];
+  if (!/^\d{1,2}$/.test(d) || !/^\d{1,2}$/.test(m) || !/^\d{4}$/.test(y)) return null;
+  return `${y}-${m.padStart(2, '0')}-${d.padStart(2, '0')}`;
+}
+
+/** A date of birth as an ISO date: a real day from 1900 up to yesterday (UTC). */
 export function isBirthDate(value: string, today: string): boolean {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
   const date = new Date(`${value}T00:00:00Z`);
