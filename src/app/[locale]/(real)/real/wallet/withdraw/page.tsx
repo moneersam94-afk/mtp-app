@@ -61,7 +61,10 @@ export default async function WithdrawPage({ params }: Props) {
         >
           {!hasAppCode && (
             <Notice kind="error" title={t('twoFactor')}>
-              <Link href="/account/settings" className="underline">
+              <Link
+                href="/account/settings"
+                className="inline-flex min-h-11 items-center underline underline-offset-4"
+              >
                 {t('twoFactorLink')}
               </Link>
             </Notice>

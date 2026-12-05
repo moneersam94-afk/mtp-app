@@ -110,3 +110,14 @@ export async function loadWithdrawalControls() {
     failed: Boolean(controls.error),
   };
 }
+
+export type AdminKycSubmission =
+  Database['public']['Functions']['admin_list_kyc']['Returns'][number];
+
+/** Identity submissions in one status, for the review screen (task 1.9). */
+export async function loadAdminKyc(status: string) {
+  const supabase = await supabaseServer();
+  const list = await supabase.rpc('admin_list_kyc', { p_status: status });
+  if (list.error?.code === '42501') notFound();
+  return { submissions: list.data ?? [], failed: Boolean(list.error) };
+}

@@ -74,6 +74,7 @@ select results_eq(
       -- 0.5 at first; zero since the self-custody wallet replaced NOWPayments (task 1.3).
       ('deposits.gateway_fee', '"0"'),
       ('deposits.min_amount', '"10"'),
+      ('kyc.daily_submissions', '"3"'),
       ('levels.bronze.min_capital', '"0"'),
       ('levels.bronze.performance_fee', '"15"'),
       ('levels.bronze.trade_cap', '"500"'),

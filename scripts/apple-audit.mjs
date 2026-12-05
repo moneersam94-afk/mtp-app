@@ -8,7 +8,8 @@
  * Every page needs an account (task 1.1), and the tool opens pages in its own browser
  * without one. So the tool talks to a small local proxy that adds the session of the test
  * account signed in by the end-to-end tests (e2e/.auth/user.json) to every request except
- * the sign-in page. The app itself has no way around signing in.
+ * the sign-in page, and on admin pages the session of the owner they sign in with an
+ * authenticator (e2e/.auth/admin.json). The app itself has no way around signing in.
  *
  * Google's sign-in button is left out: Google does not allow its button to be restyled, and
  * it misses two rules (a 40 px target, and its own CSS removes the focus ring). The owner
@@ -30,7 +31,8 @@ const PARTS = ['hooks/lib.mjs', 'tools/apple-audit.mjs', 'tools/page-checks.mjs'
 const PORT = 3101;
 const APP_PORT = 3102;
 const ORIGIN = `http://localhost:${PORT}`;
-// One screen of each kind, in both languages. Every screen shares the same frame.
+// One screen of each kind, in both languages. Every screen shares the same frame. The
+// forms with money or documents, and the admin screens, are listed one by one.
 const ROUTES = [
   '/demo',
   '/en/real',
@@ -41,8 +43,15 @@ const ROUTES = [
   '/en/design',
   '/sign-in',
   '/en/sign-in',
+  '/real/wallet/withdraw',
+  '/en/account/settings/identity',
+  '/admin/trades',
+  '/en/admin/withdrawals',
+  '/admin/kyc',
 ];
 const STORAGE_STATE = path.join('e2e', '.auth', 'user.json');
+const ADMIN_STORAGE_STATE = path.join('e2e', '.auth', 'admin.json');
+const ADMIN_PATH = /^\/(en\/)?admin(\/|\?|$)/;
 const AUDIT_LIMIT_MINUTES = 10;
 
 function extract() {
@@ -77,14 +86,12 @@ async function isUp(port) {
   }
 }
 
-/** The test account's session cookies, as one Cookie header. */
-function sessionCookie() {
-  if (!existsSync(STORAGE_STATE)) {
-    throw new Error(
-      `${STORAGE_STATE} is missing. Run pnpm e2e first: it signs in the test account.`,
-    );
+/** A test account's session cookies, as one Cookie header. */
+function sessionCookie(file) {
+  if (!existsSync(file)) {
+    throw new Error(`${file} is missing. Run pnpm e2e first: it signs in the test accounts.`);
   }
-  const { cookies } = JSON.parse(readFileSync(STORAGE_STATE, 'utf8'));
+  const { cookies } = JSON.parse(readFileSync(file, 'utf8'));
   return cookies
     .filter(({ name }) => name.startsWith('sb-'))
     .map(({ name, value }) => `${name}=${value}`)
@@ -92,11 +99,13 @@ function sessionCookie() {
 }
 
 /** Forwards every request to the app, signed in except on the sign-in page. */
-function signedInProxy(cookie) {
+function signedInProxy(cookie, adminCookie) {
   return http.createServer((request, response) => {
     const headers = { ...request.headers, host: `localhost:${APP_PORT}` };
-    if (!/^\/(en\/)?sign-in(\?|$)/.test(request.url ?? '')) {
-      headers.cookie = [headers.cookie, cookie].filter(Boolean).join('; ');
+    const url = request.url ?? '';
+    if (!/^\/(en\/)?sign-in(\?|$)/.test(url)) {
+      const session = ADMIN_PATH.test(url) ? adminCookie : cookie;
+      headers.cookie = [headers.cookie, session].filter(Boolean).join('; ');
     }
     // A request that breaks halfway must still end: the tool's browser would otherwise
     // wait on it forever. No shared connections, and no answer after 30 seconds is a failure.
@@ -128,7 +137,8 @@ function signedInProxy(cookie) {
 }
 
 extract();
-const cookie = sessionCookie();
+const cookie = sessionCookie(STORAGE_STATE);
+const adminCookie = sessionCookie(ADMIN_STORAGE_STATE);
 for (const port of [PORT, APP_PORT]) {
   if (await isUp(port))
     throw new Error(`Port ${port} is already in use; another build would be audited`);
@@ -141,7 +151,7 @@ const server = spawn(
   // An empty value wins over .env.local and counts as not set.
   { stdio: ['ignore', 'ignore', 'inherit'], env: { ...process.env, GOOGLE_CLIENT_ID: '' } },
 );
-const proxy = signedInProxy(cookie).listen(PORT, 'localhost');
+const proxy = signedInProxy(cookie, adminCookie).listen(PORT, 'localhost');
 
 let status = 1;
 try {
