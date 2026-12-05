@@ -2691,6 +2691,18 @@ const mutations = [
     'grant execute on function public.suspend_user(uuid, text, timestamptz, uuid) to authenticated;',
     'grant execute on function public.suspend_user(uuid, text, timestamptz, uuid) to authenticated, anon;',
   ],
+  [
+    'the admin cannot read the file before removing it',
+    SUBSCRIBERS,
+    "create policy avatars_admin_read on storage.objects for select to authenticated\n  using (bucket_id = 'avatars' and public.avatar_admin_can_remove(name));\n",
+    '',
+  ],
+  [
+    'the admin reads every picture file',
+    SUBSCRIBERS,
+    "create policy avatars_admin_read on storage.objects for select to authenticated\n  using (bucket_id = 'avatars' and public.avatar_admin_can_remove(name));\n",
+    "create policy avatars_admin_read on storage.objects for select to authenticated\n  using (bucket_id = 'avatars');\n",
+  ],
 ];
 
 const run = (command) => {

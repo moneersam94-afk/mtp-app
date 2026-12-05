@@ -297,6 +297,9 @@ $$;
 
 create policy avatars_admin_remove on storage.objects for delete to authenticated
   using (bucket_id = 'avatars' and public.avatar_admin_can_remove(name));
+-- Removing goes through the storage API, which reads the row it removes: the same check.
+create policy avatars_admin_read on storage.objects for select to authenticated
+  using (bucket_id = 'avatars' and public.avatar_admin_can_remove(name));
 
 -- Reading ---------------------------------------------------------------------------------
 

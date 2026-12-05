@@ -2,7 +2,7 @@ begin;
 
 create extension if not exists pgtap with schema extensions;
 
-select plan(98);
+select plan(99);
 
 create function pg_temp.sign_in(user_id uuid, aal text, code_seconds_ago integer)
 returns void
@@ -211,6 +211,11 @@ select ok(
    where schemaname = 'storage' and policyname = 'avatars_admin_remove'),
   'the admin deletes a picture''s file through its own check'
 );
+select ok(
+  (select cmd = 'SELECT' and qual like '%''avatars''%avatar_admin_can_remove(name)%' from pg_policies
+   where schemaname = 'storage' and policyname = 'avatars_admin_read'),
+  'the storage API may read that file first, under the same check'
+);
 
 -- Only with the permission and both factors ---------------------------------------------------
 
@@ -301,9 +306,11 @@ select is(pg_temp.open(pg_temp.u('b1')) -> 'flags', '{"same_id_number": [], "sam
   'no flags for an account that shares nothing');
 select is(pg_temp.open(pg_temp.u('c1')) ->> 'deposit_address', '0x' || repeat('cd', 20), 'the deposit address');
 select is(pg_temp.open(pg_temp.u('a1')) #>> '{account,two_factor}', 'false', 'no authenticator app');
-insert into auth.mfa_factors (user_id, status) values (pg_temp.u('a1'), 'unverified');
+insert into auth.mfa_factors (id, user_id, friendly_name, factor_type, status, created_at, updated_at)
+  values (gen_random_uuid(), pg_temp.u('a1'), 'first', 'totp', 'unverified', now(), now());
 select is(pg_temp.open(pg_temp.u('a1')) #>> '{account,two_factor}', 'false', 'one not yet confirmed does not count');
-insert into auth.mfa_factors (user_id, status) values (pg_temp.u('a1'), 'verified');
+insert into auth.mfa_factors (id, user_id, friendly_name, factor_type, status, created_at, updated_at)
+  values (gen_random_uuid(), pg_temp.u('a1'), 'second', 'totp', 'verified', now(), now());
 select is(pg_temp.open(pg_temp.u('a1')) #>> '{account,two_factor}', 'true', 'a confirmed one does');
 select is(pg_temp.open('00000000-0000-4000-8000-0000000000f0') #> '{account,roles}', '["owner"]'::jsonb, 'the roles');
 
