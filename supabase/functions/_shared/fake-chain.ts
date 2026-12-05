@@ -1,7 +1,7 @@
 /**
  * A pretend BNB Smart Chain RPC provider for the tests: it answers eth_getBlockByNumber
  * ("finalized") and eth_getLogs from a fixed list of logs, the way a real provider filters
- * them. Test-only; nothing in the app imports it.
+ * them, and eth_getTransactionReceipt from a fixed list of receipts. Test-only; nothing in the app imports it.
  */
 import { addressTopic, TRANSFER_TOPIC, USDT_BEP20, type Fetch, type RpcLog } from './chain.ts';
 
@@ -37,6 +37,8 @@ export function fakeChain(options: {
   ignoreRange?: boolean;
   /** A provider that is down. */
   failing?: boolean;
+  /** Transaction receipts by hash (task 1.8b); a hash not listed has none yet. */
+  receipts?: Record<string, { status: string; blockNumber: bigint; logs: RpcLog[] }>;
 }) {
   const calls: Call[] = [];
   const fetcher: Fetch = async (_url, init) => {
@@ -64,6 +66,11 @@ export function fakeChain(options: {
           (options.ignoreRange ||
             (BigInt(log.blockNumber) >= from && BigInt(log.blockNumber) <= to)),
       );
+    } else if (method === 'eth_getTransactionReceipt') {
+      const receipt = options.receipts?.[String(params[0])];
+      result = receipt
+        ? { ...receipt, blockNumber: `0x${receipt.blockNumber.toString(16)}` }
+        : null;
     } else {
       return Response.json({
         jsonrpc: '2.0',

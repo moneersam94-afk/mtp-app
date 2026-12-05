@@ -10,6 +10,8 @@
  *   - the destination is the vault fixed in the configuration file, never typed or copied;
  *   - every pool address must come from this seed at its index, or nothing is done.
  */
+import { createHash } from 'node:crypto';
+
 import { keccak256 } from 'viem';
 import { mnemonicToAccount, type HDAccount } from 'viem/accounts';
 
@@ -185,4 +187,120 @@ export function formatUsdt(units: bigint): string {
   const whole = units / 10n ** 18n;
   const fraction = (units % 10n ** 18n).toString().padStart(18, '0').replace(/0+$/, '');
   return fraction ? `${whole}.${fraction}` : whole.toString();
+}
+
+// Sending withdrawals (task 1.8b) ---------------------------------------------------------
+
+/**
+ * The payout account that sends withdrawals: m/44'/60'/2'/0/0, apart from every deposit
+ * address and from the gas account. The owner tops it up from the vault in limited amounts.
+ */
+export function payoutAccount(mnemonic: string): HDAccount {
+  return mnemonicToAccount(mnemonic, { accountIndex: 2, addressIndex: 0 });
+}
+
+export type BatchRow = { withdrawal: number; to: string; amount: string; units: bigint };
+
+export type Batch = {
+  id: number;
+  /** sha256 of the file exactly as downloaded, the same value the admin panel shows. */
+  fingerprint: string;
+  rows: BatchRow[];
+  totalUnits: bigint;
+};
+
+const HEADER = 'batch,withdrawal,to,amount_usdt';
+const AMOUNT = /^(0|[1-9][0-9]{0,13})(?:\.([0-9]{1,6}))?$/;
+const ZERO_ADDRESS = '0x0000000000000000000000000000000000000000';
+
+/** A USDT amount with at most six decimals, as 18-decimal units. */
+export function usdtUnits(amount: string): bigint {
+  const match = AMOUNT.exec(amount);
+  if (!match) throw new Error(`Not a USDT amount: ${amount}`);
+  return (
+    BigInt(match[1] as string) * 10n ** 18n + BigInt((match[2] ?? '').padEnd(6, '0')) * 10n ** 12n
+  );
+}
+
+/** The fingerprint as the panel shows it: its first 16 characters in groups of four. */
+export function shortFingerprint(fingerprint: string): string {
+  return (fingerprint.slice(0, 16).match(/.{4}/g) ?? []).join(' ');
+}
+
+/**
+ * Reads a batch file from the admin panel. Anything unexpected stops everything: a changed
+ * header, a line from another batch, a withdrawal twice, an amount with more than six
+ * decimals, a destination that is not a plain address.
+ */
+export function parseBatch(text: string): Batch {
+  const fingerprint = createHash('sha256').update(text, 'utf8').digest('hex');
+  if (!text.endsWith('\n')) throw new Error('The batch file is cut short');
+  const [header, ...lines] = text.slice(0, -1).split('\n');
+  if (header !== HEADER) throw new Error('This is not a batch file from the admin panel');
+  if (lines.length === 0) throw new Error('The batch file has no withdrawals');
+  let id: number | null = null;
+  const seen = new Set<number>();
+  const rows = lines.map((line, i) => {
+    const parts = line.split(',');
+    const [batch, withdrawal, to, amount] = parts;
+    const where = `line ${i + 2}`;
+    if (
+      parts.length !== 4 ||
+      !/^[1-9][0-9]{0,17}$/.test(batch ?? '') ||
+      !/^[1-9][0-9]{0,17}$/.test(withdrawal ?? '')
+    ) {
+      throw new Error(`${where}: not a batch line`);
+    }
+    if (id === null) id = Number(batch);
+    if (Number(batch) !== id) throw new Error(`${where}: from another batch`);
+    if (seen.has(Number(withdrawal))) throw new Error(`${where}: withdrawal ${withdrawal} twice`);
+    seen.add(Number(withdrawal));
+    if (!/^0x[0-9a-f]{40}$/.test(to ?? '') || to === ZERO_ADDRESS || to === USDT_BEP20.address) {
+      throw new Error(`${where}: not a wallet address`);
+    }
+    const units = usdtUnits(amount ?? '');
+    if (units <= 0n) throw new Error(`${where}: nothing to send`);
+    return { withdrawal: Number(withdrawal), to: to as string, amount: amount as string, units };
+  });
+  return {
+    id: id as unknown as number,
+    fingerprint,
+    rows,
+    totalUnits: rows.reduce((sum, row) => sum + row.units, 0n),
+  };
+}
+
+/** What the tool remembers of each withdrawal it signed, so it never pays one twice. */
+export type JournalEntry = {
+  batch: number;
+  to: string;
+  units: string;
+  nonce: number;
+  hash: string;
+  /** The signed transaction, so it can be broadcast again as it is: same nonce, no new payment. */
+  raw: string;
+};
+export type Journal = Record<string, JournalEntry>;
+
+/**
+ * What to do with a withdrawal the journal already signed, given what the chain says:
+ *   skip         it was paid: keep its TxID, send nothing;
+ *   resend       its transaction failed on chain, so nothing was paid: sign a new one;
+ *   rebroadcast  not seen and its nonce is still free: broadcast the same signed bytes;
+ *   stop         not seen but its nonce was used by something else: the owner must look.
+ */
+export type JournalDecision = 'skip' | 'resend' | 'rebroadcast' | 'stop';
+
+export function decideSigned(
+  receipt: 'success' | 'reverted' | 'missing',
+  nonceUsed: boolean,
+): JournalDecision {
+  if (receipt === 'success') return 'skip';
+  if (receipt === 'reverted') return 'resend';
+  return nonceUsed ? 'stop' : 'rebroadcast';
+}
+
+/** The file to import in the admin panel: each withdrawal and its TxID. */
+export function resultsCsv(lines: { withdrawal: number; hash: string }[]): string {
+  return `withdrawal,tx_hash\n${lines.map((line) => `${line.withdrawal},${line.hash}`).join('\n')}\n`;
 }

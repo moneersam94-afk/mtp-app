@@ -1,7 +1,8 @@
 /**
  * The chain watcher (task 1.3): a Supabase Edge Function called every minute by the
  * database's scheduler (supabase/migrations/20261206100100_chain_watcher_schedule.sql).
- * The work itself is in ../_shared/watcher.ts, which is tested; this file only connects it
+ * It credits deposits (../_shared/watcher.ts) and, since task 1.8b, checks the TxIDs of
+ * withdrawals (../_shared/withdrawals.ts). Both are tested; this file only connects them
  * to the database and the two RPC providers.
  *
  * Secrets, set by the owner in the Supabase dashboard (Edge Functions → Secrets), never in
@@ -12,6 +13,7 @@
  * SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY are provided by Supabase.
  */
 import { runWatcher, type WatcherStore } from '../_shared/watcher.ts';
+import { checkWithdrawals, type WithdrawalStore } from '../_shared/withdrawals.ts';
 
 declare const Deno: {
   env: { get(name: string): string | undefined };
@@ -64,6 +66,22 @@ const store: WatcherStore = {
     call<boolean>('watcher_advance', { p_from: from.toString(), p_to: to.toString() }),
 };
 
+const withdrawalStore: WithdrawalStore = {
+  checks: () => call('watcher_withdrawal_checks', {}),
+  senders: () => call<string[]>('watcher_withdrawal_senders', {}),
+  report: (check, found) =>
+    call<string>('record_withdrawal_check', {
+      p_withdrawal_id: check.id,
+      p_tx_hash: check.tx_hash,
+      p_outcome: found.outcome,
+      p_block: found.block,
+      p_from: found.from,
+      p_to: found.to,
+      p_amount: found.amount,
+      p_detail: found.detail,
+    }),
+};
+
 Deno.serve(async (request) => {
   if (request.method !== 'POST') return new Response('Method not allowed', { status: 405 });
   const token = Deno.env.get('CHAIN_WATCHER_TOKEN') ?? '';
@@ -72,13 +90,16 @@ Deno.serve(async (request) => {
     return new Response('Unauthorized', { status: 401 });
   }
   try {
-    const result = await runWatcher({
-      store,
+    const providers = {
       primaryRpc: required('BSC_RPC_PRIMARY'),
       secondaryRpc: required('BSC_RPC_SECONDARY'),
-    });
-    if (result.disputed.length > 0) console.error('Disputed deposits', result.disputed);
-    return Response.json(result);
+    };
+    const deposits = await runWatcher({ store, ...providers });
+    if (deposits.disputed.length > 0) console.error('Disputed deposits', deposits.disputed);
+    const withdrawals = await checkWithdrawals({ store: withdrawalStore, ...providers });
+    if (withdrawals.disputed.length > 0)
+      console.error('Disputed withdrawals', withdrawals.disputed);
+    return Response.json({ ...deposits, withdrawals });
   } catch (error) {
     console.error('Chain watcher failed', error);
     return Response.json({ error: String(error) }, { status: 500 });

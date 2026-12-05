@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 
 import { keccak256, toHex } from 'viem';
@@ -7,11 +8,17 @@ import {
   CHAIN_ID,
   checkContract,
   checkPool,
+  decideSigned,
   deriveAddresses,
   formatUsdt,
   gasAccount,
+  parseBatch,
+  payoutAccount,
   planSweep,
   readConfig,
+  resultsCsv,
+  shortFingerprint,
+  usdtUnits,
   USDT_ABI,
   USDT_BEP20,
   type ChainReader,
@@ -173,5 +180,76 @@ describe('formatUsdt', () => {
   it('shows every decimal', () => {
     expect(formatUsdt(1_500_000_000_000_000_001n)).toBe('1.500000000000000001');
     expect(formatUsdt(10n ** 18n)).toBe('1');
+  });
+});
+
+describe('sending withdrawals (task 1.8b)', () => {
+  const a = '0x' + 'a1'.repeat(20);
+  const b = '0x' + 'b1'.repeat(20);
+  const file = `batch,withdrawal,to,amount_usdt\n7,31,${a},96.000000\n7,32,${b},0.5\n`;
+
+  it('keep the payout account apart from deposits and the gas account', () => {
+    const payout = payoutAccount(testSeed).address.toLowerCase();
+    expect(payout).not.toBe(gasAccount(testSeed).address.toLowerCase());
+    expect(deriveAddresses(testSeed, 0, 50).map((entry) => entry.address)).not.toContain(payout);
+  });
+
+  it('read a batch file and its fingerprint, the sha256 of the file as it is', () => {
+    const batch = parseBatch(file);
+    expect(batch.id).toBe(7);
+    expect(batch.fingerprint).toBe(createHash('sha256').update(file).digest('hex'));
+    expect(batch.rows).toEqual([
+      { withdrawal: 31, to: a, amount: '96.000000', units: 96n * 10n ** 18n },
+      { withdrawal: 32, to: b, amount: '0.5', units: 5n * 10n ** 17n },
+    ]);
+    expect(formatUsdt(batch.totalUnits)).toBe('96.5');
+  });
+
+  it('notice any change to the file in its fingerprint', () => {
+    const changed = file.replace('96.000000', '96.000001');
+    expect(parseBatch(changed).fingerprint).not.toBe(parseBatch(file).fingerprint);
+  });
+
+  it('show the fingerprint the way the panel does', () => {
+    expect(shortFingerprint('0123456789abcdef' + '0'.repeat(48))).toBe('0123 4567 89ab cdef');
+  });
+
+  it.each([
+    ['another header', file.replace('amount_usdt', 'amount')],
+    ['a cut file', file.slice(0, -1)],
+    ['no withdrawals', 'batch,withdrawal,to,amount_usdt\n'],
+    ['a line from another batch', file.replace('7,32,', '8,32,')],
+    ['the same withdrawal twice', file.replace('7,32,', '7,31,')],
+    ['more than six decimals', file.replace('0.5', '0.0000001')],
+    ['a zero amount', file.replace('0.5', '0')],
+    ['an address in capitals', file.replace(b, '0x' + b.slice(2).toUpperCase())],
+    ['the USDT contract', file.replace(b, USDT_BEP20.address)],
+    ['the zero address', file.replace(b, '0x' + '0'.repeat(40))],
+    ['an extra column', file.replace('0.5', '0.5,1')],
+    ['an empty line', file + '\n'],
+  ])('refuse %s', (_, text) => {
+    expect(() => parseBatch(text)).toThrow();
+  });
+
+  it('read USDT amounts with at most six decimals', () => {
+    expect(usdtUnits('1')).toBe(10n ** 18n);
+    expect(usdtUnits('0.000001')).toBe(10n ** 12n);
+    expect(() => usdtUnits('1.0000001')).toThrow();
+    expect(() => usdtUnits('-1')).toThrow();
+    expect(() => usdtUnits('1e3')).toThrow();
+  });
+
+  it('never pay a signed withdrawal twice', () => {
+    expect(decideSigned('success', true)).toBe('skip');
+    expect(decideSigned('success', false)).toBe('skip');
+    expect(decideSigned('reverted', true)).toBe('resend');
+    expect(decideSigned('missing', false)).toBe('rebroadcast');
+    expect(decideSigned('missing', true)).toBe('stop');
+  });
+
+  it('write the results file the panel imports', () => {
+    expect(resultsCsv([{ withdrawal: 31, hash: '0x' + 'ab'.repeat(32) }])).toBe(
+      `withdrawal,tx_hash\n31,0x${'ab'.repeat(32)}\n`,
+    );
   });
 });

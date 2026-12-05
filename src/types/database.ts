@@ -1121,6 +1121,57 @@ export type Database = {
           },
         ];
       };
+      withdrawal_actions: {
+        Row: {
+          action: string;
+          actor: string | null;
+          batch_id: number | null;
+          created_at: string;
+          id: number;
+          reason: string | null;
+          request_id: string | null;
+          tx_hash: string | null;
+          withdrawal_id: number;
+        };
+        Insert: {
+          action: string;
+          actor?: string | null;
+          batch_id?: number | null;
+          created_at?: string;
+          id?: never;
+          reason?: string | null;
+          request_id?: string | null;
+          tx_hash?: string | null;
+          withdrawal_id: number;
+        };
+        Update: {
+          action?: string;
+          actor?: string | null;
+          batch_id?: number | null;
+          created_at?: string;
+          id?: never;
+          reason?: string | null;
+          request_id?: string | null;
+          tx_hash?: string | null;
+          withdrawal_id?: number;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'withdrawal_actions_batch_id_fkey';
+            columns: ['batch_id'];
+            isOneToOne: false;
+            referencedRelation: 'withdrawal_batches';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'withdrawal_actions_withdrawal_id_fkey';
+            columns: ['withdrawal_id'];
+            isOneToOne: false;
+            referencedRelation: 'withdrawals';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
       withdrawal_addresses: {
         Row: {
           address: string;
@@ -1177,6 +1228,60 @@ export type Database = {
           },
         ];
       };
+      withdrawal_batches: {
+        Row: {
+          created_at: string;
+          created_by: string;
+          csv: string;
+          fingerprint: string;
+          id: number;
+          items: number;
+          request_id: string;
+          total: number;
+        };
+        Insert: {
+          created_at?: string;
+          created_by: string;
+          csv: string;
+          fingerprint: string;
+          id?: never;
+          items: number;
+          request_id: string;
+          total: number;
+        };
+        Update: {
+          created_at?: string;
+          created_by?: string;
+          csv?: string;
+          fingerprint?: string;
+          id?: never;
+          items?: number;
+          request_id?: string;
+          total?: number;
+        };
+        Relationships: [];
+      };
+      withdrawal_senders: {
+        Row: {
+          address: string;
+          created_at: string;
+          created_by: string | null;
+          label: string;
+        };
+        Insert: {
+          address: string;
+          created_at?: string;
+          created_by?: string | null;
+          label: string;
+        };
+        Update: {
+          address?: string;
+          created_at?: string;
+          created_by?: string | null;
+          label?: string;
+        };
+        Relationships: [];
+      };
       withdrawal_user_controls: {
         Row: {
           address_locked: boolean;
@@ -1223,54 +1328,87 @@ export type Database = {
           address: string;
           address_id: number;
           amount: number;
+          approved_at: string | null;
+          approved_by: string | null;
+          batch_id: number | null;
+          broadcast_at: string | null;
           created_at: string;
           email_confirmed_at: string | null;
           end_reason: string | null;
           fee: number;
           fee_percent: number;
+          fee_transaction_id: number | null;
           finished_at: string | null;
           hold_transaction_id: number;
           id: number;
           net: number;
+          problem: string | null;
+          problem_at: string | null;
+          problem_detail: string | null;
           release_transaction_id: number | null;
           request_id: string;
+          sent_block: number | null;
+          sent_transaction_id: number | null;
           status: string;
+          tx_hash: string | null;
           user_id: string;
         };
         Insert: {
           address: string;
           address_id: number;
           amount: number;
+          approved_at?: string | null;
+          approved_by?: string | null;
+          batch_id?: number | null;
+          broadcast_at?: string | null;
           created_at?: string;
           email_confirmed_at?: string | null;
           end_reason?: string | null;
           fee: number;
           fee_percent: number;
+          fee_transaction_id?: number | null;
           finished_at?: string | null;
           hold_transaction_id: number;
           id?: never;
           net: number;
+          problem?: string | null;
+          problem_at?: string | null;
+          problem_detail?: string | null;
           release_transaction_id?: number | null;
           request_id: string;
+          sent_block?: number | null;
+          sent_transaction_id?: number | null;
           status?: string;
+          tx_hash?: string | null;
           user_id: string;
         };
         Update: {
           address?: string;
           address_id?: number;
           amount?: number;
+          approved_at?: string | null;
+          approved_by?: string | null;
+          batch_id?: number | null;
+          broadcast_at?: string | null;
           created_at?: string;
           email_confirmed_at?: string | null;
           end_reason?: string | null;
           fee?: number;
           fee_percent?: number;
+          fee_transaction_id?: number | null;
           finished_at?: string | null;
           hold_transaction_id?: number;
           id?: never;
           net?: number;
+          problem?: string | null;
+          problem_at?: string | null;
+          problem_detail?: string | null;
           release_transaction_id?: number | null;
           request_id?: string;
+          sent_block?: number | null;
+          sent_transaction_id?: number | null;
           status?: string;
+          tx_hash?: string | null;
           user_id?: string;
         };
         Relationships: [
@@ -1279,6 +1417,20 @@ export type Database = {
             columns: ['address_id'];
             isOneToOne: false;
             referencedRelation: 'withdrawal_addresses';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'withdrawals_batch_id_fkey';
+            columns: ['batch_id'];
+            isOneToOne: false;
+            referencedRelation: 'withdrawal_batches';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'withdrawals_fee_transaction_id_fkey';
+            columns: ['fee_transaction_id'];
+            isOneToOne: false;
+            referencedRelation: 'ledger_transactions';
             referencedColumns: ['id'];
           },
           {
@@ -1291,6 +1443,13 @@ export type Database = {
           {
             foreignKeyName: 'withdrawals_release_transaction_id_fkey';
             columns: ['release_transaction_id'];
+            isOneToOne: false;
+            referencedRelation: 'ledger_transactions';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'withdrawals_sent_transaction_id_fkey';
+            columns: ['sent_transaction_id'];
             isOneToOne: false;
             referencedRelation: 'ledger_transactions';
             referencedColumns: ['id'];
@@ -1309,6 +1468,10 @@ export type Database = {
       [_ in never]: never;
     };
     Functions: {
+      add_withdrawal_sender: {
+        Args: { p_address: string; p_label: string };
+        Returns: undefined;
+      };
       admin_list_trades: {
         Args: { p_trade_id?: number };
         Returns: {
@@ -1340,6 +1503,59 @@ export type Database = {
           result_note_en: string;
           result_percent: string;
           stop_loss_level: string;
+        }[];
+      };
+      admin_list_withdrawal_addresses: {
+        Args: never;
+        Returns: {
+          address: string;
+          created_at: string;
+          current_address: string;
+          email: string;
+          email_confirmed_at: string;
+          id: number;
+          is_change: boolean;
+          user_id: string;
+        }[];
+      };
+      admin_list_withdrawal_batches: {
+        Args: never;
+        Returns: {
+          broadcast: number;
+          created_at: string;
+          fingerprint: string;
+          id: number;
+          items: number;
+          sent: number;
+          total: string;
+          waiting: number;
+        }[];
+      };
+      admin_list_withdrawals: {
+        Args: { p_status?: string };
+        Returns: {
+          address: string;
+          address_since: string;
+          amount: string;
+          approved_at: string;
+          batch_id: number;
+          broadcast_at: string;
+          created_at: string;
+          email: string;
+          email_confirmed_at: string;
+          end_reason: string;
+          fee: string;
+          finished_at: string;
+          id: number;
+          kyc_status: string;
+          net: string;
+          problem: string;
+          problem_detail: string;
+          sent_before: number;
+          status: string;
+          tx_hash: string;
+          user_id: string;
+          user_paused: boolean;
         }[];
       };
       admin_trade_corrections: {
@@ -1374,12 +1590,21 @@ export type Database = {
           shortfall: string;
         }[];
       };
+      admin_withdrawal_batch_csv: {
+        Args: { p_batch_id: number };
+        Returns: string;
+      };
+      admin_withdrawal_controls: { Args: never; Returns: Json };
       attach_trade_proof: {
         Args: {
           p_object_path: string;
           p_request_id: string;
           p_trade_id: number;
         };
+        Returns: undefined;
+      };
+      block_withdrawal_address: {
+        Args: { p_address: string; p_reason: string };
         Returns: undefined;
       };
       cancel_trade: {
@@ -1393,6 +1618,10 @@ export type Database = {
       cancel_withdrawal_address_request: {
         Args: { p_address_id: number };
         Returns: undefined;
+      };
+      cancel_withdrawal_batch: {
+        Args: { p_batch_id: number; p_reason: string; p_request_id: string };
+        Returns: number;
       };
       close_trade: {
         Args: {
@@ -1440,6 +1669,10 @@ export type Database = {
           p_request_id: string;
           p_stop_loss_level: string;
         };
+        Returns: number;
+      };
+      create_withdrawal_batch: {
+        Args: { p_request_id: string; p_withdrawal_ids: number[] };
         Returns: number;
       };
       find_trade_by_code: {
@@ -1600,6 +1833,7 @@ export type Database = {
           id: number;
           net: string;
           status: string;
+          tx_hash: string;
         }[];
       };
       get_settings: {
@@ -1691,6 +1925,23 @@ export type Database = {
         };
         Returns: number;
       };
+      record_withdrawal_check: {
+        Args: {
+          p_amount: string;
+          p_block: string;
+          p_detail: string;
+          p_from: string;
+          p_outcome: string;
+          p_to: string;
+          p_tx_hash: string;
+          p_withdrawal_id: number;
+        };
+        Returns: string;
+      };
+      record_withdrawal_txids: {
+        Args: { p_items: Json; p_request_id: string };
+        Returns: number;
+      };
       release_held_deposit: {
         Args: {
           p_amount?: string;
@@ -1701,6 +1952,10 @@ export type Database = {
         };
         Returns: number;
       };
+      remove_withdrawal_sender: {
+        Args: { p_address: string };
+        Returns: undefined;
+      };
       request_withdrawal: {
         Args: { p_amount: string; p_request_id: string };
         Returns: number;
@@ -1708,6 +1963,14 @@ export type Database = {
       request_withdrawal_address: {
         Args: { p_address: string; p_request_id: string };
         Returns: number;
+      };
+      return_withdrawal: {
+        Args: {
+          p_reason: string;
+          p_request_id: string;
+          p_withdrawal_id: number;
+        };
+        Returns: undefined;
       };
       review_withdrawal_address: {
         Args: {
@@ -1717,6 +1980,15 @@ export type Database = {
           p_request_id: string;
         };
         Returns: undefined;
+      };
+      review_withdrawals: {
+        Args: {
+          p_approve: boolean;
+          p_reason: string;
+          p_request_id: string;
+          p_withdrawal_ids: number[];
+        };
+        Returns: number;
       };
       set_instrument_enabled: {
         Args: { p_enabled: boolean; p_key: string; p_reason: string };
@@ -1735,7 +2007,22 @@ export type Database = {
         };
         Returns: Json;
       };
+      set_withdrawal_user_controls: {
+        Args: {
+          p_address_locked: boolean;
+          p_daily_amount_limit: string;
+          p_daily_count_limit: number;
+          p_email: string;
+          p_paused: boolean;
+          p_reason: string;
+        };
+        Returns: undefined;
+      };
       settle_referral: { Args: { p_code: string }; Returns: string };
+      unblock_withdrawal_address: {
+        Args: { p_address: string };
+        Returns: undefined;
+      };
       update_trade_limits: {
         Args: {
           p_cap: string;
@@ -1753,6 +2040,16 @@ export type Database = {
         Returns: boolean;
       };
       watcher_cursor: { Args: never; Returns: number };
+      watcher_withdrawal_checks: {
+        Args: never;
+        Returns: {
+          address: string;
+          id: number;
+          net: string;
+          tx_hash: string;
+        }[];
+      };
+      watcher_withdrawal_senders: { Args: never; Returns: string[] };
     };
     Enums: {
       [_ in never]: never;

@@ -6,15 +6,25 @@
  *   pnpm wallet gas-address                    the address to fund with BNB for gas
  *   pnpm wallet sweep --pool pool.json         what would be swept (nothing is sent)
  *   pnpm wallet sweep --pool pool.json --execute
+ *   pnpm wallet payout-address                 the address that sends withdrawals (task 1.8b)
+ *   pnpm wallet send --batch batch-12.csv      what would be sent (nothing is sent)
+ *   pnpm wallet send --batch batch-12.csv --execute
  *
  * The seed is typed at a hidden prompt, used in memory, and never written anywhere. The
  * settings are in tools/wallet/wallet.config.json (not in the repository), see
  * docs/WALLET_SETUP.md. The rules are in core.ts.
  */
-import { readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { createInterface } from 'node:readline';
 
-import { createPublicClient, createWalletClient, http, type PublicClient } from 'viem';
+import {
+  createPublicClient,
+  createWalletClient,
+  encodeFunctionData,
+  http,
+  keccak256,
+  type PublicClient,
+} from 'viem';
 import { english, generateMnemonic } from 'viem/accounts';
 import { bsc } from 'viem/chains';
 import { validateMnemonic } from '@scure/bip39';
@@ -23,20 +33,28 @@ import { wordlist } from '@scure/bip39/wordlists/english.js';
 import {
   checkContract,
   checkPool,
+  decideSigned,
   deriveAddresses,
   depositAccount,
   formatUsdt,
   gasAccount,
+  parseBatch,
+  payoutAccount,
   planSweep,
   readConfig,
+  resultsCsv,
+  shortFingerprint,
   USDT_ABI,
   USDT_BEP20,
   type ChainReader,
+  type Journal,
   type PoolEntry,
   type WalletConfig,
 } from './core.ts';
 
 const CONFIG_FILE = 'tools/wallet/wallet.config.json';
+/** Every withdrawal this computer ever signed (not in the repository: tools/wallet/*.json). */
+const JOURNAL_FILE = 'tools/wallet/withdrawal-journal.json';
 const say = (line = '') => process.stdout.write(`${line}\n`);
 
 function option(name: string): string | undefined {
@@ -177,6 +195,185 @@ async function sweep(execute: boolean) {
   say('Done.');
 }
 
+/**
+ * Sends a batch of withdrawals from the payout account (task 1.8b): one plain USDT transfer
+ * each, one after the other. Each transaction is signed and written to the journal before
+ * it is broadcast, so a crash never leads to paying the same withdrawal twice.
+ */
+async function send(execute: boolean) {
+  const config = loadConfig();
+  const batchFile = option('batch');
+  if (!batchFile) throw new Error('Give the batch file: --batch batch-12.csv');
+  const batch = parseBatch(readFileSync(batchFile, 'utf8'));
+  say(`Batch ${batch.id}: ${batch.rows.length} withdrawals, ${formatUsdt(batch.totalUnits)} USDT.`);
+  say(`Fingerprint: ${shortFingerprint(batch.fingerprint)}  (full: ${batch.fingerprint})`);
+  say('Check that the admin panel shows the same fingerprint for this batch before going on.');
+
+  const clients: [PublicClient, PublicClient] = [
+    createPublicClient({ chain: bsc, transport: http(config.rpcs[0]) }),
+    createPublicClient({ chain: bsc, transport: http(config.rpcs[1]) }),
+  ];
+  const readers: [ChainReader, ChainReader] = [
+    reader('provider 1', clients[0]),
+    reader('provider 2', clients[1]),
+  ];
+  await checkContract(readers);
+  say('The USDT contract is the official one on both providers.');
+
+  const payout = payoutAccount(await askSeed());
+  const from = payout.address.toLowerCase();
+  say(`Sending from the payout account ${from}.`);
+  for (const row of batch.rows) {
+    if (row.to === from || row.to === config.vault) {
+      throw new Error(
+        `Withdrawal ${row.withdrawal} goes to the platform's own address. Nothing was sent.`,
+      );
+    }
+  }
+
+  const journal: Journal = existsSync(JOURNAL_FILE)
+    ? (JSON.parse(readFileSync(JOURNAL_FILE, 'utf8')) as Journal)
+    : {};
+  const saveJournal = () => writeFileSync(JOURNAL_FILE, `${JSON.stringify(journal, null, 2)}\n`);
+  const paid: { withdrawal: number; hash: string }[] = [];
+  const toSign: typeof batch.rows = [];
+  const toRebroadcast: typeof batch.rows = [];
+  const sentNonces = await clients[0].getTransactionCount({
+    address: payout.address,
+    blockTag: 'latest',
+  });
+
+  // What the journal already signed: paid, failed, or still on its way.
+  for (const row of batch.rows) {
+    const entry = journal[String(row.withdrawal)];
+    if (!entry) {
+      toSign.push(row);
+      continue;
+    }
+    if (entry.to !== row.to || entry.units !== row.units.toString()) {
+      throw new Error(
+        `Withdrawal ${row.withdrawal} was signed before with other details. Nothing was sent.`,
+      );
+    }
+    const receipt = await clients[0]
+      .getTransactionReceipt({ hash: entry.hash as `0x${string}` })
+      .then((found) => found.status)
+      .catch(() => 'missing' as const);
+    const decision = decideSigned(receipt, sentNonces > entry.nonce);
+    if (decision === 'skip') {
+      say(`  ${row.withdrawal}: already paid, ${entry.hash}`);
+      paid.push({ withdrawal: row.withdrawal, hash: entry.hash });
+    } else if (decision === 'resend') {
+      say(
+        `  ${row.withdrawal}: its last transaction failed (${entry.hash}); it will be signed again`,
+      );
+      toSign.push(row);
+    } else if (decision === 'rebroadcast') {
+      say(
+        `  ${row.withdrawal}: signed but not seen yet; the same transaction will be broadcast again`,
+      );
+      toRebroadcast.push(row);
+    } else {
+      throw new Error(
+        `Withdrawal ${row.withdrawal}: ${entry.hash} is not on chain but its nonce ${entry.nonce} was used. ` +
+          'Look it up on BscScan before anything else. Nothing was sent.',
+      );
+    }
+  }
+
+  const units = toSign.reduce((sum, row) => sum + row.units, 0n);
+  const balances = await Promise.all(readers.map((r) => r.usdtBalance(from)));
+  if (balances[0] !== balances[1])
+    throw new Error('The providers disagree on the payout balance. Nothing was sent.');
+  say(
+    `Payout balance: ${formatUsdt(balances[0] as bigint)} USDT. To sign now: ${toSign.length}, ${formatUsdt(units)} USDT.`,
+  );
+  for (const row of toSign) say(`  ${row.withdrawal}  ${row.to}  ${row.amount} USDT`);
+  if ((balances[0] as bigint) < units)
+    throw new Error(
+      'The payout account does not hold enough USDT. Top it up from the vault first.',
+    );
+  if (!execute) {
+    say('Nothing was sent. Add --execute to send.');
+    return;
+  }
+  if (
+    toSign.length > 0 &&
+    (await ask(`Type the total (${formatUsdt(units)}) to send: `)) !== formatUsdt(units)
+  ) {
+    say('Not confirmed. Nothing was sent.');
+    return;
+  }
+
+  const results = () => {
+    const out = `withdrawals-batch-${batch.id}-results.csv`;
+    writeFileSync(out, resultsCsv(paid));
+    say(`Wrote ${out}: import it in the admin panel (Withdrawals, TxIDs).`);
+  };
+  const wait = async (row: (typeof batch.rows)[number], hash: string) => {
+    const receipt = await clients[0].waitForTransactionReceipt({ hash: hash as `0x${string}` });
+    if (receipt.status !== 'success') {
+      results();
+      throw new Error(
+        `${row.withdrawal}: the transfer failed (${hash}). Stopped; record it in the panel, then return it.`,
+      );
+    }
+    paid.push({ withdrawal: row.withdrawal, hash });
+    say(`  ${row.withdrawal} sent ${row.amount} USDT: ${hash}`);
+  };
+
+  for (const row of toRebroadcast) {
+    const entry = journal[String(row.withdrawal)] as Journal[string];
+    await clients[0]
+      .sendRawTransaction({ serializedTransaction: entry.raw as `0x${string}` })
+      .catch(() => undefined);
+    await wait(row, entry.hash);
+  }
+  for (const row of toSign) {
+    const call = {
+      address: USDT_BEP20.address,
+      abi: USDT_ABI,
+      functionName: 'transfer',
+      args: [row.to as `0x${string}`, row.units],
+      account: payout,
+    } as const;
+    const [nonce, gas, gasPrice] = await Promise.all([
+      clients[0].getTransactionCount({ address: payout.address, blockTag: 'pending' }),
+      clients[0].estimateContractGas(call),
+      clients[0].getGasPrice(),
+    ]);
+    const raw = await payout.signTransaction({
+      type: 'legacy',
+      chainId: bsc.id,
+      to: USDT_BEP20.address,
+      data: encodeFunctionData({
+        abi: USDT_ABI,
+        functionName: 'transfer',
+        args: [row.to as `0x${string}`, row.units],
+      }),
+      value: 0n,
+      nonce,
+      gas: (gas * 12n) / 10n,
+      gasPrice,
+    });
+    const hash = keccak256(raw);
+    // Written down before it leaves this computer.
+    journal[String(row.withdrawal)] = {
+      batch: batch.id,
+      to: row.to,
+      units: row.units.toString(),
+      nonce,
+      hash,
+      raw,
+    };
+    saveJournal();
+    await clients[0].sendRawTransaction({ serializedTransaction: raw });
+    await wait(row, hash);
+  }
+  results();
+  say('Done.');
+}
+
 async function main() {
   const command = process.argv[2];
   if (command === 'new-seed') {
@@ -201,8 +398,14 @@ async function main() {
     say(gasAccount(await askSeed()).address);
   } else if (command === 'sweep') {
     await sweep(process.argv.includes('--execute'));
+  } else if (command === 'payout-address') {
+    say(payoutAccount(await askSeed()).address.toLowerCase());
+  } else if (command === 'send') {
+    await send(process.argv.includes('--execute'));
   } else {
-    say('Commands: new-seed, addresses, gas-address, sweep. See the top of tools/wallet/cli.ts.');
+    say(
+      'Commands: new-seed, addresses, gas-address, sweep, payout-address, send. See the top of tools/wallet/cli.ts.',
+    );
   }
 }
 

@@ -91,7 +91,23 @@ select is_empty(
             'public.cancel_withdrawal(bigint)',
             'public.get_my_withdrawal_addresses()',
             'public.get_my_withdrawals()',
-            'public.get_my_withdrawal_limits()'
+            'public.get_my_withdrawal_limits()',
+            -- Withdrawals, the admin's side (task 1.8b). Each checks withdrawals.manage itself.
+            'public.review_withdrawals(bigint[], boolean, text, uuid)',
+            'public.create_withdrawal_batch(bigint[], uuid)',
+            'public.cancel_withdrawal_batch(bigint, text, uuid)',
+            'public.record_withdrawal_txids(jsonb, uuid)',
+            'public.return_withdrawal(bigint, text, uuid)',
+            'public.add_withdrawal_sender(text, text)',
+            'public.remove_withdrawal_sender(text)',
+            'public.block_withdrawal_address(text, text)',
+            'public.unblock_withdrawal_address(text)',
+            'public.set_withdrawal_user_controls(text, boolean, boolean, text, integer, text)',
+            'public.admin_list_withdrawals(text)',
+            'public.admin_list_withdrawal_addresses()',
+            'public.admin_list_withdrawal_batches()',
+            'public.admin_withdrawal_batch_csv(bigint)',
+            'public.admin_withdrawal_controls()'
           ]) as signature
           where to_regprocedure(signature) is not null
         )
@@ -105,7 +121,11 @@ select is_empty(
             'public.record_deposit(text, text, text, text, text, text, text, timestamptz)',
             'public.watcher_addresses()',
             'public.watcher_cursor()',
-            'public.watcher_advance(bigint, bigint)'
+            'public.watcher_advance(bigint, bigint)',
+            -- Checking the TxIDs of withdrawals (task 1.8b).
+            'public.watcher_withdrawal_checks()',
+            'public.watcher_withdrawal_senders()',
+            'public.record_withdrawal_check(bigint, text, text, text, text, text, text, text)'
           ]) as signature
           where to_regprocedure(signature) is not null
         )

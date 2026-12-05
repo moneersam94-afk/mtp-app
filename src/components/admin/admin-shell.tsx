@@ -33,6 +33,9 @@ export function AdminShell({ children }: { children: ReactNode }) {
             <Link href="/admin/trades" className={controlClass}>
               {t('admin.trades.title')}
             </Link>
+            <Link href="/admin/withdrawals" className={controlClass}>
+              {t('admin.withdrawals.title')}
+            </Link>
           </nav>
           <div className="ms-auto flex flex-wrap items-center justify-end gap-1">
             <LanguageSwitch className={controlClass} />

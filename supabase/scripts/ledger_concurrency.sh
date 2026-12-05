@@ -9,6 +9,8 @@
 #   4. One user with one trade left this week joins two trades at once: one joins.
 #   5. The admin closes the same trade twice at once (task 1.7): it pays out once.
 #   6. Two withdrawals of 60 from a balance of 100 at once (task 1.8a): one is held.
+#   7. The admin approves a withdrawal as the user cancels it (task 1.8b): one wins.
+#   8. The chain watcher reports the same payment twice at once: it is booked once.
 set -euo pipefail
 
 user='00000000-0000-4000-8000-0000000000c1'
@@ -199,6 +201,63 @@ grep -q 'The amount is more than your available balance' /tmp/withdraw-b.out   |
 held=$(sql -c "select balance from public.ledger_accounts where id = private.ledger_account('pending_withdrawal', '$withdrawer')")
 test "$held" = "60.000000" || { echo "::error::$held held for withdrawal, not 60.000000"; exit 1; }
 echo "   one withdrawal held, the other refused; $held held"
+
+echo "7. The admin approves a withdrawal as the user cancels it"
+pending=$(sql -c "select id from public.withdrawals where user_id = '$withdrawer'")
+sql -c "update public.withdrawals set status = 'pending', email_confirmed_at = now() where id = $pending;" >/dev/null
+sql -c "begin;
+  select set_config('request.jwt.claims', json_build_object('sub', '$owner', 'role', 'authenticated',
+    'aal', 'aal2', 'amr', json_build_array(json_build_object('method', 'totp',
+    'timestamp', extract(epoch from now())::bigint)))::text, true);
+  select public.review_withdrawals(array[$pending::bigint], true, null, gen_random_uuid());
+  select pg_sleep(2);
+  commit;" >/tmp/approve.out 2>&1 &
+first=$!
+sleep 0.5
+sql -c "begin;
+  select set_config('request.jwt.claims', json_build_object('sub', '$withdrawer', 'role', 'authenticated',
+    'aal', 'aal1')::text, true);
+  select public.cancel_withdrawal($pending);
+  commit;" >/tmp/cancel.out 2>&1 &
+second=$!
+a=0; wait "$first" || a=$?
+b=0; wait "$second" || b=$?
+cat /tmp/approve.out /tmp/cancel.out
+test "$a" -eq 0 || { echo "::error::The approval failed"; exit 1; }
+test "$b" -ne 0 || { echo "::error::The withdrawal was cancelled after its approval"; exit 1; }
+grep -q 'This withdrawal can no longer be cancelled; it is approved' /tmp/cancel.out || { echo "::error::The cancel failed for another reason"; exit 1; }
+state=$(sql -c "select status from public.withdrawals where id = $pending")
+test "$state" = "approved" || { echo "::error::The withdrawal is $state, not approved"; exit 1; }
+echo "   approved, the late cancel refused"
+
+echo "8. The same payment reported twice at the same moment"
+sql -c "insert into public.withdrawal_senders (address, label) values ('0x' || repeat('5e', 20), 'Payout');
+        update public.withdrawals set status = 'broadcast', tx_hash = '0x' || repeat('c8', 32), broadcast_at = now()
+        where id = $pending;" >/dev/null
+slow_report() {
+  sql -c "begin;
+    select public.record_withdrawal_check($pending, '0x' || repeat('c8', 32), 'sent', '1000',
+      '0x' || repeat('5e', 20), '0x' || repeat('c6', 20), '57.6', null);
+    select pg_sleep(2);
+    commit;"
+}
+slow_report >/tmp/report-a.out 2>&1 &
+first=$!
+sleep 0.5
+slow_report >/tmp/report-b.out 2>&1 &
+second=$!
+a=0; wait "$first" || a=$?
+b=0; wait "$second" || b=$?
+cat /tmp/report-a.out /tmp/report-b.out
+test "$a" -eq 0 && test "$b" -eq 0 || { echo "::error::A report failed"; exit 1; }
+grep -qx 'sent' /tmp/report-a.out || { echo "::error::The first report did not book the payment"; exit 1; }
+grep -qx 'stale' /tmp/report-b.out || { echo "::error::The second report was not a no-op"; exit 1; }
+booked=$(sql -c "select count(*) from public.ledger_transactions where reference_type = 'withdrawal'
+  and reference_id = '$pending' and type = 'withdrawal_sent'")
+test "$booked" = "1" || { echo "::error::The payment was booked $booked times"; exit 1; }
+held=$(sql -c "select balance from public.ledger_accounts where id = private.ledger_account('pending_withdrawal', '$withdrawer')")
+test "$held" = "0.000000" || { echo "::error::$held still held, not 0.000000"; exit 1; }
+echo "   booked once, the second report changed nothing"
 
 problems=$(sql -c "select count(*) from private.ledger_problems()")
 test "$problems" -eq 0 || { echo "::error::The ledger has $problems problem(s)"; exit 1; }

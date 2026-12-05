@@ -54,3 +54,59 @@ export async function loadTradeResult(tradeId: number) {
 
 /** How long a proof link works: long enough to open it, short enough not to be shared. */
 const PROOF_LINK_SECONDS = 600;
+
+export type AdminWithdrawal =
+  Database['public']['Functions']['admin_list_withdrawals']['Returns'][number];
+export type AdminWithdrawalBatch =
+  Database['public']['Functions']['admin_list_withdrawal_batches']['Returns'][number];
+export type AdminAddressRequest =
+  Database['public']['Functions']['admin_list_withdrawal_addresses']['Returns'][number];
+
+/** The open withdrawals and the batches, for the withdrawals screen (task 1.8b). */
+export async function loadAdminWithdrawals() {
+  const supabase = await supabaseServer();
+  const [withdrawals, batches] = await Promise.all([
+    supabase.rpc('admin_list_withdrawals', {}),
+    supabase.rpc('admin_list_withdrawal_batches'),
+  ]);
+  if (withdrawals.error?.code === '42501') notFound();
+  return {
+    withdrawals: withdrawals.data ?? [],
+    batches: batches.data ?? [],
+    failed: Boolean(withdrawals.error || batches.error),
+  };
+}
+
+/** Address requests waiting for the admin's review. */
+export async function loadAddressRequests() {
+  const supabase = await supabaseServer();
+  const requests = await supabase.rpc('admin_list_withdrawal_addresses');
+  if (requests.error?.code === '42501') notFound();
+  return { requests: requests.data ?? [], failed: Boolean(requests.error) };
+}
+
+/** What admin_withdrawal_controls returns: the database builds it as JSON. */
+export type WithdrawalControls = {
+  paused: boolean;
+  senders: { address: string; label: string; created_at: string }[];
+  blocked: { address: string; reason: string; created_at: string }[];
+  users: {
+    email: string;
+    paused: boolean;
+    address_locked: boolean;
+    daily_amount_limit: string | null;
+    daily_count_limit: number | null;
+    reason: string;
+    updated_at: string;
+  }[];
+};
+
+export async function loadWithdrawalControls() {
+  const supabase = await supabaseServer();
+  const controls = await supabase.rpc('admin_withdrawal_controls');
+  if (controls.error?.code === '42501') notFound();
+  return {
+    controls: (controls.data as WithdrawalControls | null) ?? null,
+    failed: Boolean(controls.error),
+  };
+}
