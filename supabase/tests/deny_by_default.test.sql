@@ -134,7 +134,12 @@ select is_empty(
             'public.admin_remove_avatar(uuid, text, uuid)',
             'public.avatar_admin_can_remove(text)',
             'public.admin_search_subscribers(text)',
-            'public.admin_open_subscriber(uuid)'
+            'public.admin_open_subscriber(uuid)',
+            -- Shared devices (task 1.9d). Both check subscribers.read or subscribers.manage.
+            'public.admin_subscriber_devices(uuid)',
+            'public.review_device_flag(uuid, text, text, text, uuid)',
+            -- Any signed-in account, with a signature only the app's server can make.
+            'public.record_device_signal(text, text, text, text, bigint, text)'
           ]) as signature
           where to_regprocedure(signature) is not null
         )

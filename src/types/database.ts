@@ -288,6 +288,123 @@ export type Database = {
           },
         ];
       };
+      device_flag_reviews: {
+        Row: {
+          id: number;
+          kind: string;
+          reason: string;
+          request_id: string;
+          reviewed_at: string;
+          reviewed_by: string;
+          subject: string;
+          user_id: string;
+        };
+        Insert: {
+          id?: never;
+          kind: string;
+          reason: string;
+          request_id: string;
+          reviewed_at?: string;
+          reviewed_by: string;
+          subject: string;
+          user_id: string;
+        };
+        Update: {
+          id?: never;
+          kind?: string;
+          reason?: string;
+          request_id?: string;
+          reviewed_at?: string;
+          reviewed_by?: string;
+          subject?: string;
+          user_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'device_flag_reviews_reviewed_by_fkey';
+            columns: ['reviewed_by'];
+            isOneToOne: false;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'device_flag_reviews_user_id_fkey';
+            columns: ['user_id'];
+            isOneToOne: false;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+      device_sightings: {
+        Row: {
+          country: string | null;
+          device_id: number;
+          fingerprint_hash: string | null;
+          id: number;
+          ip: unknown | null;
+          ip_cleared_at: string | null;
+          seen_at: string;
+          seen_on: string;
+          user_id: string;
+        };
+        Insert: {
+          country?: string | null;
+          device_id: number;
+          fingerprint_hash?: string | null;
+          id?: never;
+          ip?: unknown | null;
+          ip_cleared_at?: string | null;
+          seen_at?: string;
+          seen_on: string;
+          user_id: string;
+        };
+        Update: {
+          country?: string | null;
+          device_id?: number;
+          fingerprint_hash?: string | null;
+          id?: never;
+          ip?: unknown | null;
+          ip_cleared_at?: string | null;
+          seen_at?: string;
+          seen_on?: string;
+          user_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'device_sightings_device_id_fkey';
+            columns: ['device_id'];
+            isOneToOne: false;
+            referencedRelation: 'devices';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'device_sightings_user_id_fkey';
+            columns: ['user_id'];
+            isOneToOne: false;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+      devices: {
+        Row: {
+          device_hash: string;
+          first_seen_at: string;
+          id: number;
+        };
+        Insert: {
+          device_hash: string;
+          first_seen_at?: string;
+          id?: never;
+        };
+        Update: {
+          device_hash?: string;
+          first_seen_at?: string;
+          id?: never;
+        };
+        Relationships: [];
+      };
       email_challenges: {
         Row: {
           attempts: number;
@@ -1965,6 +2082,7 @@ export type Database = {
           username: string;
         }[];
       };
+      admin_subscriber_devices: { Args: { p_user: string }; Returns: Json };
       admin_trade_corrections: {
         Args: { p_trade_id: number };
         Returns: {
@@ -2370,6 +2488,17 @@ export type Database = {
         };
         Returns: number;
       };
+      record_device_signal: {
+        Args: {
+          p_country: string;
+          p_device: string;
+          p_fingerprint: string;
+          p_ip: string;
+          p_issued_at: number;
+          p_signature: string;
+        };
+        Returns: number;
+      };
       record_withdrawal_check: {
         Args: {
           p_amount: string;
@@ -2416,6 +2545,16 @@ export type Database = {
           p_withdrawal_id: number;
         };
         Returns: undefined;
+      };
+      review_device_flag: {
+        Args: {
+          p_kind: string;
+          p_reason: string;
+          p_request_id: string;
+          p_subject: string;
+          p_user: string;
+        };
+        Returns: number;
       };
       review_kyc: {
         Args: {

@@ -74,6 +74,11 @@ select results_eq(
       -- 0.5 at first; zero since the self-custody wallet replaced NOWPayments (task 1.3).
       ('deposits.gateway_fee', '"0"'),
       ('deposits.min_amount', '"10"'),
+      ('devices.account_devices', '"5"'),
+      ('devices.ip_retention', '"P12M"'),
+      ('devices.network_accounts', '"5"'),
+      ('devices.shared_device_accounts', '"2"'),
+      ('devices.window', '"P30D"'),
       ('kyc.daily_submissions', '"3"'),
       ('levels.bronze.min_capital', '"0"'),
       ('levels.bronze.performance_fee', '"15"'),
