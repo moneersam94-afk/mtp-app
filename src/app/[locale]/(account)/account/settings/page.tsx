@@ -1,8 +1,10 @@
-import { ChevronRight, IdCard, ShieldCheck } from 'lucide-react';
+import { ChevronRight, IdCard, Languages, ShieldCheck } from 'lucide-react';
 import { getTranslations } from 'next-intl/server';
 
 import { Avatar } from '@/components/account/avatar';
 import { SignOutButton } from '@/components/auth/sign-out-button';
+import { ThemeSwitch } from '@/components/brand/theme-switch';
+import { LanguageSwitch } from '@/components/shell/language-switch';
 import { screenMetadata } from '@/components/shell/placeholder-screen';
 import { Link } from '@/i18n/navigation';
 import type { KycStatus } from '@/lib/kyc';
@@ -106,6 +108,19 @@ export default async function Page({ params }: PageProps<'/[locale]/account/sett
               )}
             />
           </Link>
+        </div>
+      </section>
+      <section className="flex flex-col gap-2">
+        <h2 className="text-lg font-semibold">{t('theme.label')}</h2>
+        <div className="rounded-xl bg-card p-3">
+          <ThemeSwitch className="flex w-full flex-wrap rounded-xl *:flex-1 *:justify-center" />
+        </div>
+      </section>
+      <section className="flex flex-col gap-2">
+        <h2 className="text-lg font-semibold">{t('shell.language')}</h2>
+        <div className="flex items-center gap-3 rounded-xl bg-card px-4">
+          <Languages aria-hidden="true" strokeWidth={1.75} className="size-5 shrink-0" />
+          <LanguageSwitch className="flex min-h-14 flex-1 pressable items-center text-foreground underline-offset-4 -outline-offset-2 hover:underline" />
         </div>
       </section>
       <div>

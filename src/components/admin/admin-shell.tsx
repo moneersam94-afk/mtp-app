@@ -45,7 +45,7 @@ export function AdminShell({ children }: { children: ReactNode }) {
           </nav>
           <div className="ms-auto flex flex-wrap items-center justify-end gap-1">
             <LanguageSwitch className={controlClass} />
-            <Link href="/real" className={controlClass}>
+            <Link href="/real/wallet" className={controlClass}>
               {t('admin.backToApp')}
             </Link>
           </div>

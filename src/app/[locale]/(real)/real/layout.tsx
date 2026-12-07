@@ -9,7 +9,7 @@ export default async function RealLayout({ children, params }: LayoutProps<'/[lo
   const [profile, notifications] = await Promise.all([readMyProfile(), readMyNotificationBadge()]);
 
   return (
-    <Shell space="real" area="space" profile={profile} notifications={notifications}>
+    <Shell space="real" profile={profile} notifications={notifications}>
       <RememberSpace space="real" />
       {children}
     </Shell>

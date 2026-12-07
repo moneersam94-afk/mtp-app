@@ -6,21 +6,10 @@ import { readLocale } from '@/lib/read-locale';
 
 type Props = { params: Promise<{ locale: string }> };
 
+/** The browser tab's title for a screen, from its entry in messages/*.json. */
 export function screenMetadata(screen: Screen) {
   return async function generateMetadata({ params }: Props): Promise<Metadata> {
     const t = await getTranslations({ locale: await readLocale(params), namespace: 'screens' });
     return { title: t(`${screen}.title`) };
   };
-}
-
-/** Stands in for a screen until its own task builds it. */
-export async function PlaceholderScreen({ screen, params }: Props & { screen: Screen }) {
-  const t = await getTranslations({ locale: await readLocale(params) });
-
-  return (
-    <>
-      <h1 className="text-xl font-semibold">{t(`screens.${screen}.title`)}</h1>
-      <p className="text-muted-foreground">{t('placeholder.text')}</p>
-    </>
-  );
 }

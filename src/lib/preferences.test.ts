@@ -6,15 +6,15 @@ const none = { locale: undefined, space: undefined };
 
 describe('homePath', () => {
   it.each([
-    ['/', none, '/demo'],
-    ['/en', none, '/en/demo'],
-    ['/', { locale: undefined, space: 'real' }, '/real'],
-    ['/en', { locale: undefined, space: 'real' }, '/en/real'],
-    ['/', { locale: 'en', space: undefined }, '/en/demo'],
-    ['/', { locale: 'en', space: 'real' }, '/en/real'],
-    ['/', { locale: 'ar', space: 'real' }, '/real'],
+    ['/', none, '/demo/wallet'],
+    ['/en', none, '/en/demo/wallet'],
+    ['/', { locale: undefined, space: 'real' }, '/real/wallet'],
+    ['/en', { locale: undefined, space: 'real' }, '/en/real/wallet'],
+    ['/', { locale: 'en', space: undefined }, '/en/demo/wallet'],
+    ['/', { locale: 'en', space: 'real' }, '/en/real/wallet'],
+    ['/', { locale: 'ar', space: 'real' }, '/real/wallet'],
     // The language in the URL wins over the remembered one.
-    ['/en', { locale: 'ar', space: undefined }, '/en/demo'],
+    ['/en', { locale: 'ar', space: undefined }, '/en/demo/wallet'],
   ])('%s with %o leads to %s', (pathname, cookies, expected) => {
     expect(homePath(pathname, cookies)).toBe(expected);
   });
@@ -29,7 +29,7 @@ describe('homePath', () => {
   it.each(['//evil.example', 'https://evil.example', '../real', 'REAL', 'real ', '<script>'])(
     'never builds a path from the cookie text (%s)',
     (value) => {
-      expect(homePath('/', { locale: value, space: value })).toBe('/demo');
+      expect(homePath('/', { locale: value, space: value })).toBe('/demo/wallet');
     },
   );
 });

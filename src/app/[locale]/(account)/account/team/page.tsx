@@ -1,7 +1,17 @@
-import { PlaceholderScreen, screenMetadata } from '@/components/shell/placeholder-screen';
+import { UsersRound } from 'lucide-react';
+
+import { ComingSoon } from '@/components/shell/coming-soon';
+import { screenMetadata } from '@/components/shell/placeholder-screen';
+import { readLocale } from '@/lib/read-locale';
 
 export const generateMetadata = screenMetadata('team');
 
-export default function Page({ params }: PageProps<'/[locale]/account/team'>) {
-  return <PlaceholderScreen screen="team" params={params} />;
+export default async function Page({ params }: PageProps<'/[locale]/account/team'>) {
+  const locale = await readLocale(params);
+
+  return (
+    <>
+      <ComingSoon locale={locale} screen="team" copy="team" icon={UsersRound} />
+    </>
+  );
 }

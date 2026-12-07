@@ -14,7 +14,18 @@
     "skip": "Skip to content",
     "spaceNavigation": "Space screens",
     "accountNavigation": "Account",
-    "account": "Account"
+    "account": "Account",
+    "tabs": "Main sections",
+    "tradingSections": "Trading sections",
+    "challenges": "Challenges",
+    "demoBanner": "Demo mode · virtual money",
+    "language": "Language",
+    "menu": {
+      "open": "Account menu",
+      "verification": "Verification",
+      "settings": "Settings & security",
+      "admin": "Admin panel"
+    }
   },
   "language": {
     "other": "العربية",
@@ -25,17 +36,41 @@
     "suggestionDismiss": "Keep Arabic"
   },
   "screens": {
-    "demoHome": {
-      "tab": "Home",
-      "title": "Demo home"
-    },
-    "demoTrading": {
-      "tab": "Trading",
-      "title": "Demo trading"
+    "demoWallet": {
+      "tab": "Wallet",
+      "title": "Demo wallet"
     },
     "demoTrades": {
-      "tab": "Trades",
-      "title": "Try the trader's trades"
+      "tab": "Manager's trades",
+      "title": "Manager's trades"
+    },
+    "demoTrading": {
+      "tab": "My trading",
+      "title": "My trading"
+    },
+    "demoCasino": {
+      "tab": "Casino",
+      "title": "Casino"
+    },
+    "wallet": {
+      "tab": "Wallet",
+      "title": "Wallet"
+    },
+    "realTrades": {
+      "tab": "Manager's trades",
+      "title": "Manager's trades"
+    },
+    "realTrading": {
+      "tab": "My trading",
+      "title": "My trading"
+    },
+    "results": {
+      "tab": "Results",
+      "title": "Results history"
+    },
+    "realCasino": {
+      "tab": "Casino",
+      "title": "Casino"
     },
     "academy": {
       "tab": "Academy",
@@ -44,22 +79,6 @@
     "challenges": {
       "tab": "Challenges",
       "title": "Competitions and challenges"
-    },
-    "realHome": {
-      "tab": "Home",
-      "title": "Home"
-    },
-    "realTrades": {
-      "tab": "Trades",
-      "title": "Trades and codes"
-    },
-    "wallet": {
-      "tab": "Wallet",
-      "title": "Wallet"
-    },
-    "results": {
-      "tab": "Results",
-      "title": "Results history"
     },
     "team": {
       "tab": "Team",
@@ -82,8 +101,98 @@
       "title": "Support"
     }
   },
+  "tabs": {
+    "wallet": "Wallet",
+    "trading": "Trading",
+    "casino": "Casino",
+    "team": "Team",
+    "academy": "Academy"
+  },
   "placeholder": {
     "text": "This screen is under construction."
+  },
+  "soon": {
+    "badge": "Coming soon",
+    "demoWallet": {
+      "lead": "A virtual balance to practice with, at no risk. It never turns into real money.",
+      "points": {
+        "p1": "Your own demo balance",
+        "p2": "Follow the manager's trades with virtual money",
+        "p3": "A full history of your demo activity"
+      }
+    },
+    "demoTrades": {
+      "lead": "Try the manager's very trades with virtual money, same code and same window.",
+      "points": {
+        "p1": "Real trades mirrored here automatically",
+        "p2": "The same real result on your demo balance",
+        "p3": "No weekly limit on trades"
+      }
+    },
+    "demoTrading": {
+      "lead": "Practice trading on your own with live prices and virtual money.",
+      "points": {
+        "p1": "Market and pending orders",
+        "p2": "Stop-loss and take-profit",
+        "p3": "Live market prices"
+      }
+    },
+    "realTrading": {
+      "lead": "Trade the markets yourself at live prices.",
+      "points": {
+        "p1": "Market and pending orders",
+        "p2": "Stop-loss and take-profit",
+        "p3": "Live market prices"
+      }
+    },
+    "casino": {
+      "lead": "Original games with a premium feel, and results you can check for fairness yourself.",
+      "points": {
+        "p1": "Exclusive original games",
+        "p2": "Provably fair, every round",
+        "p3": "Responsible play tools and limits you set"
+      }
+    },
+    "academy": {
+      "lead": "Learn trading step by step, from the basics to managing risk.",
+      "points": {
+        "p1": "Short, clear lessons",
+        "p2": "Quizzes that check your understanding",
+        "p3": "Practice what you learn in demo"
+      }
+    },
+    "challenges": {
+      "lead": "Challenges with clear tasks and a reward when you finish.",
+      "points": {
+        "p1": "Tasks with set targets",
+        "p2": "Your reward the moment the last task is done",
+        "p3": "New challenges regularly"
+      }
+    },
+    "team": {
+      "lead": "Invite friends with your own link and follow your team.",
+      "points": {
+        "p1": "Your own invitation link",
+        "p2": "A share of the platform's fee on your team's profits, two generations only",
+        "p3": "Ranks by active members"
+      }
+    },
+    "results": {
+      "lead": "Every closed trade, win or loss.",
+      "points": {
+        "p1": "A complete record, nothing removed",
+        "p2": "Each trade's actual result",
+        "p3": "Profit and loss as a percentage"
+      }
+    },
+    "levels": {
+      "lead": "Your level sets your limits and fee, and rises with your capital.",
+      "points": {}
+    },
+    "support": {
+      "lead": "Reach us with an in-app ticket and follow the reply.",
+      "points": {}
+    }
   },
   "notFound": {
     "title": "Page not found",

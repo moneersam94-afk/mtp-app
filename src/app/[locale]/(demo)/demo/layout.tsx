@@ -9,7 +9,7 @@ export default async function DemoLayout({ children, params }: LayoutProps<'/[lo
   const [profile, notifications] = await Promise.all([readMyProfile(), readMyNotificationBadge()]);
 
   return (
-    <Shell space="demo" area="space" profile={profile} notifications={notifications}>
+    <Shell space="demo" profile={profile} notifications={notifications}>
       <RememberSpace space="demo" />
       {children}
     </Shell>

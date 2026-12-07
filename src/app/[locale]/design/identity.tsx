@@ -7,6 +7,7 @@ import { ThemeSwitch } from '@/components/brand/theme-switch';
 import { ProfitLoss } from '@/components/ui/amount';
 import { Button } from '@/components/ui/button';
 import { SpaceBadge } from '@/components/ui/display';
+import type { Locale } from '@/i18n/routing';
 import { parseUsdt } from '@/lib/money';
 import { cn } from '@/lib/utils';
 
@@ -43,12 +44,12 @@ const levels = [
 ] as const;
 
 /** The King4Trade identity at a glance, for the owner's review. */
-export async function IdentityPreview({ locale }: { locale: string }) {
+export async function IdentityPreview({ locale }: { locale: Locale }) {
   const t = await getTranslations({ locale, namespace: 'brand' });
   const space = await getTranslations({ locale, namespace: 'spaces' });
 
   return (
-    <div className="flex flex-col gap-6 rise-stagger">
+    <div className="flex rise-stagger flex-col gap-6">
       <header className="flex flex-col gap-4">
         <Logo markClassName="size-12" className="text-xl" />
         <div className="flex max-w-2xl flex-col gap-2">
@@ -83,11 +84,15 @@ export async function IdentityPreview({ locale }: { locale: string }) {
           <div className="grid grid-cols-2 gap-4 text-sm">
             <div className="flex flex-col">
               <span className="text-on-hero-secondary">{t('walletAvailable')}</span>
-              <bdi dir="ltr" className="font-semibold tabular-nums">1,142.50</bdi>
+              <bdi dir="ltr" className="font-semibold tabular-nums">
+                1,142.50
+              </bdi>
             </div>
             <div className="flex flex-col">
               <span className="text-on-hero-secondary">{t('walletInTrades')}</span>
-              <bdi dir="ltr" className="font-semibold tabular-nums">1,000.00</bdi>
+              <bdi dir="ltr" className="font-semibold tabular-nums">
+                1,000.00
+              </bdi>
             </div>
           </div>
           <div className="flex flex-col gap-2">
@@ -97,11 +102,11 @@ export async function IdentityPreview({ locale }: { locale: string }) {
             <span className="text-xs text-on-hero-secondary">{t('levelProgress')}</span>
           </div>
           <div className="grid grid-cols-2 gap-3">
-            <span className="pressable inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-on-hero font-semibold text-tint">
+            <span className="inline-flex min-h-11 pressable items-center justify-center gap-2 rounded-xl bg-on-hero font-semibold text-tint">
               <ArrowDownToLine aria-hidden="true" className="size-5" />
               {t('deposit')}
             </span>
-            <span className="pressable inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-on-hero/15 font-semibold">
+            <span className="inline-flex min-h-11 pressable items-center justify-center gap-2 rounded-xl bg-on-hero/15 font-semibold">
               <ArrowUpFromLine aria-hidden="true" className="size-5" />
               {t('withdraw')}
             </span>
@@ -116,11 +121,7 @@ export async function IdentityPreview({ locale }: { locale: string }) {
           <div data-space="demo">
             <Swatch swatch="bg-tint" name={t('demo')} use={t('demoUse')} />
           </div>
-          <Swatch
-            swatch="bg-background"
-            name={t('neutral')}
-            use={t('neutralUse')}
-          />
+          <Swatch swatch="bg-background" name={t('neutral')} use={t('neutralUse')} />
         </div>
         <div className="flex flex-wrap items-center gap-6">
           <span className="flex items-center gap-2">
@@ -177,7 +178,7 @@ export async function IdentityPreview({ locale }: { locale: string }) {
         </div>
         <div className="flex flex-wrap items-center gap-4 rounded-2xl bg-card p-4">
           <Dices aria-hidden="true" className="size-10 text-gold-shine" />
-          <bdi dir="ltr" className="text-xl font-semibold tabular-nums text-gold">
+          <bdi dir="ltr" className="text-xl font-semibold text-gold tabular-nums">
             × 2.00
           </bdi>
           <span className="ms-auto inline-flex min-h-11 items-center rounded-full bg-gold-shine px-6 font-semibold text-background">

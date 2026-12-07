@@ -10,7 +10,13 @@
  * 5% profit, loss and demo.
  */
 
-:root {
+/*
+ * The casino surface takes the same set again, so every light-dark() pair is worked out
+ * there in its own dark scheme: a browser resolves them where they are declared, and would
+ * otherwise hand the casino the page's light text.
+ */
+:root,
+[data-surface='casino'] {
   color-scheme: light dark;
 
   --background: light-dark(#f5f5f7, #000000);
@@ -97,7 +103,8 @@
 
 /* More contrast: text reaches at least 7:1 and every boundary becomes clearly visible. */
 @media (prefers-contrast: more) {
-  :root {
+  :root,
+  [data-surface='casino'] {
     --text: light-dark(#000000, #ffffff);
     --text-secondary: light-dark(#3a3a3c, #d1d1d6);
     --separator: light-dark(#6b6b73, #8a8a93);

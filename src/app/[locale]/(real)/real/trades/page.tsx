@@ -2,6 +2,7 @@ import { NextIntlClientProvider } from 'next-intl';
 import { getMessages, getTranslations } from 'next-intl/server';
 
 import { screenMetadata } from '@/components/shell/placeholder-screen';
+import { TradingHeader } from '@/components/shell/trading-header';
 import { AutoParticipationForm } from '@/components/trades/auto-participation-form';
 import { TradeBoard } from '@/components/trades/trade-board';
 import { LimitsSummary, MyTrades } from '@/components/trades/trade-sections';
@@ -45,7 +46,7 @@ export default async function Page({ params }: PageProps<'/[locale]/real/trades'
 
   return (
     <>
-      <h1 className="text-xl font-semibold">{t('screens.realTrades.title')}</h1>
+      <TradingHeader locale={locale} space="real" current="realTrades" />
       {failed || !myLimits ? (
         <Notice kind="error" title={t('trades.errors.loadFailed')} />
       ) : (

@@ -1,0 +1,71 @@
+'use client';
+
+import {
+  ChartCandlestick,
+  GraduationCap,
+  Spade,
+  UsersRound,
+  Wallet,
+  type LucideIcon,
+} from 'lucide-react';
+
+import { Link, usePathname } from '@/i18n/navigation';
+import { currentTab, screens, tabNames, tabScreens, type Space, type Tab } from '@/lib/navigation';
+import { cn } from '@/lib/utils';
+
+const icons: Record<Tab, LucideIcon> = {
+  wallet: Wallet,
+  trading: ChartCandlestick,
+  casino: Spade,
+  team: UsersRound,
+  academy: GraduationCap,
+};
+
+type Props = {
+  space: Space;
+  variant: 'bar' | 'sidebar';
+  labels: Record<Tab, string>;
+};
+
+/** The five tabs: a bar at the bottom of a phone, a sidebar on a large screen. */
+export function TabBar({ space, variant, labels }: Props) {
+  const current = currentTab(space, usePathname());
+
+  return (
+    <ul className={variant === 'bar' ? 'grid grid-cols-5' : 'flex flex-col gap-1'}>
+      {tabNames.map((tab) => {
+        const Icon = icons[tab];
+        const active = tab === current;
+        return (
+          <li key={tab} className="min-w-0">
+            <Link
+              href={screens[tabScreens[space][tab][0]]}
+              aria-current={active ? 'page' : undefined}
+              data-testid={`tab-${tab}`}
+              className={cn(
+                'flex pressable items-center -outline-offset-2',
+                variant === 'bar'
+                  ? 'min-h-14 flex-col justify-center gap-0.5 px-0.5 pt-1.5 pb-1 text-center tab-label'
+                  : 'min-h-11 gap-3 rounded-lg px-3 hover:bg-muted',
+                active
+                  ? variant === 'bar'
+                    ? 'text-primary'
+                    : 'bg-muted font-semibold text-primary'
+                  : 'text-muted-foreground',
+              )}
+            >
+              <Icon
+                aria-hidden="true"
+                strokeWidth={active ? 2.25 : 1.75}
+                className={cn('shrink-0', variant === 'bar' ? 'size-6' : 'size-5')}
+              />
+              <span className={cn('min-w-0', active && variant === 'bar' && 'font-semibold')}>
+                {labels[tab]}
+              </span>
+            </Link>
+          </li>
+        );
+      })}
+    </ul>
+  );
+}

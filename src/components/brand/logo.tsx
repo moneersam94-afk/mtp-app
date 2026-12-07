@@ -4,7 +4,7 @@ import { cn } from '@/lib/utils';
  * The King4Trade mark: a crown whose three points are rising candles, on a gold band.
  * The candles take the current text color; the band and the jewel are always gold.
  */
-export function LogoMark({ className, title }: { className?: string; title?: string }) {
+export function LogoMark({ className, title }: { className?: string | undefined; title?: string }) {
   return (
     <svg
       viewBox="0 0 48 48"

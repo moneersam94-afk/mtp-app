@@ -2,36 +2,20 @@
 
 import {
   Bell,
-  BookOpen,
-  ChartCandlestick,
   ChevronRight,
   Gauge,
-  House,
   LifeBuoy,
-  ListChecks,
-  Network,
   Settings,
-  Ticket,
-  Trophy,
-  Wallet,
+  UsersRound,
   type LucideIcon,
 } from 'lucide-react';
 
 import { Link, usePathname } from '@/i18n/navigation';
-import { isCurrent, screens, type Screen } from '@/lib/navigation';
+import { isCurrent, screens, type AccountScreen } from '@/lib/navigation';
 import { cn } from '@/lib/utils';
 
-const icons: Record<Screen, LucideIcon> = {
-  demoHome: House,
-  demoTrading: ChartCandlestick,
-  demoTrades: Ticket,
-  academy: BookOpen,
-  challenges: Trophy,
-  realHome: House,
-  realTrades: Ticket,
-  wallet: Wallet,
-  results: ListChecks,
-  team: Network,
+const icons: Record<AccountScreen, LucideIcon> = {
+  team: UsersRound,
   levels: Gauge,
   notifications: Bell,
   settings: Settings,
@@ -40,7 +24,7 @@ const icons: Record<Screen, LucideIcon> = {
 
 type Props = {
   variant: 'tabs' | 'sidebar' | 'list';
-  items: readonly { screen: Screen; label: string }[];
+  items: readonly { screen: AccountScreen; label: string }[];
 };
 
 const listClass = {

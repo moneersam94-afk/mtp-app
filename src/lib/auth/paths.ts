@@ -12,7 +12,7 @@ export const SIGN_UP_PATH = '/sign-up';
 export const WELCOME_PATH = '/welcome';
 
 /** Where a signed-in account lands when no other page was asked for. */
-export const AFTER_SIGN_IN_PATH = '/demo';
+export const AFTER_SIGN_IN_PATH = '/demo/wallet';
 
 /** Splits "/en/real/wallet" into the language and the path inside it. */
 export function splitLocale(pathname: string): { locale: Locale; path: string } {
