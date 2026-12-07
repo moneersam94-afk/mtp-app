@@ -60,7 +60,7 @@ export async function IdentityPreview({ locale }: { locale: string }) {
 
       <Block title={t('logo')} note={t('logoNote')}>
         <div className="flex flex-wrap items-center gap-6">
-          <LogoTile className="size-24 rounded-3xl" />
+          <LogoTile className="size-24 rounded-2xl" />
           <LogoTile />
           <LogoMark className="size-16 text-primary" title="King4Trade" />
           <LogoMark className="size-16 text-foreground" />
@@ -69,7 +69,7 @@ export async function IdentityPreview({ locale }: { locale: string }) {
       </Block>
 
       <Block title={t('wallet')}>
-        <div className="hero-card flex max-w-md flex-col gap-5 rounded-3xl p-6 shadow-floating">
+        <div className="hero-card flex max-w-md flex-col gap-5 rounded-2xl p-6 shadow-floating">
           <div className="flex items-center justify-between gap-4">
             <span className="text-sm text-on-hero-secondary">{t('walletBalance')}</span>
             <span className="inline-flex items-center gap-1 rounded-full bg-on-hero/15 px-3 py-1 text-xs font-semibold">
