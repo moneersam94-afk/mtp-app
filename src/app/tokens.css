@@ -1,111 +1,118 @@
 /*
- * The approved values (task 0.4). This is the only file allowed to contain a color.
+ * King4Trade identity: King Indigo and Crown Gold (approved by the owner on 2026-12-07).
+ * This is the only file allowed to contain a color.
  * src/design/tokens.test.ts measures the contrast of every pair in every mode.
  *
- * Dark mode and high contrast always follow the system. There is no switch.
+ * Every token is light-dark(light, dark). The mode follows the system unless the user picks
+ * one: <html data-theme="light|dark">. High contrast always follows the system.
+ *
+ * Budget: about 70% neutrals, 20% indigo, 5% gold (trophy, rewards, VIP, casino only),
+ * 5% profit, loss and demo.
  */
 
 :root {
+  color-scheme: light dark;
+
+  --background: light-dark(#f5f5f7, #000000);
+  --surface: light-dark(#ffffff, #1c1c1e);
+  --raised: light-dark(#ffffff, #2c2c2e);
+  --text: light-dark(#1d1d1f, #f5f5f7);
+  --text-secondary: light-dark(#636366, #aeaeb2);
+  --separator: light-dark(#d2d2d7, #38383a);
+  --control: light-dark(#86868b, #8e8e93);
+  --fill: light-dark(#ececf0, #3a3a3c);
+
+  /* The tint as text and as a filled control. Outside both spaces it is the brand indigo. */
+  --space: light-dark(#4f46e5, #a09dff);
+  --tint: light-dark(#4f46e5, #5b57f0);
+  --on-tint: #ffffff;
+  --on-space: light-dark(#ffffff, #0b0a1f);
+
+  --profit: light-dark(#15803d, #30d158);
+  --loss: light-dark(#8e1e3c, #f36991);
+  --on-loss: light-dark(#ffffff, #000000);
+
+  /* Crown Gold: readable as text, and a brighter shine for icons and edges only. */
+  --gold: light-dark(#8a6100, #e8b04b);
+  --gold-shine: #e8b04b;
+
+  /* Level metals, for badges and progress only, never for text. */
+  --level-bronze: light-dark(#a0643b, #c98a5e);
+  --level-silver: light-dark(#8e9aa6, #b8c2cc);
+  --level-gold: #e8b04b;
+  --level-platinum: light-dark(#6f7f95, #c9d3e0);
+  --level-diamond: light-dark(#3aa0d8, #7fd3ff);
+
+  /* The wallet card: indigo into deep violet, with white text in both modes. */
+  --hero: linear-gradient(
+    135deg,
+    light-dark(#4f46e5, #4338ca) 0%,
+    light-dark(#3b2a9e, #2a1d7a) 55%,
+    light-dark(#2e1065, #1a0b45) 100%
+  );
+  --on-hero: #ffffff;
+  --on-hero-secondary: rgb(255 255 255 / 78%);
+  --hero-shine: linear-gradient(
+    105deg,
+    transparent 35%,
+    rgb(255 255 255 / 18%) 50%,
+    transparent 65%
+  );
+
+  --scrim: light-dark(rgb(0 0 0 / 45%), rgb(0 0 0 / 60%));
+  --floating-shadow:
+    0 0 0 1px light-dark(rgb(0 0 0 / 4%), rgb(255 255 255 / 8%)),
+    0 8px 32px light-dark(rgb(0 0 0 / 16%), rgb(0 0 0 / 60%));
+}
+
+:root[data-theme='light'] {
   color-scheme: light;
+}
 
-  --background: #f4f4f5;
-  --surface: #ffffff;
-  --raised: #ffffff;
-  --text: #18181b;
-  --text-secondary: #55555c;
-  --separator: #dadadf;
-  --control: #85858d;
-  --fill: #eaeaed;
-
-  /* Outside both spaces, for example on the "not found" page. */
-  --space: #18181b;
-  --on-space: #ffffff;
-
-  --profit: #0a7f31;
-  --loss: #8f0f3c;
-  --on-loss: #ffffff;
-
-  --scrim: rgb(0 0 0 / 45%);
-  --floating-shadow: 0 1px 2px rgb(0 0 0 / 8%), 0 8px 32px rgb(0 0 0 / 16%);
+:root[data-theme='dark'] {
+  color-scheme: dark;
 }
 
 [data-space='demo'] {
-  --space: #8a4b00;
+  --space: light-dark(#9a5b00, #ff9f0a);
+  --tint: light-dark(#9a5b00, #ff9f0a);
+  --on-tint: light-dark(#ffffff, #000000);
+  --on-space: light-dark(#ffffff, #000000);
 }
 
 [data-space='real'] {
-  --space: #1f5aa6;
+  --space: light-dark(#4f46e5, #a09dff);
+  --tint: light-dark(#4f46e5, #5b57f0);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    color-scheme: dark;
-
-    --background: #0a0a0b;
-    --surface: #1b1b1e;
-    --raised: #27272b;
-    --text: #f5f5f7;
-    --text-secondary: #b4b4bc;
-    --separator: #313136;
-    --control: #8a8a93;
-    --fill: #3a3a40;
-
-    --space: #f5f5f7;
-    --on-space: #141416;
-
-    --profit: #5be08a;
-    --loss: #ff6b8e;
-    --on-loss: #141416;
-
-    --scrim: rgb(0 0 0 / 60%);
-    --floating-shadow: 0 0 0 1px rgb(255 255 255 / 8%), 0 8px 32px rgb(0 0 0 / 60%);
-  }
-
-  [data-space='demo'] {
-    --space: #ffb65c;
-  }
-
-  [data-space='real'] {
-    --space: #8dbdff;
-  }
+/* The casino is always night: a deeper indigo canvas, whatever the app's mode. */
+[data-surface='casino'] {
+  color-scheme: dark;
+  --background: #0b0a1f;
+  --surface: #15132e;
+  --raised: #1f1c3d;
+  --fill: #2a2650;
+  --separator: #2f2b55;
 }
 
 /* More contrast: text reaches at least 7:1 and every boundary becomes clearly visible. */
 @media (prefers-contrast: more) {
   :root {
-    --text: #000000;
-    --text-secondary: #37373d;
-    --separator: #6b6b73;
-    --control: #4c4c53;
-    --profit: #0c5f27;
-    --loss: #520a2b;
+    --text: light-dark(#000000, #ffffff);
+    --text-secondary: light-dark(#3a3a3c, #d1d1d6);
+    --separator: light-dark(#6b6b73, #8a8a93);
+    --control: light-dark(#545458, #aeaeb2);
+    --space: light-dark(#3730a3, #cfcdff);
+    --profit: light-dark(#0c5f27, #7dffb0);
+    --loss: light-dark(#4f0a24, #ff9bb8);
+    --gold: light-dark(#5c4100, #f5c66b);
   }
 
   [data-space='demo'] {
-    --space: #6b3900;
+    --space: light-dark(#6e4100, #ffc266);
   }
 
   [data-space='real'] {
-    --space: #15447f;
-  }
-}
-
-@media (prefers-contrast: more) and (prefers-color-scheme: dark) {
-  :root {
-    --background: #000000;
-    --text: #ffffff;
-    --text-secondary: #dedee4;
-    --separator: #8a8a93;
-    --control: #b4b4bc;
-    --profit: #7dffb0;
-    --loss: #ff94b9;
-  }
-
-  [data-space='demo'] {
-    --space: #ffd19a;
-  }
-
-  [data-space='real'] {
-    --space: #b5d5ff;
+    --space: light-dark(#3730a3, #cfcdff);
   }
 }

@@ -9,7 +9,7 @@ export function SpaceBadge({ className, ...props }: ComponentProps<'span'>) {
     <span
       {...props}
       className={cn(
-        'rounded-sm bg-primary px-2 py-1 text-sm font-semibold text-primary-foreground',
+        'rounded-sm bg-tint px-2 py-1 text-sm font-semibold text-on-tint',
         className,
       )}
     />
@@ -111,7 +111,7 @@ export function Progress({
         aria-label={label}
         value={value}
         max={max}
-        className="h-2 w-full appearance-none overflow-hidden rounded-full bg-muted [&::-moz-progress-bar]:bg-primary [&::-webkit-progress-bar]:bg-muted [&::-webkit-progress-value]:bg-primary"
+        className="h-2 w-full appearance-none overflow-hidden rounded-full bg-muted [&::-moz-progress-bar]:bg-tint [&::-webkit-progress-bar]:bg-muted [&::-webkit-progress-value]:bg-tint"
       >
         {text}
       </progress>

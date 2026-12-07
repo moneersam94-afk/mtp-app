@@ -20,6 +20,17 @@
   --color-input: var(--control);
   --color-primary: var(--space);
   --color-primary-foreground: var(--on-space);
+  --color-tint: var(--tint);
+  --color-on-tint: var(--on-tint);
+  --color-gold: var(--gold);
+  --color-gold-shine: var(--gold-shine);
+  --color-on-hero: var(--on-hero);
+  --color-on-hero-secondary: var(--on-hero-secondary);
+  --color-level-bronze: var(--level-bronze);
+  --color-level-silver: var(--level-silver);
+  --color-level-gold: var(--level-gold);
+  --color-level-platinum: var(--level-platinum);
+  --color-level-diamond: var(--level-diamond);
   --color-profit: var(--profit);
   --color-loss: var(--loss);
   --color-destructive: var(--loss);
@@ -83,6 +94,25 @@
   --animate-sheet-in: sheet-in 320ms var(--ease-out);
   --animate-sheet-out: sheet-out 200ms var(--ease-out);
   --animate-menu-in: menu-in 200ms var(--ease-out);
+  --animate-rise-in: rise-in 420ms var(--ease-out) both;
+}
+
+@keyframes rise-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+
+@keyframes hero-shine {
+  0%,
+  60% {
+    background-position: 160% 0;
+  }
+
+  100% {
+    background-position: -60% 0;
+  }
 }
 
 @keyframes spin {
@@ -196,6 +226,60 @@
   }
 }
 
+/* The wallet card: the brand gradient with a slow light passing over it every few seconds. */
+@utility hero-card {
+  position: relative;
+  overflow: hidden;
+  background: var(--hero);
+  color: var(--on-hero);
+
+  &::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: var(--hero-shine);
+    background-size: 220% 100%;
+    animation: hero-shine 7s var(--ease-out) infinite;
+    pointer-events: none;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    &::after {
+      animation: none;
+      opacity: 0;
+    }
+  }
+}
+
+/* A screen's blocks rise in one after another (put it on their parent). */
+@utility rise-stagger {
+  & > * {
+    animation: var(--animate-rise-in);
+  }
+
+  & > :nth-child(2) {
+    animation-delay: 50ms;
+  }
+
+  & > :nth-child(3) {
+    animation-delay: 100ms;
+  }
+
+  & > :nth-child(4) {
+    animation-delay: 150ms;
+  }
+
+  & > :nth-child(n + 5) {
+    animation-delay: 200ms;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    & > * {
+      animation: fade-in 200ms var(--ease-out) both;
+    }
+  }
+}
+
 @utility sheet-height {
   max-height: calc(100dvh - 3rem);
 }
@@ -238,7 +322,7 @@
   }
 
   :focus-visible {
-    outline: 2px solid var(--text);
+    outline: 2px solid var(--space);
     outline-offset: 2px;
   }
 }

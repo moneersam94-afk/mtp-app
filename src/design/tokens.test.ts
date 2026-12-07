@@ -52,17 +52,22 @@ const modes = [
 ] as const;
 
 function resolve(mode: (typeof modes)[number], space: 'demo' | 'real' | null): Tokens {
-  const applies = (media: string) =>
-    (!media.includes('color-scheme: dark') || mode.dark) &&
-    (!media.includes('contrast: more') || mode.more);
+  const applies = (media: string) => !media.includes('contrast: more') || mode.more;
   const pick = (selector: string) =>
     rules.filter((rule) => rule.selector === selector && applies(rule.media));
-  return Object.assign(
+  const merged = Object.assign(
     {},
     ...[...pick(':root'), ...(space ? pick(`[data-space='${space}']`) : [])].map(
       ({ tokens }) => tokens,
     ),
   ) as Tokens;
+  // Each token is light-dark(light, dark); data-theme only chooses which half applies.
+  return Object.fromEntries(
+    Object.entries(merged).map(([name, value]) => {
+      const pair = /^light-dark\((#[0-9a-f]{6}),\s*(#[0-9a-f]{6})\)$/.exec(value);
+      return [name, pair ? pair[mode.dark ? 2 : 1]! : value];
+    }),
+  );
 }
 
 function channels(hex: string): [number, number, number] {
@@ -165,14 +170,14 @@ describe.each(modes)('$name', (mode) => {
 
 describe('the approved values', () => {
   it.each([
-    [0, 'demo', 'space', '#8a4b00'],
-    [0, 'real', 'space', '#1f5aa6'],
-    [1, 'demo', 'space', '#ffb65c'],
-    [1, 'real', 'space', '#8dbdff'],
-    [0, null, 'profit', '#0a7f31'],
-    [0, null, 'loss', '#8f0f3c'],
-    [1, null, 'profit', '#5be08a'],
-    [1, null, 'loss', '#ff6b8e'],
+    [0, 'demo', 'space', '#9a5b00'],
+    [0, 'real', 'space', '#4f46e5'],
+    [1, 'demo', 'space', '#ff9f0a'],
+    [1, 'real', 'space', '#a09dff'],
+    [0, null, 'profit', '#15803d'],
+    [0, null, 'loss', '#8e1e3c'],
+    [1, null, 'profit', '#30d158'],
+    [1, null, 'loss', '#f36991'],
   ] as const)('mode %s, space %s: %s is %s', (mode, space, token, value) => {
     expect(resolve(modes[mode], space)[token]).toBe(value);
   });

@@ -23,7 +23,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 }
 
 const filterClass =
-  'pressable inline-flex min-h-11 shrink-0 items-center rounded-full px-4 hover:bg-muted aria-[current=page]:bg-primary aria-[current=page]:text-primary-foreground';
+  'pressable inline-flex min-h-11 shrink-0 items-center rounded-full px-4 hover:bg-muted aria-[current=page]:bg-tint aria-[current=page]:text-on-tint';
 
 // The notification center (task 1.10a): everything the platform told this account, newest
 // first, by category. The database decides what is in it and what was read.

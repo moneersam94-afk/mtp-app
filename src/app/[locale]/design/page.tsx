@@ -37,6 +37,7 @@ import { spaces } from '@/lib/navigation';
 import { readLocale } from '@/lib/read-locale';
 
 import { BusyButton, ConfirmExample, MenuExample, SheetExample } from './examples';
+import { IdentityPreview } from './identity';
 
 type Props = PageProps<'/[locale]/design'>;
 
@@ -63,14 +64,16 @@ export default async function DesignPage({ params }: Props) {
   const locale = await readLocale(params);
   const t = await getTranslations({ locale, namespace: 'design' });
   const space = await getTranslations({ locale, namespace: 'spaces' });
-  const { design, language, money } = await getMessages();
+  const { design, language, money, theme } = await getMessages();
 
   return (
-    <NextIntlClientProvider messages={{ design, language, money }}>
+    <NextIntlClientProvider messages={{ design, language, money, theme }}>
       <main className="mx-auto flex w-full max-w-5xl flex-col gap-8 p-4 lg:p-8">
+        <IdentityPreview locale={locale} />
+
         <header className="flex flex-wrap items-start justify-between gap-4">
           <div className="flex max-w-2xl flex-col gap-2">
-            <h1 className="text-2xl font-semibold">{t('title')}</h1>
+            <h2 className="text-2xl font-semibold">{t('title')}</h2>
             <p className="text-muted-foreground">{t('intro')}</p>
           </div>
           <LanguageSwitch className="inline-flex min-h-11 pressable items-center rounded-md px-2 hover:bg-muted" />

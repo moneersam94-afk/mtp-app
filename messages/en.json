@@ -1,6 +1,6 @@
 {
   "app": {
-    "name": "Managed Trades Platform",
+    "name": "King4Trade",
     "description": "Under construction."
   },
   "spaces": {
@@ -1633,5 +1633,52 @@
         "body": "Open the app for the details."
       }
     }
+  },
+  "theme": {
+    "label": "Appearance",
+    "auto": "Auto",
+    "light": "Light",
+    "dark": "Dark"
+  },
+  "brand": {
+    "title": "King4Trade identity",
+    "intro": "The colors, logo, type and motion of the new identity, in light and dark. Switch the appearance to compare. This page is blocked in production, and its numbers are examples.",
+    "logo": "Logo",
+    "logoNote": "A crown whose three points are rising candles. Indigo for the brand, gold for the crown.",
+    "palette": "Colors",
+    "paletteNote": "About 70% calm neutrals, 20% indigo, 5% gold, 5% profit, loss and demo.",
+    "indigo": "King Indigo",
+    "indigoUse": "The brand: buttons, links, the selected tab.",
+    "gold": "Crown Gold",
+    "goldUse": "Only for the trophy, rewards, VIP and the casino.",
+    "demo": "Demo orange",
+    "demoUse": "Everything virtual, always with the Demo badge.",
+    "profit": "Profit",
+    "loss": "Loss",
+    "neutral": "Neutrals",
+    "neutralUse": "Background, surfaces and text.",
+    "levels": "Levels",
+    "bronze": "Bronze",
+    "silver": "Silver",
+    "goldLevel": "Gold",
+    "platinum": "Platinum",
+    "diamond": "Diamond",
+    "wallet": "Wallet card",
+    "walletBalance": "Total balance",
+    "walletAvailable": "Available",
+    "walletInTrades": "In trades",
+    "deposit": "Deposit",
+    "withdraw": "Withdraw",
+    "levelProgress": "Silver: 320 USDT to Gold",
+    "buttons": "Buttons",
+    "primary": "Join trade",
+    "secondary": "Details",
+    "casino": "Casino (always night)",
+    "casinoNote": "A deeper indigo canvas with gold, whatever the app mode.",
+    "casinoPlay": "Play",
+    "type": "Type",
+    "typeSample": "Your trades, clear and calm",
+    "motion": "Motion",
+    "motionNote": "Blocks rise in gently, presses shrink slightly, and the wallet card has a slow shine. Everything calms down when the system asks for reduced motion."
   }
 }

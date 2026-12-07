@@ -59,7 +59,7 @@ export function Shell({ space, area, profile, notifications, children }: Props) 
 
       <header className="sticky top-0 z-10 border-b bg-card safe-top safe-x print:hidden">
         {/* The colored edge is decoration: the badge below says the same thing in words. */}
-        <div aria-hidden="true" className="h-1 bg-primary" />
+        <div aria-hidden="true" className="h-1 bg-tint" />
         <div className="flex flex-wrap items-center gap-x-3 px-4 py-1">
           <SpaceBadge data-testid="space-badge">{t(`spaces.${space}Badge`)}</SpaceBadge>
           <div className="hidden lg:block">

@@ -7,7 +7,7 @@ export const buttonStyles = cva(
     variants: {
       variant: {
         /** The one likely action of a screen: one, at most two. */
-        primary: 'bg-primary text-primary-foreground',
+        primary: 'bg-tint text-on-tint',
         secondary: 'bg-muted text-foreground',
         plain: 'text-foreground underline underline-offset-4 hover:bg-muted',
         /** Never the default action of a dialog. */

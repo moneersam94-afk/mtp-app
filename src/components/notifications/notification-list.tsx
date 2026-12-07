@@ -51,7 +51,7 @@ function Item({
         aria-hidden="true"
         className={cn(
           'mt-2 size-2.5 shrink-0 rounded-full',
-          unread ? 'bg-primary' : 'bg-transparent',
+          unread ? 'bg-tint' : 'bg-transparent',
         )}
       />
       <div className="flex min-w-0 flex-1 flex-col gap-1">
