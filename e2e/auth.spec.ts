@@ -31,7 +31,7 @@ async function inviter(): Promise<string> {
 
 for (const locale of locales) {
   const t = messages[locale].auth;
-  const home = localized(locale, '/demo');
+  const home = localized(locale, '/demo/wallet');
 
   test.describe(locale, () => {
     test.use({ locale: locale === 'ar' ? 'ar-SA' : 'en-US' });
@@ -65,7 +65,7 @@ for (const locale of locales) {
       });
 
       test('every page needs an account', async ({ page, request }) => {
-        for (const path of ['/demo', '/real/wallet', '/account/settings', '/nothing-here']) {
+        for (const path of ['/demo/wallet', '/real/wallet', '/account/settings', '/nothing-here']) {
           const response = await request.get(localized(locale, path), { maxRedirects: 0 });
           expect(response.status(), path).toBe(307);
           const location = new URL(response.headers().location!, 'http://localhost');
@@ -206,7 +206,7 @@ for (const locale of locales) {
 }
 
 async function expectStillAtSignIn(page: Page, locale: (typeof locales)[number]) {
-  const response = await page.request.get(localized(locale, '/demo'), { maxRedirects: 0 });
+  const response = await page.request.get(localized(locale, '/demo/wallet'), { maxRedirects: 0 });
   expect(response.status()).toBe(307);
   const location = new URL(response.headers().location!, 'http://localhost');
   expect(location.pathname).toBe(localized(locale, '/sign-in'));

@@ -61,7 +61,7 @@ for (const locale of locales) {
       await standInForGoogle(context);
       const email = newEmail('kyc');
       await signInWithEmail(page, locale, email);
-      await expect(page).toHaveURL(new RegExp(`${localized(locale, '/demo')}$`));
+      await expect(page).toHaveURL(new RegExp(`${localized(locale, '/demo/wallet')}$`));
       const user = userId(email);
       await page.goto(localized(locale, '/real/wallet/withdraw'));
       await page.getByTestId('kyc-link').click();
@@ -108,7 +108,7 @@ for (const locale of locales) {
       const admin = await adminContext.newPage();
       const adminEmail = newEmail('kyc-admin');
       await signInWithEmail(admin, locale, adminEmail);
-      await expect(admin).toHaveURL(new RegExp(`${localized(locale, '/demo')}$`));
+      await expect(admin).toHaveURL(new RegExp(`${localized(locale, '/demo/wallet')}$`));
       const closed = await admin.goto(localized(locale, '/admin/kyc'));
       expect(closed?.status()).toBe(404);
       sql(

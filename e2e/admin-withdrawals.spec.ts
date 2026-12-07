@@ -74,7 +74,7 @@ for (const locale of locales) {
       await standInForGoogle(context);
       const email = newEmail('payer');
       await signInWithEmail(page, locale, email);
-      await expect(page).toHaveURL(new RegExp(`${localized(locale, '/demo')}$`));
+      await expect(page).toHaveURL(new RegExp(`${localized(locale, '/demo/wallet')}$`));
 
       // Without the permission the screens do not exist.
       for (const path of ['', '/addresses', '/controls']) {

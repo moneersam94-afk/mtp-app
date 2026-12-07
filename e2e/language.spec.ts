@@ -7,13 +7,13 @@ const suggestion = (page: Page) => page.getByRole('region', { name: t.suggestion
 
 test.describe('home redirect', () => {
   const cases = [
-    { path: '/', cookies: {}, target: '/demo' },
-    { path: '/en', cookies: {}, target: '/en/demo' },
-    { path: '/', cookies: { space: 'real' }, target: '/real' },
-    { path: '/', cookies: { locale: 'en', space: 'real' }, target: '/en/real' },
-    { path: '/', cookies: { space: '//evil.example' }, target: '/demo' },
+    { path: '/', cookies: {}, target: '/demo/wallet' },
+    { path: '/en', cookies: {}, target: '/en/demo/wallet' },
+    { path: '/', cookies: { space: 'real' }, target: '/real/wallet' },
+    { path: '/', cookies: { locale: 'en', space: 'real' }, target: '/en/real/wallet' },
+    { path: '/', cookies: { space: '//evil.example' }, target: '/demo/wallet' },
     // The referral code must survive the redirect (task 1.1 depends on it).
-    { path: '/?ref=abc', cookies: {}, target: '/demo?ref=abc' },
+    { path: '/?ref=abc', cookies: {}, target: '/demo/wallet?ref=abc' },
   ];
 
   for (const { path, cookies, target } of cases) {
@@ -44,13 +44,13 @@ test.describe('home redirect', () => {
   });
 
   test('the last space opens next time', async ({ page, context }) => {
-    await page.goto('/real');
+    await page.goto('/real/wallet');
     // It is stored once the page is interactive.
     await expect
       .poll(async () => (await context.cookies()).find(({ name }) => name === 'space')?.value)
       .toBe('real');
     await page.goto('/');
-    await expect(page).toHaveURL('/real');
+    await expect(page).toHaveURL('/real/wallet');
   });
 });
 
@@ -71,13 +71,13 @@ test.describe('with an English browser', () => {
   });
 
   test('declining is remembered', async ({ page }) => {
-    await page.goto('/demo');
+    await page.goto('/demo/wallet');
     await suggestion(page).getByRole('button', { name: t.suggestionDismiss }).click();
     await expect(suggestion(page)).toHaveCount(0);
     await page.reload({ waitUntil: 'networkidle' });
     await expect(suggestion(page)).toHaveCount(0);
     await page.goto('/');
-    await expect(page).toHaveURL('/demo');
+    await expect(page).toHaveURL('/demo/wallet');
   });
 
   test('never appears on an English page', async ({ page }) => {
@@ -90,7 +90,7 @@ test.describe('with an Arabic browser', () => {
   test.use({ locale: 'ar-SA' });
 
   test('nothing is suggested', async ({ page }) => {
-    await page.goto('/demo', { waitUntil: 'networkidle' });
+    await page.goto('/demo/wallet', { waitUntil: 'networkidle' });
     await expect(suggestion(page)).toHaveCount(0);
   });
 });

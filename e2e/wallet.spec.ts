@@ -66,7 +66,7 @@ for (const locale of locales) {
       await standInForGoogle(context);
       const email = newEmail('wallet');
       await signInWithEmail(page, locale, email);
-      await expect(page).toHaveURL(new RegExp(`${localized(locale, '/demo')}$`));
+      await expect(page).toHaveURL(new RegExp(`${localized(locale, '/demo/wallet')}$`));
       const ledger = seedLedger(email);
       expect(ledger.available).toBe('1244.057891');
 

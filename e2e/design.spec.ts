@@ -248,7 +248,7 @@ test.describe('system settings', () => {
     for (const { src } of manifest.icons as { src: string }[]) {
       expect((await request.get(src)).status(), src).toBe(200);
     }
-    await page.goto('/demo');
+    await page.goto('/demo/wallet');
     await expect(page.locator('link[rel=manifest]')).toHaveCount(1);
     await expect(page.locator('link[rel=apple-touch-icon]')).toHaveCount(1);
     await expect(page.locator('meta[name=theme-color]')).toHaveCount(2);

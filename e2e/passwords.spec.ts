@@ -37,7 +37,7 @@ const notices = (email: string, event: string) =>
 
 for (const locale of locales) {
   const t = messages[locale].auth;
-  const home = localized(locale, '/demo');
+  const home = localized(locale, '/demo/wallet');
 
   /** Fills the password form of the sign-in page and sends it. */
   async function tryPassword(page: Page, email: string, password: string) {

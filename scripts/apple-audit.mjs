@@ -34,8 +34,10 @@ const ORIGIN = `http://localhost:${PORT}`;
 // One screen of each kind, in both languages. Every screen shares the same frame. The
 // forms with money or documents, and the admin screens, are listed one by one.
 const ROUTES = [
-  '/demo',
-  '/en/real',
+  '/demo/wallet',
+  '/en/real/wallet',
+  '/real/casino',
+  '/en/academy',
   '/account',
   '/account/settings',
   '/en/demo/nothing-here',
