@@ -31,12 +31,12 @@ alter table public.academy_lessons add constraint academy_lessons_video_url_chec
 create or replace function private.academy_links(p_links jsonb)
 returns jsonb
 language plpgsql
-immutable
+stable
 set search_path = ''
 as $$
 declare
   link jsonb;
-  clean jsonb := '[]';
+  clean jsonb := '[]'::jsonb;
 begin
   if p_links is null or p_links = 'null'::jsonb then
     return clean;
@@ -741,7 +741,7 @@ as $$
 $$;
 
 -- Refuses when a published quiz would hold fewer than twice the questions it draws.
-create function private.academy_check_bank(p_quiz bigint, p_count integer, p_bank integer)
+create function private.academy_check_bank(p_count integer, p_bank integer)
 returns void
 language plpgsql
 stable
@@ -795,7 +795,7 @@ begin
       raise exception 'No such quiz' using errcode = 'no_data_found';
     end if;
     if q.published_at is not null then
-      perform private.academy_check_bank(q.id, p_question_count, private.academy_bank_size(q.id));
+      perform private.academy_check_bank(p_question_count, private.academy_bank_size(q.id));
     end if;
     update public.academy_quizzes set question_count = p_question_count, updated_at = pg_catalog.now()
     where id = p_id returning id into saved_id;
@@ -822,10 +822,10 @@ as $$
 declare
   before jsonb;
   quiz bigint;
-  kind text := p_item ->> 'kind';
-  options jsonb := '[]';
+  question_kind text := p_item ->> 'kind';
+  answers jsonb := '[]'::jsonb;
   answer_option jsonb;
-  correct integer;
+  right_answer integer;
   saved_id bigint;
 begin
   perform private.require_permission('academy.manage');
@@ -845,14 +845,14 @@ begin
     end if;
   end if;
 
-  if kind is null or kind not in ('single', 'true_false') then
+  if question_kind is null or question_kind not in ('single', 'true_false') then
     raise exception 'Unknown kind of question' using errcode = 'invalid_parameter_value';
   end if;
   if coalesce(p_item ->> 'correct', '') !~ '^[0-9]$' then
     raise exception 'Mark the right answer' using errcode = 'invalid_parameter_value';
   end if;
-  correct := (p_item ->> 'correct')::integer;
-  if kind = 'single' then
+  right_answer := (p_item ->> 'correct')::integer;
+  if question_kind = 'single' then
     if pg_catalog.jsonb_typeof(p_item -> 'options') is distinct from 'array'
       or pg_catalog.jsonb_array_length(p_item -> 'options') not between 2 and 6 then
       raise exception 'A question has 2 to 6 answers' using errcode = 'invalid_parameter_value';
@@ -862,13 +862,13 @@ begin
         or pg_catalog.char_length(pg_catalog.btrim(coalesce(answer_option ->> 'text_en', ''))) not between 1 and 300 then
         raise exception 'Each answer needs a text in both languages' using errcode = 'invalid_parameter_value';
       end if;
-      options := options || pg_catalog.jsonb_build_array(pg_catalog.jsonb_build_object(
+      answers := answers || pg_catalog.jsonb_build_array(pg_catalog.jsonb_build_object(
         'text_ar', pg_catalog.btrim(answer_option ->> 'text_ar'), 'text_en', pg_catalog.btrim(answer_option ->> 'text_en')));
     end loop;
-    if correct >= pg_catalog.jsonb_array_length(options) then
+    if right_answer >= pg_catalog.jsonb_array_length(answers) then
       raise exception 'Mark the right answer' using errcode = 'invalid_parameter_value';
     end if;
-  elsif correct > 1 then
+  elsif right_answer > 1 then
     raise exception 'Mark the right answer' using errcode = 'invalid_parameter_value';
   end if;
 
@@ -876,15 +876,15 @@ begin
     if p_id is null then
       insert into public.academy_questions (quiz_id, kind, text_ar, text_en, options, correct,
         explanation_ar, explanation_en)
-      values (quiz, kind, pg_catalog.btrim(p_item ->> 'text_ar'), pg_catalog.btrim(p_item ->> 'text_en'),
-        options, correct, coalesce(pg_catalog.btrim(p_item ->> 'explanation_ar'), ''),
+      values (quiz, question_kind, pg_catalog.btrim(p_item ->> 'text_ar'), pg_catalog.btrim(p_item ->> 'text_en'),
+        answers, right_answer, coalesce(pg_catalog.btrim(p_item ->> 'explanation_ar'), ''),
         coalesce(pg_catalog.btrim(p_item ->> 'explanation_en'), ''))
       returning id into saved_id;
     else
       update public.academy_questions set
-        kind = admin_save_academy_question.kind,
+        kind = question_kind,
         text_ar = pg_catalog.btrim(p_item ->> 'text_ar'), text_en = pg_catalog.btrim(p_item ->> 'text_en'),
-        options = admin_save_academy_question.options, correct = admin_save_academy_question.correct,
+        options = answers, correct = right_answer,
         explanation_ar = coalesce(pg_catalog.btrim(p_item ->> 'explanation_ar'), ''),
         explanation_en = coalesce(pg_catalog.btrim(p_item ->> 'explanation_en'), ''),
         updated_at = pg_catalog.now()
@@ -940,7 +940,7 @@ begin
       if p_publish_at is not null and p_publish_at < pg_catalog.now() - interval '1 minute' then
         raise exception 'A publish time cannot be in the past' using errcode = 'invalid_parameter_value';
       end if;
-      perform private.academy_check_bank(q.id, q.question_count, private.academy_bank_size(q.id));
+      perform private.academy_check_bank(q.question_count, private.academy_bank_size(q.id));
       update public.academy_quizzes set published_at = coalesce(p_publish_at, pg_catalog.now()),
         updated_at = pg_catalog.now() where id = q.id;
     elsif p_action = 'unpublish' then
@@ -966,7 +966,7 @@ begin
   select * into q from public.academy_quizzes where id = question.quiz_id for update;
   before := pg_catalog.to_jsonb(question);
   if p_action in ('retire', 'delete') and question.retired_at is null and q.published_at is not null then
-    perform private.academy_check_bank(q.id, q.question_count, private.academy_bank_size(q.id) - 1);
+    perform private.academy_check_bank(q.question_count, private.academy_bank_size(q.id) - 1);
   end if;
   if p_action = 'retire' then
     update public.academy_questions set retired_at = coalesce(retired_at, pg_catalog.now()),
@@ -1183,7 +1183,7 @@ revoke all on function private.academy_attempt_review(public.academy_quiz_attemp
 revoke all on function private.academy_bank_size(bigint) from public, anon, authenticated, service_role;
 revoke all on function private.academy_quiz_json(bigint) from public, anon, authenticated, service_role;
 revoke all on function private.academy_question_json(bigint) from public, anon, authenticated, service_role;
-revoke all on function private.academy_check_bank(bigint, integer, integer) from public, anon, authenticated, service_role;
+revoke all on function private.academy_check_bank(integer, integer) from public, anon, authenticated, service_role;
 revoke all on function private.academy_admin_quiz(public.academy_quizzes) from public, anon, authenticated, service_role;
 revoke all on function private.academy_quiz_parent_guard() from public, anon, authenticated, service_role;
 revoke all on function private.academy_learning_streak(uuid, timestamptz, timestamptz) from public, anon, authenticated, service_role;
