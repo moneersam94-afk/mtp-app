@@ -300,12 +300,13 @@ begin
       insert into public.academy_certificates (code, user_id, path_id, name, name_kind,
         path_title_ar, path_title_en)
       values (new_code, me, p_path_id, chosen_name, p_name_kind, path_row.title_ar, path_row.title_en);
-      return new_code;
+      exit;
     exception when unique_violation then
       -- Another certificate drew the same code: draw again.
       null;
     end;
   end loop;
+  return new_code;
 end;
 $$;
 
