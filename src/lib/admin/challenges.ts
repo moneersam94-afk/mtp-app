@@ -36,3 +36,35 @@ export function previewOf(challenge: AdminChallenge): ChallengeView {
     tasks: challenge.tasks.map((task) => ({ ...task, progress: 0 })),
   };
 }
+
+export type MarketingBudget = {
+  monthly: string | null;
+  spent: string;
+  reserved: string;
+  free: string | null;
+  month_start: string;
+};
+
+/** The monthly marketing budget and what this month's prizes and challenges use of it. */
+export async function loadMarketingBudget() {
+  const supabase = await supabaseServer();
+  const { data, error } = await supabase.rpc('admin_marketing_budget');
+  if (error?.code === '42501') notFound();
+  return { budget: (data?.[0] ?? null) as MarketingBudget | null, failed: Boolean(error) };
+}
+
+export type ChallengePrize = {
+  id: number;
+  username: string | null;
+  amount: string;
+  status: 'paid' | 'pending' | 'released' | 'cancelled';
+  awarded_at: string;
+  expires_at: string | null;
+};
+
+/** A challenge's winners, newest first. */
+export async function loadChallengePrizes(id: number) {
+  const supabase = await supabaseServer();
+  const { data, error } = await supabase.rpc('admin_list_challenge_prizes', { p_challenge_id: id });
+  return { prizes: (data ?? []) as ChallengePrize[], failed: Boolean(error) };
+}

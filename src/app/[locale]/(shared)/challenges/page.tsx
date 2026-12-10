@@ -5,7 +5,7 @@ import { cookies } from 'next/headers';
 import { ChallengeCard } from '@/components/challenges/challenge-card';
 import { screenMetadata } from '@/components/shell/placeholder-screen';
 import { EmptyState, Notice } from '@/components/ui/display';
-import type { ChallengeView } from '@/lib/challenges';
+import type { ChallengePrizeView, ChallengeView } from '@/lib/challenges';
 import { parseSpace, SPACE_COOKIE } from '@/lib/preferences';
 import { readLocale } from '@/lib/read-locale';
 import { supabaseServer } from '@/lib/supabase/server';
@@ -21,8 +21,14 @@ export default async function Page({ params }: PageProps<'/[locale]/challenges'>
   const t = await getTranslations({ locale, namespace: 'challenges' });
   const space = parseSpace((await cookies()).get(SPACE_COOKIE)?.value);
   const supabase = await supabaseServer();
-  const { data, error } = await supabase.rpc('get_my_challenges');
+  const [{ data, error }, { data: prizeRows }] = await Promise.all([
+    supabase.rpc('get_my_challenges'),
+    supabase.rpc('get_my_challenge_prizes'),
+  ]);
   const challenges = (data ?? []) as unknown as ChallengeView[];
+  const prizes = new Map(
+    ((prizeRows ?? []) as ChallengePrizeView[]).map((prize) => [prize.challenge_id, prize]),
+  );
 
   return (
     <>
@@ -48,7 +54,12 @@ export default async function Page({ params }: PageProps<'/[locale]/challenges'>
                     {t(`groups.${group}`)}
                   </h2>
                   {rows.map((challenge) => (
-                    <ChallengeCard key={challenge.id} locale={locale} challenge={challenge} />
+                    <ChallengeCard
+                      key={challenge.id}
+                      locale={locale}
+                      challenge={challenge}
+                      prize={prizes.get(challenge.id)}
+                    />
                   ))}
                 </section>
               );

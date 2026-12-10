@@ -36,7 +36,7 @@ export const challengeSegments = ['everyone', 'non_depositors', 'level', 'rank']
 export const segmentLevels = ['bronze', 'silver', 'gold', 'platinum', 'diamond'] as const;
 export const segmentRanks = ['member', 'ambassador', 'gold_ambassador', 'partner'] as const;
 export const challengeRepeats = ['none', 'weekly', 'monthly'] as const;
-export const challengeStatuses = ['draft', 'published', 'paused', 'cancelled'] as const;
+export const challengeStatuses = ['draft', 'published', 'paused', 'closed', 'cancelled'] as const;
 export type ChallengeStatus = (typeof challengeStatuses)[number];
 
 export type ChallengeState = 'active' | 'upcoming' | 'ended' | 'paused' | 'preview';
@@ -56,6 +56,14 @@ export type ChallengeView = {
   reward: string;
   state: ChallengeState;
   tasks: ChallengeTask[];
+};
+
+/** The caller's prize in one challenge (get_my_challenge_prizes). */
+export type ChallengePrizeView = {
+  challenge_id: number;
+  amount: string;
+  status: 'paid' | 'pending' | 'released' | 'cancelled';
+  expires_at: string | null;
 };
 
 /** A challenge as the admin reads it (admin_list_challenges). */

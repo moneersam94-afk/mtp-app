@@ -1280,7 +1280,6 @@
       "edit": "Edit the draft",
       "preview": "As subscribers see it",
       "loadFailed": "The challenges could not be loaded. Reload the page.",
-      "payoutNote": "Paying the prizes comes in the next step (7b). No challenge can be published before the monthly marketing budget is set.",
       "columns": {
         "title": "Title",
         "status": "Status",
@@ -1292,7 +1291,8 @@
         "draft": "Draft",
         "published": "Published",
         "paused": "Paused",
-        "cancelled": "Cancelled"
+        "cancelled": "Cancelled",
+        "closed": "Closed (filled)"
       },
       "icons": {
         "trophy": "Trophy",
@@ -1382,8 +1382,46 @@
         },
         "errors": {
           "notAvailable": "It cannot be published yet: set the monthly marketing budget in the settings first.",
-          "conflict": "This challenge's status has changed. Reload the page and look again."
+          "conflict": "This challenge's status has changed. Reload the page and look again.",
+          "overBudget": "This month's budget cannot cover this challenge. Raise the budget or lower the winners or the prize."
         }
+      },
+      "budget": {
+        "title": "Marketing budget",
+        "lead": "One number per month (UTC). Challenge prizes are paid from it, and what is not spent does not carry over.",
+        "monthly": "Monthly budget",
+        "spent": "Spent this month",
+        "reserved": "Reserved by running challenges",
+        "free": "Free for new challenges",
+        "notSet": "The budget is not set yet, so no challenge can be published.",
+        "field": "Monthly budget (USDT)",
+        "fieldHint": "Zero stops new prizes.",
+        "fieldError": "Enter a number from zero up, with at most 6 decimals.",
+        "save": "Save the budget",
+        "saved": "The budget is saved.",
+        "belowCommitted": "The budget cannot go below what this month spent and what running challenges reserved."
+      },
+      "prizes": {
+        "title": "{count, plural, one {# winner} other {# winners}}",
+        "empty": "No winners yet.",
+        "caption": "Winners and their prizes",
+        "columns": {
+          "user": "Subscriber",
+          "amount": "Prize",
+          "status": "Status",
+          "when": "When",
+          "action": "Action"
+        },
+        "status": {
+          "paid": "Paid",
+          "pending": "Awaiting verification",
+          "released": "Paid after verification",
+          "cancelled": "Cancelled"
+        },
+        "until": "until",
+        "cancel": "Cancel the prize",
+        "confirmCancel": "Confirm cancelling",
+        "cancelled": "The prize is cancelled and back in the marketing budget."
       }
     }
   },
@@ -1837,11 +1875,33 @@
         "withdrawal_problem": {
           "title": "Withdrawal needs attention",
           "body": "{problem, select, failed {A sent withdrawal failed on the network.} not_seen {A sent withdrawal was not found on the network.} mismatch {A sent withdrawal does not match its request.} other {A withdrawal has a problem.}} Open the withdrawals page."
+        },
+        "challenge_repeated": {
+          "title": "New copy of a repeating challenge",
+          "body": "A draft starting <when></when> was created. Review and publish it."
         }
       },
       "unknown": {
         "title": "Notification",
         "body": "Open the app for the details."
+      },
+      "challenge": {
+        "won": {
+          "title": "You won a challenge prize",
+          "body": "<n>{amount}</n> USDT was added to your available balance."
+        },
+        "prize_pending": {
+          "title": "Your prize waits for identity verification",
+          "body": "You won <n>{amount}</n> USDT. Verify your identity before <when></when> to receive it."
+        },
+        "prize_released": {
+          "title": "Your prize was added",
+          "body": "Your identity is verified, so <n>{amount}</n> USDT was added to your available balance."
+        },
+        "prize_cancelled": {
+          "title": "A prize was cancelled",
+          "body": "{reason, select, expired {Identity verification did not happen in time, so a prize of} other {A prize of}} <n>{amount}</n> USDT was cancelled."
+        }
       }
     }
   },
@@ -2057,6 +2117,14 @@
       "two_factor_on": "Turn on two-step verification",
       "auto_participation_on": "Turn on auto-participation",
       "invite_active": "{target, plural, one {Invite # member who joins a trade} other {Invite # members who join a trade}}"
+    },
+    "allDoneSoon": "You finished every task. Your prize arrives within a minute.",
+    "prizeState": {
+      "won": "You won, added to your balance:",
+      "pending": "You won",
+      "pendingHint": "It is added to your balance once your identity is verified, before",
+      "verify": "Verify your identity",
+      "cancelled": "Your prize in this challenge was cancelled."
     }
   }
 }

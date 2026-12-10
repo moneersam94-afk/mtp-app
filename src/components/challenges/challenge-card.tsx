@@ -19,7 +19,12 @@ import { Tag } from '@/components/ui/display';
 import { LocalTime } from '@/components/wallet/local-time';
 import { Link } from '@/i18n/navigation';
 import type { Locale } from '@/i18n/routing';
-import { localized, templatePlace, type ChallengeView } from '@/lib/challenges';
+import {
+  localized,
+  templatePlace,
+  type ChallengePrizeView,
+  type ChallengeView,
+} from '@/lib/challenges';
 import { parseUsdt } from '@/lib/money';
 import { cn } from '@/lib/utils';
 
@@ -43,9 +48,12 @@ const icons: Record<string, LucideIcon> = {
 export async function ChallengeCard({
   locale,
   challenge,
+  prize,
 }: {
   locale: Locale;
   challenge: ChallengeView;
+  /** The caller's prize in this challenge, when they won one. */
+  prize?: ChallengePrizeView | undefined;
 }) {
   const t = await getTranslations({ locale, namespace: 'challenges' });
   const money = await getTranslations({ locale, namespace: 'money' });
@@ -158,11 +166,58 @@ export async function ChallengeCard({
         })}
       </ol>
 
-      {done && challenge.state !== 'preview' && (
-        <p className="flex items-center gap-2 font-semibold text-profit">
-          <CircleCheck aria-hidden="true" className="size-5 shrink-0" />
-          {t('allDone')}
-        </p>
+      {prize ? (
+        <div
+          data-testid="challenge-prize"
+          className={cn(
+            'flex flex-col gap-1 rounded-xl p-4',
+            prize.status === 'cancelled' ? 'bg-muted' : 'bg-gold/15',
+          )}
+        >
+          <p className="flex flex-wrap items-baseline gap-x-1.5 font-semibold">
+            {prize.status === 'cancelled' ? (
+              t('prizeState.cancelled')
+            ) : prize.status === 'pending' ? (
+              <>
+                {t('prizeState.pending')}
+                <Amount value={parseUsdt(prize.amount)} precision="short" className="text-gold" />
+                {money('unit')}
+              </>
+            ) : (
+              <>
+                <CircleCheck
+                  aria-hidden="true"
+                  className="size-5 shrink-0 self-center text-profit"
+                />
+                {t('prizeState.won')}
+                <Amount value={parseUsdt(prize.amount)} precision="short" className="text-gold" />
+                {money('unit')}
+              </>
+            )}
+          </p>
+          {prize.status === 'pending' && prize.expires_at && (
+            <>
+              <p className="text-sm text-muted-foreground">
+                {t('prizeState.pendingHint')} <LocalTime iso={prize.expires_at} locale={locale} />
+              </p>
+              <Link
+                href="/account/settings/identity"
+                className="inline-flex min-h-touch items-center gap-1.5 self-start rounded-full px-1 text-sm font-semibold text-primary hover:underline"
+              >
+                {t('prizeState.verify')}
+                <ArrowRight aria-hidden="true" className="size-4 shrink-0 rtl:-scale-x-100" />
+              </Link>
+            </>
+          )}
+        </div>
+      ) : (
+        done &&
+        challenge.state !== 'preview' && (
+          <p className="flex items-center gap-2 font-semibold text-profit">
+            <CircleCheck aria-hidden="true" className="size-5 shrink-0" />
+            {challenge.state === 'active' ? t('allDoneSoon') : t('allDone')}
+          </p>
+        )
       )}
     </article>
   );

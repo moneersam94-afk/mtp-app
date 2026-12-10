@@ -38,6 +38,11 @@ export const notificationEvents = [
   'trade.cancelled',
   'referral.share',
   'admin.withdrawal_problem',
+  'challenge.won',
+  'challenge.prize_pending',
+  'challenge.prize_released',
+  'challenge.prize_cancelled',
+  'admin.challenge_repeated',
 ] as const;
 export type NotificationEvent = (typeof notificationEvents)[number];
 
@@ -115,6 +120,7 @@ const links: Partial<Record<string, string>> = {
   withdrawal: '/real/wallet',
   trade: '/real/trades',
   referral: '/account/team',
+  challenge: '/challenges',
   admin: '/admin/withdrawals',
 };
 
@@ -129,7 +135,10 @@ export function notificationParts(event: string, raw: unknown): NotificationPart
       ? (raw as Record<string, unknown>)
       : {};
   const reason = text(payload, 'reason') || '—';
-  const href = links[event.split('.')[0] ?? ''] ?? null;
+  const href =
+    event === 'admin.challenge_repeated'
+      ? '/admin/challenges'
+      : (links[event.split('.')[0] ?? ''] ?? null);
   const parts = (values: NotificationParts['values'], when: unknown = null): NotificationParts => ({
     values,
     when: moment(when),
@@ -199,6 +208,18 @@ export function notificationParts(event: string, raw: unknown): NotificationPart
         generation: Number(payload.generation) === 2 ? 'second' : 'first',
         amount: amountText(payload.amount),
       });
+    case 'challenge.won':
+    case 'challenge.prize_released':
+      return parts({ amount: amountText(payload.amount) });
+    case 'challenge.prize_pending':
+      return parts({ amount: amountText(payload.amount) }, payload.expires_at);
+    case 'challenge.prize_cancelled':
+      return parts({
+        amount: amountText(payload.amount),
+        reason: text(payload, 'reason') === 'expired' ? 'expired' : 'cancelled',
+      });
+    case 'admin.challenge_repeated':
+      return parts({}, payload.starts_at);
     case 'admin.withdrawal_problem':
       return parts({ problem: text(payload, 'problem') });
     default:

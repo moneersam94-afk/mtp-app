@@ -166,7 +166,14 @@ select is_empty(
             'public.admin_save_challenge(bigint, jsonb, uuid)',
             'public.admin_set_challenge_status(bigint, text, text, uuid)',
             'public.admin_list_challenges(bigint)',
-            'public.get_my_challenges()'
+            'public.get_my_challenges()',
+            -- Challenge prizes (redesign step 7b): the admin's functions check their
+            -- permission; the caller reads only their own prizes.
+            'public.admin_set_marketing_budget(text, uuid)',
+            'public.admin_marketing_budget()',
+            'public.admin_cancel_challenge_prize(bigint, text, uuid)',
+            'public.admin_list_challenge_prizes(bigint)',
+            'public.get_my_challenge_prizes()'
           ]) as signature
           where to_regprocedure(signature) is not null
         )

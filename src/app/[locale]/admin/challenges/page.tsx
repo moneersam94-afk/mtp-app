@@ -1,12 +1,13 @@
 import type { Metadata } from 'next';
 import { getTranslations } from 'next-intl/server';
 
+import { MarketingBudgetForm } from '@/components/admin/marketing-budget-form';
 import { Amount } from '@/components/ui/amount';
 import { buttonStyles } from '@/components/ui/button-styles';
 import { DataTable, Notice, Tag } from '@/components/ui/display';
 import { LocalTime } from '@/components/wallet/local-time';
 import { Link } from '@/i18n/navigation';
-import { loadAdminChallenges } from '@/lib/admin/challenges';
+import { loadAdminChallenges, loadMarketingBudget } from '@/lib/admin/challenges';
 import { localized } from '@/lib/challenges';
 import { parseUsdt } from '@/lib/money';
 import { readLocale } from '@/lib/read-locale';
@@ -21,7 +22,10 @@ export async function generateMetadata({
 export default async function Page({ params }: PageProps<'/[locale]/admin/challenges'>) {
   const locale = await readLocale(params);
   const t = await getTranslations({ locale, namespace: 'admin' });
-  const { challenges, failed } = await loadAdminChallenges();
+  const [{ challenges, failed }, { budget }] = await Promise.all([
+    loadAdminChallenges(),
+    loadMarketingBudget(),
+  ]);
 
   return (
     <>
@@ -31,7 +35,38 @@ export default async function Page({ params }: PageProps<'/[locale]/admin/challe
           {t('challenges.new')}
         </Link>
       </div>
-      <Notice title={t('challenges.payoutNote')} />
+      <section
+        aria-labelledby="budget-title"
+        className="flex flex-col gap-4 rounded-2xl bg-card p-5"
+      >
+        <h2 id="budget-title" className="text-lg font-semibold">
+          {t('challenges.budget.title')}
+        </h2>
+        <p className="text-muted-foreground">{t('challenges.budget.lead')}</p>
+        {budget && (
+          <dl className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+            {(
+              [
+                ['monthly', budget.monthly],
+                ['spent', budget.spent],
+                ['reserved', budget.reserved],
+                ['free', budget.free],
+              ] as const
+            ).map(([key, value]) => (
+              <div key={key} className="flex flex-col gap-1 rounded-xl bg-muted/50 p-3">
+                <dt className="text-sm text-muted-foreground">{t(`challenges.budget.${key}`)}</dt>
+                <dd className="font-semibold">
+                  {value === null ? '—' : <Amount value={parseUsdt(value)} />}
+                </dd>
+              </div>
+            ))}
+          </dl>
+        )}
+        {budget?.monthly === null && <Notice title={t('challenges.budget.notSet')} />}
+        <MarketingBudgetForm
+          current={budget?.monthly ? parseUsdt(budget.monthly).toString() : null}
+        />
+      </section>
 
       {failed && <Notice kind="error" title={t('challenges.loadFailed')} />}
       {!failed && challenges.length === 0 && (

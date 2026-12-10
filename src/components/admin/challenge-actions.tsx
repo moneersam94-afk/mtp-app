@@ -61,7 +61,14 @@ export function ChallengeActions({ id, status }: { id: number; status: Challenge
   return (
     <div className="flex flex-col gap-4">
       {action.outcome?.kind === 'error' &&
-      (action.outcome.key === 'notAvailable' || action.outcome.key === 'conflict') ? (
+      action.outcome.key === 'invalid' &&
+      action.outcome.detail?.includes("this month's budget") ? (
+        // Publishing or resuming reserves what the challenge may pay.
+        <Notice kind="error" title={t('errors.overBudget')}>
+          <bdi dir="ltr">{action.outcome.detail}</bdi>
+        </Notice>
+      ) : action.outcome?.kind === 'error' &&
+        (action.outcome.key === 'notAvailable' || action.outcome.key === 'conflict') ? (
         // The trade wording does not fit here: say what stops a challenge.
         <Notice kind="error" title={t(`errors.${action.outcome.key}`)} />
       ) : (

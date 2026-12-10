@@ -2073,10 +2073,25 @@ export type Database = {
         Args: { p_address: string; p_label: string };
         Returns: undefined;
       };
+      admin_cancel_challenge_prize: {
+        Args: { p_prize_id: number; p_reason: string; p_request_id: string };
+        Returns: undefined;
+      };
       admin_list_challenges: {
         Args: { p_id?: number };
         Returns: {
           challenge: Json;
+        }[];
+      };
+      admin_list_challenge_prizes: {
+        Args: { p_challenge_id: number };
+        Returns: {
+          amount: string;
+          awarded_at: string;
+          expires_at: string | null;
+          id: number;
+          status: string;
+          username: string | null;
         }[];
       };
       admin_list_kyc: {
@@ -2187,6 +2202,16 @@ export type Database = {
           user_paused: boolean;
         }[];
       };
+      admin_marketing_budget: {
+        Args: never;
+        Returns: {
+          free: string | null;
+          month_start: string;
+          monthly: string | null;
+          reserved: string;
+          spent: string;
+        }[];
+      };
       admin_open_kyc_document: {
         Args: { p_document_id: number };
         Returns: string;
@@ -2213,6 +2238,10 @@ export type Database = {
           user_id: string;
           username: string;
         }[];
+      };
+      admin_set_marketing_budget: {
+        Args: { p_amount: string; p_request_id: string };
+        Returns: undefined;
       };
       admin_set_challenge_status: {
         Args: { p_action: string; p_id: number; p_reason: string; p_request_id: string };
@@ -2380,6 +2409,15 @@ export type Database = {
           pending_rewards: string;
           pending_withdrawal: string;
           total: string;
+        }[];
+      };
+      get_my_challenge_prizes: {
+        Args: never;
+        Returns: {
+          amount: string;
+          challenge_id: number;
+          expires_at: string | null;
+          status: string;
         }[];
       };
       get_my_challenges: {

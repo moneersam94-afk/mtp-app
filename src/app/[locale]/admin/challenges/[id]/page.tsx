@@ -3,13 +3,17 @@ import { getTranslations } from 'next-intl/server';
 import { notFound } from 'next/navigation';
 
 import { ChallengeActions } from '@/components/admin/challenge-actions';
+import { CancelPrize } from '@/components/admin/challenge-prizes';
 import { ChallengeForm } from '@/components/admin/challenge-form';
 import { ChallengeCard } from '@/components/challenges/challenge-card';
 import { buttonStyles } from '@/components/ui/button-styles';
-import { Notice, Tag } from '@/components/ui/display';
+import { Amount } from '@/components/ui/amount';
+import { DataTable, Notice, Tag } from '@/components/ui/display';
+import { LocalTime } from '@/components/wallet/local-time';
 import { Link } from '@/i18n/navigation';
-import { loadAdminChallenges, previewOf } from '@/lib/admin/challenges';
+import { loadAdminChallenges, loadChallengePrizes, previewOf } from '@/lib/admin/challenges';
 import { localized } from '@/lib/challenges';
+import { parseUsdt } from '@/lib/money';
 import { readLocale } from '@/lib/read-locale';
 
 export async function generateMetadata({
@@ -25,7 +29,10 @@ export default async function Page({ params }: PageProps<'/[locale]/admin/challe
   const t = await getTranslations({ locale, namespace: 'admin' });
   const id = Number((await params).id);
   if (!Number.isInteger(id) || id <= 0) notFound();
-  const { challenges, failed } = await loadAdminChallenges(id);
+  const [{ challenges, failed }, { prizes }] = await Promise.all([
+    loadAdminChallenges(id),
+    loadChallengePrizes(id),
+  ]);
   const challenge = challenges[0];
   if (!failed && !challenge) notFound();
 
@@ -61,6 +68,47 @@ export default async function Page({ params }: PageProps<'/[locale]/admin/challe
               <ChallengeCard locale={locale} challenge={previewOf(challenge)} />
             </div>
           </section>
+          {challenge.status !== 'draft' && (
+            <section aria-labelledby="winners-title" className="flex flex-col gap-3">
+              <h2 id="winners-title" className="font-semibold">
+                {t('challenges.prizes.title', { count: prizes.length })}
+              </h2>
+              {prizes.length === 0 ? (
+                <p className="text-muted-foreground">{t('challenges.prizes.empty')}</p>
+              ) : (
+                <DataTable
+                  caption={t('challenges.prizes.caption')}
+                  columns={[
+                    { key: 'user', label: t('challenges.prizes.columns.user') },
+                    { key: 'amount', label: t('challenges.prizes.columns.amount'), numeric: true },
+                    { key: 'status', label: t('challenges.prizes.columns.status') },
+                    { key: 'when', label: t('challenges.prizes.columns.when'), date: true },
+                    { key: 'action', label: t('challenges.prizes.columns.action') },
+                  ]}
+                  rows={prizes.map((prize) => ({
+                    id: String(prize.id),
+                    cells: {
+                      user: <bdi dir="ltr">{prize.username ?? '—'}</bdi>,
+                      amount: <Amount value={parseUsdt(prize.amount)} />,
+                      status: (
+                        <span className="inline-flex flex-col gap-1">
+                          <Tag>{t(`challenges.prizes.status.${prize.status}`)}</Tag>
+                          {prize.status === 'pending' && prize.expires_at && (
+                            <span className="text-sm text-muted-foreground">
+                              {t('challenges.prizes.until')}{' '}
+                              <LocalTime iso={prize.expires_at} locale={locale} />
+                            </span>
+                          )}
+                        </span>
+                      ),
+                      when: <LocalTime iso={prize.awarded_at} locale={locale} />,
+                      action: prize.status === 'pending' ? <CancelPrize id={prize.id} /> : null,
+                    },
+                  }))}
+                />
+              )}
+            </section>
+          )}
           <ChallengeActions id={challenge.id} status={challenge.status} />
           {challenge.status === 'draft' && (
             <section aria-labelledby="edit-title" className="flex flex-col gap-3">

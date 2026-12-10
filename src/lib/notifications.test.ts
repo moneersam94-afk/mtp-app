@@ -13,7 +13,11 @@ import {
 } from './notifications';
 
 // Every migration that adds events to the catalog.
-const migration = ['20261218100000_notifications.sql', '20261219100000_passwords.sql']
+const migration = [
+  '20261218100000_notifications.sql',
+  '20261219100000_passwords.sql',
+  '20261222100000_challenge_payouts.sql',
+]
   .map((name) =>
     readFileSync(new URL(`../../supabase/migrations/${name}`, import.meta.url), 'utf8'),
   )
