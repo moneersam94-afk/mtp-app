@@ -113,22 +113,6 @@
   },
   "soon": {
     "badge": "Coming soon",
-    "demoWallet": {
-      "lead": "A virtual balance to practice with, at no risk. It never turns into real money.",
-      "points": {
-        "p1": "Your own demo balance",
-        "p2": "Follow the manager's trades with virtual money",
-        "p3": "A full history of your demo activity"
-      }
-    },
-    "demoTrades": {
-      "lead": "Try the manager's very trades with virtual money, same code and same window.",
-      "points": {
-        "p1": "Real trades mirrored here automatically",
-        "p2": "The same real result on your demo balance",
-        "p3": "No weekly limit on trades"
-      }
-    },
     "casino": {
       "lead": "Original games with a premium feel, and results you can check for fairness yourself.",
       "points": {
@@ -1582,6 +1566,39 @@
         "save": "Save",
         "create": "Add the question"
       }
+    },
+    "demo": {
+      "title": "Demo account",
+      "intro": "Values of the demo account. Demo money is virtual and never touches a real balance. Every change needs the authenticator code and is kept in the audit log.",
+      "settings": {
+        "title": "Settings",
+        "starting": "Starting balance (USDT)",
+        "startingHint": "Each user's balance on the first visit and after each reset.",
+        "resetDays": "Reset at most once every (days)",
+        "resetDaysHint": "The shortest time between two resets a user asks for.",
+        "fee": "Fee on the manager's trades in demo (%)",
+        "feeHint": "Fixed on each trade when it is joined.",
+        "summaryAfter": "The \"If it were real\" summary shows after (closed trades)",
+        "summaryAmount": "The real amount imagined per trade (USDT)",
+        "notSet": "Not set",
+        "save": "Save the settings",
+        "saved": "The settings were saved.",
+        "nothing": "No value was changed.",
+        "invalid": "Check this value."
+      },
+      "note": {
+        "title": "The \"If it were real\" note",
+        "intro": "Shown under the summary. The summary stays hidden from users until this note is written in both languages and the number of trades and the amount are set.",
+        "ar": "In Arabic",
+        "en": "In English",
+        "error": "Write the note (up to 1000 characters).",
+        "save": "Save the note",
+        "saved": "The note was saved."
+      },
+      "state": {
+        "open": "The \"If it were real\" summary is shown to users.",
+        "closed": "The \"If it were real\" summary is hidden until its values and note are complete."
+      }
     }
   },
   "trades": {
@@ -2061,6 +2078,24 @@
           "title": "A prize was cancelled",
           "body": "{reason, select, expired {Identity verification did not happen in time, so a prize of} other {A prize of}} <n>{amount}</n> USDT was cancelled."
         }
+      },
+      "demo": {
+        "auto_joined": {
+          "title": "Joined automatically in demo",
+          "body": "Auto-participation put <n>{amount}</n> virtual USDT in a {instrument} trade."
+        },
+        "auto_skipped": {
+          "title": "Demo auto-participation skipped a trade",
+          "body": "{reason, select, below_min {Your share of the demo balance is below the {instrument} trade's minimum.} other {The {instrument} trade could not be joined automatically.}}"
+        },
+        "trade_closed": {
+          "title": "A demo trade closed",
+          "body": "{instrument} trade: result <n>{percent}%</n>, and <n>{net}</n> USDT net on your demo balance after the fee."
+        },
+        "trade_cancelled": {
+          "title": "A demo trade was cancelled",
+          "body": "The {instrument} trade was cancelled before it ran. <n>{amount}</n> USDT went back to your demo balance."
+        }
       }
     }
   },
@@ -2404,5 +2439,73 @@
     "learnTitle": "Learn to trade too",
     "learnText": "Free lessons, paths and quizzes, and demo trading with virtual money before any real money.",
     "learnAction": "Start free"
+  },
+  "demo": {
+    "wallet": {
+      "total": "Your demo balance",
+      "available": "Available",
+      "in_trades": "In trades",
+      "periodResult": "This period's result",
+      "periodStart": "Period started",
+      "virtualNote": "Virtual money for practice: it cannot be withdrawn or transferred, and never becomes real money.",
+      "toTrades": "Manager's trades",
+      "toTrading": "Trade yourself",
+      "toAcademy": "Academy",
+      "notAvailable": "The demo account is not open yet.",
+      "loadFailed": "The demo wallet could not be loaded. Refresh the page."
+    },
+    "reset": {
+      "title": "Start over",
+      "text": "Your available balance goes back to {amount} USDT. Running trades carry on and their result counts in the new period. Your past history is kept.",
+      "button": "Reset the balance",
+      "nextAt": "Available again on",
+      "confirmTitle": "Reset the demo balance",
+      "confirmText": "Your available balance goes back to {amount} USDT, and you cannot reset again before the period ends.",
+      "confirm": "Yes, reset",
+      "cancel": "Cancel",
+      "done": "A new period has started.",
+      "tooSoon": "It is not time to reset yet.",
+      "error": "Something went wrong. Try again."
+    },
+    "history": {
+      "title": "Recent movements",
+      "empty": "No movements yet.",
+      "kinds": {
+        "start": "Starting balance",
+        "reset": "Reset",
+        "join": "Joined a trade",
+        "refund": "Cancelled trade refunded",
+        "result": "Trade result",
+        "correction": "Trade result corrected"
+      },
+      "inTrades": "To trades",
+      "toAvailable": "To available"
+    },
+    "summary": {
+      "title": "If it were real",
+      "progress": "You closed {closed} of {needed} trades. The summary shows once you reach it.",
+      "text": "Had you put {amount} real USDT in each of your closed demo trades, the result after fees would be:",
+      "count": "Closed trades: {closed} · Wins: {wins} · Losses: {losses}",
+      "toReal": "Go to the real account"
+    },
+    "trades": {
+      "intro": "The manager's own trades with virtual money: the same code, the same entry window, and the same real result after a {fee}% fee.",
+      "noLimit": "No weekly limit and no trade cap in demo.",
+      "week": "You joined {joined} demo trades this week. At your current level ({level}) you could have joined only {allowed} of them with real money.",
+      "weekLink": "See the levels",
+      "risk": "Virtual money: you lose nothing real, and you see the same result the manager gets.",
+      "final": "The amount stays in the trade until it closes.",
+      "confirm": "I have seen this trade's stop-loss and maximum loss.",
+      "done": "You joined the trade in demo.",
+      "autoRules": "A trade is skipped with a notice when your share is below its minimum. Demo has no weekly limit; when many join at once, whoever switched it on first goes first.",
+      "fromCode": "You came with a trade code. Check the trade and join it with your demo balance.",
+      "emptyText": "Every new trade the manager opens shows here on its own, to try with your demo balance."
+    },
+    "fromReal": {
+      "title": "Your real balance is zero",
+      "text": "You can join the same {instrument} trade now with your demo balance, or deposit to join it with real money.",
+      "toDemo": "Join it in demo",
+      "deposit": "Deposit"
+    }
   }
 }

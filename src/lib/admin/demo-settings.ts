@@ -1,0 +1,23 @@
+// Shared by the admin page (server) and its form (browser): no server-only imports here.
+
+/** The demo settings the admin sets on the demo screen, in the order shown. */
+export const demoSettingKeys = [
+  'demo.starting_balance',
+  'demo.reset_period',
+  'demo.performance_fee',
+  'demo.summary_after_trades',
+  'demo.summary_amount',
+] as const;
+export type DemoSettingKey = (typeof demoSettingKeys)[number];
+
+/** Each setting's current value as text; null when it was never set. */
+export type DemoSettings = Record<DemoSettingKey, string | null>;
+
+export type SiteText = { text_ar: string; text_en: string; updated_at: string };
+
+/** "P7D" → "7"; anything else (an admin may have set "P1M" elsewhere) is shown as written. */
+export function periodDays(value: string | null): string | null {
+  if (value === null) return null;
+  const days = /^P([1-9][0-9]*)D$/.exec(value);
+  return days?.[1] ?? null;
+}

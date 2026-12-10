@@ -23,7 +23,7 @@ export default async function Page({ params }: PageProps<'/[locale]/real/trades'
   const locale = await readLocale(params);
   const t = await getTranslations({ locale });
   const supabase = await supabaseServer();
-  const { language, money, auth, trades } = await getMessages();
+  const { language, money, auth, trades, demo } = await getMessages();
 
   const [limits, cards, mine, auto, instruments, suspension] = await Promise.all([
     supabase.rpc('get_my_trading_limits'),
@@ -50,7 +50,7 @@ export default async function Page({ params }: PageProps<'/[locale]/real/trades'
       {failed || !myLimits ? (
         <Notice kind="error" title={t('trades.errors.loadFailed')} />
       ) : (
-        <NextIntlClientProvider messages={{ language, money, auth, trades }}>
+        <NextIntlClientProvider messages={{ language, money, auth, trades, demo }}>
           {myLimits.kill_switch ? (
             <Notice kind="error" title={t('trades.status.pausedTitle')}>
               {t('trades.status.pausedText')}

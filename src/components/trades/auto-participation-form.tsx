@@ -13,13 +13,20 @@ import { isAutoPercent, joinErrorKey, type JoinErrorKey } from '@/lib/trades/joi
 
 import type { AutoSettings } from './types';
 
-/** Joining automatically when a trade opens: on or off, a share, and which instruments. */
+/**
+ * Joining automatically when a trade opens: on or off, a share, and which instruments. The
+ * demo space saves its own setting through its own function, with its own rules text.
+ */
 export function AutoParticipationForm({
   settings,
   instruments,
+  rpc = 'set_my_auto_participation',
+  rules,
 }: {
   settings: AutoSettings | null;
   instruments: string[];
+  rpc?: 'set_my_auto_participation' | 'set_my_demo_auto_participation';
+  rules?: string;
 }) {
   const t = useTranslations('trades');
   const router = useRouter();
@@ -48,7 +55,7 @@ export function AutoParticipationForm({
       return;
     }
     setBusy(true);
-    const { error } = await supabaseBrowser().rpc('set_my_auto_participation', {
+    const { error } = await supabaseBrowser().rpc(rpc, {
       p_enabled: enabled,
       p_percent: share,
       // Null means every instrument.
@@ -127,7 +134,7 @@ export function AutoParticipationForm({
           </div>
         )}
         {problems.instruments && <p className="text-sm text-destructive">{t('auto.pickOne')}</p>}
-        <p className="text-sm text-muted-foreground">{t('auto.rules')}</p>
+        <p className="text-sm text-muted-foreground">{rules ?? t('auto.rules')}</p>
         <div>
           <Button type="submit" busy={busy}>
             {t('auto.save')}

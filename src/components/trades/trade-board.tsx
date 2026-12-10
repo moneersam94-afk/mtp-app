@@ -289,6 +289,7 @@ function JoinForm({ trade, onJoined }: { trade: TradeCard; onJoined: () => void 
  */
 export function TradeBoard({ cards, limits }: { cards: TradeCard[]; limits: TradingLimits }) {
   const t = useTranslations('trades');
+  const demo = useTranslations('demo.fromReal');
   const router = useRouter();
   const [selected, setSelected] = useState<TradeCard | null>(null);
   const [code, setCode] = useState('');
@@ -297,6 +298,8 @@ export function TradeBoard({ cards, limits }: { cards: TradeCard[]; limits: Trad
   );
   const [busy, setBusy] = useState(false);
   const [joined, setJoined] = useState(false);
+  // Without a real balance, a code offers the same trade in demo, or a deposit (step 9a).
+  const [noBalance, setNoBalance] = useState<TradeCard | null>(null);
   const canJoin = limits.trades_open && !limits.kill_switch;
 
   async function findCode(event: FormEvent) {
@@ -321,6 +324,7 @@ export function TradeBoard({ cards, limits }: { cards: TradeCard[]; limits: Trad
     if (!card) setCodeOutcome('entryClosed');
     else if (card.my_amount) setCodeOutcome('already_joined');
     else if (card.phase === 'scheduled') setCodeOutcome('not_open_yet');
+    else if (parseUsdt(limits.available).isZero()) setNoBalance(card);
     else setSelected(card);
   }
 
@@ -412,6 +416,30 @@ export function TradeBoard({ cards, limits }: { cards: TradeCard[]; limits: Trad
           </ul>
         )}
       </section>
+
+      <Sheet
+        open={noBalance !== null}
+        onOpenChange={(open) => !open && setNoBalance(null)}
+        title={demo('title')}
+        closeLabel={t('join.close')}
+      >
+        {noBalance && (
+          <div data-testid="no-balance-offer" className="flex flex-col gap-4">
+            <p>{demo('text', { instrument: noBalance.instrument })}</p>
+            <div className="flex flex-wrap gap-3">
+              <Link
+                href={`${screens.demoTrades}?code=${encodeURIComponent(noBalance.code)}`}
+                className={buttonStyles({ variant: 'primary' })}
+              >
+                {demo('toDemo')}
+              </Link>
+              <Link href="/real/wallet/deposit" className={buttonStyles({ variant: 'secondary' })}>
+                {demo('deposit')}
+              </Link>
+            </div>
+          </div>
+        )}
+      </Sheet>
 
       <Sheet
         open={selected !== null}

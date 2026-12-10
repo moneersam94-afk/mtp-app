@@ -43,6 +43,10 @@ export const notificationEvents = [
   'challenge.prize_released',
   'challenge.prize_cancelled',
   'admin.challenge_repeated',
+  'demo.auto_joined',
+  'demo.auto_skipped',
+  'demo.trade_closed',
+  'demo.trade_cancelled',
 ] as const;
 export type NotificationEvent = (typeof notificationEvents)[number];
 
@@ -121,6 +125,7 @@ const links: Partial<Record<string, string>> = {
   trade: '/real/trades',
   referral: '/account/team',
   challenge: '/challenges',
+  demo: '/demo/trades',
   admin: '/admin/withdrawals',
 };
 
@@ -220,6 +225,23 @@ export function notificationParts(event: string, raw: unknown): NotificationPart
       });
     case 'admin.challenge_repeated':
       return parts({}, payload.starts_at);
+    case 'demo.auto_joined':
+    case 'demo.trade_cancelled':
+      return parts({
+        amount: amountText(payload.amount),
+        instrument: text(payload, 'instrument') || '—',
+      });
+    case 'demo.auto_skipped':
+      return parts({
+        reason: text(payload, 'reason') === 'below_min' ? 'below_min' : 'other',
+        instrument: text(payload, 'instrument') || '—',
+      });
+    case 'demo.trade_closed':
+      return parts({
+        percent: percentText(payload.result_percent),
+        net: amountText(payload.net, true),
+        instrument: text(payload, 'instrument') || '—',
+      });
     case 'admin.withdrawal_problem':
       return parts({ problem: text(payload, 'problem') });
     default:

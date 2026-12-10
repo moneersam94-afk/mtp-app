@@ -195,7 +195,20 @@ select is_empty(
             -- Academy certificates (redesign step 8b-2).
             'public.get_my_academy_certificates()',
             'public.claim_academy_certificate(bigint, text)',
-            'public.get_academy_certificate(text)'
+            'public.get_academy_certificate(text)',
+            -- The demo space (redesign step 9a): virtual money only; each reads or changes
+            -- the caller's own demo account. The admin's texts check their permission.
+            'public.get_my_demo_wallet()',
+            'public.reset_my_demo(uuid)',
+            'public.get_my_demo_history(integer, bigint)',
+            'public.join_demo_trade(text, text, uuid)',
+            'public.get_demo_trade_cards()',
+            'public.get_my_demo_trades()',
+            'public.get_my_demo_auto_participation()',
+            'public.set_my_demo_auto_participation(boolean, text, text[])',
+            'public.get_my_demo_summary()',
+            'public.admin_site_texts()',
+            'public.admin_set_site_text(text, text, text, uuid)'
           ]) as signature
           where to_regprocedure(signature) is not null
         )

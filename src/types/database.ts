@@ -856,6 +856,219 @@ export type Database = {
           },
         ];
       };
+      demo_accounts: {
+        Row: {
+          available: number;
+          created_at: string;
+          in_trades: number;
+          last_reset_at: string | null;
+          period_started_at: string;
+          user_id: string;
+        };
+        Insert: {
+          available: number;
+          created_at?: string;
+          in_trades: number;
+          last_reset_at?: string | null;
+          period_started_at: string;
+          user_id: string;
+        };
+        Update: {
+          available?: number;
+          created_at?: string;
+          in_trades?: number;
+          last_reset_at?: string | null;
+          period_started_at?: string;
+          user_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'demo_accounts_user_id_fkey';
+            columns: ['user_id'];
+            isOneToOne: true;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+      demo_auto_participation: {
+        Row: {
+          enabled: boolean;
+          enabled_at: string | null;
+          instruments: string[] | null;
+          percent: number;
+          updated_at: string;
+          user_id: string;
+        };
+        Insert: {
+          enabled: boolean;
+          enabled_at?: string | null;
+          instruments?: string[] | null;
+          percent: number;
+          updated_at?: string;
+          user_id: string;
+        };
+        Update: {
+          enabled?: boolean;
+          enabled_at?: string | null;
+          instruments?: string[] | null;
+          percent?: number;
+          updated_at?: string;
+          user_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'demo_auto_participation_user_id_fkey';
+            columns: ['user_id'];
+            isOneToOne: true;
+            referencedRelation: 'demo_accounts';
+            referencedColumns: ['user_id'];
+          },
+        ];
+      };
+      demo_auto_runs: {
+        Row: {
+          ran_at: string;
+          trade_id: number;
+        };
+        Insert: {
+          ran_at?: string;
+          trade_id: number;
+        };
+        Update: {
+          ran_at?: string;
+          trade_id?: number;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'demo_auto_runs_trade_id_fkey';
+            columns: ['trade_id'];
+            isOneToOne: true;
+            referencedRelation: 'trades';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+      demo_participations: {
+        Row: {
+          amount: number;
+          fee: number | null;
+          fee_percent: number;
+          id: number;
+          joined_at: string;
+          loss: number | null;
+          profit: number | null;
+          request_id: string | null;
+          result_percent: number | null;
+          returned: number | null;
+          settled_at: string | null;
+          source: string;
+          status: string;
+          trade_id: number;
+          user_id: string;
+        };
+        Insert: {
+          amount: number;
+          fee?: number | null;
+          fee_percent: number;
+          id?: never;
+          joined_at?: string;
+          loss?: number | null;
+          profit?: number | null;
+          request_id?: string | null;
+          result_percent?: number | null;
+          returned?: number | null;
+          settled_at?: string | null;
+          source: string;
+          status?: string;
+          trade_id: number;
+          user_id: string;
+        };
+        Update: {
+          amount?: number;
+          fee?: number | null;
+          fee_percent?: number;
+          id?: never;
+          joined_at?: string;
+          loss?: number | null;
+          profit?: number | null;
+          request_id?: string | null;
+          result_percent?: number | null;
+          returned?: number | null;
+          settled_at?: string | null;
+          source?: string;
+          status?: string;
+          trade_id?: number;
+          user_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'demo_participations_trade_id_fkey';
+            columns: ['trade_id'];
+            isOneToOne: false;
+            referencedRelation: 'trades';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'demo_participations_user_id_fkey';
+            columns: ['user_id'];
+            isOneToOne: false;
+            referencedRelation: 'demo_accounts';
+            referencedColumns: ['user_id'];
+          },
+        ];
+      };
+      demo_transactions: {
+        Row: {
+          available_change: number;
+          created_at: string;
+          dedupe_key: string;
+          house_change: number;
+          id: number;
+          in_trades_change: number;
+          kind: string;
+          participation_id: number | null;
+          user_id: string;
+        };
+        Insert: {
+          available_change: number;
+          created_at?: string;
+          dedupe_key: string;
+          house_change: number;
+          id?: never;
+          in_trades_change: number;
+          kind: string;
+          participation_id?: number | null;
+          user_id: string;
+        };
+        Update: {
+          available_change?: number;
+          created_at?: string;
+          dedupe_key?: string;
+          house_change?: number;
+          id?: never;
+          in_trades_change?: number;
+          kind?: string;
+          participation_id?: number | null;
+          user_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'demo_transactions_participation';
+            columns: ['participation_id'];
+            isOneToOne: false;
+            referencedRelation: 'demo_participations';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'demo_transactions_user_id_fkey';
+            columns: ['user_id'];
+            isOneToOne: false;
+            referencedRelation: 'demo_accounts';
+            referencedColumns: ['user_id'];
+          },
+        ];
+      };
       deposit_addresses: {
         Row: {
           address: string;
@@ -1860,6 +2073,33 @@ export type Database = {
           min_value?: number | null;
           unit?: string | null;
           value_type?: string;
+        };
+        Relationships: [];
+      };
+      site_texts: {
+        Row: {
+          key: string;
+          request_id: string;
+          text_ar: string;
+          text_en: string;
+          updated_at: string;
+          updated_by: string;
+        };
+        Insert: {
+          key: string;
+          request_id: string;
+          text_ar: string;
+          text_en: string;
+          updated_at?: string;
+          updated_by: string;
+        };
+        Update: {
+          key?: string;
+          request_id?: string;
+          text_ar?: string;
+          text_en?: string;
+          updated_at?: string;
+          updated_by?: string;
         };
         Relationships: [];
       };
@@ -3000,6 +3240,19 @@ export type Database = {
         Args: { p_amount: string; p_request_id: string };
         Returns: undefined;
       };
+      admin_set_site_text: {
+        Args: { p_key: string; p_request_id: string; p_text_ar: string; p_text_en: string };
+        Returns: undefined;
+      };
+      admin_site_texts: {
+        Args: never;
+        Returns: {
+          key: string;
+          text_ar: string;
+          text_en: string;
+          updated_at: string;
+        }[];
+      };
       admin_subscriber_devices: { Args: { p_user: string }; Returns: Json };
       admin_trade_corrections: {
         Args: { p_trade_id: number };
@@ -3139,6 +3392,26 @@ export type Database = {
       get_academy_course: { Args: { p_course_id: number }; Returns: Json };
       get_academy_lesson: { Args: { p_lesson_id: number }; Returns: Json };
       get_academy_quiz: { Args: { p_quiz_id: number }; Returns: Json };
+      get_demo_trade_cards: {
+        Args: never;
+        Returns: {
+          allow_auto: boolean;
+          code: string;
+          entry_closes_at: string;
+          entry_opens_at: string;
+          id: number;
+          instrument: string;
+          max_loss_percent: string;
+          max_per_user: string;
+          min_per_user: string;
+          my_allowed: string;
+          my_amount: string;
+          note_ar: string;
+          note_en: string;
+          phase: string;
+          stop_loss_level: string;
+        }[];
+      };
       get_instruments: {
         Args: never;
         Returns: {
@@ -3197,6 +3470,84 @@ export type Database = {
           tasks: Json;
           title_ar: string;
           title_en: string;
+        }[];
+      };
+      get_my_demo_auto_participation: {
+        Args: never;
+        Returns: {
+          enabled: boolean;
+          enabled_at: string;
+          instruments: string[];
+          percent: string;
+        }[];
+      };
+      get_my_demo_history: {
+        Args: { p_before?: number; p_limit: number };
+        Returns: {
+          available_change: string;
+          code: string;
+          created_at: string;
+          id: number;
+          in_trades_change: string;
+          instrument: string;
+          kind: string;
+          total_change: string;
+        }[];
+      };
+      get_my_demo_summary: {
+        Args: never;
+        Returns: {
+          amount: string;
+          closed_trades: number;
+          if_real_net: string;
+          level: string;
+          level_weekly_trades: number;
+          losses: number;
+          needed: number;
+          note_ar: string;
+          note_en: string;
+          summary_open: boolean;
+          week_joined: number;
+          wins: number;
+        }[];
+      };
+      get_my_demo_trades: {
+        Args: never;
+        Returns: {
+          amount: string;
+          closed_at: string;
+          code: string;
+          corrected: boolean;
+          entry_closes_at: string;
+          fee: string;
+          fee_percent: string;
+          instrument: string;
+          joined_at: string;
+          loss: string;
+          max_loss_percent: string;
+          net: string;
+          participation_id: number;
+          phase: string;
+          profit: string;
+          result_percent: string;
+          returned: string;
+          source: string;
+          status: string;
+          stop_loss_level: string;
+          trade_id: number;
+        }[];
+      };
+      get_my_demo_wallet: {
+        Args: never;
+        Returns: {
+          available: string;
+          in_trades: string;
+          next_reset_at: string;
+          performance_fee: string;
+          period_result: string;
+          period_started_at: string;
+          starting_balance: string;
+          total: string;
         }[];
       };
       get_my_deposit_address: {
@@ -3458,6 +3809,10 @@ export type Database = {
         }[];
       };
       i_have_permission: { Args: { p_permission: string }; Returns: boolean };
+      join_demo_trade: {
+        Args: { p_amount: string; p_code: string; p_request_id: string };
+        Returns: number;
+      };
       join_trade: {
         Args: { p_amount: string; p_code: string; p_request_id: string };
         Returns: number;
@@ -3567,6 +3922,7 @@ export type Database = {
         Args: { p_address: string; p_request_id: string };
         Returns: number;
       };
+      reset_my_demo: { Args: { p_request_id: string }; Returns: undefined };
       return_withdrawal: {
         Args: {
           p_reason: string;
@@ -3637,6 +3993,10 @@ export type Database = {
         Returns: undefined;
       };
       set_my_avatar: { Args: { p_path: string }; Returns: undefined };
+      set_my_demo_auto_participation: {
+        Args: { p_enabled: boolean; p_instruments: string[]; p_percent: string };
+        Returns: undefined;
+      };
       set_my_language: { Args: { p_language: string }; Returns: undefined };
       set_my_notification_preference: {
         Args: { p_category: string; p_channel: string; p_enabled: boolean };

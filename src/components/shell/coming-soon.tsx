@@ -6,7 +6,7 @@ import type { Screen } from '@/lib/navigation';
 import { cn } from '@/lib/utils';
 
 /** The texts under "soon" in messages/*.json. */
-export type SoonCopy = 'demoWallet' | 'demoTrades' | 'casino' | 'results' | 'levels' | 'support';
+export type SoonCopy = 'casino' | 'results' | 'levels' | 'support';
 
 /**
  * A screen whose own step comes later: what it will hold, said calmly, in the identity's
