@@ -159,6 +159,221 @@ export type Database = {
         };
         Relationships: [];
       };
+      challenge_actions: {
+        Row: {
+          action: string;
+          challenge_id: number;
+          created_at: string;
+          created_by: string;
+          request_id: string;
+        };
+        Insert: {
+          action: string;
+          challenge_id: number;
+          created_at?: string;
+          created_by: string;
+          request_id: string;
+        };
+        Update: {
+          action?: string;
+          challenge_id?: number;
+          created_at?: string;
+          created_by?: string;
+          request_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'challenge_actions_challenge_id_fkey';
+            columns: ['challenge_id'];
+            isOneToOne: false;
+            referencedRelation: 'challenges';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+      challenge_prizes: {
+        Row: {
+          amount: number;
+          awarded_at: string;
+          cancel_reason: string | null;
+          cancel_request_id: string | null;
+          challenge_id: number;
+          expires_at: string | null;
+          id: number;
+          settle_transaction_id: number | null;
+          settled_at: string | null;
+          status: string;
+          transaction_id: number;
+          user_id: string;
+        };
+        Insert: {
+          amount: number;
+          awarded_at?: string;
+          cancel_reason?: string | null;
+          cancel_request_id?: string | null;
+          challenge_id: number;
+          expires_at?: string | null;
+          id?: never;
+          settle_transaction_id?: number | null;
+          settled_at?: string | null;
+          status: string;
+          transaction_id: number;
+          user_id: string;
+        };
+        Update: {
+          amount?: number;
+          awarded_at?: string;
+          cancel_reason?: string | null;
+          cancel_request_id?: string | null;
+          challenge_id?: number;
+          expires_at?: string | null;
+          id?: never;
+          settle_transaction_id?: number | null;
+          settled_at?: string | null;
+          status?: string;
+          transaction_id?: number;
+          user_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'challenge_prizes_challenge_id_fkey';
+            columns: ['challenge_id'];
+            isOneToOne: false;
+            referencedRelation: 'challenges';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'challenge_prizes_settle_transaction_id_fkey';
+            columns: ['settle_transaction_id'];
+            isOneToOne: false;
+            referencedRelation: 'ledger_transactions';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'challenge_prizes_transaction_id_fkey';
+            columns: ['transaction_id'];
+            isOneToOne: false;
+            referencedRelation: 'ledger_transactions';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'challenge_prizes_user_id_fkey';
+            columns: ['user_id'];
+            isOneToOne: false;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+      challenge_tasks: {
+        Row: {
+          challenge_id: number;
+          position: number;
+          target: number;
+          template: string;
+        };
+        Insert: {
+          challenge_id: number;
+          position: number;
+          target: number;
+          template: string;
+        };
+        Update: {
+          challenge_id?: number;
+          position?: number;
+          target?: number;
+          template?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'challenge_tasks_challenge_id_fkey';
+            columns: ['challenge_id'];
+            isOneToOne: false;
+            referencedRelation: 'challenges';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+      challenges: {
+        Row: {
+          budget: number | null;
+          closed_at: string | null;
+          created_at: string;
+          created_by: string;
+          description_ar: string;
+          description_en: string;
+          ends_at: string;
+          icon: string;
+          id: number;
+          max_winners: number | null;
+          published_at: string | null;
+          repeat: string;
+          repeated_from: number | null;
+          reward: number;
+          segment: string;
+          segment_value: string | null;
+          starts_at: string;
+          status: string;
+          title_ar: string;
+          title_en: string;
+          updated_at: string;
+        };
+        Insert: {
+          budget?: number | null;
+          closed_at?: string | null;
+          created_at?: string;
+          created_by: string;
+          description_ar?: string;
+          description_en?: string;
+          ends_at: string;
+          icon: string;
+          id?: never;
+          max_winners?: number | null;
+          published_at?: string | null;
+          repeat: string;
+          repeated_from?: number | null;
+          reward: number;
+          segment: string;
+          segment_value?: string | null;
+          starts_at: string;
+          status?: string;
+          title_ar: string;
+          title_en: string;
+          updated_at?: string;
+        };
+        Update: {
+          budget?: number | null;
+          closed_at?: string | null;
+          created_at?: string;
+          created_by?: string;
+          description_ar?: string;
+          description_en?: string;
+          ends_at?: string;
+          icon?: string;
+          id?: never;
+          max_winners?: number | null;
+          published_at?: string | null;
+          repeat?: string;
+          repeated_from?: number | null;
+          reward?: number;
+          segment?: string;
+          segment_value?: string | null;
+          starts_at?: string;
+          status?: string;
+          title_ar?: string;
+          title_en?: string;
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'challenges_repeated_from_fkey';
+            columns: ['repeated_from'];
+            isOneToOne: true;
+            referencedRelation: 'challenges';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
       deposit_addresses: {
         Row: {
           address: string;
@@ -2077,21 +2292,21 @@ export type Database = {
         Args: { p_prize_id: number; p_reason: string; p_request_id: string };
         Returns: undefined;
       };
-      admin_list_challenges: {
-        Args: { p_id?: number };
-        Returns: {
-          challenge: Json;
-        }[];
-      };
       admin_list_challenge_prizes: {
         Args: { p_challenge_id: number };
         Returns: {
           amount: string;
           awarded_at: string;
-          expires_at: string | null;
+          expires_at: string;
           id: number;
           status: string;
-          username: string | null;
+          username: string;
+        }[];
+      };
+      admin_list_challenges: {
+        Args: { p_id?: number };
+        Returns: {
+          challenge: Json;
         }[];
       };
       admin_list_kyc: {
@@ -2205,9 +2420,9 @@ export type Database = {
       admin_marketing_budget: {
         Args: never;
         Returns: {
-          free: string | null;
+          free: string;
           month_start: string;
-          monthly: string | null;
+          monthly: string;
           reserved: string;
           spent: string;
         }[];
@@ -2239,12 +2454,17 @@ export type Database = {
           username: string;
         }[];
       };
-      admin_set_marketing_budget: {
-        Args: { p_amount: string; p_request_id: string };
+      admin_set_challenge_status: {
+        Args: {
+          p_action: string;
+          p_id: number;
+          p_reason: string;
+          p_request_id: string;
+        };
         Returns: undefined;
       };
-      admin_set_challenge_status: {
-        Args: { p_action: string; p_id: number; p_reason: string; p_request_id: string };
+      admin_set_marketing_budget: {
+        Args: { p_amount: string; p_request_id: string };
         Returns: undefined;
       };
       admin_subscriber_devices: { Args: { p_user: string }; Returns: Json };
@@ -2416,7 +2636,7 @@ export type Database = {
         Returns: {
           amount: string;
           challenge_id: number;
-          expires_at: string | null;
+          expires_at: string;
           status: string;
         }[];
       };
