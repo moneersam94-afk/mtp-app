@@ -1,4 +1,4 @@
-import { CircleCheck, Circle, Lock } from 'lucide-react';
+import { CircleCheck, Circle, ClipboardCheck, Lock } from 'lucide-react';
 import type { Metadata } from 'next';
 import { getTranslations } from 'next-intl/server';
 import { notFound } from 'next/navigation';
@@ -6,9 +6,54 @@ import { notFound } from 'next/navigation';
 import { PathLock } from '@/components/academy/path-lock';
 import { Notice, Progress } from '@/components/ui/display';
 import { Link } from '@/i18n/navigation';
-import { textOf, titleOf, type AcademyCourse } from '@/lib/academy';
+import type { Locale } from '@/i18n/routing';
+import { textOf, titleOf, type AcademyCourse, type AcademyQuizBrief } from '@/lib/academy';
 import { readLocale } from '@/lib/read-locale';
 import { supabaseServer } from '@/lib/supabase/server';
+
+/** A quiz as a row of the course: open to take, passed, or closed with its path. */
+async function QuizRow({
+  locale,
+  quiz,
+  label,
+  open,
+}: {
+  locale: Locale;
+  quiz: AcademyQuizBrief;
+  label: string;
+  open: boolean;
+}) {
+  const t = await getTranslations({ locale, namespace: 'academy' });
+  const Icon = !open ? Lock : quiz.passed ? CircleCheck : ClipboardCheck;
+  const body = (
+    <>
+      <Icon
+        aria-hidden="true"
+        className={quiz.passed ? 'size-5 shrink-0 text-profit' : 'size-5 shrink-0 text-tint'}
+      />
+      <span className="min-w-0 flex-1 font-semibold">
+        {label}
+        {quiz.passed && <span className="sr-only"> · {t('quiz.passedShort')}</span>}
+      </span>
+      {quiz.passed && (
+        <span className="shrink-0 text-sm text-muted-foreground" aria-hidden="true">
+          {t('quiz.passedShort')}
+        </span>
+      )}
+    </>
+  );
+  return open ? (
+    <Link
+      href={`/academy/quiz/${quiz.id}`}
+      className="flex min-h-13 items-center gap-3 px-4 py-3 hover:bg-muted"
+      data-testid="academy-quiz"
+    >
+      {body}
+    </Link>
+  ) : (
+    <div className="flex min-h-13 items-center gap-3 px-4 py-3 text-muted-foreground">{body}</div>
+  );
+}
 
 async function loadCourse(id: number) {
   const supabase = await supabaseServer();
@@ -68,6 +113,15 @@ export default async function Page({ params }: PageProps<'/[locale]/academy/cour
         <h1 className="text-2xl font-semibold">{titleOf(course, locale)}</h1>
         {description && <p className="text-muted-foreground">{description}</p>}
       </div>
+      {course.finished && (
+        <p
+          className="flex items-center gap-2 font-semibold text-profit"
+          data-testid="course-finished"
+        >
+          <CircleCheck aria-hidden="true" className="size-5 shrink-0" />
+          {t('courseFinished')}
+        </p>
+      )}
       {course.open ? (
         course.lessons > 0 && (
           <Progress
@@ -135,9 +189,34 @@ export default async function Page({ params }: PageProps<'/[locale]/academy/cour
                   </li>
                 );
               })}
+              {unit.quiz && (
+                <li className="border-t border-border">
+                  <QuizRow
+                    locale={locale}
+                    quiz={unit.quiz}
+                    label={t('quiz.unitLabel')}
+                    open={course.open}
+                  />
+                </li>
+              )}
             </ol>
           </section>
         ))}
+        {course.final && (
+          <section aria-labelledby="course-final" className="flex flex-col gap-2">
+            <h2 id="course-final" className="font-semibold">
+              {t('quiz.finalLabel')}
+            </h2>
+            <div className="overflow-hidden rounded-2xl bg-card">
+              <QuizRow
+                locale={locale}
+                quiz={course.final}
+                label={t('quiz.finalRow')}
+                open={course.open}
+              />
+            </div>
+          </section>
+        )}
       </div>
     </>
   );

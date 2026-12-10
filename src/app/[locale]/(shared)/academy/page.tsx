@@ -1,4 +1,4 @@
-import { ChevronRight, GraduationCap } from 'lucide-react';
+import { ChevronRight, CircleCheck, GraduationCap } from 'lucide-react';
 import { getTranslations } from 'next-intl/server';
 
 import { PathLock } from '@/components/academy/path-lock';
@@ -76,6 +76,12 @@ export default async function Page({ params }: PageProps<'/[locale]/academy'>) {
                             {about && (
                               <span className="line-clamp-2 text-sm text-muted-foreground">
                                 {about}
+                              </span>
+                            )}
+                            {course.finished && (
+                              <span className="flex items-center gap-1 text-sm font-semibold text-profit">
+                                <CircleCheck aria-hidden="true" className="size-4 shrink-0" />
+                                {t('courseFinished')}
                               </span>
                             )}
                             <span className="text-sm text-muted-foreground tabular-nums">

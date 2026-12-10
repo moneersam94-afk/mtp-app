@@ -1,4 +1,4 @@
-import { ChevronLeft, ChevronRight, Download } from 'lucide-react';
+import { ChevronLeft, ChevronRight, CircleCheck, ClipboardCheck, Download } from 'lucide-react';
 import type { Metadata } from 'next';
 import { NextIntlClientProvider } from 'next-intl';
 import { getMessages, getTranslations } from 'next-intl/server';
@@ -94,7 +94,7 @@ export default async function Page({ params }: PageProps<'/[locale]/academy/less
           <h2 id="summary-title" className="text-lg font-semibold">
             {t('lesson.summary')}
           </h2>
-          <div className="leading-relaxed flex flex-col gap-3 rounded-2xl bg-card p-5">
+          <div className="flex flex-col gap-3 rounded-2xl bg-card p-5">
             {summary.map((part, index) => (
               <p key={index} className="whitespace-pre-line">
                 {part}
@@ -126,6 +126,37 @@ export default async function Page({ params }: PageProps<'/[locale]/academy/less
             ))}
           </ul>
         </section>
+      )}
+
+      {[
+        { quiz: lesson.unit_quiz, label: t('quiz.unitLabel'), hint: t('quiz.waitingForYou') },
+        { quiz: lesson.final, label: t('quiz.finalLabel'), hint: t('quiz.finalHint') },
+      ].map(
+        ({ quiz, label, hint }) =>
+          quiz && (
+            <Link
+              key={quiz.id}
+              href={`/academy/quiz/${quiz.id}`}
+              className="flex pressable items-center gap-3 rounded-2xl bg-card p-4"
+              data-testid="lesson-quiz"
+            >
+              {quiz.passed ? (
+                <CircleCheck aria-hidden="true" className="size-6 shrink-0 text-profit" />
+              ) : (
+                <ClipboardCheck aria-hidden="true" className="size-6 shrink-0 text-tint" />
+              )}
+              <span className="flex min-w-0 flex-1 flex-col">
+                <span className="font-semibold">{label}</span>
+                <span className="text-sm text-muted-foreground">
+                  {quiz.passed ? t('quiz.passedShort') : hint}
+                </span>
+              </span>
+              <ChevronRight
+                aria-hidden="true"
+                className="size-5 shrink-0 text-muted-foreground rtl:-scale-x-100"
+              />
+            </Link>
+          ),
       )}
 
       <nav aria-label={t('lesson.nav')} className="flex flex-wrap justify-between gap-3">

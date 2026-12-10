@@ -8,7 +8,13 @@ import { Notice, Tag } from '@/components/ui/display';
 import { LocalTime } from '@/components/wallet/local-time';
 import { Link } from '@/i18n/navigation';
 import type { Locale } from '@/i18n/routing';
-import { publishState, titleOf, type AcademyKind, type UnlockLevel } from '@/lib/academy';
+import {
+  publishState,
+  titleOf,
+  type AcademyKind,
+  type AdminQuizBrief,
+  type UnlockLevel,
+} from '@/lib/academy';
 import { loadAcademyTree } from '@/lib/admin/academy';
 import { readLocale } from '@/lib/read-locale';
 
@@ -32,6 +38,41 @@ type RowProps = {
   add?: { href: string; label: string };
   children?: ReactNode;
 };
+
+/** A unit's quiz or a course's final, as a line under it, or the link that adds one. */
+async function QuizLine({
+  locale,
+  quiz,
+  kind,
+  parentId,
+}: {
+  locale: Locale;
+  quiz: AdminQuizBrief | null;
+  kind: 'unit' | 'course';
+  parentId: number;
+}) {
+  const t = await getTranslations({ locale, namespace: 'admin.academy' });
+  const link =
+    'inline-flex min-h-11 items-center self-start font-semibold text-primary underline-offset-4 hover:underline';
+  if (!quiz) {
+    return (
+      <Link href={`/admin/academy/quiz/new?${kind}=${parentId}`} className={link}>
+        + {kind === 'unit' ? t('quiz.addUnit') : t('quiz.addFinal')}
+      </Link>
+    );
+  }
+  return (
+    <div className="flex flex-wrap items-center gap-2" data-testid="academy-quiz">
+      <Link href={`/admin/academy/quiz/${quiz.id}`} className={link}>
+        {kind === 'unit' ? t('quiz.unitLabel') : t('quiz.finalLabel')}
+      </Link>
+      <Tag>{t(`states.${publishState(quiz.published_at)}`)}</Tag>
+      <span className="text-sm text-muted-foreground tabular-nums">
+        {t('quiz.brief', { count: quiz.question_count, bank: quiz.bank })}
+      </span>
+    </div>
+  );
+}
 
 async function Row({
   locale,
@@ -165,7 +206,15 @@ export default async function Page({ params }: PageProps<'/[locale]/admin/academ
                     publishedAt={course.published_at}
                     first={c === 0}
                     last={c === path.courses.length - 1}
-                    empty={course.units.length === 0}
+                    empty={course.units.length === 0 && !course.final}
+                    details={
+                      <QuizLine
+                        locale={locale}
+                        quiz={course.final}
+                        kind="course"
+                        parentId={course.id}
+                      />
+                    }
                     add={{
                       href: `/admin/academy/unit/new?parent=${course.id}`,
                       label: t('addUnit'),
@@ -182,7 +231,15 @@ export default async function Page({ params }: PageProps<'/[locale]/admin/academ
                             title={titleOf(unit, locale)}
                             first={u === 0}
                             last={u === course.units.length - 1}
-                            empty={unit.lessons.length === 0}
+                            empty={unit.lessons.length === 0 && !unit.quiz}
+                            details={
+                              <QuizLine
+                                locale={locale}
+                                quiz={unit.quiz}
+                                kind="unit"
+                                parentId={unit.id}
+                              />
+                            }
                             add={{
                               href: `/admin/academy/lesson/new?parent=${unit.id}`,
                               label: t('addLesson'),

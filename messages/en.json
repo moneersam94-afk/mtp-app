@@ -1301,7 +1301,10 @@
         "two_factor_on": "Turn on two-step verification",
         "auto_participation_on": "Turn on auto-participation",
         "invite_active": "Invite members who join a trade",
-        "lessons_completed": "Finish academy lessons"
+        "lessons_completed": "Finish academy lessons",
+        "quizzes_passed": "Pass academy quizzes",
+        "courses_completed": "Finish academy courses",
+        "learning_streak": "Learn on days in a row"
       },
       "segments": {
         "everyone": "Everyone",
@@ -1508,6 +1511,76 @@
           "move_down": "Moved down.",
           "delete": "Deleted."
         }
+      },
+      "quiz": {
+        "addUnit": "Add a unit quiz",
+        "addFinal": "Add a final quiz",
+        "unitLabel": "Unit quiz",
+        "finalLabel": "Final quiz",
+        "brief": "{count} per attempt · bank {bank}",
+        "newUnit": "New unit quiz",
+        "newFinal": "New final quiz",
+        "exists": "It already has a quiz.",
+        "manage": "Manage the quiz",
+        "lead": "Set how many questions each attempt draws from the question bank. The quiz is published once the bank holds at least twice that. The pass mark and the wait before a retry come from settings.",
+        "unitTitle": "Unit quiz: {title}",
+        "finalTitle": "Final quiz: {title}",
+        "results": "{attempts} submitted attempts · {passes} passes",
+        "settings": "Settings and publishing",
+        "bank": "Question bank",
+        "addQuestion": "Add a question",
+        "bankCount": "{bank} active questions in the bank. Publishing needs at least {needed}.",
+        "empty": "No questions yet.",
+        "retired": "Retired",
+        "questionStats": "Drawn {drawn} times · answered wrong {wrong} times",
+        "edit": "Edit",
+        "backToQuiz": "Back to the quiz",
+        "count": "Questions per attempt",
+        "countHint": "1 to 50.",
+        "countError": "Enter a number from 1 to 50.",
+        "countBank": "The quiz is published: this needs {needed} questions in the bank, and it has {bank}.",
+        "save": "Save",
+        "create": "Create the quiz",
+        "saved": "Saved.",
+        "needBank": "Add questions until the bank holds twice the questions per attempt, then publish.",
+        "delete": "Delete the quiz",
+        "retire": "Retire",
+        "restore": "Bring back",
+        "done": {
+          "retire": "Retired: it will not be drawn again.",
+          "restore": "Back in the bank.",
+          "delete": "Question deleted."
+        }
+      },
+      "question": {
+        "kinds": {
+          "single": "Multiple choice",
+          "true_false": "True or false"
+        },
+        "true": "True",
+        "false": "False",
+        "isCorrect": "Right answer",
+        "new": "New question",
+        "edit": "Edit question",
+        "drawnNote": "Earlier attempts drew this question. Changing it does not change their results: each attempt keeps the question as drawn.",
+        "kind": "Kind of question",
+        "textAr": "Question in Arabic",
+        "textEn": "Question in English",
+        "textError": "3 to 1000 characters in each language.",
+        "answers": "Answers",
+        "answersHint": "2 to 6 answers, each in both languages. Mark the right one.",
+        "trueFalseHint": "Mark the right answer.",
+        "optionsError": "Each answer needs a text in both languages.",
+        "correctError": "Mark the right answer.",
+        "optionAr": "Answer {number} in Arabic",
+        "optionEn": "Answer {number} in English",
+        "removeOption": "Remove the answer",
+        "addOption": "Add an answer",
+        "explanationAr": "Explanation in Arabic",
+        "explanationEn": "Explanation in English",
+        "explanationHint": "Shown to the subscriber once they pass. Optional.",
+        "save": "Save",
+        "create": "Add the question"
       }
     }
   },
@@ -2203,7 +2276,10 @@
       "two_factor_on": "Turn on two-step verification",
       "auto_participation_on": "Turn on auto-participation",
       "invite_active": "{target, plural, one {Invite # member who joins a trade} other {Invite # members who join a trade}}",
-      "lessons_completed": "{target, plural, one {Finish # academy lesson} other {Finish # academy lessons}}"
+      "lessons_completed": "{target, plural, one {Finish # academy lesson} other {Finish # academy lessons}}",
+      "quizzes_passed": "{target, plural, one {Pass # academy quiz} other {Pass # academy quizzes}}",
+      "courses_completed": "{target, plural, one {Finish # academy course} other {Finish # academy courses}}",
+      "learning_streak": "{target, plural, one {Learn on # day} other {Learn on # days in a row}}"
     },
     "allDoneSoon": "You finished every task. Your prize arrives within a minute.",
     "prizeState": {
@@ -2254,6 +2330,39 @@
       "noVideo": "This lesson has no video. Read the summary below.",
       "externalVideo": "This video plays on its host’s site.",
       "openVideo": "Open the video"
+    },
+    "courseFinished": "You finished this course",
+    "quiz": {
+      "unitLabel": "Unit quiz",
+      "finalLabel": "Course final quiz",
+      "finalRow": "Final quiz",
+      "passedShort": "Passed",
+      "waitingForYou": "Check what you learned in this unit",
+      "finalHint": "Check what you learned in the whole course",
+      "metaTitle": "Quiz: {title}",
+      "meta": "{count, plural, one {# question} other {# questions}} · pass at {percent}%",
+      "intro": "{count, plural, one {# question is} other {# questions are}} drawn from a question bank. You pass with {percent}% right; if not, you can try again later with other questions. There is no timer, and if you leave before submitting, the same questions come back.",
+      "lastResult": "Your last result: {correct} of {total}",
+      "start": "Start the quiz",
+      "startAgain": "Try again",
+      "startFailed": "The quiz could not start. Try again.",
+      "true": "True",
+      "false": "False",
+      "answered": "{answered} of {total} answered",
+      "answerAll": "Answer every question before submitting.",
+      "submit": "Submit answers",
+      "submitFailed": "The answers were not submitted. Try again.",
+      "passed": "You passed: {correct} of {total} right",
+      "failed": "Not this time: {correct} of {total}",
+      "needed": "You need {percent}% to pass.",
+      "retryAt": "You can try again on",
+      "unavailable": "This quiz is not available right now. Try later.",
+      "review": "Your answers",
+      "reviewHidden": "The right answers and why show once you pass.",
+      "yourAnswerRight": "Your answer: {answer} (right)",
+      "yourAnswerWrong": "Your answer: {answer} (wrong)",
+      "rightAnswer": "The right answer: {answer}",
+      "backToCourse": "Back to the course"
     }
   }
 }
