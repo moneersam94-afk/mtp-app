@@ -3531,7 +3531,11 @@ export type Database = {
         Returns: string;
       };
       save_lesson_progress: {
-        Args: { p_completed: boolean; p_lesson_id: number; p_position_seconds: number };
+        Args: {
+          p_completed: boolean;
+          p_lesson_id: number;
+          p_position_seconds: number;
+        };
         Returns: undefined;
       };
       set_instrument_enabled: {
@@ -3574,7 +3578,10 @@ export type Database = {
       };
       settle_referral: { Args: { p_code: string }; Returns: string };
       start_academy_quiz: { Args: { p_quiz_id: number }; Returns: number };
-      submit_academy_quiz: { Args: { p_answers: Json; p_attempt_id: number }; Returns: Json };
+      submit_academy_quiz: {
+        Args: { p_answers: Json; p_attempt_id: number };
+        Returns: Json;
+      };
       submit_kyc: {
         Args: {
           p_birth_date: string;
