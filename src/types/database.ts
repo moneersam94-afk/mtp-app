@@ -2431,6 +2431,28 @@ export type Database = {
           suspended: boolean;
         }[];
       };
+      get_my_team: {
+        Args: never;
+        Returns: {
+          active_days: number;
+          direct_active: number;
+          direct_total: number;
+          referral_code: string;
+          rewards_on: boolean;
+          second_active: number;
+          second_total: number;
+          team_rank: string;
+        }[];
+      };
+      get_my_team_members: {
+        Args: { p_generation: number; p_limit?: number };
+        Returns: {
+          is_active: boolean;
+          joined_at: string;
+          rewards: string;
+          short_name: string;
+        }[];
+      };
       get_my_trades: {
         Args: never;
         Returns: {
@@ -2569,6 +2591,16 @@ export type Database = {
           value: Json;
           value_type: string;
           version_id: number;
+        }[];
+      };
+      get_team_ranks: {
+        Args: never;
+        Returns: {
+          direct_active: number;
+          first_share: string;
+          second_active: number;
+          second_share: string;
+          team_rank: string;
         }[];
       };
       get_trade_cards: {

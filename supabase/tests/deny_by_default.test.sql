@@ -155,7 +155,12 @@ select is_empty(
             'public.check_my_security_code(text)',
             'public.unlink_my_google()',
             'public.password_sign_in_open(text)',
-            'public.note_password_failure(text)'
+            'public.note_password_failure(text)',
+            -- The Team screen (redesign step 6): the caller's own code, team and the
+            -- rank ladder, read only.
+            'public.get_my_team()',
+            'public.get_my_team_members(integer, integer)',
+            'public.get_team_ranks()'
           ]) as signature
           where to_regprocedure(signature) is not null
         )

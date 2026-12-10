@@ -12,7 +12,6 @@ export type SoonCopy =
   | 'casino'
   | 'academy'
   | 'challenges'
-  | 'team'
   | 'results'
   | 'levels'
   | 'support';

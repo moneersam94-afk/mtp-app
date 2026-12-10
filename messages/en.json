@@ -153,14 +153,6 @@
         "p3": "New challenges regularly"
       }
     },
-    "team": {
-      "lead": "Invite friends with your own link and follow your team.",
-      "points": {
-        "p1": "Your own invitation link",
-        "p2": "A share of the platform's fee on your team's profits, two generations only",
-        "p3": "Ranks by active members"
-      }
-    },
     "results": {
       "lead": "Every closed trade, win or loss.",
       "points": {
@@ -1845,6 +1837,78 @@
       "emptyTitle": "No open positions",
       "emptyText": "Once trading opens, your positions and their live profit or loss appear here.",
       "toManager": "Browse the manager's trades"
+    }
+  },
+  "team": {
+    "title": "Team and referrals",
+    "error": "We couldn't load your team. Try again in a moment.",
+    "notOn": "Referral rewards start at the official launch. Your team is kept for you from now on.",
+    "demoNote": "This is your real team, and its rewards are real USDT.",
+    "rank": {
+      "label": "Your team rank",
+      "names": {
+        "member": "Member",
+        "ambassador": "Ambassador",
+        "gold_ambassador": "Gold Ambassador",
+        "partner": "Partner"
+      },
+      "next": "To reach {rank}",
+      "direct": "Active direct members",
+      "second": "Active second generation",
+      "count": "{value} / {max}",
+      "top": "You've reached the top rank.",
+      "activeNote": "An active member joined a real trade in the last {days} days. Your rank counts active members only, never anyone's money."
+    },
+    "invite": {
+      "title": "Your invitation",
+      "codeLabel": "Referral code",
+      "linkLabel": "Invitation link",
+      "copyCode": "Copy code",
+      "copyLink": "Copy link",
+      "copied": "Copied",
+      "share": "Share invitation",
+      "shared": "Message and link copied",
+      "qr": "Show QR code",
+      "qrAlt": "QR code of your invitation link",
+      "message": "Join me on King4Trade: learn and practise with a free demo account, then decide for yourself. Trading involves risk."
+    },
+    "rewards": {
+      "title": "Your team rewards",
+      "gen1": "From the first generation",
+      "gen2": "From the second generation",
+      "history": "See them in the wallet history",
+      "note": "A share of the platform's fee on your team's profits only, never of their deposits or money."
+    },
+    "members": {
+      "title": "Your team members",
+      "nav": "Team generations",
+      "gen1": "First generation",
+      "gen2": "Second generation",
+      "counts": "{total} · {active} active",
+      "noName": "Member without a username",
+      "joined": "Joined",
+      "active": "Active",
+      "inactive": "Inactive",
+      "earned": "Your reward",
+      "emptyTitle": "Nobody has joined yet",
+      "emptyFirst": "Share your invitation link; whoever signs up with it appears here.",
+      "emptySecond": "When your first generation invites friends, they appear here.",
+      "more": "Showing the newest {count} members.",
+      "privacy": "We never show your team members' full names or balances, to protect their privacy."
+    },
+    "ladder": {
+      "title": "Rank ladder",
+      "you": "Your rank",
+      "registered": "On sign-up",
+      "direct": "{count} active direct members",
+      "both": "{direct} active direct and {second} in the second generation",
+      "shares": "Your share of the platform's fee: {first}% from the first generation, {second}% from the second"
+    },
+    "rules": {
+      "title": "Promotion rules",
+      "r1": "Never promise anyone guaranteed profits or a fixed return.",
+      "r2": "No rewards on anyone's deposits or money, and two generations only.",
+      "r3": "Breaking these rules stops your rewards."
     }
   }
 }
