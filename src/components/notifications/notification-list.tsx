@@ -49,10 +49,7 @@ function Item({
     >
       <span
         aria-hidden="true"
-        className={cn(
-          'mt-2 size-2.5 shrink-0 rounded-full',
-          unread ? 'bg-tint' : 'bg-transparent',
-        )}
+        className={cn('mt-2 size-2.5 shrink-0 rounded-full', unread ? 'bg-tint' : 'bg-transparent')}
       />
       <div className="flex min-w-0 flex-1 flex-col gap-1">
         <p className={cn('wrap-anywhere', unread && 'font-semibold')}>

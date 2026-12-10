@@ -110,11 +110,7 @@ type ChoiceProps = Omit<ComponentProps<'input'>, 'type'> & { label: string };
 function Choice({ kind, label, ...props }: ChoiceProps & { kind: 'checkbox' | 'radio' }) {
   return (
     <label className="flex min-h-11 items-center gap-3 has-disabled:text-muted-foreground">
-      <input
-        {...props}
-        type={kind}
-        className="size-6 shrink-0 accent-tint disabled:opacity-50"
-      />
+      <input {...props} type={kind} className="size-6 shrink-0 accent-tint disabled:opacity-50" />
       <span className="min-w-0 wrap-anywhere">{label}</span>
     </label>
   );
@@ -141,7 +137,7 @@ export function Switch({ label, ...props }: ChoiceProps) {
         {...props}
         type="checkbox"
         role="switch"
-        className="relative h-8 w-13 shrink-0 appearance-none rounded-full border-2 border-input bg-muted before:absolute before:inset-s-0.5 before:top-0.5 before:size-6 before:rounded-full before:bg-input before:transition-transform before:duration-150 before:ease-out checked:border-tint checked:bg-tint checked:before:translate-x-5 checked:before:bg-tint-foreground disabled:opacity-50 motion-reduce:before:transition-none rtl:checked:before:-translate-x-5"
+        className="checked:before:bg-tint-foreground relative h-8 w-13 shrink-0 appearance-none rounded-full border-2 border-input bg-muted before:absolute before:inset-s-0.5 before:top-0.5 before:size-6 before:rounded-full before:bg-input before:transition-transform before:duration-150 before:ease-out checked:border-tint checked:bg-tint checked:before:translate-x-5 disabled:opacity-50 motion-reduce:before:transition-none rtl:checked:before:-translate-x-5"
       />
     </label>
   );

@@ -8,10 +8,7 @@ export function SpaceBadge({ className, ...props }: ComponentProps<'span'>) {
   return (
     <span
       {...props}
-      className={cn(
-        'rounded-sm bg-tint px-2 py-1 text-sm font-semibold text-on-tint',
-        className,
-      )}
+      className={cn('rounded-sm bg-tint px-2 py-1 text-sm font-semibold text-on-tint', className)}
     />
   );
 }
