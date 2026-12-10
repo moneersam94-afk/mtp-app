@@ -215,6 +215,154 @@ export type Database = {
           },
         ];
       };
+      academy_questions: {
+        Row: {
+          correct: number;
+          created_at: string;
+          explanation_ar: string;
+          explanation_en: string;
+          id: number;
+          kind: string;
+          options: Json;
+          quiz_id: number;
+          retired_at: string | null;
+          text_ar: string;
+          text_en: string;
+          updated_at: string;
+        };
+        Insert: {
+          correct: number;
+          created_at?: string;
+          explanation_ar?: string;
+          explanation_en?: string;
+          id?: never;
+          kind: string;
+          options?: Json;
+          quiz_id: number;
+          retired_at?: string | null;
+          text_ar: string;
+          text_en: string;
+          updated_at?: string;
+        };
+        Update: {
+          correct?: number;
+          created_at?: string;
+          explanation_ar?: string;
+          explanation_en?: string;
+          id?: never;
+          kind?: string;
+          options?: Json;
+          quiz_id?: number;
+          retired_at?: string | null;
+          text_ar?: string;
+          text_en?: string;
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'academy_questions_quiz_id_fkey';
+            columns: ['quiz_id'];
+            isOneToOne: false;
+            referencedRelation: 'academy_quizzes';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+      academy_quiz_attempts: {
+        Row: {
+          answers: Json | null;
+          correct_count: number | null;
+          id: number;
+          pass_percent: number;
+          passed: boolean | null;
+          question_ids: number[];
+          questions: Json;
+          quiz_id: number;
+          started_at: string;
+          submitted_at: string | null;
+          user_id: string;
+        };
+        Insert: {
+          answers?: Json | null;
+          correct_count?: number | null;
+          id?: never;
+          pass_percent: number;
+          passed?: boolean | null;
+          question_ids: number[];
+          questions: Json;
+          quiz_id: number;
+          started_at?: string;
+          submitted_at?: string | null;
+          user_id: string;
+        };
+        Update: {
+          answers?: Json | null;
+          correct_count?: number | null;
+          id?: never;
+          pass_percent?: number;
+          passed?: boolean | null;
+          question_ids?: number[];
+          questions?: Json;
+          quiz_id?: number;
+          started_at?: string;
+          submitted_at?: string | null;
+          user_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'academy_quiz_attempts_quiz_id_fkey';
+            columns: ['quiz_id'];
+            isOneToOne: false;
+            referencedRelation: 'academy_quizzes';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+      academy_quizzes: {
+        Row: {
+          course_id: number | null;
+          created_at: string;
+          id: number;
+          published_at: string | null;
+          question_count: number;
+          unit_id: number | null;
+          updated_at: string;
+        };
+        Insert: {
+          course_id?: number | null;
+          created_at?: string;
+          id?: never;
+          published_at?: string | null;
+          question_count: number;
+          unit_id?: number | null;
+          updated_at?: string;
+        };
+        Update: {
+          course_id?: number | null;
+          created_at?: string;
+          id?: never;
+          published_at?: string | null;
+          question_count?: number;
+          unit_id?: number | null;
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'academy_quizzes_course_id_fkey';
+            columns: ['course_id'];
+            isOneToOne: true;
+            referencedRelation: 'academy_courses';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'academy_quizzes_unit_id_fkey';
+            columns: ['unit_id'];
+            isOneToOne: true;
+            referencedRelation: 'academy_units';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
       academy_units: {
         Row: {
           course_id: number;
@@ -2548,6 +2696,17 @@ export type Database = {
         };
         Returns: undefined;
       };
+      admin_academy_quiz: { Args: { p_quiz_id: number }; Returns: Json };
+      admin_academy_quiz_action: {
+        Args: {
+          p_action: string;
+          p_id: number;
+          p_kind: string;
+          p_publish_at: string;
+          p_request_id: string;
+        };
+        Returns: undefined;
+      };
       admin_academy_tree: { Args: never; Returns: Json };
       admin_cancel_challenge_prize: {
         Args: { p_prize_id: number; p_reason: string; p_request_id: string };
@@ -2704,6 +2863,25 @@ export type Database = {
           p_kind: string;
           p_parent_id: number;
           p_request_id: string;
+        };
+        Returns: number;
+      };
+      admin_save_academy_question: {
+        Args: {
+          p_id: number;
+          p_item: Json;
+          p_quiz_id: number;
+          p_request_id: string;
+        };
+        Returns: number;
+      };
+      admin_save_academy_quiz: {
+        Args: {
+          p_course_id: number;
+          p_id: number;
+          p_question_count: number;
+          p_request_id: string;
+          p_unit_id: number;
         };
         Returns: number;
       };
@@ -2871,6 +3049,7 @@ export type Database = {
       get_academy: { Args: never; Returns: Json };
       get_academy_course: { Args: { p_course_id: number }; Returns: Json };
       get_academy_lesson: { Args: { p_lesson_id: number }; Returns: Json };
+      get_academy_quiz: { Args: { p_quiz_id: number }; Returns: Json };
       get_instruments: {
         Args: never;
         Returns: {
@@ -3394,6 +3573,8 @@ export type Database = {
         Returns: undefined;
       };
       settle_referral: { Args: { p_code: string }; Returns: string };
+      start_academy_quiz: { Args: { p_quiz_id: number }; Returns: number };
+      submit_academy_quiz: { Args: { p_answers: Json; p_attempt_id: number }; Returns: Json };
       submit_kyc: {
         Args: {
           p_birth_date: string;

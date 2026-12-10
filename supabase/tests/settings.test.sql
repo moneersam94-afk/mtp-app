@@ -67,7 +67,9 @@ select results_eq(
   $$,
   $$
     values
-      ('auth.password_attempts', '"5"'::jsonb),
+      ('academy.quiz_pass_percent', '"70"'::jsonb),
+      ('academy.quiz_retry_after', '"PT24H"'),
+      ('auth.password_attempts', '"5"'),
       ('auth.password_window', '"PT15M"'),
       ('challenges.unverified_reward_window', '"P14D"'),
       ('demo.performance_fee', '"15"'),

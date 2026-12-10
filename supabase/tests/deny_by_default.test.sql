@@ -182,7 +182,16 @@ select is_empty(
             'public.save_lesson_progress(bigint, integer, boolean)',
             'public.admin_save_academy_item(text, bigint, bigint, jsonb, uuid)',
             'public.admin_academy_action(text, bigint, text, timestamp with time zone, uuid)',
-            'public.admin_academy_tree()'
+            'public.admin_academy_tree()',
+            -- Quizzes (step 8b): grading happens in the database; the admin's functions check
+            -- their permission.
+            'public.get_academy_quiz(bigint)',
+            'public.start_academy_quiz(bigint)',
+            'public.submit_academy_quiz(bigint, jsonb)',
+            'public.admin_save_academy_quiz(bigint, bigint, bigint, integer, uuid)',
+            'public.admin_save_academy_question(bigint, bigint, jsonb, uuid)',
+            'public.admin_academy_quiz_action(text, bigint, text, timestamp with time zone, uuid)',
+            'public.admin_academy_quiz(bigint)'
           ]) as signature
           where to_regprocedure(signature) is not null
         )
