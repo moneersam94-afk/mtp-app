@@ -203,7 +203,7 @@ select throws_ok($$ select pg_temp.act(current_setting('test.c1')::bigint, 'publ
 select is_empty($$ select * from pg_temp.mine(pg_temp.u('01')) $$, 'users see no draft');
 
 insert into public.setting_versions (setting_key, value, effective_at, reason, request_id)
-values ('marketing.monthly_budget', '"1000"', now(), 'Test values', gen_random_uuid());
+values ('marketing.monthly_budget', '"2000"', now(), 'Test values', gen_random_uuid());
 select lives_ok($$ select pg_temp.act(current_setting('test.c1')::bigint, 'publish') $$,
   'with a budget it is published');
 select throws_ok($$ select pg_temp.save(pg_temp.body(), current_setting('test.c1')::bigint) $$,
