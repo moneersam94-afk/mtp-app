@@ -152,7 +152,7 @@ select is(pg_temp.balance('available', pg_temp.u('a0')), 10.000000::numeric, 'to
 -- A pending prize past its window goes back to the budget. Only b2 qualifies now.
 
 select set_config('test.c2', pg_temp.publish(pg_temp.body('{"max_winners": "1"}'))::text, true);
-update public.auto_participation set enabled = false;
+update public.auto_participation set enabled = false, enabled_at = null;
 insert into public.auto_participation (user_id, enabled, percent, enabled_at) values (pg_temp.u('b2'), true, 10, now());
 select private.run_challenge_payouts();
 select is(pg_temp.prize(current_setting('test.c2')::bigint, pg_temp.u('b2')), 'pending', 'b2 waits for approval');
@@ -169,7 +169,7 @@ select is(pg_temp.balance('marketing_budget'), 70.000000::numeric,
 -- The admin cancels a pending prize, with a reason and a fresh code.
 
 select set_config('test.c3', pg_temp.publish(pg_temp.body('{"max_winners": "1", "reward": "5"}'))::text, true);
-update public.auto_participation set enabled = false;
+update public.auto_participation set enabled = false, enabled_at = null;
 insert into public.auto_participation (user_id, enabled, percent, enabled_at) values (pg_temp.u('a4'), true, 10, now());
 select private.run_challenge_payouts();
 select set_config('test.prize', (select id::text from public.challenge_prizes where user_id = pg_temp.u('a4')), true);
