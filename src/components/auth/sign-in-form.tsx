@@ -1,6 +1,7 @@
 'use client';
 
 import type { AuthError } from '@supabase/supabase-js';
+import { KeyRound, LockKeyhole, Mail, MailCheck, ShieldCheck, type LucideIcon } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useEffect, useState, useSyncExternalStore, type FormEvent, type ReactNode } from 'react';
 
@@ -8,10 +9,8 @@ import { settleReferral } from '@/app/[locale]/(auth)/sign-in/actions';
 import { Button } from '@/components/ui/button';
 import { Notice } from '@/components/ui/display';
 import { CodeField, TextField } from '@/components/ui/field';
-import { Link } from '@/i18n/navigation';
 import type { Locale } from '@/i18n/routing';
 import { passwordProblem, type PasswordProblem } from '@/lib/auth/password';
-import { SIGN_IN_PATH, SIGN_UP_PATH } from '@/lib/auth/paths';
 import type { ReferralOutcome } from '@/lib/auth/referral';
 import { supabaseBrowser } from '@/lib/supabase/browser';
 
@@ -412,8 +411,14 @@ export function SignInForm({
       {...(fieldError === 'code' && { error: t('signIn.codeError') })}
     />
   );
-  const heading = (title: string, text?: ReactNode) => (
-    <div className="flex flex-col gap-1">
+  const heading = (Icon: LucideIcon, title: string, text?: ReactNode) => (
+    <div className="flex flex-col items-center gap-2 text-center">
+      <span
+        aria-hidden="true"
+        className="inline-flex size-12 items-center justify-center rounded-full bg-muted text-primary"
+      >
+        <Icon strokeWidth={1.75} className="size-6" />
+      </span>
       <h2 className="text-lg font-semibold">{title}</h2>
       {text && <p className="text-muted-foreground">{text}</p>}
     </div>
@@ -449,7 +454,7 @@ export function SignInForm({
   if (step === 'second-factor') {
     return (
       <form className="flex flex-col gap-4" onSubmit={verifySecondFactor} noValidate>
-        {heading(t('signIn.secondFactorTitle'), t('signIn.secondFactorText'))}
+        {heading(ShieldCheck, t('signIn.secondFactorTitle'), t('signIn.secondFactorText'))}
         {codeField}
         {errorNotice}
         <Button type="submit" busy={busy}>
@@ -462,7 +467,7 @@ export function SignInForm({
   if (step === 'new-password') {
     return (
       <form className="flex flex-col gap-4" onSubmit={saveNewPassword} noValidate>
-        {heading(t('reset.newTitle'), t('reset.newText'))}
+        {heading(KeyRound, t('reset.newTitle'), t('reset.newText'))}
         <PasswordField
           label={t('password.new')}
           name="new-password"
@@ -483,7 +488,7 @@ export function SignInForm({
     const resend = codeKind === 'email' ? 'email' : codeKind;
     return (
       <form className="flex flex-col gap-4" onSubmit={verifyEmailCode} noValidate>
-        {heading(t(`codeTitles.${codeKind}`), t('signIn.codeSent', { email: address }))}
+        {heading(MailCheck, t(`codeTitles.${codeKind}`), t('signIn.codeSent', { email: address }))}
         {codeKind === 'signup' && (
           <p className="text-muted-foreground">{t('signUp.alreadyHint')}</p>
         )}
@@ -519,8 +524,8 @@ export function SignInForm({
           noValidate
         >
           {step === 'forgot'
-            ? heading(t('reset.title'), t('reset.intro'))
-            : heading(t('emailCode.title'), t('emailCode.intro'))}
+            ? heading(LockKeyhole, t('reset.title'), t('reset.intro'))
+            : heading(Mail, t('emailCode.title'), t('emailCode.intro'))}
           {emailField}
           {errorNotice}
           {human(step === 'forgot' ? 'reset' : 'email-code')}
@@ -560,15 +565,6 @@ export function SignInForm({
           {sendButton(t('signUp.submit'))}
         </form>
         {google}
-        <p className="text-muted-foreground">
-          {t('signUp.haveAccount')}{' '}
-          <Link
-            href={{ pathname: SIGN_IN_PATH, query: { next } }}
-            className="font-semibold text-primary"
-          >
-            {t('signIn.title')}
-          </Link>
-        </p>
       </div>
     );
   }
@@ -598,7 +594,7 @@ export function SignInForm({
         )}
         {human('password')}
         {sendButton(t('signIn.submit'))}
-        <div className="flex flex-col items-start">
+        <div className="flex flex-col items-center">
           <Button variant="plain" onClick={() => go('forgot')}>
             {t('signIn.forgot')}
           </Button>
@@ -608,15 +604,6 @@ export function SignInForm({
         </div>
       </form>
       {google}
-      <p className="text-muted-foreground">
-        {t('signIn.noAccount')}{' '}
-        <Link
-          href={{ pathname: SIGN_UP_PATH, query: { next } }}
-          className="font-semibold text-primary"
-        >
-          {t('signUp.title')}
-        </Link>
-      </p>
     </div>
   );
 }

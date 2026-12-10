@@ -60,12 +60,14 @@ export default async function WelcomePage({ params, searchParams }: Props) {
   if (setup?.needsPassword) {
     return (
       <>
-        <div className="flex flex-col gap-2">
+        <div className="flex flex-col gap-1 text-center">
           <h1 className="text-2xl font-semibold">{auth('setTitle')}</h1>
           <p className="text-muted-foreground">{auth('setIntro')}</p>
         </div>
-        <SetPasswordForm email={setup.email} />
-        <div>
+        <div className="rounded-2xl bg-card p-5">
+          <SetPasswordForm email={setup.email} />
+        </div>
+        <div className="flex justify-center">
           <SignOutButton locale={locale} />
         </div>
       </>
@@ -74,18 +76,20 @@ export default async function WelcomePage({ params, searchParams }: Props) {
 
   return (
     <>
-      <div className="flex flex-col gap-2">
+      <div className="flex flex-col gap-1 text-center">
         <h1 className="text-2xl font-semibold">{t('welcome.title')}</h1>
         <p className="text-muted-foreground">{t('welcome.intro')}</p>
       </div>
       {setup ? (
-        <NextIntlClientProvider messages={{ language, profile: messages }}>
-          <UsernameForm mode="choose" next={next} submitLabel={t('welcome.submit')} />
-        </NextIntlClientProvider>
+        <div className="rounded-2xl bg-card p-5">
+          <NextIntlClientProvider messages={{ language, profile: messages }}>
+            <UsernameForm mode="choose" next={next} submitLabel={t('welcome.submit')} />
+          </NextIntlClientProvider>
+        </div>
       ) : (
         <Notice kind="error" title={t('page.loadFailed')} />
       )}
-      <div>
+      <div className="flex justify-center">
         <SignOutButton locale={locale} />
       </div>
     </>

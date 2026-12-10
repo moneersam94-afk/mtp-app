@@ -284,6 +284,8 @@
     "longName": "Bartholomew Fitzgerald of Northwind Industries Holdings"
   },
   "auth": {
+    "tagline": "Learn, practice, then trade with confidence.",
+    "switchLabel": "Sign in or sign up",
     "signIn": {
       "title": "Sign in",
       "intro": "Sign in with your email and password, or with your Google account.",

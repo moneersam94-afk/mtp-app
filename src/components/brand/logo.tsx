@@ -49,11 +49,14 @@ export function LogoTile({ className }: { className?: string }) {
   );
 }
 
-/** The name always reads left to right, with the 4 in gold. */
-export function Wordmark({ className }: { className?: string }) {
+/**
+ * The name always reads left to right, with the 4 in gold. On the brand gradient the 4
+ * takes the bright gold, which the text gold is too dark for.
+ */
+export function Wordmark({ className, onHero = false }: { className?: string; onHero?: boolean }) {
   return (
     <span dir="ltr" translate="no" className={cn('font-semibold whitespace-nowrap', className)}>
-      King<span className="text-gold">4</span>Trade
+      King<span className={onHero ? 'text-gold-shine' : 'text-gold'}>4</span>Trade
     </span>
   );
 }
