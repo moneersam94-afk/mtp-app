@@ -490,7 +490,9 @@
       "emptyFiltered": "لا توجد حركات بهذه التصفية.",
       "more": "عرض المزيد",
       "viewTransaction": "عرض العملية على BscScan",
-      "daysNote": "الأيام بتوقيت UTC، والأوقات المعروضة بتوقيتك."
+      "daysNote": "الأيام بتوقيت UTC، والأوقات المعروضة بتوقيتك.",
+      "recent": "آخر الحركات",
+      "seeAll": "عرض الكل"
     },
     "categories": {
       "deposit": "إيداع",
@@ -640,7 +642,15 @@
         "sixDigits": "أدخل الأرقام الستة."
       }
     },
-    "withdrawLink": "سحب"
+    "withdrawLink": "سحب",
+    "depositLink": "إيداع",
+    "statementLink": "كشف الحساب",
+    "backToWallet": "المحفظة",
+    "privacy": {
+      "hide": "إخفاء الأرصدة",
+      "show": "إظهار الأرصدة",
+      "hidden": "مخفي"
+    }
   },
   "admin": {
     "badge": "الإدارة",

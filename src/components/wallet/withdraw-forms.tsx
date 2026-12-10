@@ -295,7 +295,7 @@ export function AddressSection({
       </h2>
       <ProblemNotice problem={action.problem} />
       {approved ? (
-        <div className="flex flex-col gap-1 rounded-xl bg-card p-4">
+        <div className="flex flex-col gap-1 rounded-2xl bg-card p-4">
           <p className="text-sm text-muted-foreground">{t('network')}</p>
           <p dir="ltr" className="font-mono break-all" data-testid="withdraw-address">
             {approved.address}
@@ -321,7 +321,7 @@ export function AddressSection({
       )}
       {open ? (
         <div
-          className="flex flex-col gap-3 rounded-xl bg-card p-4"
+          className="flex flex-col gap-3 rounded-2xl bg-card p-4"
           data-testid="address-request"
           data-status={open.status}
         >
@@ -448,7 +448,7 @@ export function WithdrawForm({
       <h2 id="request-title" className="text-lg font-semibold">
         {t('title')}
       </h2>
-      <div className="divide-y rounded-xl bg-card px-4">
+      <div className="divide-y rounded-2xl bg-card px-4">
         <Row label={t('available')}>
           <Amount value={parseUsdt(limits.available)} />
         </Row>
@@ -500,7 +500,7 @@ export function WithdrawForm({
         </form>
       ) : (
         <form className="flex flex-col gap-3" onSubmit={submit} noValidate>
-          <div className="divide-y rounded-xl bg-card px-4" data-testid="withdraw-preview">
+          <div className="divide-y rounded-2xl bg-card px-4" data-testid="withdraw-preview">
             <Row label={t('amountLabel')}>
               <Amount value={parseUsdt(preview.amount)} />
             </Row>
@@ -559,7 +559,7 @@ export function MyWithdrawals({ rows }: { rows: WithdrawalRow[] }) {
             return (
               <li
                 key={row.id}
-                className="flex flex-col gap-2 rounded-xl bg-card p-4"
+                className="flex flex-col gap-2 rounded-2xl bg-card p-4"
                 data-testid="withdrawal"
                 data-id={row.id}
               >

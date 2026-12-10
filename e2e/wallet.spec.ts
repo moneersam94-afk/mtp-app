@@ -50,8 +50,8 @@ for (const locale of locales) {
   test(`${locale}: the wallet gives no deposit address while deposits are closed`, async ({
     page,
   }) => {
-    await page.goto(localized(locale, '/real/wallet'));
-    await expect(page.getByRole('heading', { level: 2, name: t.deposit.title })).toBeVisible();
+    await page.goto(localized(locale, '/real/wallet/deposit'));
+    await expect(page.getByRole('heading', { level: 1, name: t.deposit.title })).toBeVisible();
     await expect(page.getByText(t.deposit.closed)).toBeVisible();
     await expect(page.getByTestId('deposit-address')).toHaveCount(0);
   });
@@ -87,7 +87,7 @@ for (const locale of locales) {
       await expect(page.getByTestId('stat-deposits')).toHaveText(short('1244.557891'));
       await expect(page.getByTestId('stat-withdrawals')).toHaveText('0.00');
 
-      // The history, newest first, every decimal kept.
+      // The latest movements, newest first, every decimal kept.
       const amounts = page.getByTestId('history-amount');
       await expect(amounts).toHaveText([
         `−${exact('0.5')}`,
@@ -100,7 +100,7 @@ for (const locale of locales) {
       );
 
       // The filter.
-      await page.goto(localized(locale, '/real/wallet?category=correction'));
+      await page.goto(localized(locale, '/real/wallet/history?category=correction'));
       await expect(page.getByTestId('history-amount')).toHaveText([`−${exact('0.5')}`]);
 
       // The CSV statement: the ledger's own text, to the last decimal.

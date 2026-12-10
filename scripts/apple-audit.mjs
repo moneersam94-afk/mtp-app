@@ -48,6 +48,8 @@ const ROUTES = [
   '/sign-up',
   '/en/account/settings/security',
   '/real/wallet/withdraw',
+  '/en/real/wallet/deposit',
+  '/real/wallet/history',
   '/en/account/settings/identity',
   '/account/settings/profile',
   '/en/account/notifications',

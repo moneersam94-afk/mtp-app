@@ -2,8 +2,8 @@ import type { Metadata } from 'next';
 import { NextIntlClientProvider } from 'next-intl';
 import { getMessages, getTranslations } from 'next-intl/server';
 
-import { buttonStyles } from '@/components/ui/button-styles';
 import { Notice } from '@/components/ui/display';
+import { WalletSubHeader } from '@/components/wallet/wallet-sub-header';
 import {
   AddressSection,
   MyWithdrawals,
@@ -47,10 +47,9 @@ export default async function WithdrawPage({ params }: Props) {
 
   return (
     <>
-      <div className="flex flex-col gap-1">
-        <h1 className="text-xl font-semibold">{t('title')}</h1>
+      <WalletSubHeader locale={locale} title={t('title')}>
         <p className="text-muted-foreground">{t('intro')}</p>
-      </div>
+      </WalletSubHeader>
       {failed ? (
         <Notice kind="error" title={t('error')} />
       ) : !current.open ? (
@@ -85,11 +84,6 @@ export default async function WithdrawPage({ params }: Props) {
           <MyWithdrawals rows={(withdrawals.data ?? []) as WithdrawalRow[]} />
         </NextIntlClientProvider>
       )}
-      <div>
-        <Link href="/real/wallet" className={buttonStyles({ variant: 'secondary' })}>
-          {t('back')}
-        </Link>
-      </div>
     </>
   );
 }

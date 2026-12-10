@@ -490,7 +490,9 @@
       "emptyFiltered": "No movements match this filter.",
       "more": "Show more",
       "viewTransaction": "View the transaction on BscScan",
-      "daysNote": "Days in UTC; times shown in your time zone."
+      "daysNote": "Days in UTC; times shown in your time zone.",
+      "recent": "Recent activity",
+      "seeAll": "See all"
     },
     "categories": {
       "deposit": "Deposit",
@@ -640,7 +642,15 @@
         "sixDigits": "Enter the six digits."
       }
     },
-    "withdrawLink": "Withdraw"
+    "withdrawLink": "Withdraw",
+    "depositLink": "Deposit",
+    "statementLink": "Statement",
+    "backToWallet": "Wallet",
+    "privacy": {
+      "hide": "Hide balances",
+      "show": "Show balances",
+      "hidden": "Hidden"
+    }
   },
   "admin": {
     "badge": "Admin",

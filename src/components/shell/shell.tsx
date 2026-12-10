@@ -125,13 +125,16 @@ export function Shell({ space, profile, notifications, children }: Props) {
           )}
         </header>
 
-        <main
-          id="content"
-          tabIndex={-1}
-          className="mx-auto flex w-full max-w-3xl flex-1 flex-col gap-4 p-4 safe-x lg:p-8"
-        >
-          {children}
-        </main>
+        {/* The notch inset sits on a wrapper: on the same element it would replace the p-4. */}
+        <div className="flex flex-1 flex-col safe-x">
+          <main
+            id="content"
+            tabIndex={-1}
+            className="mx-auto flex w-full max-w-3xl flex-1 flex-col gap-4 p-4 lg:p-8"
+          >
+            {children}
+          </main>
+        </div>
 
         <div className="sticky bottom-0 z-20 bg-card safe-x print:hidden">
           <LanguageSuggestion />

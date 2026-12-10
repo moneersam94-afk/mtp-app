@@ -27,8 +27,8 @@ export async function DepositAddress({ locale }: { locale: Locale }) {
     });
     body = (
       <>
-        <p>{t('intro')}</p>
-        <div className="flex flex-col gap-2 rounded-xl bg-card p-4">
+        <p className="text-muted-foreground">{t('intro')}</p>
+        <div className="flex flex-col gap-4 rounded-2xl bg-card p-5">
           {/* An SVG made here from the address; next/image adds nothing. */}
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
@@ -36,14 +36,20 @@ export async function DepositAddress({ locale }: { locale: Locale }) {
             alt={t('qrAlt')}
             width={200}
             height={200}
-            className="self-center rounded-md"
+            className="self-center rounded-xl"
             data-testid="deposit-qr"
           />
-          <p className="text-sm text-muted-foreground">{t('network')}</p>
-          <p dir="ltr" className="font-mono break-all select-all" data-testid="deposit-address">
+          <p className="self-center rounded-full bg-muted px-3 py-1 text-center text-sm font-semibold">
+            {t('network')}
+          </p>
+          <p
+            dir="ltr"
+            className="font-mono rounded-xl bg-muted p-3 text-center break-all select-all"
+            data-testid="deposit-address"
+          >
             {address}
           </p>
-          <div>
+          <div className="flex flex-col">
             <CopyText value={address} label={t('copy')} done={t('copied')} />
           </div>
         </div>
@@ -63,10 +69,8 @@ export async function DepositAddress({ locale }: { locale: Locale }) {
   }
 
   return (
+    // The page's h1 (#deposit-title) names this section.
     <section aria-labelledby="deposit-title" className="flex flex-col gap-4">
-      <h2 id="deposit-title" className="text-lg font-semibold">
-        {t('title')}
-      </h2>
       {body}
     </section>
   );
