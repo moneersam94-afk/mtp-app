@@ -7,6 +7,8 @@ export const demoSettingKeys = [
   'demo.performance_fee',
   'demo.summary_after_trades',
   'demo.summary_amount',
+  'demo.stop_out_percent',
+  'demo.max_open_positions',
 ] as const;
 export type DemoSettingKey = (typeof demoSettingKeys)[number];
 
@@ -14,6 +16,18 @@ export type DemoSettingKey = (typeof demoSettingKeys)[number];
 export type DemoSettings = Record<DemoSettingKey, string | null>;
 
 export type SiteText = { text_ar: string; text_en: string; updated_at: string };
+
+/** One market's personal demo trading values (public.admin_demo_instruments); empty until set. */
+export type DemoInstrumentValues = {
+  symbol: string;
+  enabled: boolean;
+  max_leverage: number | null;
+  spread_percent: string | null;
+  min_margin: string | null;
+  max_margin: string | null;
+  open_positions: number;
+  updated_at: string;
+};
 
 /** "P7D" → "7"; anything else (an admin may have set "P1M" elsewhere) is shown as written. */
 export function periodDays(value: string | null): string | null {

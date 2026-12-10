@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import { NextIntlClientProvider } from 'next-intl';
 import { getMessages, getTranslations } from 'next-intl/server';
 
+import { DemoInstrumentForm } from '@/components/admin/demo-instrument-form';
 import { DemoNoteForm, DemoSettingsForm } from '@/components/admin/demo-settings-form';
 import { Notice } from '@/components/ui/display';
 import { loadDemoAdmin } from '@/lib/admin/demo';
@@ -20,11 +21,13 @@ export default async function Page({ params }: PageProps<'/[locale]/admin/demo'>
   const locale = await readLocale(params);
   const t = await getTranslations({ locale, namespace: 'admin' });
   const { admin, auth } = await getMessages();
-  const { settings, note, failed } = await loadDemoAdmin();
+  const { settings, note, instruments, failed } = await loadDemoAdmin();
   const summaryOpen =
     settings['demo.summary_after_trades'] !== null &&
     settings['demo.summary_amount'] !== null &&
     note !== null;
+  const tradingOpen =
+    settings['demo.stop_out_percent'] !== null && settings['demo.max_open_positions'] !== null;
 
   return (
     <>
@@ -37,6 +40,9 @@ export default async function Page({ params }: PageProps<'/[locale]/admin/demo'>
           <p data-testid="demo-summary-state" className="rounded-xl bg-card p-4 font-semibold">
             {summaryOpen ? t('demo.state.open') : t('demo.state.closed')}
           </p>
+          <p data-testid="demo-trading-state" className="rounded-xl bg-card p-4 font-semibold">
+            {tradingOpen ? t('demo.state.tradingOpen') : t('demo.state.tradingClosed')}
+          </p>
           <section
             aria-labelledby="demo-settings-title"
             className="flex flex-col gap-4 rounded-2xl bg-card p-5"
@@ -45,6 +51,29 @@ export default async function Page({ params }: PageProps<'/[locale]/admin/demo'>
               {t('demo.settings.title')}
             </h2>
             <DemoSettingsForm current={settings} />
+          </section>
+          <section
+            aria-labelledby="demo-instruments-title"
+            className="flex flex-col gap-4 rounded-2xl bg-card p-5"
+          >
+            <h2 id="demo-instruments-title" className="text-lg font-semibold">
+              {t('demo.instruments.title')}
+            </h2>
+            <p className="text-muted-foreground">{t('demo.instruments.intro')}</p>
+            {instruments.map((instrument) => (
+              <div
+                key={instrument.symbol}
+                className="flex flex-col gap-3 border-t border-border pt-4"
+              >
+                <h3 className="flex flex-wrap items-baseline justify-between gap-2 font-semibold">
+                  <bdi dir="ltr">{instrument.symbol}</bdi>
+                  <span className="text-sm font-normal text-muted-foreground">
+                    {t('demo.instruments.openPositions', { count: instrument.open_positions })}
+                  </span>
+                </h3>
+                <DemoInstrumentForm current={instrument} />
+              </div>
+            ))}
           </section>
           <section
             aria-labelledby="demo-note-title"

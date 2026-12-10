@@ -453,3 +453,14 @@ enabled = true
 [functions.chain-watcher]
 enabled = true
 verify_jwt = false
+
+# Personal demo trading (redesign step 9b-1). Orders come from a signed-in person, so the
+# gateway checks the token; the engine is called by the database's scheduler with its own
+# token, like the chain watcher.
+[functions.demo-trading]
+enabled = true
+verify_jwt = true
+
+[functions.demo-market]
+enabled = true
+verify_jwt = false

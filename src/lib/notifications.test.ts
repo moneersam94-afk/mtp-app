@@ -18,6 +18,7 @@ const migration = [
   '20261219100000_passwords.sql',
   '20261222100000_challenge_payouts.sql',
   '20261226100000_demo.sql',
+  '20261227100000_demo_trading.sql',
 ]
   .map((name) =>
     readFileSync(new URL(`../../supabase/migrations/${name}`, import.meta.url), 'utf8'),

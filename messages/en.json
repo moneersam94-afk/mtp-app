@@ -1584,7 +1584,10 @@
         "save": "Save the settings",
         "saved": "The settings were saved.",
         "nothing": "No value was changed.",
-        "invalid": "Check this value."
+        "invalid": "Check this value.",
+        "stopOut": "Close automatically when this much margin is left (%)",
+        "stopOutHint": "0 to 99. Fixed on each position when it opens.",
+        "maxPositions": "Most open positions per person"
       },
       "note": {
         "title": "The \"If it were real\" note",
@@ -1597,7 +1600,25 @@
       },
       "state": {
         "open": "The \"If it were real\" summary is shown to users.",
-        "closed": "The \"If it were real\" summary is hidden until its values and note are complete."
+        "closed": "The \"If it were real\" summary is hidden until its values and note are complete.",
+        "tradingOpen": "Personal demo trading is open in the markets switched on.",
+        "tradingClosed": "Personal demo trading stays closed until the stop-out level and the most open positions are set."
+      },
+      "instruments": {
+        "title": "Personal trading markets",
+        "intro": "Each market has its own values. A market opens only once all of them are set and it is switched on. Open positions keep the terms they opened with.",
+        "enabled": "Open for demo trading",
+        "maxLeverage": "Maximum leverage",
+        "spread": "Spread %",
+        "spreadHint": "The whole spread; each side pays half. Below 10, with at most 4 decimals.",
+        "minMargin": "Smallest margin (USDT)",
+        "maxMargin": "Largest margin (USDT)",
+        "openPositions": "Open positions now: {count}",
+        "incomplete": "Set every value before opening the market.",
+        "save": "Save {symbol}",
+        "saved": "The {symbol} values were saved.",
+        "notSet": "Not set",
+        "invalid": "Check the value."
       }
     }
   },
@@ -2095,6 +2116,10 @@
         "trade_cancelled": {
           "title": "A demo trade was cancelled",
           "body": "The {instrument} trade was cancelled before it ran. <n>{amount}</n> USDT went back to your demo balance."
+        },
+        "position_closed": {
+          "title": "A demo position closed",
+          "body": "{reason, select, stop_loss {Your {instrument} position reached its stop-loss} take_profit {Your {instrument} position reached its take-profit} other {Your {instrument} position closed automatically as its margin ran out}}, with a result of <n>{pnl}</n> demo USDT."
         }
       }
     }
@@ -2199,7 +2224,71 @@
       "title": "My open positions",
       "emptyTitle": "No open positions",
       "emptyText": "Once trading opens, your positions and their live profit or loss appear here.",
-      "toManager": "Browse the manager's trades"
+      "toManager": "Browse the manager's trades",
+      "emptyTextDemo": "Open your first position from the order ticket, and its result, stop and target show here.",
+      "leverage": "Leverage {leverage}×",
+      "entry": "Entry price",
+      "margin": "Margin",
+      "stopLoss": "Stop-loss",
+      "takeProfit": "Take-profit",
+      "stopOut": "Closes automatically at",
+      "none": "None",
+      "openPnl": "Result now",
+      "pnlAt": "At {price}, updated every minute",
+      "noPrice": "Shows after the first price update",
+      "close": "Close",
+      "closeTitle": "Close the {symbol} position",
+      "closeText": "It closes at the market price when you ask. Choose the part to close.",
+      "part": "Part",
+      "closeSubmit": "Close {percent}",
+      "closedAt": "Closed at {price}.",
+      "edit": "Stop and target",
+      "editTitle": "Stop-loss and take-profit",
+      "editText": "Leave a field empty to remove it. The new levels count from now.",
+      "save": "Save",
+      "saved": "The stop and target were saved.",
+      "cancel": "Cancel",
+      "dismiss": "Close",
+      "recentTitle": "Recently closed positions",
+      "result": "Result",
+      "reasons": {
+        "manual": "You closed it",
+        "stop_loss": "Stop-loss",
+        "take_profit": "Take-profit",
+        "stop_out": "Closed automatically",
+        "reset": "Reset"
+      }
+    },
+    "demo": {
+      "closedTitle": "Personal demo trading is not open yet",
+      "closedText": "It opens once its values are set. Until then, try the manager's trades with your demo balance.",
+      "marketClosed": "This market is not open for demo trading right now. Choose another market.",
+      "available": "Free",
+      "margin": "Margin (demo USDT)",
+      "marginHint": "From {min} to {max} USDT",
+      "leverageHint": "From 1 to {max}",
+      "value": "Position value",
+      "valueText": "Margin × leverage = {amount} USDT",
+      "spread": "Spread {spread}%: buying costs half of it more, selling gets half of it less.",
+      "priceNote": "The order fills at the market price when it reaches the server, which may differ slightly from the price shown.",
+      "stopOutNote": "A position closes automatically when {percent}% of its margin is left, and it never loses more than its margin.",
+      "opened": "The position opened at {price}.",
+      "errors": {
+        "bad_input": "Check the values and try again.",
+        "price_unavailable": "The market price could not be read right now, so nothing was done. Try again shortly.",
+        "feature_closed": "Demo trading is not open right now.",
+        "instrument_closed": "This market is not open for demo trading right now.",
+        "bad_leverage": "Choose a leverage within the allowed range.",
+        "below_min": "The margin is below this market's minimum.",
+        "above_max": "The margin is above this market's maximum.",
+        "not_enough": "Your free demo balance is not enough for this margin.",
+        "too_many": "You have reached the most open positions allowed. Close one first.",
+        "bad_levels": "The stop-loss and take-profit must be on their side of the price: for a buy the stop is below and the target above, for a sell the other way round.",
+        "position_closed": "This position is already closed.",
+        "part_too_small": "This part is too small. Close the whole position.",
+        "signed_out": "Your session ended. Sign in again.",
+        "failed": "The request could not be completed. Try again."
+      }
     }
   },
   "team": {

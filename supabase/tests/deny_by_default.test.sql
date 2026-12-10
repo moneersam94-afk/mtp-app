@@ -208,7 +208,13 @@ select is_empty(
             'public.set_my_demo_auto_participation(boolean, text, text[])',
             'public.get_my_demo_summary()',
             'public.admin_site_texts()',
-            'public.admin_set_site_text(text, text, text, uuid)'
+            'public.admin_set_site_text(text, text, text, uuid)',
+            -- Personal demo trading (redesign step 9b-1).
+            'public.set_my_demo_position_levels(bigint, text, text)',
+            'public.get_demo_instruments()',
+            'public.get_my_demo_positions()',
+            'public.admin_demo_instruments()',
+            'public.admin_set_demo_instrument(text, boolean, text, text, text, text, uuid)'
           ]) as signature
           where to_regprocedure(signature) is not null
         )
@@ -241,7 +247,12 @@ select is_empty(
             -- Checking the TxIDs of withdrawals (task 1.8b).
             'public.watcher_withdrawal_checks()',
             'public.watcher_withdrawal_senders()',
-            'public.record_withdrawal_check(bigint, text, text, text, text, text, text, text)'
+            'public.record_withdrawal_check(bigint, text, text, text, text, text, text, text)',
+            -- The demo trading Edge Functions, which bring the price (redesign step 9b-1).
+            'public.demo_apply_market(text, text, jsonb)',
+            'public.demo_market_symbols()',
+            'public.demo_open_position(uuid, text, text, text, integer, text, text, text, uuid)',
+            'public.demo_close_position(uuid, bigint, text, text, text, uuid)'
           ]) as signature
           where to_regprocedure(signature) is not null
         )

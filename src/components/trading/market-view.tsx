@@ -98,10 +98,20 @@ const statusDot: Record<FeedStatus, string> = {
   offline: 'bg-loss',
 };
 
-/** The market picker, the live price and the chart. Prices are for display only. */
-export function MarketView() {
+/**
+ * The market picker, the live price and the chart. Prices are for display only. A parent
+ * that needs the chosen market (the demo order ticket) passes `symbol` and `onSymbolChange`.
+ */
+export function MarketView({
+  symbol: chosen,
+  onSymbolChange,
+}: {
+  symbol?: MarketSymbol;
+  onSymbolChange?: (symbol: MarketSymbol) => void;
+} = {}) {
   const t = useTranslations('trading.market');
-  const [symbol, setSymbol] = useState<MarketSymbol>(marketSymbols[0]);
+  const [own, setOwn] = useState<MarketSymbol>(marketSymbols[0]);
+  const symbol = chosen ?? own;
   const [interval, setSpan] = useState<CandleInterval>('1h');
   const [quote, setQuote] = useState<Quote | null>(null);
   const [status, setStatus] = useState<FeedStatus>('connecting');
@@ -109,7 +119,8 @@ export function MarketView() {
 
   const choose = (next: MarketSymbol) => {
     if (next === symbol) return;
-    setSymbol(next);
+    setOwn(next);
+    onSymbolChange?.(next);
     setQuote(null);
     setFailed(false);
   };

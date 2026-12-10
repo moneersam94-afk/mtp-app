@@ -5,7 +5,8 @@ import { readLocale } from '@/lib/read-locale';
 
 export const generateMetadata = screenMetadata('demoTrading');
 
-// Design only (redesign step 5a): live prices and the ticket, with execution locked.
+// Personal demo trading with virtual money (redesign step 9b-1): live prices, market orders
+// priced on the server, and the person's positions.
 export default async function Page({ params }: PageProps<'/[locale]/demo/trading'>) {
   const locale = await readLocale(params);
 

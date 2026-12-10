@@ -21,7 +21,8 @@ const USDT = /^(0|[1-9][0-9]{0,13})(\.[0-9]{1,6})?$/;
 const PERCENT = /^(0|[1-9][0-9]?|100)(\.[0-9]{1,6})?$/;
 const COUNT = /^[1-9][0-9]{0,5}$/;
 
-type Field = 'starting' | 'resetDays' | 'fee' | 'summaryAfter' | 'summaryAmount';
+type Field =
+  'starting' | 'resetDays' | 'fee' | 'summaryAfter' | 'summaryAmount' | 'stopOut' | 'maxPositions';
 
 const fields: { field: Field; key: DemoSettingKey; valid: (value: string) => boolean }[] = [
   {
@@ -41,6 +42,12 @@ const fields: { field: Field; key: DemoSettingKey; valid: (value: string) => boo
     key: 'demo.summary_amount',
     valid: (v) => USDT.test(v) && /[1-9]/.test(v),
   },
+  {
+    field: 'stopOut',
+    key: 'demo.stop_out_percent',
+    valid: (v) => /^(0|[1-9][0-9]?)(\.[0-9]{1,2})?$/.test(v) && Number(v) <= 99,
+  },
+  { field: 'maxPositions', key: 'demo.max_open_positions', valid: (v) => COUNT.test(v) },
 ];
 
 /** A stored value as the field shows it: durations in days, decimals without trailing zeros. */
@@ -50,7 +57,7 @@ function shown(key: DemoSettingKey, value: string | null): string {
   return value.includes('.') ? value.replace(/\.?0+$/, '') : value;
 }
 
-/** The five demo values: the admin changes any of them, with a reason and a fresh code. */
+/** The demo values: the admin changes any of them, with a reason and a fresh code. */
 export function DemoSettingsForm({ current }: { current: DemoSettings }) {
   const t = useTranslations('admin.demo.settings');
   const action = useAction();
@@ -102,12 +109,19 @@ export function DemoSettingsForm({ current }: { current: DemoSettings }) {
         <TextField
           key={field}
           label={t(field)}
-          inputMode={field === 'resetDays' || field === 'summaryAfter' ? 'numeric' : 'decimal'}
+          inputMode={
+            field === 'resetDays' || field === 'summaryAfter' || field === 'maxPositions'
+              ? 'numeric'
+              : 'decimal'
+          }
           autoComplete="off"
           placeholder={current[key] === null ? t('notSet') : undefined}
           value={values[field]}
           onChange={(event) => setValues({ ...values, [field]: event.target.value })}
-          {...((field === 'starting' || field === 'resetDays' || field === 'fee') && {
+          {...((field === 'starting' ||
+            field === 'resetDays' ||
+            field === 'fee' ||
+            field === 'stopOut') && {
             hint:
               field === 'resetDays' && resetRaw && periodDays(resetRaw) === null
                 ? `${t('resetDaysHint')} (${resetRaw})`

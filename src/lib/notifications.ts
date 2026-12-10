@@ -47,6 +47,7 @@ export const notificationEvents = [
   'demo.auto_skipped',
   'demo.trade_closed',
   'demo.trade_cancelled',
+  'demo.position_closed',
 ] as const;
 export type NotificationEvent = (typeof notificationEvents)[number];
 
@@ -143,7 +144,9 @@ export function notificationParts(event: string, raw: unknown): NotificationPart
   const href =
     event === 'admin.challenge_repeated'
       ? '/admin/challenges'
-      : (links[event.split('.')[0] ?? ''] ?? null);
+      : event === 'demo.position_closed'
+        ? '/demo/trading'
+        : (links[event.split('.')[0] ?? ''] ?? null);
   const parts = (values: NotificationParts['values'], when: unknown = null): NotificationParts => ({
     values,
     when: moment(when),
@@ -242,6 +245,14 @@ export function notificationParts(event: string, raw: unknown): NotificationPart
         net: amountText(payload.net, true),
         instrument: text(payload, 'instrument') || '—',
       });
+    case 'demo.position_closed': {
+      const why = text(payload, 'reason');
+      return parts({
+        reason: why === 'stop_loss' || why === 'take_profit' ? why : 'stop_out',
+        pnl: amountText(payload.pnl, true),
+        instrument: text(payload, 'instrument') || '—',
+      });
+    }
     case 'admin.withdrawal_problem':
       return parts({ problem: text(payload, 'problem') });
     default:
