@@ -173,7 +173,16 @@ select is_empty(
             'public.admin_marketing_budget()',
             'public.admin_cancel_challenge_prize(bigint, text, uuid)',
             'public.admin_list_challenge_prizes(bigint)',
-            'public.get_my_challenge_prizes()'
+            'public.get_my_challenge_prizes()',
+            -- The academy (redesign step 8a): the admin's functions check their permission;
+            -- a subscriber reads published content and keeps their own progress.
+            'public.get_academy()',
+            'public.get_academy_course(bigint)',
+            'public.get_academy_lesson(bigint)',
+            'public.save_lesson_progress(bigint, integer, boolean)',
+            'public.admin_save_academy_item(text, bigint, bigint, jsonb, uuid)',
+            'public.admin_academy_action(text, bigint, text, timestamp with time zone, uuid)',
+            'public.admin_academy_tree()'
           ]) as signature
           where to_regprocedure(signature) is not null
         )

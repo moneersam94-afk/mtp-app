@@ -6,11 +6,12 @@ export const challengeTemplates = [
   'two_factor_on',
   'auto_participation_on',
   'invite_active',
+  'lessons_completed',
 ] as const;
 export type ChallengeTemplate = (typeof challengeTemplates)[number];
 
-/** Only invitations count to more than one; the others are switches, done once. */
-export const countedTemplates: readonly ChallengeTemplate[] = ['invite_active'];
+/** Invitations and lessons count to more than one; the others are switches, done once. */
+export const countedTemplates: readonly ChallengeTemplate[] = ['invite_active', 'lessons_completed'];
 
 /** Where each task is done. */
 export const templatePlace: Record<ChallengeTemplate, string> = {
@@ -18,6 +19,7 @@ export const templatePlace: Record<ChallengeTemplate, string> = {
   two_factor_on: '/account/settings/security',
   auto_participation_on: '/real/trades',
   invite_active: '/account/team',
+  lessons_completed: '/academy',
 };
 
 export const challengeIcons = [

@@ -1308,7 +1308,8 @@
         "kyc_approved": "Verify identity",
         "two_factor_on": "Turn on two-step verification",
         "auto_participation_on": "Turn on auto-participation",
-        "invite_active": "Invite members who join a trade"
+        "invite_active": "Invite members who join a trade",
+        "lessons_completed": "Finish academy lessons"
       },
       "segments": {
         "everyone": "Everyone",
@@ -2116,7 +2117,8 @@
       "kyc_approved": "Verify your identity",
       "two_factor_on": "Turn on two-step verification",
       "auto_participation_on": "Turn on auto-participation",
-      "invite_active": "{target, plural, one {Invite # member who joins a trade} other {Invite # members who join a trade}}"
+      "invite_active": "{target, plural, one {Invite # member who joins a trade} other {Invite # members who join a trade}}",
+      "lessons_completed": "{target, plural, one {Finish # academy lesson} other {Finish # academy lessons}}"
     },
     "allDoneSoon": "You finished every task. Your prize arrives within a minute.",
     "prizeState": {

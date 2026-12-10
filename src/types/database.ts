@@ -3,6 +3,256 @@ export type Json = string | number | boolean | null | { [key: string]: Json | un
 export type Database = {
   public: {
     Tables: {
+      academy_actions: {
+        Row: {
+          action: string;
+          created_at: string;
+          created_by: string;
+          item_id: number;
+          kind: string;
+          request_id: string;
+        };
+        Insert: {
+          action: string;
+          created_at?: string;
+          created_by: string;
+          item_id: number;
+          kind: string;
+          request_id: string;
+        };
+        Update: {
+          action?: string;
+          created_at?: string;
+          created_by?: string;
+          item_id?: number;
+          kind?: string;
+          request_id?: string;
+        };
+        Relationships: [];
+      };
+      academy_courses: {
+        Row: {
+          created_at: string;
+          description_ar: string;
+          description_en: string;
+          id: number;
+          path_id: number;
+          position: number;
+          published_at: string | null;
+          title_ar: string;
+          title_en: string;
+          updated_at: string;
+        };
+        Insert: {
+          created_at?: string;
+          description_ar?: string;
+          description_en?: string;
+          id?: never;
+          path_id: number;
+          position: number;
+          published_at?: string | null;
+          title_ar: string;
+          title_en: string;
+          updated_at?: string;
+        };
+        Update: {
+          created_at?: string;
+          description_ar?: string;
+          description_en?: string;
+          id?: never;
+          path_id?: number;
+          position?: number;
+          published_at?: string | null;
+          title_ar?: string;
+          title_en?: string;
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'academy_courses_path_id_fkey';
+            columns: ['path_id'];
+            isOneToOne: false;
+            referencedRelation: 'academy_paths';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+      academy_lessons: {
+        Row: {
+          created_at: string;
+          duration_minutes: number | null;
+          id: number;
+          links: Json;
+          position: number;
+          published_at: string | null;
+          summary_ar: string;
+          summary_en: string;
+          title_ar: string;
+          title_en: string;
+          unit_id: number;
+          updated_at: string;
+          video_url: string | null;
+        };
+        Insert: {
+          created_at?: string;
+          duration_minutes?: number | null;
+          id?: never;
+          links?: Json;
+          position: number;
+          published_at?: string | null;
+          summary_ar?: string;
+          summary_en?: string;
+          title_ar: string;
+          title_en: string;
+          unit_id: number;
+          updated_at?: string;
+          video_url?: string | null;
+        };
+        Update: {
+          created_at?: string;
+          duration_minutes?: number | null;
+          id?: never;
+          links?: Json;
+          position?: number;
+          published_at?: string | null;
+          summary_ar?: string;
+          summary_en?: string;
+          title_ar?: string;
+          title_en?: string;
+          unit_id?: number;
+          updated_at?: string;
+          video_url?: string | null;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'academy_lessons_unit_id_fkey';
+            columns: ['unit_id'];
+            isOneToOne: false;
+            referencedRelation: 'academy_units';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+      academy_paths: {
+        Row: {
+          created_at: string;
+          description_ar: string;
+          description_en: string;
+          id: number;
+          position: number;
+          published_at: string | null;
+          title_ar: string;
+          title_en: string;
+          unlock_after_path: number | null;
+          unlock_level: string | null;
+          updated_at: string;
+        };
+        Insert: {
+          created_at?: string;
+          description_ar?: string;
+          description_en?: string;
+          id?: never;
+          position: number;
+          published_at?: string | null;
+          title_ar: string;
+          title_en: string;
+          unlock_after_path?: number | null;
+          unlock_level?: string | null;
+          updated_at?: string;
+        };
+        Update: {
+          created_at?: string;
+          description_ar?: string;
+          description_en?: string;
+          id?: never;
+          position?: number;
+          published_at?: string | null;
+          title_ar?: string;
+          title_en?: string;
+          unlock_after_path?: number | null;
+          unlock_level?: string | null;
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'academy_paths_unlock_after_path_fkey';
+            columns: ['unlock_after_path'];
+            isOneToOne: false;
+            referencedRelation: 'academy_paths';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+      academy_progress: {
+        Row: {
+          completed_at: string | null;
+          lesson_id: number;
+          position_seconds: number;
+          updated_at: string;
+          user_id: string;
+        };
+        Insert: {
+          completed_at?: string | null;
+          lesson_id: number;
+          position_seconds?: number;
+          updated_at?: string;
+          user_id: string;
+        };
+        Update: {
+          completed_at?: string | null;
+          lesson_id?: number;
+          position_seconds?: number;
+          updated_at?: string;
+          user_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'academy_progress_lesson_id_fkey';
+            columns: ['lesson_id'];
+            isOneToOne: false;
+            referencedRelation: 'academy_lessons';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+      academy_units: {
+        Row: {
+          course_id: number;
+          created_at: string;
+          id: number;
+          position: number;
+          title_ar: string;
+          title_en: string;
+          updated_at: string;
+        };
+        Insert: {
+          course_id: number;
+          created_at?: string;
+          id?: never;
+          position: number;
+          title_ar: string;
+          title_en: string;
+          updated_at?: string;
+        };
+        Update: {
+          course_id?: number;
+          created_at?: string;
+          id?: never;
+          position?: number;
+          title_ar?: string;
+          title_en?: string;
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'academy_units_course_id_fkey';
+            columns: ['course_id'];
+            isOneToOne: false;
+            referencedRelation: 'academy_courses';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
       audit_log: {
         Row: {
           action: string;
@@ -2288,6 +2538,17 @@ export type Database = {
         Args: { p_address: string; p_label: string };
         Returns: undefined;
       };
+      admin_academy_action: {
+        Args: {
+          p_action: string;
+          p_id: number;
+          p_kind: string;
+          p_publish_at: string | null;
+          p_request_id: string;
+        };
+        Returns: undefined;
+      };
+      admin_academy_tree: { Args: never; Returns: Json };
       admin_cancel_challenge_prize: {
         Args: { p_prize_id: number; p_reason: string; p_request_id: string };
         Returns: undefined;
@@ -2435,6 +2696,16 @@ export type Database = {
       admin_remove_avatar: {
         Args: { p_reason: string; p_request_id: string; p_user: string };
         Returns: string;
+      };
+      admin_save_academy_item: {
+        Args: {
+          p_id: number | null;
+          p_item: Json;
+          p_kind: string;
+          p_parent_id: number | null;
+          p_request_id: string;
+        };
+        Returns: number;
       };
       admin_save_challenge: {
         Args: { p_challenge: Json; p_id: number; p_request_id: string };
@@ -2597,6 +2868,9 @@ export type Database = {
           id: number;
         }[];
       };
+      get_academy: { Args: never; Returns: Json };
+      get_academy_course: { Args: { p_course_id: number }; Returns: Json };
+      get_academy_lesson: { Args: { p_lesson_id: number }; Returns: Json };
       get_instruments: {
         Args: never;
         Returns: {
@@ -3076,6 +3350,10 @@ export type Database = {
           p_submission_id: number;
         };
         Returns: string;
+      };
+      save_lesson_progress: {
+        Args: { p_completed: boolean; p_lesson_id: number; p_position_seconds: number };
+        Returns: undefined;
       };
       set_instrument_enabled: {
         Args: { p_enabled: boolean; p_key: string; p_reason: string };
