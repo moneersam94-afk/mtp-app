@@ -137,14 +137,6 @@
         "p3": "Responsible play tools and limits you set"
       }
     },
-    "academy": {
-      "lead": "Learn trading step by step, from the basics to managing risk.",
-      "points": {
-        "p1": "Short, clear lessons",
-        "p2": "Quizzes that check your understanding",
-        "p3": "Practice what you learn in demo"
-      }
-    },
     "results": {
       "lead": "Every closed trade, win or loss.",
       "points": {
@@ -1424,6 +1416,99 @@
         "confirmCancel": "Confirm cancelling",
         "cancelled": "The prize is cancelled and back in the marketing budget."
       }
+    },
+    "academy": {
+      "title": "Academy",
+      "newPath": "New path",
+      "lead": "Path → course → unit → lesson. Subscribers see only what is published; a path opens with a level or by finishing the path before it.",
+      "loadFailed": "The academy could not be loaded.",
+      "empty": "No paths yet. Start with a new path.",
+      "back": "Back to the academy",
+      "kinds": {
+        "path": "Path",
+        "course": "Course",
+        "unit": "Unit",
+        "lesson": "Lesson"
+      },
+      "states": {
+        "draft": "Draft",
+        "scheduled": "Scheduled",
+        "published": "Published"
+      },
+      "opens": "{both, select, both {Opens at {level} or after “{after}”} level {Opens at {level}} other {Opens after “{after}”}}",
+      "opensFree": "Open to every subscriber",
+      "addCourse": "Add a course",
+      "addUnit": "Add a unit",
+      "addLesson": "Add a lesson",
+      "finished": "{count, plural, =0 {Nobody finished it yet} one {# subscriber finished it} other {# subscribers finished it}}",
+      "noVideo": "no video",
+      "new": {
+        "path": "New path",
+        "course": "New course",
+        "unit": "New unit",
+        "lesson": "New lesson"
+      },
+      "edit": {
+        "path": "Edit path",
+        "course": "Edit course",
+        "unit": "Edit unit",
+        "lesson": "Edit lesson"
+      },
+      "form": {
+        "titleAr": "Title in Arabic",
+        "titleEn": "Title in English",
+        "titleError": "3 to 120 characters.",
+        "descriptionAr": "Description in Arabic",
+        "descriptionEn": "Description in English",
+        "unlockLevel": "Opens at level",
+        "unlockHint": "It also opens for whoever finished the path chosen next to it.",
+        "unlockFree": "Open to everyone",
+        "unlockAfter": "Or after finishing",
+        "unlockAfterNone": "No condition",
+        "levels": {
+          "silver": "Silver",
+          "gold": "Gold",
+          "platinum": "Platinum",
+          "diamond": "Diamond"
+        },
+        "videoUrl": "Video link (https)",
+        "videoHint": "YouTube, Vimeo, Bunny or a video file. Can stay empty.",
+        "videoError": "Enter a link that starts with https://",
+        "minutes": "Length in minutes",
+        "minutesError": "1 to 600 minutes.",
+        "summaryAr": "Summary in Arabic",
+        "summaryHint": "Plain text. Leave an empty line between paragraphs.",
+        "summaryEn": "Summary in English",
+        "links": "Files and links to download",
+        "linksHint": "Up to 10 links, each with a title in both languages and an https address.",
+        "linksError": "Each link needs a title in both languages (2 letters at least) and an address that starts with https://",
+        "linkTitleAr": "Title in Arabic",
+        "linkTitleEn": "Title in English",
+        "linkUrl": "Address",
+        "removeLink": "Remove the link",
+        "addLink": "Add a link",
+        "save": "Save",
+        "create": "Create"
+      },
+      "actions": {
+        "moveUp": "Move “{title}” up",
+        "moveDown": "Move “{title}” down",
+        "publishNow": "Publish now",
+        "schedule": "Schedule",
+        "unpublish": "Back to draft",
+        "delete": "Delete",
+        "confirmDelete": "Confirm delete",
+        "when": "Publish at",
+        "whenError": "Choose a time in the future.",
+        "confirmSchedule": "Schedule",
+        "done": {
+          "publish": "Published.",
+          "unpublish": "Back to draft.",
+          "move_up": "Moved up.",
+          "move_down": "Moved down.",
+          "delete": "Deleted."
+        }
+      }
     }
   },
   "trades": {
@@ -2127,6 +2212,48 @@
       "pendingHint": "It is added to your balance once your identity is verified, before",
       "verify": "Verify your identity",
       "cancelled": "Your prize in this challenge was cancelled."
+    }
+  },
+  "academy": {
+    "title": "Academy",
+    "lead": "Learn trading step by step, from the basics to managing risk.",
+    "error": "The academy could not be loaded. Try again in a moment.",
+    "emptyTitle": "The first lessons are on their way",
+    "emptyText": "We will let you know when the first course is published.",
+    "back": "Back to the academy",
+    "pathProgress": "Your progress in this path",
+    "courseProgress": "Your progress in this course",
+    "lessonsDone": "{done} of {total}",
+    "courseMeta": "{done} of {total} lessons finished{minutes, plural, =0 {} other { · # min}}",
+    "minutes": "{minutes} min",
+    "done": "finished",
+    "levels": {
+      "silver": "Silver",
+      "gold": "Gold",
+      "platinum": "Platinum",
+      "diamond": "Diamond"
+    },
+    "locked": {
+      "title": "This path is closed for now",
+      "text": "{rule, select, both {It opens at {level}, or when you finish “{after}”.} level {It opens at {level}.} other {It opens when you finish “{after}”.}}",
+      "levels": "See the levels",
+      "lesson": "This lesson’s path is not open to you yet."
+    },
+    "lesson": {
+      "number": "Lesson {number} of {count}",
+      "summary": "Summary",
+      "links": "Files and links",
+      "newTab": "(opens in a new tab)",
+      "nav": "Lessons",
+      "previous": "Previous lesson",
+      "next": "Next lesson",
+      "backToCourse": "Back to the course",
+      "finish": "I finished this lesson",
+      "finished": "You finished this lesson",
+      "finishFailed": "It was not saved. Try again.",
+      "noVideo": "This lesson has no video. Read the summary below.",
+      "externalVideo": "This video plays on its host’s site.",
+      "openVideo": "Open the video"
     }
   }
 }

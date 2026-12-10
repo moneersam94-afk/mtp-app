@@ -11,7 +11,10 @@ export const challengeTemplates = [
 export type ChallengeTemplate = (typeof challengeTemplates)[number];
 
 /** Invitations and lessons count to more than one; the others are switches, done once. */
-export const countedTemplates: readonly ChallengeTemplate[] = ['invite_active', 'lessons_completed'];
+export const countedTemplates: readonly ChallengeTemplate[] = [
+  'invite_active',
+  'lessons_completed',
+];
 
 /** Where each task is done. */
 export const templatePlace: Record<ChallengeTemplate, string> = {

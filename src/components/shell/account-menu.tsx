@@ -31,6 +31,8 @@ const ADMIN_PERMISSIONS = [
   'withdrawals.manage',
   'kyc.review',
   'subscribers.read',
+  'challenges.manage',
+  'academy.manage',
 ] as const;
 
 type Details = { kyc: KycStatus | null; admin: boolean };

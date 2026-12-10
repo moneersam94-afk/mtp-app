@@ -1,17 +1,105 @@
-import { GraduationCap } from 'lucide-react';
+import { ChevronRight, GraduationCap } from 'lucide-react';
+import { getTranslations } from 'next-intl/server';
 
-import { ComingSoon } from '@/components/shell/coming-soon';
+import { PathLock } from '@/components/academy/path-lock';
 import { screenMetadata } from '@/components/shell/placeholder-screen';
+import { EmptyState, Notice, Progress } from '@/components/ui/display';
+import { Link } from '@/i18n/navigation';
+import { textOf, titleOf, type Academy } from '@/lib/academy';
 import { readLocale } from '@/lib/read-locale';
+import { supabaseServer } from '@/lib/supabase/server';
 
 export const generateMetadata = screenMetadata('academy');
 
+// The published paths in order, each with its courses and the caller's progress
+// (get_academy). A closed path still shows its courses, and says what opens it.
 export default async function Page({ params }: PageProps<'/[locale]/academy'>) {
   const locale = await readLocale(params);
+  const t = await getTranslations({ locale, namespace: 'academy' });
+  const supabase = await supabaseServer();
+  const { data, error } = await supabase.rpc('get_academy');
+  const academy = (data ?? { level: 'bronze', paths: [] }) as unknown as Academy;
 
   return (
     <>
-      <ComingSoon locale={locale} screen="academy" copy="academy" icon={GraduationCap} />
+      <div className="flex flex-col gap-1">
+        <h1 className="text-2xl font-semibold">{t('title')}</h1>
+        <p className="text-muted-foreground">{t('lead')}</p>
+      </div>
+      {error ? (
+        <Notice kind="error" title={t('error')} />
+      ) : academy.paths.length === 0 ? (
+        <EmptyState icon={GraduationCap} title={t('emptyTitle')} text={t('emptyText')} />
+      ) : (
+        <div className="flex rise-stagger flex-col gap-8">
+          {academy.paths.map((path) => {
+            const lessons = path.courses.reduce((sum, course) => sum + course.lessons, 0);
+            const done = path.courses.reduce((sum, course) => sum + course.done, 0);
+            const description = textOf(path, 'description', locale);
+            return (
+              <section
+                key={path.id}
+                aria-labelledby={`path-${path.id}`}
+                className="flex flex-col gap-3"
+                data-testid="academy-path"
+              >
+                <div className="flex flex-col gap-1">
+                  <h2 id={`path-${path.id}`} className="text-lg font-semibold">
+                    {titleOf(path, locale)}
+                  </h2>
+                  {description && <p className="text-muted-foreground">{description}</p>}
+                </div>
+                {path.open ? (
+                  lessons > 0 && (
+                    <Progress
+                      label={t('pathProgress')}
+                      value={done}
+                      max={lessons}
+                      text={t('lessonsDone', { done, total: lessons })}
+                    />
+                  )
+                ) : (
+                  <PathLock locale={locale} level={path.unlock_level} after={path.after} />
+                )}
+                <ul className="flex flex-col gap-3">
+                  {path.courses.map((course) => {
+                    const about = textOf(course, 'description', locale);
+                    return (
+                      <li key={course.id}>
+                        <Link
+                          href={`/academy/course/${course.id}`}
+                          className="flex pressable items-center gap-3 rounded-2xl bg-card p-4"
+                          data-testid="academy-course"
+                        >
+                          <span className="flex min-w-0 flex-1 flex-col gap-1">
+                            <span className="font-semibold">{titleOf(course, locale)}</span>
+                            {about && (
+                              <span className="line-clamp-2 text-sm text-muted-foreground">
+                                {about}
+                              </span>
+                            )}
+                            <span className="text-sm text-muted-foreground tabular-nums">
+                              {t('courseMeta', {
+                                done: course.done,
+                                total: course.lessons,
+                                minutes: course.minutes,
+                              })}
+                            </span>
+                          </span>
+                          <ChevronRight
+                            aria-hidden="true"
+                            className="size-5 shrink-0 text-muted-foreground rtl:-scale-x-100"
+                          />
+                        </Link>
+                      </li>
+                    );
+                  })}
+                </ul>
+              </section>
+            );
+          })}
+        </div>
+      )}
     </>
   );
 }

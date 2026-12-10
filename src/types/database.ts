@@ -2543,7 +2543,7 @@ export type Database = {
           p_action: string;
           p_id: number;
           p_kind: string;
-          p_publish_at: string | null;
+          p_publish_at: string;
           p_request_id: string;
         };
         Returns: undefined;
@@ -2699,10 +2699,10 @@ export type Database = {
       };
       admin_save_academy_item: {
         Args: {
-          p_id: number | null;
+          p_id: number;
           p_item: Json;
           p_kind: string;
-          p_parent_id: number | null;
+          p_parent_id: number;
           p_request_id: string;
         };
         Returns: number;
