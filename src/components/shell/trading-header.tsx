@@ -37,17 +37,17 @@ export async function TradingHeader({
         )}
       </div>
       <nav aria-label={t('shell.tradingSections')}>
-        <ul className="flex rounded-xl bg-muted p-1">
+        <ul className="flex flex-wrap rounded-xl bg-muted p-1">
           {tradingSections[space].map((screen) => {
             const active = screen === current;
             return (
-              <li key={screen} className="flex-1">
+              <li key={screen} className="flex flex-auto">
                 <Link
                   // Each section is one of the screens above; typed routes need the literal.
                   href={screens[screen] as '/real/trades'}
                   aria-current={active ? 'page' : undefined}
                   className={cn(
-                    'flex min-h-touch pressable items-center justify-center rounded-lg px-3 text-center text-sm font-semibold',
+                    'flex min-h-touch flex-1 pressable items-center justify-center rounded-lg px-3 text-center text-sm font-semibold',
                     active
                       ? 'bg-card text-foreground shadow-floating'
                       : 'text-muted-foreground hover:text-foreground',

@@ -75,7 +75,11 @@ export function AutoParticipationForm({
         ) : (
           <Notice kind="error" title={t(`errors.${outcome}`)} />
         ))}
-      <form className="flex flex-col gap-4 rounded-xl bg-card p-4" onSubmit={submit} noValidate>
+      <form
+        className="flex flex-col gap-4 rounded-2xl bg-card p-4 sm:p-5"
+        onSubmit={submit}
+        noValidate
+      >
         <Checkbox
           label={t('auto.enabled')}
           checked={enabled}

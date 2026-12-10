@@ -9,8 +9,6 @@ import { cn } from '@/lib/utils';
 export type SoonCopy =
   | 'demoWallet'
   | 'demoTrades'
-  | 'demoTrading'
-  | 'realTrading'
   | 'casino'
   | 'academy'
   | 'challenges'

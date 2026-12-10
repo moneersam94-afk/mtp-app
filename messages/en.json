@@ -129,22 +129,6 @@
         "p3": "No weekly limit on trades"
       }
     },
-    "demoTrading": {
-      "lead": "Practice trading on your own with live prices and virtual money.",
-      "points": {
-        "p1": "Market and pending orders",
-        "p2": "Stop-loss and take-profit",
-        "p3": "Live market prices"
-      }
-    },
-    "realTrading": {
-      "lead": "Trade the markets yourself at live prices.",
-      "points": {
-        "p1": "Market and pending orders",
-        "p2": "Stop-loss and take-profit",
-        "p3": "Live market prices"
-      }
-    },
     "casino": {
       "lead": "Original games with a premium feel, and results you can check for fairness yourself.",
       "points": {
@@ -1304,7 +1288,7 @@
   },
   "trades": {
     "limits": {
-      "title": "Your limits",
+      "title": "Your trades this week",
       "level": "Level",
       "levels": {
         "bronze": "Bronze",
@@ -1314,13 +1298,14 @@
         "diamond": "Diamond"
       },
       "tradesLeft": "{left} of {total} trades left this week",
-      "unlimited": "No weekly trade limit",
       "quotaReset": "The week starts again on Monday at 00:00 UTC.",
       "fee": "Performance fee on profit",
       "feeNote": "Fixed when you join a trade. No fee on a loss.",
       "levelCap": "Most per trade at your level",
       "noLevelCap": "Set by each trade",
-      "available": "Available to join"
+      "available": "Available to join",
+      "leftCaption": "trades left in your weekly allowance",
+      "unlimitedCaption": "No weekly trade limit at your level"
     },
     "status": {
       "pausedTitle": "Joining trades is paused",
@@ -1333,7 +1318,9 @@
       "quotaTitle": "No trades left this week",
       "suspendedTitle": "Your account is suspended from new trades for now",
       "suspendedText": "Your open trades settle as usual, and you can withdraw. Contact support for details.",
-      "suspendedUntil": "The suspension ends at:"
+      "suspendedUntil": "The suspension ends at:",
+      "quotaText": "Higher levels give you more trades every week, and your new week starts on Monday.",
+      "quotaLink": "See the levels"
     },
     "code": {
       "title": "Enter a trade code",
@@ -1341,7 +1328,8 @@
       "hint": "Letters and digits, from the notice or the trade card.",
       "submit": "Find the trade",
       "notFound": "No open trade has this code. Check it and try again.",
-      "entryClosed": "Entry to this trade is closed."
+      "entryClosed": "Entry to this trade is closed.",
+      "intro": "Got a code from the trader? Enter it here to open their trade directly."
     },
     "list": {
       "title": "Open trades",
@@ -1368,7 +1356,8 @@
       "auto": "Open to auto-participation",
       "exempt": "Does not count in your weekly trades",
       "note": "Trader's note",
-      "dayAndTime": "{days} d {time}"
+      "dayAndTime": "{days} d {time}",
+      "capLeft": "{remaining} of {cap} USDT"
     },
     "join": {
       "title": "Join {instrument}",
@@ -1801,5 +1790,61 @@
     "typeSample": "Your trades, clear and calm",
     "motion": "Motion",
     "motionNote": "Blocks rise in gently, presses shrink slightly, and the wallet card has a slow shine. Everything calms down when the system asks for reduced motion."
+  },
+  "trading": {
+    "market": {
+      "title": "Market",
+      "symbol": "Market",
+      "interval": "Candle length",
+      "intervals": {
+        "15m": "15 min",
+        "1h": "1 hour",
+        "4h": "4 hours",
+        "1d": "1 day"
+      },
+      "intervalsShort": {
+        "15m": "15m",
+        "1h": "1H",
+        "4h": "4H",
+        "1d": "1D"
+      },
+      "change": "Change over 24 hours",
+      "up": "up",
+      "down": "down",
+      "status": {
+        "connecting": "Connecting",
+        "live": "Live",
+        "offline": "Disconnected, retrying"
+      },
+      "chartLabel": "{symbol} price chart, one candle every {interval}",
+      "failedTitle": "Prices could not load",
+      "failedText": "Check your connection, then refresh the page.",
+      "displayOnly": "Prices from {source}, for display only; the execution price may differ.",
+      "credit": "Chart by <name>TradingView Lightweight Charts™</name>"
+    },
+    "ticket": {
+      "title": "New order",
+      "side": "Direction",
+      "buy": "Buy",
+      "sell": "Sell",
+      "amount": "Amount (USDT)",
+      "amountDemo": "Amount (demo USDT)",
+      "leverage": "Leverage",
+      "leverageHint": "The maximum leverage is announced before trading opens.",
+      "stopLoss": "Stop loss (price)",
+      "takeProfit": "Take profit (price)",
+      "optional": "Optional",
+      "submitBuy": "Place buy order",
+      "submitSell": "Place sell order",
+      "soon": "Coming soon",
+      "lockedReal": "Execution is not available yet: no order is sent and no money is held.",
+      "lockedDemo": "Demo trading opens soon: no order is sent for now."
+    },
+    "positions": {
+      "title": "My open positions",
+      "emptyTitle": "No open positions",
+      "emptyText": "Once trading opens, your positions and their live profit or loss appear here.",
+      "toManager": "Browse the manager's trades"
+    }
   }
 }

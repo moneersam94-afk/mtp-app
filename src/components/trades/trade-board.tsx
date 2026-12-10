@@ -1,13 +1,21 @@
 'use client';
 
-import { Layers } from 'lucide-react';
+import {
+  CandlestickChart,
+  KeyRound,
+  Layers,
+  ShieldAlert,
+  Ticket,
+  Timer,
+  TrendingDown,
+} from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 import { useState, type FormEvent } from 'react';
 
 import { Amount } from '@/components/ui/amount';
 import { Button } from '@/components/ui/button';
 import { buttonStyles } from '@/components/ui/button-styles';
-import { EmptyState, Notice, Tag } from '@/components/ui/display';
+import { EmptyState, Notice, Progress, Tag } from '@/components/ui/display';
 import { Checkbox, CodeField } from '@/components/ui/field';
 import { Row } from '@/components/ui/list';
 import { Sheet } from '@/components/ui/overlay';
@@ -16,6 +24,7 @@ import { LocalTime } from '@/components/wallet/local-time';
 import { Link, useRouter } from '@/i18n/navigation';
 import type { Locale } from '@/i18n/routing';
 import { parseUsdt } from '@/lib/money';
+import { formatUsdt } from '@/lib/money/format';
 import { screens } from '@/lib/navigation';
 import { supabaseBrowser } from '@/lib/supabase/browser';
 import {
@@ -34,102 +43,157 @@ const plain = (value: string) => parseUsdt(value).toFixed();
 
 function Card({
   trade,
+  limits,
   canJoin,
   onJoin,
 }: {
   trade: TradeCard;
+  limits: TradingLimits;
   canJoin: boolean;
   onJoin: () => void;
 }) {
-  const t = useTranslations('trades.card');
+  const t = useTranslations('trades');
   const locale = useLocale() as Locale;
   const scheduled = trade.phase === 'scheduled';
   const note = (locale === 'ar' ? trade.note_ar : trade.note_en) ?? trade.note_ar ?? trade.note_en;
   const allowed = trade.my_allowed ? parseUsdt(trade.my_allowed) : null;
   const enough = allowed !== null && allowed.gte(trade.min_per_user);
+  const cap = parseUsdt(trade.cap);
+  const remaining = parseUsdt(trade.remaining);
+  const total = limits.weekly_trades;
 
   return (
     <li
       data-testid="trade-card"
       data-code={trade.code}
-      className="flex flex-col gap-2 rounded-xl bg-card p-4"
+      className="flex flex-col gap-4 rounded-2xl bg-card p-4 sm:p-5"
     >
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <h3 className="text-lg font-semibold">
-          <bdi dir="ltr">{trade.instrument}</bdi>
-        </h3>
-        {scheduled && <Tag>{t('scheduled')}</Tag>}
+      <div className="flex flex-wrap items-start gap-3">
+        <span
+          aria-hidden="true"
+          className="inline-flex size-11 shrink-0 items-center justify-center rounded-full bg-tint text-on-tint"
+        >
+          <CandlestickChart className="size-5" />
+        </span>
+        <div className="flex min-w-0 grow basis-32 flex-col">
+          <h3 className="text-lg font-semibold">
+            <bdi dir="ltr">{trade.instrument}</bdi>
+          </h3>
+          <span className="flex flex-wrap items-center gap-x-1.5 text-sm text-muted-foreground">
+            <Timer aria-hidden="true" className="size-4 shrink-0" />
+            {scheduled ? t('card.opensIn') : t('card.closesIn')}{' '}
+            <span className="font-semibold text-foreground">
+              <TimeLeft target={scheduled ? trade.entry_opens_at : trade.entry_closes_at} />
+            </span>
+          </span>
+        </div>
+        {scheduled && <Tag>{t('card.scheduled')}</Tag>}
       </div>
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <span>
-          {t('code')}:{' '}
-          <bdi dir="ltr" className="font-semibold">
+
+      <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-muted py-1 ps-4 pe-1">
+        <span className="flex min-w-0 flex-wrap items-baseline gap-x-2">
+          <span className="text-sm text-muted-foreground">{t('card.code')}</span>
+          <bdi dir="ltr" className="min-w-0 text-lg font-semibold wrap-anywhere">
             {trade.code}
           </bdi>
         </span>
-        <CopyText value={trade.code} label={t('copy')} done={t('copied')} />
+        <CopyText
+          value={trade.code}
+          label={t('card.copy')}
+          done={t('card.copied')}
+          className="max-w-full"
+        />
       </div>
+
+      <dl className="flex flex-wrap gap-3">
+        <div className="flex min-w-0 grow basis-32 flex-col gap-1 rounded-xl bg-muted p-3">
+          <dt className="flex items-center gap-1.5 text-sm text-muted-foreground">
+            <ShieldAlert aria-hidden="true" className="size-4 shrink-0" />
+            {t('card.stopLoss')}
+          </dt>
+          <dd className="font-semibold">
+            <bdi dir="ltr" className="tabular-nums" data-testid="card-stop-loss">
+              {trade.stop_loss_level}
+            </bdi>
+          </dd>
+        </div>
+        <div className="flex min-w-0 grow basis-32 flex-col gap-1 rounded-xl bg-muted p-3">
+          <dt className="flex items-center gap-1.5 text-sm text-muted-foreground">
+            <TrendingDown aria-hidden="true" className="size-4 shrink-0" />
+            {t('card.maxLoss')}
+          </dt>
+          <dd className="font-semibold" data-testid="card-max-loss">
+            {t('card.maxLossValue', { percent: trade.max_loss_percent })}
+          </dd>
+        </div>
+      </dl>
+
+      <Progress
+        label={t('card.remaining')}
+        value={remaining.toNumber()}
+        max={cap.toNumber()}
+        text={t('card.capLeft', {
+          remaining: formatUsdt(remaining, 'short').text,
+          cap: formatUsdt(cap, 'short').text,
+        })}
+      />
+
       <div className="divide-y">
-        <Row label={scheduled ? t('opensIn') : t('closesIn')}>
-          <TimeLeft target={scheduled ? trade.entry_opens_at : trade.entry_closes_at} />
-        </Row>
-        <Row label={t('closesAt')}>
-          <LocalTime iso={trade.entry_closes_at} locale={locale} />
-        </Row>
-        <Row label={t('remaining')}>
-          <Amount value={parseUsdt(trade.remaining)} precision="short" />
-        </Row>
-        <Row label={t('perUser')}>
+        <Row label={t('card.perUser')}>
           <bdi dir="ltr" className="tabular-nums">
             <Amount value={parseUsdt(trade.min_per_user)} precision="short" />
             {' – '}
             <Amount value={parseUsdt(trade.max_per_user)} precision="short" />
           </bdi>
         </Row>
-        <Row label={t('stopLoss')}>
-          <bdi dir="ltr" className="tabular-nums" data-testid="card-stop-loss">
-            {trade.stop_loss_level}
-          </bdi>
-        </Row>
-        <Row label={t('maxLoss')}>
-          <span data-testid="card-max-loss">
-            {t('maxLossValue', { percent: trade.max_loss_percent })}
-          </span>
+        <Row label={t('card.closesAt')}>
+          <LocalTime iso={trade.entry_closes_at} locale={locale} />
         </Row>
         {trade.my_amount ? (
-          <Row label={t('joined')}>
-            <span data-testid="card-joined">
+          <Row label={t('card.joined')}>
+            <span data-testid="card-joined" className="font-semibold">
               <Amount value={parseUsdt(trade.my_amount)} />
             </span>
           </Row>
         ) : (
           allowed && (
-            <Row label={t('yourMax')}>
-              <span data-testid="card-allowed">
+            <Row label={t('card.yourMax')}>
+              <span data-testid="card-allowed" className="font-semibold">
                 <Amount value={allowed} />
               </span>
             </Row>
           )
         )}
       </div>
+
+      {!trade.quota_exempt && total !== null && (
+        <p
+          data-testid="card-quota"
+          className="flex items-center gap-2 text-sm text-muted-foreground"
+        >
+          <Ticket aria-hidden="true" className="size-4 shrink-0" />
+          {t('limits.tradesLeft', {
+            left: Math.max(0, total - limits.used_this_week),
+            total,
+          })}
+        </p>
+      )}
       {(trade.allow_auto || trade.quota_exempt) && (
         <div className="flex flex-wrap gap-2">
-          {trade.allow_auto && <Tag>{t('auto')}</Tag>}
-          {trade.quota_exempt && <Tag>{t('exempt')}</Tag>}
+          {trade.allow_auto && <Tag>{t('card.auto')}</Tag>}
+          {trade.quota_exempt && <Tag>{t('card.exempt')}</Tag>}
         </div>
       )}
       {note && (
-        <p className="text-muted-foreground">
-          <span className="font-semibold text-foreground">{t('note')}: </span>
+        <p className="rounded-xl bg-muted p-3 text-muted-foreground">
+          <span className="font-semibold text-foreground">{t('card.note')}: </span>
           {note}
         </p>
       )}
       {!trade.my_amount && !scheduled && (
-        <div>
-          <Button onClick={onJoin} disabled={!canJoin || !enough}>
-            {t('join')}
-          </Button>
-        </div>
+        <Button size="large" onClick={onJoin} disabled={!canJoin || !enough}>
+          {t('card.join')}
+        </Button>
       )}
     </li>
   );
@@ -262,10 +326,24 @@ export function TradeBoard({ cards, limits }: { cards: TradeCard[]; limits: Trad
 
   return (
     <>
-      <section aria-labelledby="code-title" className="flex flex-col gap-3">
-        <h2 id="code-title" className="text-lg font-semibold">
-          {t('code.title')}
-        </h2>
+      <section
+        aria-labelledby="code-title"
+        className="flex flex-col gap-3 rounded-2xl bg-card p-4 sm:p-5"
+      >
+        <div className="flex items-start gap-3">
+          <span
+            aria-hidden="true"
+            className="inline-flex size-10 shrink-0 items-center justify-center rounded-full bg-tint text-on-tint"
+          >
+            <KeyRound className="size-5" />
+          </span>
+          <div className="flex flex-col">
+            <h2 id="code-title" className="text-lg font-semibold">
+              {t('code.title')}
+            </h2>
+            <p className="text-sm text-muted-foreground">{t('code.intro')}</p>
+          </div>
+        </div>
         {codeOutcome && (
           <Notice
             kind="error"
@@ -294,7 +372,7 @@ export function TradeBoard({ cards, limits }: { cards: TradeCard[]; limits: Trad
             />
           </div>
           <div className="sm:mb-6">
-            <Button type="submit" variant="secondary" busy={busy}>
+            <Button type="submit" variant="secondary" busy={busy} className="w-full sm:w-auto">
               {t('code.submit')}
             </Button>
           </div>
@@ -323,6 +401,7 @@ export function TradeBoard({ cards, limits }: { cards: TradeCard[]; limits: Trad
               <Card
                 key={card.id}
                 trade={card}
+                limits={limits}
                 canJoin={canJoin}
                 onJoin={() => {
                   setJoined(false);
