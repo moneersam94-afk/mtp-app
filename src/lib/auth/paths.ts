@@ -31,12 +31,16 @@ export function isPublicPath(path: string): boolean {
   return path === SIGN_IN_PATH || path === SIGN_UP_PATH;
 }
 
+/** A certificate's public check and its preview image (redesign step 8b-2). */
+const CERTIFICATE_PATH = /^\/certificate\/[A-Za-z0-9-]{1,20}(\/image)?$/;
+
 /**
- * Pages anyone can open: the sign-in and sign-up pages, and the design preview, which shows
- * only sample content and closes itself in production (see src/lib/design-page.ts).
+ * Pages anyone can open: the sign-in and sign-up pages, the design preview, which shows
+ * only sample content and closes itself in production (see src/lib/design-page.ts), and a
+ * certificate's check, which shows only what its holder chose to share.
  */
 export function isOpenPath(path: string): boolean {
-  return isPublicPath(path) || path === '/design';
+  return isPublicPath(path) || path === '/design' || CERTIFICATE_PATH.test(path);
 }
 
 /**

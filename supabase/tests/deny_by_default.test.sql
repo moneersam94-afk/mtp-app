@@ -191,7 +191,11 @@ select is_empty(
             'public.admin_save_academy_quiz(bigint, bigint, bigint, integer, uuid)',
             'public.admin_save_academy_question(bigint, bigint, jsonb, uuid)',
             'public.admin_academy_quiz_action(text, bigint, text, timestamp with time zone, uuid)',
-            'public.admin_academy_quiz(bigint)'
+            'public.admin_academy_quiz(bigint)',
+            -- Academy certificates (redesign step 8b-2).
+            'public.get_my_academy_certificates()',
+            'public.claim_academy_certificate(bigint, text)',
+            'public.get_academy_certificate(text)'
           ]) as signature
           where to_regprocedure(signature) is not null
         )
@@ -204,7 +208,9 @@ select is_empty(
           select to_regprocedure(signature)
           from unnest(array[
             'public.password_sign_in_open(text)',
-            'public.note_password_failure(text)'
+            'public.note_password_failure(text)',
+            -- The public check of an academy certificate (redesign step 8b-2).
+            'public.get_academy_certificate(text)'
           ]) as signature
           where to_regprocedure(signature) is not null
         )

@@ -33,10 +33,22 @@ describe('isPublicPath', () => {
 });
 
 describe('isOpenPath', () => {
-  it('adds only the design preview, which guards itself', () => {
+  it('adds the design preview, which guards itself, and certificate checks', () => {
     expect(isOpenPath('/sign-in')).toBe(true);
     expect(isOpenPath('/design')).toBe(true);
-    for (const path of ['/', '/demo', '/design/x', '/account']) {
+    expect(isOpenPath('/certificate/ABCDE-23456')).toBe(true);
+    expect(isOpenPath('/certificate/ABCDE-23456/image')).toBe(true);
+    for (const path of [
+      '/',
+      '/demo',
+      '/design/x',
+      '/account',
+      '/certificate',
+      '/certificate/',
+      '/certificate/ABCDE-23456/x',
+      '/certificate/ABCDE-23456/opengraph-image',
+      '/certificate/../account',
+    ]) {
       expect(isOpenPath(path), path).toBe(false);
     }
   });

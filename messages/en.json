@@ -2363,6 +2363,46 @@
       "yourAnswerWrong": "Your answer: {answer} (wrong)",
       "rightAnswer": "The right answer: {answer}",
       "backToCourse": "Back to the course"
-    }
+    },
+    "certificates": {
+      "title": "My certificates",
+      "lead": "Each path you finish earns a certificate with your name, at a link anyone can check.",
+      "get": "Get your certificate and share it",
+      "emptyTitle": "No certificates yet",
+      "emptyText": "Finish every lesson and quiz of a path to get its certificate.",
+      "toAcademy": "To the academy",
+      "nameQuestion": "Which name goes on the certificate?",
+      "kinds": {
+        "username": "Your username",
+        "verified": "The name your identity check verified"
+      },
+      "noUsername": "You have not chosen a username yet.",
+      "notVerified": "Shows once your identity check is approved.",
+      "nameNote": "Anyone who opens the certificate link sees this name, and it cannot change once issued.",
+      "claim": "Issue the certificate",
+      "claimFailed": "The certificate was not issued. Try again.",
+      "share": "Share the certificate",
+      "copied": "Link copied",
+      "open": "Open the certificate page",
+      "shareMessage": "I finished the “{path}” path at King4Trade Academy. Check my certificate:"
+    },
+    "pathFinished": "You finished this path"
+  },
+  "certificate": {
+    "academy": "<brand></brand> Academy",
+    "heading": "Certificate of completion",
+    "certifies": "King4Trade Academy certifies that",
+    "finished": "has completed the path",
+    "issued": "Issued",
+    "code": "Check code",
+    "verified": "A valid certificate issued by King4Trade",
+    "metaTitle": "Certificate: {path}",
+    "metaDescription": "Certificate of completion of the “{path}” path at King4Trade Academy.",
+    "notFound": "Certificate not found",
+    "notFoundText": "Check the link or the check code.",
+    "error": "The certificate cannot be checked right now. Try later.",
+    "learnTitle": "Learn to trade too",
+    "learnText": "Free lessons, paths and quizzes, and demo trading with virtual money before any real money.",
+    "learnAction": "Start free"
   }
 }

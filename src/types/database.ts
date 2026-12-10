@@ -30,6 +30,57 @@ export type Database = {
         };
         Relationships: [];
       };
+      academy_certificates: {
+        Row: {
+          code: string;
+          id: number;
+          issued_at: string;
+          name: string;
+          name_kind: string;
+          path_id: number;
+          path_title_ar: string;
+          path_title_en: string;
+          user_id: string;
+        };
+        Insert: {
+          code: string;
+          id?: never;
+          issued_at?: string;
+          name: string;
+          name_kind: string;
+          path_id: number;
+          path_title_ar: string;
+          path_title_en: string;
+          user_id: string;
+        };
+        Update: {
+          code?: string;
+          id?: never;
+          issued_at?: string;
+          name?: string;
+          name_kind?: string;
+          path_id?: number;
+          path_title_ar?: string;
+          path_title_en?: string;
+          user_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'academy_certificates_path_id_fkey';
+            columns: ['path_id'];
+            isOneToOne: false;
+            referencedRelation: 'academy_paths';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'academy_certificates_user_id_fkey';
+            columns: ['user_id'];
+            isOneToOne: false;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
       academy_courses: {
         Row: {
           created_at: string;
@@ -129,6 +180,39 @@ export type Database = {
             columns: ['unit_id'];
             isOneToOne: false;
             referencedRelation: 'academy_units';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+      academy_path_completions: {
+        Row: {
+          completed_at: string;
+          path_id: number;
+          user_id: string;
+        };
+        Insert: {
+          completed_at?: string;
+          path_id: number;
+          user_id: string;
+        };
+        Update: {
+          completed_at?: string;
+          path_id?: number;
+          user_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'academy_path_completions_path_id_fkey';
+            columns: ['path_id'];
+            isOneToOne: false;
+            referencedRelation: 'academy_paths';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'academy_path_completions_user_id_fkey';
+            columns: ['user_id'];
+            isOneToOne: false;
+            referencedRelation: 'profiles';
             referencedColumns: ['id'];
           },
         ];
@@ -2988,6 +3072,10 @@ export type Database = {
       check_my_password: { Args: { p_password: string }; Returns: boolean };
       check_my_security_code: { Args: { p_code: string }; Returns: boolean };
       check_username: { Args: { p_username: string }; Returns: string };
+      claim_academy_certificate: {
+        Args: { p_name_kind: string; p_path_id: number };
+        Returns: string;
+      };
       close_trade: {
         Args: {
           p_note_ar: string;
@@ -3047,6 +3135,7 @@ export type Database = {
         }[];
       };
       get_academy: { Args: never; Returns: Json };
+      get_academy_certificate: { Args: { p_code: string }; Returns: Json };
       get_academy_course: { Args: { p_course_id: number }; Returns: Json };
       get_academy_lesson: { Args: { p_lesson_id: number }; Returns: Json };
       get_academy_quiz: { Args: { p_quiz_id: number }; Returns: Json };
@@ -3058,6 +3147,7 @@ export type Database = {
           key: string;
         }[];
       };
+      get_my_academy_certificates: { Args: never; Returns: Json };
       get_my_account_setup: {
         Args: never;
         Returns: {

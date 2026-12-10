@@ -1,4 +1,4 @@
-import { ChevronRight, CircleCheck, GraduationCap } from 'lucide-react';
+import { Award, ChevronRight, CircleCheck, GraduationCap } from 'lucide-react';
 import { getTranslations } from 'next-intl/server';
 
 import { PathLock } from '@/components/academy/path-lock';
@@ -60,6 +60,23 @@ export default async function Page({ params }: PageProps<'/[locale]/academy'>) {
                   )
                 ) : (
                   <PathLock locale={locale} level={path.unlock_level} after={path.after} />
+                )}
+                {path.finished && (
+                  <Link
+                    href="/academy/certificates"
+                    className="flex pressable items-center gap-3 rounded-2xl bg-card p-4"
+                    data-testid="academy-certificate-link"
+                  >
+                    <Award aria-hidden="true" className="size-6 shrink-0 text-gold" />
+                    <span className="flex min-w-0 flex-1 flex-col">
+                      <span className="font-semibold">{t('pathFinished')}</span>
+                      <span className="text-sm text-muted-foreground">{t('certificates.get')}</span>
+                    </span>
+                    <ChevronRight
+                      aria-hidden="true"
+                      className="size-5 shrink-0 text-muted-foreground rtl:-scale-x-100"
+                    />
+                  </Link>
                 )}
                 <ul className="flex flex-col gap-3">
                   {path.courses.map((course) => {

@@ -161,6 +161,48 @@ export function answersOf(
   return question.options.map((option) => textOf(option, 'text', locale));
 }
 
+// Certificates (get_my_academy_certificates, claim_academy_certificate, get_academy_certificate).
+
+export const certificateNameKinds = ['username', 'verified'] as const;
+export type CertificateNameKind = (typeof certificateNameKinds)[number];
+
+/** A certificate as issued: the path's title as it was then, and the name chosen. */
+export type AcademyCertificate = {
+  code: string;
+  name: string;
+  name_kind: CertificateNameKind;
+  path_title_ar: string;
+  path_title_en: string;
+  issued_at: string;
+};
+
+export type MyCertificates = {
+  username: string | null;
+  verified_name: string | null;
+  referral_code: string;
+  /** Finished paths, each with its certificate once claimed. */
+  paths: (Titled & { id: number; certificate: AcademyCertificate | null })[];
+};
+
+/** A certificate's code in two groups of five, easier to read out: ABCDE-FGHJK. */
+export function formatCertificateCode(code: string): string {
+  return code.length === 10 ? `${code.slice(0, 5)}-${code.slice(5)}` : code;
+}
+
+/**
+ * The public page of a certificate. A shared link carries the subscriber's invitation code,
+ * so someone who signs up from it joins their team.
+ */
+export function certificatePath(locale: Locale, code: string, referralCode?: string): string {
+  const ref = referralCode ? `?ref=${encodeURIComponent(referralCode)}` : '';
+  return `${locale === 'en' ? '/en' : ''}/certificate/${formatCertificateCode(code)}${ref}`;
+}
+
+/** Latin letters only: the preview image has no Arabic shaping, so other names stay off it. */
+export function isLatinName(name: string): boolean {
+  return /^[A-Za-z][A-Za-z .'-]*$/.test(name);
+}
+
 // What the admin edits (admin_academy_tree).
 
 type AdminBase = Titled & {

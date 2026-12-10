@@ -1,6 +1,15 @@
 import { describe, expect, it } from 'vitest';
 
-import { answersOf, bankIsEnough, paragraphs, publishState, videoFor } from './academy';
+import {
+  answersOf,
+  bankIsEnough,
+  certificatePath,
+  formatCertificateCode,
+  isLatinName,
+  paragraphs,
+  publishState,
+  videoFor,
+} from './academy';
 
 describe('videoFor', () => {
   it('plays YouTube without its tracking cookies', () => {
@@ -77,5 +86,22 @@ describe('bankIsEnough', () => {
   it('needs twice the questions an attempt draws', () => {
     expect(bankIsEnough(9, 5)).toBe(false);
     expect(bankIsEnough(10, 5)).toBe(true);
+  });
+});
+
+describe('certificates', () => {
+  it('groups the code in fives', () => {
+    expect(formatCertificateCode('ABCDE23456')).toBe('ABCDE-23456');
+  });
+  it("links the public page in the reader's language, with the invitation code", () => {
+    expect(certificatePath('ar', 'ABCDE23456', 'K4T2345A')).toBe(
+      '/certificate/ABCDE-23456?ref=K4T2345A',
+    );
+    expect(certificatePath('en', 'ABCDE23456')).toBe('/en/certificate/ABCDE-23456');
+  });
+  it('puts only Latin names on the preview image', () => {
+    expect(isLatinName("Layla O'Neil-Haddad")).toBe(true);
+    expect(isLatinName('ليلى حداد')).toBe(false);
+    expect(isLatinName('layla.h')).toBe(true);
   });
 });

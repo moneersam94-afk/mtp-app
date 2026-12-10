@@ -195,7 +195,10 @@ describe('nothing outside the tokens', () => {
   const files = readdirSync('src', { recursive: true, encoding: 'utf8' })
     .map((file) => path.join('src', file).replaceAll('\\', '/'))
     .filter((file) => /\.(tsx?|css)$/.test(file) && !/\.test\.|\.d\.ts$/.test(file))
-    .filter((file) => !['src/app/tokens.css', 'src/design/theme-colors.ts'].includes(file));
+    .filter((file) => !['src/app/tokens.css', 'src/design/theme-colors.ts'].includes(file))
+    // A shared link's preview picture is drawn by a renderer that reads no CSS, so it styles
+    // in place; its colors still come from theme-colors.ts (redesign step 8b-2).
+    .filter((file) => file !== 'src/app/[locale]/(public)/certificate/[code]/image/route.tsx');
 
   const forbidden: Record<string, RegExp> = {
     'a literal color': /#[0-9a-f]{3,8}\b|\b(?:rgba?|hsla?|oklch|oklab|lab|lch|color)\(/i,
