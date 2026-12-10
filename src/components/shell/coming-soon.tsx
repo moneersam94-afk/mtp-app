@@ -11,7 +11,6 @@ export type SoonCopy =
   | 'demoTrades'
   | 'casino'
   | 'academy'
-  | 'challenges'
   | 'results'
   | 'levels'
   | 'support';

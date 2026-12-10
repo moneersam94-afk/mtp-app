@@ -2073,6 +2073,12 @@ export type Database = {
         Args: { p_address: string; p_label: string };
         Returns: undefined;
       };
+      admin_list_challenges: {
+        Args: { p_id?: number };
+        Returns: {
+          challenge: Json;
+        }[];
+      };
       admin_list_kyc: {
         Args: { p_status?: string };
         Returns: {
@@ -2190,6 +2196,10 @@ export type Database = {
         Args: { p_reason: string; p_request_id: string; p_user: string };
         Returns: string;
       };
+      admin_save_challenge: {
+        Args: { p_challenge: Json; p_id: number; p_request_id: string };
+        Returns: number;
+      };
       admin_search_subscribers: {
         Args: { p_query?: string };
         Returns: {
@@ -2203,6 +2213,10 @@ export type Database = {
           user_id: string;
           username: string;
         }[];
+      };
+      admin_set_challenge_status: {
+        Args: { p_action: string; p_id: number; p_reason: string; p_request_id: string };
+        Returns: undefined;
       };
       admin_subscriber_devices: { Args: { p_user: string }; Returns: Json };
       admin_trade_corrections: {
@@ -2366,6 +2380,22 @@ export type Database = {
           pending_rewards: string;
           pending_withdrawal: string;
           total: string;
+        }[];
+      };
+      get_my_challenges: {
+        Args: never;
+        Returns: {
+          description_ar: string;
+          description_en: string;
+          ends_at: string;
+          icon: string;
+          id: number;
+          reward: string;
+          starts_at: string;
+          state: string;
+          tasks: Json;
+          title_ar: string;
+          title_en: string;
         }[];
       };
       get_my_deposit_address: {

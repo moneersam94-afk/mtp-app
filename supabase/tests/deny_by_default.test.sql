@@ -160,7 +160,13 @@ select is_empty(
             -- rank ladder, read only.
             'public.get_my_team()',
             'public.get_my_team_members(integer, integer)',
-            'public.get_team_ranks()'
+            'public.get_team_ranks()',
+            -- Challenges (redesign step 7a): the admin's functions check
+            -- challenges.manage themselves; the caller reads only their own progress.
+            'public.admin_save_challenge(bigint, jsonb, uuid)',
+            'public.admin_set_challenge_status(bigint, text, text, uuid)',
+            'public.admin_list_challenges(bigint)',
+            'public.get_my_challenges()'
           ]) as signature
           where to_regprocedure(signature) is not null
         )

@@ -145,14 +145,6 @@
         "p3": "Practice what you learn in demo"
       }
     },
-    "challenges": {
-      "lead": "Challenges with clear tasks and a reward when you finish.",
-      "points": {
-        "p1": "Tasks with set targets",
-        "p2": "Your reward the moment the last task is done",
-        "p3": "New challenges regularly"
-      }
-    },
     "results": {
       "lead": "Every closed trade, win or loss.",
       "points": {
@@ -1276,6 +1268,123 @@
         "review": "Mark reviewed",
         "reviewReason": "What you found"
       }
+    },
+    "challenges": {
+      "title": "Challenges",
+      "new": "New challenge",
+      "list": "All challenges",
+      "empty": "No challenges yet.",
+      "back": "Back to challenges",
+      "copy": "Copy as a new challenge",
+      "copyTitle": "New challenge from a copy",
+      "edit": "Edit the draft",
+      "preview": "As subscribers see it",
+      "loadFailed": "The challenges could not be loaded. Reload the page.",
+      "payoutNote": "Paying the prizes comes in the next step (7b). No challenge can be published before the monthly marketing budget is set.",
+      "columns": {
+        "title": "Title",
+        "status": "Status",
+        "reward": "Prize",
+        "starts": "Starts",
+        "ends": "Ends"
+      },
+      "status": {
+        "draft": "Draft",
+        "published": "Published",
+        "paused": "Paused",
+        "cancelled": "Cancelled"
+      },
+      "icons": {
+        "trophy": "Trophy",
+        "star": "Star",
+        "target": "Target",
+        "rocket": "Rocket",
+        "flame": "Flame",
+        "gift": "Gift",
+        "medal": "Medal",
+        "zap": "Bolt"
+      },
+      "templates": {
+        "kyc_approved": "Verify identity",
+        "two_factor_on": "Turn on two-step verification",
+        "auto_participation_on": "Turn on auto-participation",
+        "invite_active": "Invite members who join a trade"
+      },
+      "segments": {
+        "everyone": "Everyone",
+        "non_depositors": "Not deposited yet",
+        "level": "An investment level",
+        "rank": "A team rank"
+      },
+      "segmentValues": {
+        "bronze": "Bronze",
+        "silver": "Silver",
+        "gold": "Gold",
+        "platinum": "Platinum",
+        "diamond": "Diamond",
+        "member": "Member",
+        "ambassador": "Ambassador",
+        "gold_ambassador": "Gold Ambassador",
+        "partner": "Partner"
+      },
+      "repeats": {
+        "none": "No repeat",
+        "weekly": "Weekly",
+        "monthly": "Monthly"
+      },
+      "form": {
+        "titleAr": "Title in Arabic",
+        "titleEn": "Title in English",
+        "titleError": "Write a title of 3 to 80 characters.",
+        "descriptionAr": "Description in Arabic",
+        "descriptionEn": "Description in English",
+        "icon": "Icon",
+        "starts": "Starts",
+        "ends": "Ends",
+        "timeHint": "In your local time, saved in UTC.",
+        "endsError": "Pick an end after the start.",
+        "tasks": "Tasks",
+        "tasksHint": "Only what a subscriber does inside the challenge's dates counts.",
+        "tasksError": "Pick at least one task, and a target from 1 to 999 for invitations.",
+        "target": "Count",
+        "reward": "Prize per winner (USDT)",
+        "rewardHint": "Paid from the marketing budget.",
+        "maxWinners": "Most winners",
+        "budget": "Challenge budget (USDT)",
+        "wholeNumber": "Enter a whole number above zero.",
+        "capHint": "Set a maximum of winners or a budget for the challenge, or both. It closes when either is reached.",
+        "segment": "Who it is for",
+        "segmentValue": "Which one",
+        "choose": "Choose",
+        "repeat": "Repeat",
+        "repeatHint": "Saved now; it runs once prizes are paid.",
+        "saveDraft": "Save as draft",
+        "saveChanges": "Save changes"
+      },
+      "actions": {
+        "publishTitle": "Publish",
+        "publishHint": "Subscribers see the challenge once it is published, and its details can no longer change. Enter a code from your authenticator app.",
+        "publish": "Publish the challenge",
+        "pauseTitle": "Pause",
+        "pauseHint": "The challenge stays visible, marked paused, until you resume it.",
+        "pause": "Pause",
+        "resume": "Resume",
+        "cancelTitle": "Cancel",
+        "discardHint": "The draft is cancelled and nobody sees it.",
+        "cancelHint": "The challenge disappears for subscribers. Give the reason.",
+        "discard": "Cancel the draft",
+        "cancel": "Cancel the challenge",
+        "done": {
+          "publish": "The challenge is published.",
+          "pause": "The challenge is paused.",
+          "resume": "The challenge is running again.",
+          "cancel": "The challenge is cancelled."
+        },
+        "errors": {
+          "notAvailable": "It cannot be published yet: set the monthly marketing budget in the settings first.",
+          "conflict": "This challenge's status has changed. Reload the page and look again."
+        }
+      }
     }
   },
   "trades": {
@@ -1909,6 +2018,45 @@
       "r1": "Never promise anyone guaranteed profits or a fixed return.",
       "r2": "No rewards on anyone's deposits or money, and two generations only.",
       "r3": "Breaking these rules stops your rewards."
+    }
+  },
+  "challenges": {
+    "title": "Competitions and challenges",
+    "error": "The challenges could not be loaded. Reload the page.",
+    "demoNote": "Challenges are the same in both spaces, and their prizes are real USDT added to your real wallet.",
+    "emptyTitle": "No challenges right now",
+    "emptyText": "We'll let you know when a new challenge for you starts.",
+    "rules": "Only what you do inside a challenge's dates counts. One prize per challenge.",
+    "prize": "Prize",
+    "endsIn": "Ends in",
+    "startsIn": "Starts in",
+    "endedAt": "Ended",
+    "pausedNote": "This challenge is paused. Your progress counts again when it resumes.",
+    "allDone": "You finished every task.",
+    "go": "Go",
+    "left": {
+      "days": "{d}d{h, plural, =0 {} other { #h}}",
+      "hours": "{h}h{m, plural, =0 {} other { #m}}",
+      "minutes": "{m, plural, =0 {under a minute} other {# min}}"
+    },
+    "groups": {
+      "active": "Running",
+      "upcoming": "Coming up",
+      "paused": "Paused",
+      "ended": "Recently ended"
+    },
+    "states": {
+      "active": "Running",
+      "upcoming": "Coming",
+      "paused": "Paused",
+      "ended": "Ended",
+      "preview": "Preview"
+    },
+    "tasks": {
+      "kyc_approved": "Verify your identity",
+      "two_factor_on": "Turn on two-step verification",
+      "auto_participation_on": "Turn on auto-participation",
+      "invite_active": "{target, plural, one {Invite # member who joins a trade} other {Invite # members who join a trade}}"
     }
   }
 }
