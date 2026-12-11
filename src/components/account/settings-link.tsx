@@ -48,7 +48,7 @@ export function SettingsLink({
         {icon}
         {/* The value sits at the end of the line, and under the name when the line is full. */}
         <span className="flex min-w-0 grow flex-wrap items-baseline justify-between gap-x-3">
-          <span className="min-w-0">{label}</span>
+          <span className="min-w-0 wrap-anywhere">{label}</span>
           {value && (
             <span
               className={cn(
