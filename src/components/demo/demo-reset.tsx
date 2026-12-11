@@ -55,14 +55,16 @@ export function DemoReset({
       aria-labelledby="demo-reset-title"
       className="flex flex-col gap-3 rounded-2xl bg-card p-4 sm:p-5"
     >
-      <div className="flex items-start gap-3">
+      {/* With large text on a narrow screen the text moves under the icon, so it keeps
+          the card's full width and words stay whole. */}
+      <div className="flex flex-wrap items-start gap-3">
         <span
           aria-hidden="true"
           className="inline-flex size-10 shrink-0 items-center justify-center rounded-full bg-tint text-on-tint"
         >
           <RotateCcw className="size-5" />
         </span>
-        <div className="flex flex-col gap-1">
+        <div className="flex min-w-0 flex-1 basis-48 flex-col gap-1 wrap-break-word">
           <h2 id="demo-reset-title" className="text-lg font-semibold">
             {t('title')}
           </h2>
