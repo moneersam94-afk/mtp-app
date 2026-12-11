@@ -793,7 +793,11 @@
       "codeTaken": "Another open trade uses this code.",
       "loadFailed": "The trades could not be loaded. Reload the page.",
       "overLimit": "This loss is above the declared max-loss: give the reason.",
-      "sameResult": "The trade already has this result."
+      "sameResult": "The trade already has this result.",
+      "tooLate": "The time for correcting this close has passed.",
+      "alreadyCorrected": "This close was already corrected.",
+      "noDifference": "These prices give the same result: there is nothing to correct.",
+      "solvency": "The reserve would no longer cover the stress test after this."
     },
     "withdrawals": {
       "title": "Withdrawals",
@@ -1952,6 +1956,217 @@
         "exclude": "Exclude",
         "confirmExclude": "Confirm the exclusion"
       }
+    },
+    "house": {
+      "title": "Personal trading",
+      "intro": "Real-money personal trading with the platform as counterparty: the switches, the reserve, the book, the values and every position. Every change needs a reason and a fresh code, and is recorded.",
+      "loadFailed": "Personal trading could not be loaded. Reload the page.",
+      "missing": "Values still empty (personal trading stays closed until they are set):",
+      "alertsTitle": "Open limit alerts",
+      "alertLevel": {
+        "warning": "Warning",
+        "limit": "Limit",
+        "kill": "Kill switch"
+      },
+      "alertKind": {
+        "exposure": "net exposure on {instrument}",
+        "total_exposure": "total net exposure",
+        "solvency": "stress loss against the reserve",
+        "reserve": "the house reserve"
+      },
+      "on": "On",
+      "off": "Off",
+      "side": {
+        "buy": "Buy",
+        "sell": "Sell"
+      },
+      "margin": "Margin",
+      "entry": "Entry",
+      "result": "Result",
+      "closeReason": {
+        "manual": "Closed by the user",
+        "stop_loss": "Stop-loss",
+        "take_profit": "Take-profit",
+        "stop_out": "Stop-out"
+      },
+      "checkProblem": {
+        "unrealised": "unrealised profit above the reserve",
+        "reserve_negative": "reserve below zero",
+        "segregation": "assets below users' balances"
+      },
+      "state": {
+        "title": "State",
+        "master": "Real money switch",
+        "kill": "Kill switch",
+        "globalKill": "The platform-wide kill switch is on",
+        "reduceOnly": "Reduce-only (by hand)",
+        "autoReduceOnly": "Reduce-only (automatic)",
+        "autoReduceOnlyNote": "Set by the engine at a limit, and lifted by it when back inside.",
+        "maintenance": "Maintenance window now",
+        "counts": "Open",
+        "countsValue": "{positions} positions, {orders} pending orders",
+        "disclosure": "Risk text",
+        "none": "None yet"
+      },
+      "money": {
+        "title": "Money",
+        "reserve": "House reserve",
+        "reserveNote": "Users' profits are paid only from it; their losses go to it.",
+        "ownerCapital": "Owner capital",
+        "unrealised": "Users' unrealised result",
+        "unrealisedNote": "At the latest agreed prices: what the house would pay if everything closed now.",
+        "stress": "Stress-test loss",
+        "stressNote": "What the reserve must cover if every instrument moves against the house by the stress move.",
+        "totalExposure": "Total net exposure",
+        "lastCheck": "Last daily check",
+        "checkClean": "Clean"
+      },
+      "book": {
+        "title": "The book",
+        "empty": "No open positions.",
+        "note": "Price {price} · cap {cap}",
+        "net": "Net",
+        "exposure": "Exposure",
+        "stressed": "Stress loss"
+      },
+      "markets": {
+        "title": "Prices",
+        "problem": "Problem: {problem}",
+        "outage": "Outage on {instrument}"
+      },
+      "positions": {
+        "open": "Open positions",
+        "closed": "Closed positions",
+        "closedIntro": "The latest 50. Open one to see its record and correct a wrong price.",
+        "none": "Nothing yet."
+      },
+      "switches": {
+        "title": "Switches",
+        "intro": "The kill switch stops new positions and orders at once; closing always works. Reduce-only takes only positions that lower the house's exposure.",
+        "which": "Switch",
+        "kill": "Kill switch",
+        "reduceOnly": "Reduce-only",
+        "master": "Real money switch",
+        "instrument": "Instrument",
+        "allInstruments": "All instruments",
+        "state": "Turn it",
+        "on": "On",
+        "off": "Off",
+        "masterHint": "Turning real money on works only when every value is set and the reserve is funded.",
+        "submit": "Apply",
+        "done": "Done."
+      },
+      "reserve": {
+        "title": "Reserve",
+        "intro": "Funding moves owner capital into the reserve. Taking a surplus moves it back, only if the reserve still covers the stress test afterwards.",
+        "direction": "Action",
+        "fund": "Fund the reserve",
+        "take": "Take a surplus out",
+        "fundHint": "Owner capital may go below zero (your decision): the money is then owed to the vault.",
+        "takeHint": "Refused if the reserve would no longer cover the stress-test loss.",
+        "amount": "Amount (USDT)",
+        "amountError": "Enter an amount above zero with at most 6 decimals.",
+        "submit": "Confirm",
+        "funded": "The reserve was funded.",
+        "taken": "The surplus was taken out."
+      },
+      "settings": {
+        "title": "Values",
+        "intro": "The values in the rules (V1 to V21). Change only what you need; each change is versioned and recorded.",
+        "types": {
+          "decimal": "A number from {min} to {max}. Unlimited allowed: {unlimited}.",
+          "integer": "A whole number from {min} to {max}. Unlimited allowed: {unlimited}.",
+          "boolean": "true or false.",
+          "duration": "A duration in ISO 8601, like P7D (7 days) or PT15M (15 minutes).",
+          "country_list": "Two-letter country codes, separated by commas."
+        },
+        "invalid": "This value is not accepted.",
+        "nothing": "Nothing changed.",
+        "submit": "Save the values",
+        "saved": "The values were saved."
+      },
+      "instruments": {
+        "title": "Instruments",
+        "intro": "Each instrument's limits. An instrument opens only with its leverage, spread, margins and exposure cap set.",
+        "enabled": "Open for trading",
+        "leverage": "Max leverage",
+        "spread": "Spread (%)",
+        "minMargin": "Min margin (USDT)",
+        "maxMargin": "Max margin (USDT)",
+        "exposureCap": "Net exposure cap (USDT)",
+        "invalid": "This value is not accepted.",
+        "submit": "Save",
+        "saved": "Saved."
+      },
+      "config": {
+        "title": "Price source and test",
+        "intro": "The second independent price source, and the appropriateness test users pass first.",
+        "secondSource": "Second source",
+        "notSet": "Not set",
+        "quiz": "Appropriateness test (academy quiz id)",
+        "quizHint": "The number of the academy quiz.",
+        "invalid": "Enter a quiz number.",
+        "submit": "Save",
+        "saved": "Saved."
+      },
+      "maintenance": {
+        "title": "Maintenance windows",
+        "intro": "No new positions during a window. Closing always works.",
+        "starts": "Starts (your time)",
+        "ends": "Ends (your time)",
+        "invalid": "Enter a valid time; the end comes after the start.",
+        "submit": "Add the window",
+        "added": "The window was added.",
+        "cancel": "Cancel this window",
+        "cancelled": "The window was cancelled."
+      },
+      "disclosure": {
+        "title": "Risk text",
+        "intro": "Publishing a new version makes every user accept it again before their next opening.",
+        "ar": "Arabic text",
+        "en": "English text",
+        "tooShort": "At least 20 characters.",
+        "submit": "Publish",
+        "published": "Published."
+      },
+      "actions": {
+        "title": "Recent actions",
+        "intro": "What the owner and the engine did, newest first.",
+        "engine": "automatic"
+      },
+      "position": {
+        "title": "Personal trading position",
+        "back": "Back to personal trading",
+        "opening": "Opening",
+        "user": "User",
+        "spread": "Spread {spread}%",
+        "opened": "Opened",
+        "status": "Status",
+        "openCheck": "Price check at opening (both sources)",
+        "openCandle": "Candle that filled the order",
+        "order": "The order",
+        "raw": "The position as stored",
+        "noCloses": "Not closed yet.",
+        "close": "Close #{id}",
+        "closeLine": "Price {price} · result {pnl} USDT · margin {margin} USDT",
+        "closeCheck": "Price check at closing (both sources)",
+        "closeCandle": "Candle the engine closed on",
+        "corrected": "Corrected: difference {difference} USDT, moved {moved} USDT, borne by the house {bears} USDT.",
+        "correctionRecord": "The correction as stored",
+        "correctableUntil": "Can be corrected until",
+        "notCorrectable": "The correction window has passed, or it is not set."
+      },
+      "correction": {
+        "hint": "Only when both sources are proven wrong by independent sources for the same moment. Enter the true market price (without spread); the position's spread is applied. Leave a side empty if it was right. The difference is booked whichever side it favours.",
+        "entry": "True price at opening",
+        "exit": "True price at closing",
+        "priceError": "Enter a price above zero; at least one of the two.",
+        "evidence": "Evidence",
+        "evidenceHint": "Where the true prices come from: exchanges, times, links.",
+        "evidenceError": "At least 10 characters.",
+        "submit": "Book the correction",
+        "done": "The correction was booked and the user was notified."
+      }
     }
   },
   "trades": {
@@ -2432,6 +2647,10 @@
         "house_limit": {
           "title": "Personal trading limit",
           "body": "{level, select, warning {Warning: {kind, select, exposure {the net exposure on {instrument}} total_exposure {the total net exposure} solvency {the stress loss against the reserve} other {the house reserve}} reached the warning level. Trading continues.} limit {Limit: {kind, select, exposure {the net exposure on {instrument}} total_exposure {the total net exposure} solvency {the stress loss against the reserve} other {the house reserve}} reached its limit. Only positions that lower the exposure are taken until it is back inside.} other {Kill switch: {kind, select, exposure {the net exposure on {instrument}} total_exposure {the total net exposure} solvency {the stress loss against the reserve} other {the house reserve}} went past its limit, so personal trading stopped by itself. Top up the reserve or lower the exposure, then turn the switch off.}}"
+        },
+        "house_check": {
+          "title": "Personal trading daily check",
+          "body": "{problem, select, unrealised {The users' unrealised profit is above the house reserve} reserve_negative {The house reserve is below zero} other {The asset accounts are below the users' balances: users' money is covering the house}} (check of {day})."
         }
       },
       "unknown": {
@@ -2506,6 +2725,10 @@
         "order_cancelled": {
           "title": "Your order was cancelled",
           "body": "Personal trading was paused, so your {instrument} order was cancelled. <n>{amount}</n> USDT went back to your available balance."
+        },
+        "correction": {
+          "title": "A correction to your position",
+          "body": "Both price sources were wrong for your {instrument} position at that moment ({reason}). {direction, select, credit {<n>{amount}</n> USDT was added to your available balance.} debit {<n>{amount}</n> USDT was taken from your available balance.} other {Nothing was taken from your balance; the platform bears the difference.}} You can contest it through support."
         }
       },
       "competition": {

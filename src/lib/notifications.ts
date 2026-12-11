@@ -65,11 +65,13 @@ export const notificationEvents = [
   'admin.board_repeated',
   'admin.house_outage',
   'admin.house_limit',
+  'admin.house_check',
   'house.position_closed',
   'house.margin_call',
   'house.order_filled',
   'house.order_expired',
   'house.order_cancelled',
+  'house.correction',
   'academy.task_done',
 ] as const;
 export type NotificationEvent = (typeof notificationEvents)[number];
@@ -208,7 +210,9 @@ export function notificationParts(event: string, raw: unknown): NotificationPart
         ? '/admin/competitions'
         : event === 'admin.board_review' || event === 'admin.board_repeated'
           ? '/admin/boards'
-          : event === 'admin.house_outage' || event === 'admin.house_limit'
+          : event === 'admin.house_outage' ||
+              event === 'admin.house_limit' ||
+              event === 'admin.house_check'
             ? '/admin/house'
             : event === 'academy.task_done'
               ? lessonLink(payload.lesson_id)
@@ -390,6 +394,24 @@ export function notificationParts(event: string, raw: unknown): NotificationPart
         kind: ['exposure', 'total_exposure', 'solvency'].includes(kind) ? kind : 'reserve',
         level: level === 'warning' || level === 'limit' ? level : 'kill',
         instrument: text(payload, 'instrument') || '—',
+      });
+    }
+    case 'admin.house_check': {
+      const problem = text(payload, 'problem');
+      return parts({
+        problem: ['unrealised', 'reserve_negative'].includes(problem) ? problem : 'segregation',
+        day: text(payload, 'day') || '—',
+      });
+    }
+    case 'house.correction': {
+      const difference = text(payload, 'difference');
+      const moved = text(payload, 'moved');
+      const none = !/[1-9]/.test(moved);
+      return parts({
+        direction: none ? 'none' : difference.startsWith('-') ? 'debit' : 'credit',
+        amount: amountText(payload.moved),
+        instrument: text(payload, 'instrument') || '—',
+        reason: text(payload, 'reason') || '—',
       });
     }
     case 'house.position_closed': {

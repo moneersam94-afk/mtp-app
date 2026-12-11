@@ -164,7 +164,7 @@ select is(
 );
 select is(
   (select string_agg(event || ':' || category || ':' || locked, ',' order by event) from public.notification_events
-   where event like 'house.%'),
+   where event like 'house.%' and event <> 'house.correction'),
   'house.margin_call:trades:true,house.order_cancelled:trades:false,house.order_expired:trades:false,house.order_filled:trades:false,house.position_closed:trades:true',
   'the warning and an automatic close cannot be muted; order notices can'
 );

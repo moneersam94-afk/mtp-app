@@ -2172,6 +2172,137 @@ export type Database = {
           },
         ];
       };
+      house_corrections: {
+        Row: {
+          close_id: number;
+          created_at: string;
+          created_by: string;
+          difference: number;
+          evidence: string;
+          house_bears: number;
+          id: number;
+          market_entry: number | null;
+          market_exit: number | null;
+          moved: number;
+          new_entry: number;
+          new_exit: number;
+          new_pnl: number;
+          old_entry: number;
+          old_exit: number;
+          old_pnl: number;
+          position_id: number;
+          reason: string;
+          request_id: string;
+          transaction_id: number | null;
+          user_id: string;
+        };
+        Insert: {
+          close_id: number;
+          created_at?: string;
+          created_by: string;
+          difference: number;
+          evidence: string;
+          house_bears: number;
+          id?: never;
+          market_entry?: number | null;
+          market_exit?: number | null;
+          moved: number;
+          new_entry: number;
+          new_exit: number;
+          new_pnl: number;
+          old_entry: number;
+          old_exit: number;
+          old_pnl: number;
+          position_id: number;
+          reason: string;
+          request_id: string;
+          transaction_id?: number | null;
+          user_id: string;
+        };
+        Update: {
+          close_id?: number;
+          created_at?: string;
+          created_by?: string;
+          difference?: number;
+          evidence?: string;
+          house_bears?: number;
+          id?: never;
+          market_entry?: number | null;
+          market_exit?: number | null;
+          moved?: number;
+          new_entry?: number;
+          new_exit?: number;
+          new_pnl?: number;
+          old_entry?: number;
+          old_exit?: number;
+          old_pnl?: number;
+          position_id?: number;
+          reason?: string;
+          request_id?: string;
+          transaction_id?: number | null;
+          user_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'house_corrections_close_id_fkey';
+            columns: ['close_id'];
+            isOneToOne: true;
+            referencedRelation: 'house_position_closes';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'house_corrections_position_id_fkey';
+            columns: ['position_id'];
+            isOneToOne: false;
+            referencedRelation: 'house_positions';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'house_corrections_transaction_id_fkey';
+            columns: ['transaction_id'];
+            isOneToOne: false;
+            referencedRelation: 'ledger_transactions';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'house_corrections_user_id_fkey';
+            columns: ['user_id'];
+            isOneToOne: false;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+      house_daily_checks: {
+        Row: {
+          assets: number;
+          checked_at: string;
+          day: string;
+          problems: string[];
+          reserve: number;
+          unrealised: number;
+          user_balances: number;
+        };
+        Insert: {
+          assets: number;
+          checked_at?: string;
+          day: string;
+          problems?: string[];
+          reserve: number;
+          unrealised: number;
+          user_balances: number;
+        };
+        Update: {
+          assets?: number;
+          checked_at?: string;
+          day?: string;
+          problems?: string[];
+          reserve?: number;
+          unrealised?: number;
+          user_balances?: number;
+        };
+        Relationships: [];
+      };
       house_disclosures: {
         Row: {
           body_ar: string;
@@ -4711,6 +4842,17 @@ export type Database = {
           username: string;
         }[];
       };
+      admin_correct_house_close: {
+        Args: {
+          p_close: number;
+          p_evidence: string;
+          p_market_entry: string;
+          p_market_exit: string;
+          p_reason: string;
+          p_request_id: string;
+        };
+        Returns: number;
+      };
       admin_demo_instruments: {
         Args: never;
         Returns: {
@@ -4728,6 +4870,9 @@ export type Database = {
         Args: { p_amount: string; p_reason: string; p_request_id: string };
         Returns: number;
       };
+      admin_get_house_position: { Args: { p_position: number }; Returns: Json };
+      admin_house_overview: { Args: never; Returns: Json };
+      admin_house_setup: { Args: never; Returns: Json };
       admin_lesson_task: { Args: { p_lesson_id: number }; Returns: Json };
       admin_list_challenge_prizes: {
         Args: { p_challenge_id: number };
@@ -4768,6 +4913,40 @@ export type Database = {
           status: string;
           title_ar: string;
           title_en: string;
+        }[];
+      };
+      admin_list_house_actions: {
+        Args: { p_limit?: number };
+        Returns: {
+          action: string;
+          actor: string;
+          created_at: string;
+          detail: Json;
+          id: number;
+          reason: string;
+          symbol: string;
+        }[];
+      };
+      admin_list_house_positions: {
+        Args: { p_limit?: number; p_open?: boolean };
+        Returns: {
+          close_reason: string;
+          closed_at: string;
+          entry_price: string;
+          id: number;
+          initial_margin: string;
+          leverage: number;
+          margin: string;
+          opened_at: string;
+          result: string;
+          side: string;
+          status: string;
+          stop_loss: string;
+          stop_out_price: string;
+          symbol: string;
+          take_profit: string;
+          user_id: string;
+          username: string;
         }[];
       };
       admin_list_kyc: {
@@ -5075,6 +5254,10 @@ export type Database = {
       };
       admin_set_house_master: {
         Args: { p_on: boolean; p_reason: string; p_request_id: string };
+        Returns: undefined;
+      };
+      admin_set_house_reduce_only: {
+        Args: { p_on: boolean; p_reason: string; p_request_id: string; p_symbol: string };
         Returns: undefined;
       };
       admin_set_lesson_task: {

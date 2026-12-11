@@ -264,7 +264,15 @@ select is_empty(
             -- Step 5b-4: a person cancels their own pending order.
             'public.cancel_my_house_order(bigint)',
             -- Step 5b-5: the owner takes a surplus out of the reserve (house.manage, checked inside).
-            'public.admin_take_house_surplus(text, text, uuid)'
+            'public.admin_take_house_surplus(text, text, uuid)',
+            -- Step 5b-6: the personal trading panel (house.manage, checked inside).
+            'public.admin_set_house_reduce_only(boolean, text, text, uuid)',
+            'public.admin_correct_house_close(bigint, text, text, text, text, uuid)',
+            'public.admin_house_overview()',
+            'public.admin_house_setup()',
+            'public.admin_list_house_positions(boolean, integer)',
+            'public.admin_get_house_position(bigint)',
+            'public.admin_list_house_actions(integer)'
           ]) as signature
           where to_regprocedure(signature) is not null
         )
