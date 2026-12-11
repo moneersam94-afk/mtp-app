@@ -3944,10 +3944,7 @@ export type Database = {
           updated_at: string;
         }[];
       };
-      admin_lesson_task: {
-        Args: { p_lesson_id: number };
-        Returns: Json;
-      };
+      admin_lesson_task: { Args: { p_lesson_id: number }; Returns: Json };
       admin_list_challenge_prizes: {
         Args: { p_challenge_id: number };
         Returns: {
@@ -4227,11 +4224,21 @@ export type Database = {
         Returns: undefined;
       };
       admin_set_competition_entry: {
-        Args: { p_entry: number; p_excluded: boolean; p_reason: string; p_request_id: string };
+        Args: {
+          p_entry: number;
+          p_excluded: boolean;
+          p_reason: string;
+          p_request_id: string;
+        };
         Returns: undefined;
       };
       admin_set_competition_status: {
-        Args: { p_action: string; p_id: number; p_reason: string; p_request_id: string };
+        Args: {
+          p_action: string;
+          p_id: number;
+          p_reason: string;
+          p_request_id: string;
+        };
         Returns: undefined;
       };
       admin_set_demo_instrument: {
@@ -4247,7 +4254,12 @@ export type Database = {
         Returns: undefined;
       };
       admin_set_lesson_task: {
-        Args: { p_lesson_id: number; p_request_id: string; p_template: string; p_value: string };
+        Args: {
+          p_lesson_id: number;
+          p_request_id: string;
+          p_template: string;
+          p_value: string;
+        };
         Returns: undefined;
       };
       admin_set_marketing_budget: {
@@ -4265,11 +4277,21 @@ export type Database = {
         Returns: undefined;
       };
       admin_set_monthly_board_status: {
-        Args: { p_action: string; p_id: number; p_reason: string; p_request_id: string };
+        Args: {
+          p_action: string;
+          p_id: number;
+          p_reason: string;
+          p_request_id: string;
+        };
         Returns: undefined;
       };
       admin_set_site_text: {
-        Args: { p_key: string; p_request_id: string; p_text_ar: string; p_text_en: string };
+        Args: {
+          p_key: string;
+          p_request_id: string;
+          p_text_ar: string;
+          p_text_en: string;
+        };
         Returns: undefined;
       };
       admin_site_texts: {
@@ -4511,10 +4533,7 @@ export type Database = {
           title_en: string;
         }[];
       };
-      get_demo_challenge_rules: {
-        Args: never;
-        Returns: Json;
-      };
+      get_demo_challenge_rules: { Args: never; Returns: Json };
       get_demo_instruments: {
         Args: never;
         Returns: {
@@ -4564,10 +4583,7 @@ export type Database = {
           key: string;
         }[];
       };
-      get_lesson_task: {
-        Args: { p_lesson_id: number };
-        Returns: Json;
-      };
+      get_lesson_task: { Args: { p_lesson_id: number }; Returns: Json };
       get_monthly_board: {
         Args: { p_kind: string; p_limit?: number; p_previous?: boolean };
         Returns: {
@@ -5063,10 +5079,7 @@ export type Database = {
         }[];
       };
       i_have_permission: { Args: { p_permission: string }; Returns: boolean };
-      join_competition: {
-        Args: { p_competition: number };
-        Returns: number;
-      };
+      join_competition: { Args: { p_competition: number }; Returns: number };
       join_demo_trade: {
         Args: { p_amount: string; p_code: string; p_request_id: string };
         Returns: number;
@@ -5256,11 +5269,7 @@ export type Database = {
         Returns: undefined;
       };
       set_my_demo_position_levels: {
-        Args: {
-          p_position: number;
-          p_stop_loss: string;
-          p_take_profit: string;
-        };
+        Args: { p_position: number; p_stop_loss: string; p_take_profit: string };
         Returns: undefined;
       };
       set_my_demo_position_note: {
