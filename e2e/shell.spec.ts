@@ -134,6 +134,16 @@ for (const locale of locales) {
       await expect(page).toHaveURL(localized(locale, '/account/settings/notifications'));
     });
 
+    test('the levels screen shows the level, the five levels and the rank', async ({ page }) => {
+      await page.goto(localized(locale, '/account/levels'));
+      await expect(page.getByTestId('level-name')).toHaveText(t.trades.limits.levels.bronze);
+      await expect(page.getByTestId('level-ladder').locator('li')).toHaveCount(5);
+      await expect(
+        page.getByTestId('level-ladder').locator('li[aria-current="true"]'),
+      ).toHaveAttribute('data-level', 'bronze');
+      await expect(page.getByTestId('level-team-rank')).toBeVisible();
+    });
+
     test('merely showing the link to a space does not record it as used', async ({
       page,
       context,

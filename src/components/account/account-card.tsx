@@ -1,6 +1,7 @@
 import { BadgeCheck, Crown, Gauge, UsersRound } from 'lucide-react';
 import { getTranslations } from 'next-intl/server';
 
+import { knownLevel, levelColor } from '@/components/levels/levels';
 import { Link } from '@/i18n/navigation';
 import type { Locale } from '@/i18n/routing';
 import type { AccountSummary } from '@/lib/account-summary';
@@ -9,17 +10,7 @@ import { Avatar } from './avatar';
 import { RowIcon } from './settings-nav';
 import { SettingsLink } from './settings-link';
 
-const levels = ['bronze', 'silver', 'gold', 'platinum', 'diamond'] as const;
 const ranks = ['member', 'ambassador', 'gold_ambassador', 'partner'] as const;
-
-/** Each level's own metal; the name next to it says the same in words. */
-const levelColor: Record<(typeof levels)[number], string> = {
-  bronze: 'text-level-bronze',
-  silver: 'text-level-silver',
-  gold: 'text-level-gold',
-  platinum: 'text-level-platinum',
-  diamond: 'text-level-diamond',
-};
 
 const known = <T extends string>(list: readonly T[], value: string | null): T | null =>
   value && (list as readonly string[]).includes(value) ? (value as T) : null;
@@ -38,7 +29,7 @@ export async function AccountCard({
 }) {
   const t = await getTranslations({ locale });
   const { profile, kyc } = summary;
-  const level = known(levels, summary.level);
+  const level = knownLevel(summary.level);
   const rank = known(ranks, summary.teamRank);
 
   return (

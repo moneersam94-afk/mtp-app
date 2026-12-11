@@ -4584,6 +4584,24 @@ export type Database = {
         }[];
       };
       get_lesson_task: { Args: { p_lesson_id: number }; Returns: Json };
+      get_level_rules: {
+        Args: never;
+        Returns: {
+          average_days: number;
+          downgrade_days: number;
+          notice_days: number;
+        }[];
+      };
+      get_level_table: {
+        Args: never;
+        Returns: {
+          level: string;
+          min_capital: string;
+          performance_fee: string;
+          trade_cap: string;
+          weekly_trades: string;
+        }[];
+      };
       get_monthly_board: {
         Args: { p_kind: string; p_limit?: number; p_previous?: boolean };
         Returns: {

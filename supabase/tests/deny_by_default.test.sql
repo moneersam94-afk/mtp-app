@@ -245,7 +245,11 @@ select is_empty(
             'public.get_lesson_task(bigint)',
             'public.admin_set_lesson_task(bigint, text, text, uuid)',
             'public.admin_lesson_task(bigint)',
-            'public.get_demo_challenge_rules()'
+            'public.get_demo_challenge_rules()',
+            -- The levels screen (redesign step 10b): the level table and its rules from
+            -- the settings, read only.
+            'public.get_level_table()',
+            'public.get_level_rules()'
           ]) as signature
           where to_regprocedure(signature) is not null
         )

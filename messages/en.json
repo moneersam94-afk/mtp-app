@@ -3265,5 +3265,37 @@
       "how": "Asking to close your account will be available from Support soon.",
       "support": "Go to Support"
     }
+  },
+  "levelsPage": {
+    "lead": "Your level sets your trades per week, your performance fee and your limit per trade.",
+    "current": "Your level",
+    "usedCaption": "trades used from this week’s quota",
+    "engineNote": "Levels will soon be worked out automatically. Until then, every account is at Bronze.",
+    "error": "We couldn’t load the levels. Try again in a moment.",
+    "ladder": {
+      "title": "The levels",
+      "you": "You are here",
+      "startsAt": "Starts at",
+      "fromStart": "From the start",
+      "startsLater": "Where it starts is set later",
+      "trades": "Trades per week",
+      "fee": "Fee",
+      "cap": "Per trade",
+      "unlimited": "No limit",
+      "later": "Set later"
+    },
+    "rules": {
+      "title": "How levels work",
+      "capital": "Your level comes from your average capital (available and in trades) over the last {days, plural, one {# day} other {# days}}, in UTC.",
+      "capitalPlain": "Your level comes from your average capital (available and in trades).",
+      "up": "Moving up is immediate.",
+      "down": "Moving down happens after {days, plural, one {# day} other {# days}} in a row below your level, with notice first.",
+      "downNotice": "Moving down happens after {days, plural, one {# day} other {# days}} in a row below your level; we tell you {notice, plural, one {# day} other {# days}} before.",
+      "downPlain": "Moving down happens after a period in a row below your level, with notice first."
+    },
+    "rank": {
+      "title": "Team",
+      "note": "Your rank depends on how many members of your team are active, never on capital."
+    }
   }
 }
