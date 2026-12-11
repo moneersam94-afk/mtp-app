@@ -29,7 +29,10 @@ export default async function Page({ params }: PageProps<'/[locale]/real/wallet'
     supabase.rpc('get_my_wallet_stats'),
     supabase.rpc(
       'get_my_wallet_history',
-      historyArguments({ category: null, from: null, to: null, before: null }, RECENT),
+      historyArguments(
+        { category: null, period: null, from: null, to: null, before: null },
+        RECENT,
+      ),
     ),
   ]);
   const failed = balances.error || stats.error || history.error;
