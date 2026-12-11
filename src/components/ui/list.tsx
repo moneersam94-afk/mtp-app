@@ -26,7 +26,8 @@ export function Row({
         <div>{label}</div>
         {note && <div className="text-sm text-muted-foreground">{note}</div>}
       </div>
-      <div>{children}</div>
+      {/* A value too long for a line of its own (a long name at large text) wraps. */}
+      <div className="min-w-0 wrap-anywhere">{children}</div>
     </div>
   );
 }
