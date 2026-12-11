@@ -64,7 +64,8 @@ export function EmptyState({
       <Icon aria-hidden="true" className="size-8 text-muted-foreground" />
       <p className="text-lg font-semibold">{title}</p>
       <p className="text-muted-foreground">{text}</p>
-      {action}
+      {/* At 320 px with text at 200%, one long word of the action may be wider than the card. */}
+      {action && <div className="max-w-full wrap-anywhere">{action}</div>}
     </div>
   );
 }
