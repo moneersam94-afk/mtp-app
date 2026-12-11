@@ -2254,6 +2254,7 @@
     "categories": {
       "security": "Security",
       "money": "Money",
+      "support": "Support",
       "trades": "Trades",
       "team": "Team",
       "levels": "Levels",
@@ -2271,6 +2272,7 @@
       "title": "Notification settings",
       "intro": "Choose which notifications reach you, and where.",
       "locked": "Always on. These protect your account and your balance.",
+      "lockedSupport": "Always on, so the team’s replies to your tickets reach you.",
       "soon": "Coming soon",
       "saveFailed": "Not saved. Try again.",
       "loadFailed": "Settings could not be loaded. Try again in a moment."
@@ -2304,6 +2306,16 @@
         "two_factor_off": {
           "title": "Authenticator app removed",
           "body": "An authenticator app was removed from your account. If this was not you, contact support."
+        }
+      },
+      "support": {
+        "replied": {
+          "title": "Support replied",
+          "body": "There is a reply on “{subject}”. Open the ticket to read it."
+        },
+        "closed": {
+          "title": "Ticket closed",
+          "body": "The ticket “{subject}” was closed. If you need anything else, write in it to open it again."
         }
       },
       "account": {
@@ -2434,6 +2446,14 @@
         "board_repeated": {
           "title": "Next month's prizes are ready as a draft",
           "body": "{board, select, referral {A draft of the referral champions' prizes for {month} was made.} other {A draft of the academy champions' prizes for {month} was made.}} Review it and publish it."
+        },
+        "support_ticket": {
+          "title": "New support ticket",
+          "body": "“{subject}” is waiting for a reply."
+        },
+        "support_reply": {
+          "title": "New reply on a ticket",
+          "body": "The subscriber wrote in “{subject}”."
         }
       },
       "unknown": {
@@ -3262,8 +3282,8 @@
       "personal": "We delete your personal data, or remove everything in it that points to you.",
       "records": "We keep financial records for as long as the law requires.",
       "team": "Your place in your referrer's team stays, without your name.",
-      "how": "Asking to close your account will be available from Support soon.",
-      "support": "Go to Support"
+      "how": "Ask to close your account with a support ticket. We check your balance and trades, then tell you what is left.",
+      "support": "Request account closure"
     }
   },
   "levelsPage": {
@@ -3296,6 +3316,88 @@
     "rank": {
       "title": "Team",
       "note": "Your rank depends on how many members of your team are active, never on capital."
+    }
+  },
+  "support": {
+    "categories": {
+      "deposit": "Deposit",
+      "withdrawal": "Withdrawal",
+      "trade_dispute": "Trade result dispute",
+      "account": "Account",
+      "other": "Something else"
+    },
+    "statuses": {
+      "waiting_us": "Waiting for us",
+      "waiting_you": "Waiting for you",
+      "closed": "Closed"
+    },
+    "page": {
+      "intro": "Write to us in a ticket, and follow the reply here.",
+      "response": "We usually reply within {hours, plural, one {one hour} other {# hours}}.",
+      "new": "New ticket",
+      "list": "Your tickets",
+      "messages": "{count, plural, one {1 message} other {# messages}}",
+      "updated": "Last update",
+      "emptyTitle": "No tickets yet",
+      "emptyText": "If you need help with a deposit, a withdrawal or a trade, open a ticket and we will reply here.",
+      "openLimit": "You have {count} open tickets, which is the limit. Close one or wait for our reply.",
+      "dailyLimit": "You have used all of today’s tickets. You can open a new one tomorrow.",
+      "closed": "Support is not available right now. Try again later.",
+      "loadFailed": "Tickets could not be loaded. Try again in a moment."
+    },
+    "new": {
+      "title": "New ticket",
+      "intro": "Tell us what happened, in detail. We reply here, and you get a notification.",
+      "category": "What is the ticket about?",
+      "trade": "Trade",
+      "tradeHint": "Choose the trade whose result you dispute. The team sees its result and proof next to your ticket.",
+      "tradePick": "Choose a trade",
+      "noTrades": "You have no closed trades yet. A dispute is about the result of a closed trade.",
+      "subject": "Subject",
+      "body": "Your message",
+      "bodyHint": "Include the amount, the date and the transaction ID if there is one. Never write your password or verification codes.",
+      "privacy": "Only the support team sees your message and its files.",
+      "send": "Send ticket",
+      "closeSubject": "Request to close my account"
+    },
+    "ticket": {
+      "back": "Support",
+      "you": "You",
+      "team": "Support team",
+      "opened": "Opened",
+      "closedAt": "Closed",
+      "trade": "Trade",
+      "reply": "Your reply",
+      "message": "Your message",
+      "send": "Send",
+      "close": "Close ticket",
+      "reopens": "This ticket is closed. Writing a reply opens it again.",
+      "file": "Attachment",
+      "notFound": "We could not find this ticket.",
+      "loadFailed": "The ticket could not be loaded. Try again in a moment."
+    },
+    "files": {
+      "label": "Attachments (optional)",
+      "hint": "Pictures or PDFs, up to {count, plural, one {one file} other {# files}} per message and 10 MB per file.",
+      "problems": {
+        "type": "Only JPG, PNG, WebP and PDF files are accepted.",
+        "size": "Each file can be up to 10 MB.",
+        "count": "Send up to {count, plural, one {one file} other {# files}} per message."
+      }
+    },
+    "errors": {
+      "category": "Choose what the ticket is about.",
+      "subject": "Write a subject of 3 to 120 characters.",
+      "body": "Write a message of up to 4000 characters.",
+      "trade": "Choose a closed trade you joined.",
+      "files": "Upload the files again.",
+      "upload": "The files were not uploaded. Check their type and size, then try again.",
+      "daily_tickets": "You have used all of today’s tickets. Try again tomorrow.",
+      "open_tickets": "You have reached the limit of open tickets. Close one or wait for our reply.",
+      "daily_messages": "You have used all of today’s messages. Try again tomorrow.",
+      "ticket": "We could not find this ticket.",
+      "closed": "Support is not available right now. Try again later.",
+      "unknown": "Not sent. Try again."
     }
   }
 }

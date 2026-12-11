@@ -4380,6 +4380,10 @@ export type Database = {
         Args: { p_name_kind: string; p_path_id: number };
         Returns: string;
       };
+      close_my_support_ticket: {
+        Args: { p_ticket_id: number };
+        Returns: undefined;
+      };
       close_trade: {
         Args: {
           p_note_ar: string;
@@ -4894,6 +4898,19 @@ export type Database = {
           has_password: boolean;
         }[];
       };
+      get_my_support_ticket: { Args: { p_ticket_id: number }; Returns: Json };
+      get_my_support_tickets: {
+        Args: never;
+        Returns: {
+          category: string;
+          created_at: string;
+          id: number;
+          messages: number;
+          status: string;
+          subject: string;
+          updated_at: string;
+        }[];
+      };
       get_my_suspension: {
         Args: never;
         Returns: {
@@ -5063,6 +5080,20 @@ export type Database = {
           version_id: number;
         }[];
       };
+      get_support_info: {
+        Args: never;
+        Returns: {
+          accepting: boolean;
+          daily_messages: number;
+          daily_tickets: number;
+          files_per_message: number;
+          messages_today: number;
+          open_now: number;
+          open_tickets: number;
+          response_hours: number;
+          tickets_today: number;
+        }[];
+      };
       get_team_ranks: {
         Args: never;
         Returns: {
@@ -5121,6 +5152,17 @@ export type Database = {
         Returns: undefined;
       };
       note_password_failure: { Args: { p_email: string }; Returns: boolean };
+      open_support_ticket: {
+        Args: {
+          p_body: string;
+          p_category: string;
+          p_folder: string;
+          p_request_id: string;
+          p_subject: string;
+          p_trade_id: number;
+        };
+        Returns: number;
+      };
       password_sign_in_open: { Args: { p_email: string }; Returns: boolean };
       preview_trade_result: {
         Args: { p_result_percent: string; p_trade_id: number };
@@ -5202,6 +5244,15 @@ export type Database = {
       remove_withdrawal_sender: {
         Args: { p_address: string };
         Returns: undefined;
+      };
+      reply_my_support_ticket: {
+        Args: {
+          p_body: string;
+          p_folder: string;
+          p_request_id: string;
+          p_ticket_id: number;
+        };
+        Returns: number;
       };
       request_withdrawal: {
         Args: { p_amount: string; p_request_id: string };
@@ -5341,6 +5392,8 @@ export type Database = {
         };
         Returns: number;
       };
+      support_can_open: { Args: { p_name: string }; Returns: boolean };
+      support_can_upload: { Args: { p_name: string }; Returns: boolean };
       suspend_user: {
         Args: {
           p_ends_at: string;

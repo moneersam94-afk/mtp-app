@@ -18,9 +18,9 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 }
 
 /**
- * How an account is closed (redesign step 10; Apple asks for a clear way to it). Closing
- * itself is a later task: it needs the legal retention period, and the request goes through
- * support, which arrives in step 10c. Until then this screen only explains.
+ * How an account is closed (redesign step 10; Apple asks for a clear way to it). The request
+ * is a support ticket with its subject filled in (step 10c). Closing itself is a later task:
+ * it needs the legal retention period.
  */
 export default async function CloseAccountPage({ params }: Props) {
   const locale = await readLocale(params);
@@ -54,7 +54,11 @@ export default async function CloseAccountPage({ params }: Props) {
       </section>
       <div className="flex flex-col items-start gap-3 rounded-xl bg-card p-5">
         <p>{t('closeAccount.how')}</p>
-        <Link href="/account/support" className={buttonStyles({ variant: 'secondary' })}>
+        <Link
+          href="/account/support/new?category=account&preset=close"
+          className={buttonStyles({ variant: 'secondary' })}
+          data-testid="close-account-request"
+        >
           <LifeBuoy aria-hidden="true" className="size-5" />
           {t('closeAccount.support')}
         </Link>

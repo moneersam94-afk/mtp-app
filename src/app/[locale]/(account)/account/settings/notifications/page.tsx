@@ -55,7 +55,9 @@ export default async function NotificationPreferencesPage({ params }: Props) {
                       className="pt-3 text-sm text-muted-foreground"
                       data-testid="preference-locked"
                     >
-                      {t('preferences.locked')}
+                      {t(
+                        category === 'support' ? 'preferences.lockedSupport' : 'preferences.locked',
+                      )}
                     </p>
                   )}
                   {notificationChannels.map((channel) => {

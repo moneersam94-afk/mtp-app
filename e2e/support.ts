@@ -35,6 +35,10 @@ export const allPages = (locale: Locale): { path: string; title: string; heading
     ...(tradingHeaderScreens.includes(screen) && { heading: messages[locale].tabs.trading }),
   })),
   {
+    path: localized(locale, '/account/support/new'),
+    title: messages[locale].support.new.title,
+  },
+  {
     path: localized(locale, '/account/settings/close-account'),
     title: messages[locale].accountHub.closeAccount.title,
   },

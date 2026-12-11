@@ -249,7 +249,17 @@ select is_empty(
             -- The levels screen (redesign step 10b): the level table and its rules from
             -- the settings, read only.
             'public.get_level_table()',
-            'public.get_level_rules()'
+            'public.get_level_rules()',
+            -- Support tickets (redesign step 10c-1): each reads or changes only the caller's
+            -- own tickets; the storage checks let the owner and support staff open files.
+            'public.support_can_upload(text)',
+            'public.support_can_open(text)',
+            'public.open_support_ticket(text, text, text, bigint, uuid, uuid)',
+            'public.reply_my_support_ticket(bigint, text, uuid, uuid)',
+            'public.close_my_support_ticket(bigint)',
+            'public.get_my_support_tickets()',
+            'public.get_my_support_ticket(bigint)',
+            'public.get_support_info()'
           ]) as signature
           where to_regprocedure(signature) is not null
         )

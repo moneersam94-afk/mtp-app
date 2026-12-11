@@ -64,6 +64,10 @@ export const notificationEvents = [
   'admin.board_review',
   'admin.board_repeated',
   'academy.task_done',
+  'support.replied',
+  'support.closed',
+  'admin.support_ticket',
+  'admin.support_reply',
 ] as const;
 export type NotificationEvent = (typeof notificationEvents)[number];
 
@@ -71,6 +75,7 @@ export type NotificationEvent = (typeof notificationEvents)[number];
 export const notificationCategories = [
   'security',
   'money',
+  'support',
   'trades',
   'team',
   'levels',
@@ -159,6 +164,12 @@ const lessonLink = (value: unknown): string =>
     ? `/academy/lesson/${value}`
     : '/academy';
 
+/** The support ticket a notice is about, or the support screen when the id is missing. */
+const ticketLink = (value: unknown): string =>
+  typeof value === 'number' && Number.isInteger(value) && value > 0
+    ? `/account/support/${value}`
+    : '/account/support';
+
 /** A title written by the admin, kept apart from the text around it. */
 const titled = (payload: Record<string, unknown>, key: string): string => {
   const value = text(payload, key);
@@ -200,17 +211,21 @@ export function notificationParts(event: string, raw: unknown): NotificationPart
         ? '/admin/competitions'
         : event === 'admin.board_review' || event === 'admin.board_repeated'
           ? '/admin/boards'
-          : event === 'academy.task_done'
-            ? lessonLink(payload.lesson_id)
-            : event.startsWith('board.')
-              ? boardOf(payload.board) === 'referral'
-                ? '/account/team'
-                : '/academy'
-              : event === 'demo.position_closed' ||
-                  event === 'demo.order_filled' ||
-                  event === 'demo.order_expired'
-                ? '/demo/trading'
-                : (links[event.split('.')[0] ?? ''] ?? null);
+          : event === 'admin.support_ticket' || event === 'admin.support_reply'
+            ? '/admin/support'
+            : event.startsWith('support.')
+              ? ticketLink(payload.ticket_id)
+              : event === 'academy.task_done'
+                ? lessonLink(payload.lesson_id)
+                : event.startsWith('board.')
+                  ? boardOf(payload.board) === 'referral'
+                    ? '/account/team'
+                    : '/academy'
+                  : event === 'demo.position_closed' ||
+                      event === 'demo.order_filled' ||
+                      event === 'demo.order_expired'
+                    ? '/demo/trading'
+                    : (links[event.split('.')[0] ?? ''] ?? null);
   const parts = (values: NotificationParts['values'], when: unknown = null): NotificationParts => ({
     values,
     when: moment(when),
@@ -335,6 +350,11 @@ export function notificationParts(event: string, raw: unknown): NotificationPart
         amount: amountText(payload.amount),
         reason: text(payload, 'reason') === 'expired' ? 'expired' : 'cancelled',
       });
+    case 'support.replied':
+    case 'support.closed':
+    case 'admin.support_ticket':
+    case 'admin.support_reply':
+      return parts({ subject: titled(payload, 'subject') });
     case 'admin.board_review':
     case 'admin.board_repeated':
       return parts({ board: boardOf(payload.board), month: monthOf(payload.month) });
