@@ -245,7 +245,16 @@ select is_empty(
             'public.get_lesson_task(bigint)',
             'public.admin_set_lesson_task(bigint, text, text, uuid)',
             'public.admin_lesson_task(bigint)',
-            'public.get_demo_challenge_rules()'
+            'public.get_demo_challenge_rules()',
+            -- Personal trading with real money (step 5b-1): the admin's functions check
+            -- house.manage with a fresh code; the master switch also needs the owner role.
+            'public.admin_set_house_master(boolean, text, uuid)',
+            'public.admin_set_house_kill(boolean, text, uuid)',
+            'public.admin_set_house_instrument(text, boolean, text, text, text, text, text, text, uuid)',
+            'public.admin_set_house_config(text, bigint, text, uuid)',
+            'public.admin_fund_house_reserve(text, text, uuid)',
+            'public.admin_add_house_maintenance(timestamp with time zone, timestamp with time zone, text, uuid)',
+            'public.admin_cancel_house_maintenance(bigint, text, uuid)'
           ]) as signature
           where to_regprocedure(signature) is not null
         )

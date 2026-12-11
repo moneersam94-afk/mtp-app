@@ -1969,6 +1969,186 @@ export type Database = {
           },
         ];
       };
+      house_actions: {
+        Row: {
+          action: string;
+          actor: string | null;
+          created_at: string;
+          detail: Json;
+          id: number;
+          reason: string;
+          request_id: string | null;
+          symbol: string | null;
+        };
+        Insert: {
+          action: string;
+          actor?: string | null;
+          created_at?: string;
+          detail?: Json;
+          id?: never;
+          reason: string;
+          request_id?: string | null;
+          symbol?: string | null;
+        };
+        Update: {
+          action?: string;
+          actor?: string | null;
+          created_at?: string;
+          detail?: Json;
+          id?: never;
+          reason?: string;
+          request_id?: string | null;
+          symbol?: string | null;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'house_actions_symbol_fkey';
+            columns: ['symbol'];
+            isOneToOne: false;
+            referencedRelation: 'house_instruments';
+            referencedColumns: ['symbol'];
+          },
+        ];
+      };
+      house_config: {
+        Row: {
+          appropriateness_quiz: number | null;
+          id: boolean;
+          second_source: string | null;
+          updated_at: string;
+          updated_by: string | null;
+        };
+        Insert: {
+          appropriateness_quiz?: number | null;
+          id?: boolean;
+          second_source?: string | null;
+          updated_at?: string;
+          updated_by?: string | null;
+        };
+        Update: {
+          appropriateness_quiz?: number | null;
+          id?: boolean;
+          second_source?: string | null;
+          updated_at?: string;
+          updated_by?: string | null;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'house_config_appropriateness_quiz_fkey';
+            columns: ['appropriateness_quiz'];
+            isOneToOne: false;
+            referencedRelation: 'academy_quizzes';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+      house_instruments: {
+        Row: {
+          enabled: boolean;
+          exposure_cap: number | null;
+          max_leverage: number | null;
+          max_margin: number | null;
+          min_margin: number | null;
+          request_id: string | null;
+          spread_percent: number | null;
+          symbol: string;
+          updated_at: string;
+          updated_by: string | null;
+        };
+        Insert: {
+          enabled?: boolean;
+          exposure_cap?: number | null;
+          max_leverage?: number | null;
+          max_margin?: number | null;
+          min_margin?: number | null;
+          request_id?: string | null;
+          spread_percent?: number | null;
+          symbol: string;
+          updated_at?: string;
+          updated_by?: string | null;
+        };
+        Update: {
+          enabled?: boolean;
+          exposure_cap?: number | null;
+          max_leverage?: number | null;
+          max_margin?: number | null;
+          min_margin?: number | null;
+          request_id?: string | null;
+          spread_percent?: number | null;
+          symbol?: string;
+          updated_at?: string;
+          updated_by?: string | null;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'house_instruments_symbol_fkey';
+            columns: ['symbol'];
+            isOneToOne: true;
+            referencedRelation: 'instruments';
+            referencedColumns: ['key'];
+          },
+        ];
+      };
+      house_maintenance: {
+        Row: {
+          cancel_reason: string | null;
+          cancelled_at: string | null;
+          created_at: string;
+          created_by: string | null;
+          ends_at: string;
+          id: number;
+          reason: string;
+          starts_at: string;
+        };
+        Insert: {
+          cancel_reason?: string | null;
+          cancelled_at?: string | null;
+          created_at?: string;
+          created_by?: string | null;
+          ends_at: string;
+          id?: never;
+          reason: string;
+          starts_at: string;
+        };
+        Update: {
+          cancel_reason?: string | null;
+          cancelled_at?: string | null;
+          created_at?: string;
+          created_by?: string | null;
+          ends_at?: string;
+          id?: never;
+          reason?: string;
+          starts_at?: string;
+        };
+        Relationships: [];
+      };
+      house_state: {
+        Row: {
+          id: boolean;
+          kill_on: boolean;
+          master_on: boolean;
+          reduce_only: boolean;
+          reduce_only_symbols: string[];
+          updated_at: string;
+        };
+        Insert: {
+          id?: boolean;
+          kill_on?: boolean;
+          master_on?: boolean;
+          reduce_only?: boolean;
+          reduce_only_symbols?: string[];
+          updated_at?: string;
+        };
+        Update: {
+          id?: boolean;
+          kill_on?: boolean;
+          master_on?: boolean;
+          reduce_only?: boolean;
+          reduce_only_symbols?: string[];
+          updated_at?: string;
+        };
+        Relationships: [];
+      };
       instruments: {
         Row: {
           category: string;
@@ -3902,8 +4082,16 @@ export type Database = {
         Returns: undefined;
       };
       admin_academy_tree: { Args: never; Returns: Json };
+      admin_add_house_maintenance: {
+        Args: { p_ends_at: string; p_reason: string; p_request_id: string; p_starts_at: string };
+        Returns: number;
+      };
       admin_cancel_challenge_prize: {
         Args: { p_prize_id: number; p_reason: string; p_request_id: string };
+        Returns: undefined;
+      };
+      admin_cancel_house_maintenance: {
+        Args: { p_id: number; p_reason: string; p_request_id: string };
         Returns: undefined;
       };
       admin_cancel_leaderboard_prize: {
@@ -3943,6 +4131,10 @@ export type Database = {
           symbol: string;
           updated_at: string;
         }[];
+      };
+      admin_fund_house_reserve: {
+        Args: { p_amount: string; p_reason: string; p_request_id: string };
+        Returns: number;
       };
       admin_lesson_task: { Args: { p_lesson_id: number }; Returns: Json };
       admin_list_challenge_prizes: {
@@ -4251,6 +4443,37 @@ export type Database = {
           p_spread_percent: string;
           p_symbol: string;
         };
+        Returns: undefined;
+      };
+      admin_set_house_config: {
+        Args: {
+          p_appropriateness_quiz: number;
+          p_reason: string;
+          p_request_id: string;
+          p_second_source: string;
+        };
+        Returns: undefined;
+      };
+      admin_set_house_instrument: {
+        Args: {
+          p_enabled: boolean;
+          p_exposure_cap: string;
+          p_max_leverage: string;
+          p_max_margin: string;
+          p_min_margin: string;
+          p_reason: string;
+          p_request_id: string;
+          p_spread_percent: string;
+          p_symbol: string;
+        };
+        Returns: undefined;
+      };
+      admin_set_house_kill: {
+        Args: { p_on: boolean; p_reason: string; p_request_id: string };
+        Returns: undefined;
+      };
+      admin_set_house_master: {
+        Args: { p_on: boolean; p_reason: string; p_request_id: string };
         Returns: undefined;
       };
       admin_set_lesson_task: {
@@ -4637,6 +4860,7 @@ export type Database = {
         Args: never;
         Returns: {
           available: string;
+          in_positions: string;
           in_trades: string;
           pending_rewards: string;
           pending_withdrawal: string;

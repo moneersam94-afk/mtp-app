@@ -43,15 +43,15 @@ insert into auth.users (id) values
 -- The chart of accounts.
 
 select is(
-  (select count(*)::integer from public.ledger_accounts where owner_id is null), 11,
-  'the platform has its eleven accounts (task 1.3 added pending_deposits and custody:self, task 1.7 correction_losses)'
+  (select count(*)::integer from public.ledger_accounts where owner_id is null), 12,
+  'the platform has its twelve accounts (task 1.3 added pending_deposits and custody:self, task 1.7 correction_losses, step 5b-1 house_reserve)'
 );
 select results_eq(
   $$ select code, kind, non_negative from public.ledger_accounts
      where owner_id = '00000000-0000-4000-8000-00000000000a' order by code $$,
-  $$ values ('available', 'liability', true), ('in_trades', 'liability', true),
+  $$ values ('available', 'liability', true), ('in_positions', 'liability', true), ('in_trades', 'liability', true),
             ('pending_rewards', 'liability', true), ('pending_withdrawal', 'liability', true) $$,
-  'a new account gets its four balances, none of which can go below zero'
+  'a new account gets its five balances (step 5b-1 added in_positions), none of which can go below zero'
 );
 select throws_ok(
   $$ insert into public.ledger_accounts (code, kind, non_negative) values ('bonus_pool', 'equity', false) $$,

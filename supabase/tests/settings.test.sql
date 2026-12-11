@@ -162,7 +162,14 @@ select results_eq(
       ('boards.academy_min'), ('boards.referral_min'), ('demo.challenge_min_hold_minutes'),
       ('demo.max_open_positions'), ('demo.pending_order_days'), ('demo.stop_out_percent'),
       ('demo.summary_after_trades'), ('demo.summary_amount'), ('deposits.confirmations'),
-      ('fees.increase_notice'), ('legal.retention_period'), ('levels.downgrade_notice'),
+      ('fees.increase_notice'),
+      -- Personal trading with real money (step 5b): every value is the owner's to set.
+      ('house.allowed_countries'), ('house.correction_window'), ('house.losing_share_period'),
+      ('house.margin_call_percent'), ('house.max_deviation_percent'), ('house.max_open_items'),
+      ('house.max_user_margin'), ('house.min_age'), ('house.pending_order_days'),
+      ('house.price_max_age_seconds'), ('house.price_tolerance_percent'), ('house.stop_out_percent'),
+      ('house.stress_move_percent'), ('house.total_exposure_cap'), ('house.warning_percent'),
+      ('legal.retention_period'), ('levels.downgrade_notice'),
       ('marketing.monthly_budget'), ('risk.max_open_exposure'), ('risk.max_trade_size'),
       ('security.login_attempts'), ('security.login_window'), ('security.otp_attempts'),
       ('security.otp_window'), ('support.response_target')
