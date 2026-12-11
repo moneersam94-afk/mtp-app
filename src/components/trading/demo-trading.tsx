@@ -1,88 +1,63 @@
 'use client';
 
-import { ArrowDownRight, ArrowUpRight, Layers } from 'lucide-react';
+import { ArrowDownRight, ArrowUpRight, Layers, NotebookPen } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
-import { useState, type FormEvent, type ReactNode } from 'react';
+import { useState, type FormEvent } from 'react';
 
 import { Amount, ProfitLoss } from '@/components/ui/amount';
 import { Button } from '@/components/ui/button';
 import { buttonStyles } from '@/components/ui/button-styles';
 import { EmptyState, Notice } from '@/components/ui/display';
-import { CodeField } from '@/components/ui/field';
+import { CodeField, TextAreaField } from '@/components/ui/field';
 import { Sheet } from '@/components/ui/overlay';
 import { LocalTime } from '@/components/wallet/local-time';
 import { Link, useRouter } from '@/i18n/navigation';
 import type { Locale } from '@/i18n/routing';
-import { assertUsdt, parseUsdt, type Usdt } from '@/lib/money';
+import { assertUsdt, type Usdt } from '@/lib/money';
 import { screens } from '@/lib/navigation';
 import { marketSymbols, type MarketSymbol } from '@/lib/prices/source';
 import { supabaseBrowser } from '@/lib/supabase/browser';
 import { cn } from '@/lib/utils';
 
+import { DemoOrders } from './demo-orders';
+import { DECIMAL, Detail, Money, Price, refusalOf, sendOrder, SideTag, usdt } from './demo-parts';
+import { DemoStatsSection } from './demo-stats';
 import {
-  demoTradingErrors,
   priceShown,
   type DemoInstrument,
+  type DemoOrder,
+  type DemoOrderRules,
   type DemoPosition,
+  type DemoStats,
   type DemoTradingError,
 } from './demo-types';
 import { MarketView } from './market-view';
 
 type Side = 'buy' | 'sell';
+type Kind = 'market' | 'limit' | 'stop';
 
-const DECIMAL = /^(0|[1-9][0-9]{0,19})(\.[0-9]{1,10})?$/;
 const MARGIN = /^(0|[1-9][0-9]{0,13})(\.[0-9]{1,6})?$/;
 
-const usdt = (value: string): Usdt | null => {
-  try {
-    return parseUsdt(value);
-  } catch {
-    return null;
-  }
-};
-
-/** A USDT value from the database, as text; a dash when it does not parse. */
-function Money({ value }: { value: string }) {
-  const amount = usdt(value);
-  return amount ? <Amount value={amount} /> : <span>—</span>;
-}
-
 /**
- * Sends an order to the demo-trading Edge Function, which reads the price on the server.
- * Returns the price it used, or why it refused.
+ * The demo order ticket. A market order is priced on the server when it arrives; a limit or
+ * stop order (step 9b-2) waits for its price, holding its margin until then.
  */
-async function sendOrder(
-  body: Record<string, unknown>,
-): Promise<{ price: string } | { error: DemoTradingError }> {
-  const { data, error } = await supabaseBrowser().functions.invoke('demo-trading', { body });
-  if (!error) {
-    const price = (data as { price?: unknown } | null)?.price;
-    return { price: typeof price === 'string' ? price : '' };
-  }
-  const context = (error as { context?: unknown }).context;
-  if (context instanceof Response) {
-    const answer = (await context.json().catch(() => null)) as { error?: unknown } | null;
-    const reason = answer?.error;
-    if (typeof reason === 'string' && (demoTradingErrors as readonly string[]).includes(reason)) {
-      return { error: reason as DemoTradingError };
-    }
-  }
-  return { error: 'failed' };
-}
-
-/** The demo order ticket: a market order, priced on the server when it arrives. */
 function DemoTicket({
   symbol,
   instrument,
   available,
+  orderRules,
 }: {
   symbol: MarketSymbol;
   instrument: DemoInstrument | null;
   available: string;
+  orderRules: DemoOrderRules;
 }) {
   const t = useTranslations('trading');
   const router = useRouter();
   const [side, setSide] = useState<Side>('buy');
+  const [kind, setKind] = useState<Kind>('market');
+  const [level, setLevel] = useState('');
   const [margin, setMargin] = useState('');
   const [leverage, setLeverage] = useState('1');
   const [stopLoss, setStopLoss] = useState('');
@@ -93,10 +68,13 @@ function DemoTicket({
     margin?: boolean;
     leverage?: boolean;
     levels?: boolean;
+    level?: boolean;
   }>({});
-  const [outcome, setOutcome] = useState<{ price: string } | { error: DemoTradingError } | null>(
-    null,
-  );
+  const [outcome, setOutcome] = useState<
+    { price: string; placed: boolean } | { error: DemoTradingError } | null
+  >(null);
+  // Pending orders show only once the admin has opened them.
+  const pending = kind !== 'market' && orderRules.open;
 
   const sides = [
     { key: 'buy', Icon: ArrowUpRight, tone: 'text-profit' },
@@ -124,15 +102,17 @@ function DemoTicket({
       levels:
         (stopLoss.trim() !== '' && !DECIMAL.test(stopLoss.trim())) ||
         (takeProfit.trim() !== '' && !DECIMAL.test(takeProfit.trim())),
+      level: pending && !DECIMAL.test(level.trim()),
     };
     setProblems(found);
-    if (found.margin || found.leverage || found.levels) return;
+    if (found.margin || found.leverage || found.levels || found.level) return;
     setBusy(true);
     setOutcome(null);
     const answer = await sendOrder({
-      action: 'open',
+      action: pending ? 'place' : 'open',
       symbol,
       side,
+      ...(pending && { orderType: kind, level: level.trim() }),
       margin: margin.trim(),
       leverage: leverageValue,
       stopLoss: stopLoss.trim(),
@@ -140,11 +120,12 @@ function DemoTicket({
       requestId,
     });
     setBusy(false);
-    setOutcome(answer);
+    setOutcome('price' in answer ? { ...answer, placed: pending } : answer);
     if ('price' in answer) {
       setRequestId(crypto.randomUUID());
       setStopLoss('');
       setTakeProfit('');
+      setLevel('');
       router.refresh();
     }
   }
@@ -192,6 +173,42 @@ function DemoTicket({
               </button>
             ))}
           </div>
+          {orderRules.open && (
+            <div
+              role="group"
+              aria-label={t('orders.kind')}
+              className="flex flex-wrap rounded-xl bg-muted p-1"
+            >
+              {(['market', 'limit', 'stop'] as const).map((option) => (
+                <button
+                  key={option}
+                  type="button"
+                  aria-pressed={kind === option}
+                  onClick={() => setKind(option)}
+                  className={cn(
+                    'flex min-h-touch flex-auto pressable items-center justify-center rounded-lg px-3 font-semibold',
+                    kind === option
+                      ? 'bg-card text-foreground shadow-floating'
+                      : 'text-muted-foreground hover:text-foreground',
+                  )}
+                >
+                  {t(`orders.kinds.${option}`)}
+                </button>
+              ))}
+            </div>
+          )}
+          {pending && (
+            <CodeField
+              label={t('orders.level')}
+              hint={t(`orders.levelHint.${side}_${kind}`)}
+              inputMode="decimal"
+              autoComplete="off"
+              value={level}
+              onChange={(event) => setLevel(event.target.value)}
+              data-testid="ticket-level"
+              {...(problems.level && { error: t('demo.errors.bad_input') })}
+            />
+          )}
           <CodeField
             label={t('demo.margin')}
             hint={t('demo.marginHint', {
@@ -248,15 +265,31 @@ function DemoTicket({
           </div>
           {outcome &&
             ('price' in outcome ? (
-              <Notice title={t('demo.opened', { price: priceShown(outcome.price) })} />
+              <Notice
+                title={
+                  outcome.placed
+                    ? t('orders.placed')
+                    : t('demo.opened', { price: priceShown(outcome.price) })
+                }
+              />
             ) : (
               <Notice kind="error" title={t(`demo.errors.${outcome.error}`)} />
             ))}
           <Button type="submit" size="large" busy={busy} data-testid="ticket-submit">
-            {t(side === 'buy' ? 'ticket.submitBuy' : 'ticket.submitSell')}
+            {pending
+              ? t(side === 'buy' ? 'orders.submitBuy' : 'orders.submitSell')
+              : t(side === 'buy' ? 'ticket.submitBuy' : 'ticket.submitSell')}
           </Button>
           <ul className="flex list-disc flex-col gap-1 ps-5 text-sm text-muted-foreground">
-            <li>{t('demo.priceNote')}</li>
+            {pending ? (
+              <li>
+                {orderRules.days === null
+                  ? t('orders.heldUntilCancelled')
+                  : t('orders.heldDays', { days: orderRules.days })}
+              </li>
+            ) : (
+              <li>{t('demo.priceNote')}</li>
+            )}
             <li>{t('demo.spread', { spread: priceShown(instrument.spread_percent) })}</li>
             <li>{t('demo.stopOutNote', { percent: priceShown(instrument.stop_out_percent) })}</li>
           </ul>
@@ -364,14 +397,7 @@ function LevelsSheet({ position }: { position: DemoPosition }) {
     });
     setBusy(false);
     if (refused) {
-      const hint = refused.hint as DemoTradingError | undefined;
-      setError(
-        hint && (demoTradingErrors as readonly string[]).includes(hint)
-          ? hint
-          : refused.code === '22023'
-            ? 'bad_input'
-            : 'failed',
-      );
+      setError(refusalOf(refused));
       return;
     }
     setOpen(false);
@@ -411,37 +437,86 @@ function LevelsSheet({ position }: { position: DemoPosition }) {
   );
 }
 
-function SideTag({ side }: { side: string }) {
-  const t = useTranslations('trading.ticket');
-  const buy = side === 'buy';
-  const Icon = buy ? ArrowUpRight : ArrowDownRight;
+/** The person's private note on a position, open or closed. */
+function NoteSheet({ position }: { position: DemoPosition }) {
+  const t = useTranslations('trading');
+  const router = useRouter();
+  const [open, setOpen] = useState(false);
+  const [note, setNote] = useState(position.note ?? '');
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<DemoTradingError | null>(null);
+  const tooLong = note.trim().length > 500;
+
+  async function save(event: FormEvent) {
+    event.preventDefault();
+    if (tooLong) {
+      setError('note_too_long');
+      return;
+    }
+    setBusy(true);
+    setError(null);
+    const { error: refused } = await supabaseBrowser().rpc('set_my_demo_position_note', {
+      p_position: position.id,
+      p_note: note,
+    });
+    setBusy(false);
+    if (refused) {
+      setError(refusalOf(refused));
+      return;
+    }
+    setOpen(false);
+    router.refresh();
+  }
+
   return (
-    <span
-      className={cn(
-        'inline-flex items-center gap-1 rounded-full bg-muted px-3 py-0.5 text-sm font-semibold',
-        buy ? 'text-profit' : 'text-loss',
-      )}
+    <Sheet
+      open={open}
+      onOpenChange={setOpen}
+      trigger={
+        <Button variant="secondary" data-testid="note-open">
+          <NotebookPen aria-hidden="true" className="size-5 shrink-0" />
+          {t(position.note ? 'notes.edit' : 'notes.add')}
+        </Button>
+      }
+      title={t('notes.title', { symbol: position.symbol })}
+      description={t('notes.text')}
+      closeLabel={t('positions.dismiss')}
     >
-      <Icon aria-hidden="true" className="size-4 shrink-0" />
-      {t(buy ? 'buy' : 'sell')}
-    </span>
+      <form className="flex flex-col gap-4" noValidate onSubmit={save}>
+        <TextAreaField
+          label={t('notes.label')}
+          hint={t('notes.count', { count: note.trim().length })}
+          value={note}
+          maxLength={600}
+          onChange={(event) => setNote(event.target.value)}
+          {...(tooLong && { error: t('demo.errors.note_too_long') })}
+        />
+        {error && error !== 'note_too_long' && (
+          <Notice kind="error" title={t(`demo.errors.${error}`)} />
+        )}
+        <Button type="submit" size="large" busy={busy}>
+          {t('positions.save')}
+        </Button>
+      </form>
+    </Sheet>
   );
 }
 
-function Detail({ term, children }: { term: string; children: ReactNode }) {
+/** The note under a position, when there is one. */
+function NoteText({ note }: { note: string | null }) {
+  const t = useTranslations('trading.notes');
+  if (!note) return null;
   return (
-    <div className="flex flex-col">
-      <dt className="text-sm text-muted-foreground">{term}</dt>
-      <dd className="font-semibold">{children}</dd>
-    </div>
+    // The person may write in either language: the text finds its own direction.
+    <p
+      dir="auto"
+      className="rounded-xl bg-muted px-3 py-2 text-sm wrap-anywhere whitespace-pre-line"
+    >
+      <span className="sr-only">{t('label')}: </span>
+      {note}
+    </p>
   );
 }
-
-const Price = ({ value }: { value: string | null }) => (
-  <bdi dir="ltr" className="tabular-nums">
-    {priceShown(value)}
-  </bdi>
-);
 
 /** The open positions with their actions, and the latest closed ones. */
 function DemoPositions({ positions }: { positions: DemoPosition[] }) {
@@ -509,9 +584,11 @@ function DemoPositions({ positions }: { positions: DemoPosition[] }) {
                       <Price value={position.stop_out_price} />
                     </Detail>
                   </dl>
+                  <NoteText note={position.note} />
                   <div className="flex flex-wrap gap-2">
                     <LevelsSheet position={position} />
                     <CloseSheet position={position} />
+                    <NoteSheet position={position} />
                   </div>
                 </li>
               );
@@ -528,31 +605,34 @@ function DemoPositions({ positions }: { positions: DemoPosition[] }) {
             {closed.map((position) => {
               const result = usdt(position.closed_pnl);
               return (
-                <li
-                  key={position.id}
-                  className="flex flex-wrap items-center justify-between gap-2 p-4"
-                >
-                  <span className="flex flex-col gap-1">
-                    <span className="flex flex-wrap items-center gap-2">
-                      <bdi dir="ltr" className="font-semibold">
-                        {position.symbol}
-                      </bdi>
-                      <SideTag side={position.side} />
+                <li key={position.id} className="flex flex-col gap-3 p-4">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <span className="flex flex-col gap-1">
+                      <span className="flex flex-wrap items-center gap-2">
+                        <bdi dir="ltr" className="font-semibold">
+                          {position.symbol}
+                        </bdi>
+                        <SideTag side={position.side} />
+                      </span>
+                      <span className="text-sm text-muted-foreground">
+                        {position.close_reason && t(`reasons.${position.close_reason}`)}
+                        {position.closed_at && (
+                          <>
+                            {' · '}
+                            <LocalTime iso={position.closed_at} locale={locale} />
+                          </>
+                        )}
+                      </span>
                     </span>
-                    <span className="text-sm text-muted-foreground">
-                      {position.close_reason && t(`reasons.${position.close_reason}`)}
-                      {position.closed_at && (
-                        <>
-                          {' · '}
-                          <LocalTime iso={position.closed_at} locale={locale} />
-                        </>
-                      )}
+                    <span className="flex flex-col items-end">
+                      <span className="text-sm text-muted-foreground">{t('result')}</span>
+                      {result ? <ProfitLoss value={result} /> : <span>—</span>}
                     </span>
-                  </span>
-                  <span className="flex flex-col items-end">
-                    <span className="text-sm text-muted-foreground">{t('result')}</span>
-                    {result ? <ProfitLoss value={result} /> : <span>—</span>}
-                  </span>
+                  </div>
+                  <NoteText note={position.note} />
+                  <div>
+                    <NoteSheet position={position} />
+                  </div>
                 </li>
               );
             })}
@@ -564,17 +644,25 @@ function DemoPositions({ positions }: { positions: DemoPosition[] }) {
 }
 
 /**
- * Personal demo trading (redesign step 9b-1): the market, the order ticket and the
- * positions. Virtual money only; every order is priced and checked on the server.
+ * Personal demo trading (redesign steps 9b-1 and 9b-2): the market, the order ticket, the
+ * pending orders, the positions and the period's figures. Virtual money only; every order is
+ * priced and checked on the server.
  */
 export function DemoTrading({
   instruments,
   positions,
+  orders,
+  orderRules,
+  stats,
   available,
   closed,
 }: {
   instruments: DemoInstrument[];
   positions: DemoPosition[];
+  orders: DemoOrder[];
+  orderRules: DemoOrderRules;
+  /** Null when the figures could not be read; the rest of the screen still works. */
+  stats: DemoStats | null;
   available: string;
   /** True while the admin has not opened demo trading. */
   closed: boolean;
@@ -605,10 +693,19 @@ export function DemoTrading({
             </div>
           </section>
         ) : (
-          <DemoTicket symbol={symbol} instrument={instrument} available={available} />
+          <DemoTicket
+            symbol={symbol}
+            instrument={instrument}
+            available={available}
+            orderRules={orderRules}
+          />
         )}
-        <DemoPositions positions={positions} />
+        <div className="flex flex-col gap-6">
+          <DemoOrders orders={orders} />
+          <DemoPositions positions={positions} />
+        </div>
       </div>
+      {stats && <DemoStatsSection stats={stats} />}
     </div>
   );
 }

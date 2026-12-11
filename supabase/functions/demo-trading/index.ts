@@ -1,9 +1,10 @@
 /**
- * Personal demo trading orders (redesign step 9b-1). The signed-in person's browser calls
- * this function to open or close a demo position. The price is read here, on the server,
- * from Binance's public market data; the browser never sends one. The database then checks
- * every limit (public.demo_open_position, public.demo_close_position), which only
- * service_role may call. Virtual money only.
+ * Personal demo trading orders (redesign steps 9b-1 and 9b-2). The signed-in person's
+ * browser calls this function to open or close a demo position, or to place a pending
+ * (limit or stop) order. The price is read here, on the server, from Binance's public market
+ * data; the browser never sends one. The database then checks every limit
+ * (public.demo_open_position, public.demo_close_position, public.demo_place_order), which
+ * only service_role may call. Virtual money only.
  *
  * The gateway checks the person's token (verify_jwt); this function asks Supabase Auth who
  * it belongs to. SUPABASE_URL, SUPABASE_ANON_KEY and SUPABASE_SERVICE_ROLE_KEY are provided

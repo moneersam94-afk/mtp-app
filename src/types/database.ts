@@ -1022,6 +1022,81 @@ export type Database = {
           },
         ];
       };
+      demo_orders: {
+        Row: {
+          ended_at: string | null;
+          expires_at: string | null;
+          id: number;
+          level: number;
+          leverage: number;
+          margin: number;
+          order_type: string;
+          placed_at: string;
+          request_id: string;
+          side: string;
+          spread_percent: number;
+          status: string;
+          stop_loss: number | null;
+          stop_out_percent: number;
+          symbol: string;
+          take_profit: number | null;
+          user_id: string;
+        };
+        Insert: {
+          ended_at?: string | null;
+          expires_at?: string | null;
+          id?: never;
+          level: number;
+          leverage: number;
+          margin: number;
+          order_type: string;
+          placed_at?: string;
+          request_id: string;
+          side: string;
+          spread_percent: number;
+          status?: string;
+          stop_loss?: number | null;
+          stop_out_percent: number;
+          symbol: string;
+          take_profit?: number | null;
+          user_id: string;
+        };
+        Update: {
+          ended_at?: string | null;
+          expires_at?: string | null;
+          id?: never;
+          level?: number;
+          leverage?: number;
+          margin?: number;
+          order_type?: string;
+          placed_at?: string;
+          request_id?: string;
+          side?: string;
+          spread_percent?: number;
+          status?: string;
+          stop_loss?: number | null;
+          stop_out_percent?: number;
+          symbol?: string;
+          take_profit?: number | null;
+          user_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'demo_orders_symbol_fkey';
+            columns: ['symbol'];
+            isOneToOne: false;
+            referencedRelation: 'demo_instruments';
+            referencedColumns: ['symbol'];
+          },
+          {
+            foreignKeyName: 'demo_orders_user_id_fkey';
+            columns: ['user_id'];
+            isOneToOne: false;
+            referencedRelation: 'demo_accounts';
+            referencedColumns: ['user_id'];
+          },
+        ];
+      };
       demo_participations: {
         Row: {
           amount: number;
@@ -1145,7 +1220,9 @@ export type Database = {
           levels_at: string;
           leverage: number;
           margin: number;
+          note: string | null;
           opened_at: string;
+          order_id: number | null;
           request_id: string;
           side: string;
           size: number;
@@ -1167,7 +1244,9 @@ export type Database = {
           levels_at?: string;
           leverage: number;
           margin: number;
+          note?: string | null;
           opened_at?: string;
+          order_id?: number | null;
           request_id: string;
           side: string;
           size: number;
@@ -1189,7 +1268,9 @@ export type Database = {
           levels_at?: string;
           leverage?: number;
           margin?: number;
+          note?: string | null;
           opened_at?: string;
+          order_id?: number | null;
           request_id?: string;
           side?: string;
           size?: number;
@@ -1203,6 +1284,13 @@ export type Database = {
           user_id?: string;
         };
         Relationships: [
+          {
+            foreignKeyName: 'demo_positions_order_id_fkey';
+            columns: ['order_id'];
+            isOneToOne: true;
+            referencedRelation: 'demo_orders';
+            referencedColumns: ['id'];
+          },
           {
             foreignKeyName: 'demo_positions_symbol_fkey';
             columns: ['symbol'];
@@ -1228,6 +1316,7 @@ export type Database = {
           id: number;
           in_trades_change: number;
           kind: string;
+          order_id: number | null;
           participation_id: number | null;
           position_id: number | null;
           user_id: string;
@@ -1240,6 +1329,7 @@ export type Database = {
           id?: never;
           in_trades_change: number;
           kind: string;
+          order_id?: number | null;
           participation_id?: number | null;
           position_id?: number | null;
           user_id: string;
@@ -1252,11 +1342,19 @@ export type Database = {
           id?: never;
           in_trades_change?: number;
           kind?: string;
+          order_id?: number | null;
           participation_id?: number | null;
           position_id?: number | null;
           user_id?: string;
         };
         Relationships: [
+          {
+            foreignKeyName: 'demo_transactions_order_id_fkey';
+            columns: ['order_id'];
+            isOneToOne: false;
+            referencedRelation: 'demo_orders';
+            referencedColumns: ['id'];
+          },
           {
             foreignKeyName: 'demo_transactions_participation';
             columns: ['participation_id'];
@@ -3542,6 +3640,7 @@ export type Database = {
         Args: { p_address: string; p_reason: string };
         Returns: undefined;
       };
+      cancel_my_demo_order: { Args: { p_order: number }; Returns: undefined };
       cancel_trade: {
         Args: { p_reason: string; p_request_id: string; p_trade_id: number };
         Returns: number;
@@ -3647,6 +3746,22 @@ export type Database = {
         };
         Returns: number;
       };
+      demo_place_order: {
+        Args: {
+          p_level: string;
+          p_leverage: number;
+          p_margin: string;
+          p_order_type: string;
+          p_price: string;
+          p_request_id: string;
+          p_side: string;
+          p_stop_loss: string;
+          p_symbol: string;
+          p_take_profit: string;
+          p_user: string;
+        };
+        Returns: number;
+      };
       find_trade_by_code: {
         Args: { p_code: string };
         Returns: {
@@ -3670,6 +3785,13 @@ export type Database = {
           spread_percent: string;
           stop_out_percent: string;
           symbol: string;
+        }[];
+      };
+      get_demo_order_rules: {
+        Args: never;
+        Returns: {
+          days: number;
+          open: boolean;
         }[];
       };
       get_demo_trade_cards: {
@@ -3774,6 +3896,25 @@ export type Database = {
           total_change: string;
         }[];
       };
+      get_my_demo_orders: {
+        Args: never;
+        Returns: {
+          ended_at: string;
+          expires_at: string;
+          id: number;
+          level: string;
+          leverage: number;
+          margin: string;
+          order_type: string;
+          placed_at: string;
+          position_id: number;
+          side: string;
+          status: string;
+          stop_loss: string;
+          symbol: string;
+          take_profit: string;
+        }[];
+      };
       get_my_demo_positions: {
         Args: never;
         Returns: {
@@ -3787,6 +3928,7 @@ export type Database = {
           margin: string;
           market_price: string;
           market_price_at: string;
+          note: string;
           open_pnl: string;
           opened_at: string;
           side: string;
@@ -3796,6 +3938,22 @@ export type Database = {
           stop_out_price: string;
           symbol: string;
           take_profit: string;
+        }[];
+      };
+      get_my_demo_stats: {
+        Args: never;
+        Returns: {
+          best: string;
+          closed_count: number;
+          curve: Json;
+          losses: number;
+          max_drawdown_percent: string;
+          period_started_at: string;
+          start_balance: string;
+          total_pnl: string;
+          win_rate: string;
+          wins: number;
+          worst: string;
         }[];
       };
       get_my_demo_summary: {
@@ -4307,6 +4465,10 @@ export type Database = {
           p_stop_loss: string;
           p_take_profit: string;
         };
+        Returns: undefined;
+      };
+      set_my_demo_position_note: {
+        Args: { p_note: string; p_position: number };
         Returns: undefined;
       };
       set_my_language: { Args: { p_language: string }; Returns: undefined };

@@ -21,13 +21,14 @@ export default async function Page({ params }: PageProps<'/[locale]/admin/demo'>
   const locale = await readLocale(params);
   const t = await getTranslations({ locale, namespace: 'admin' });
   const { admin, auth } = await getMessages();
-  const { settings, note, instruments, failed } = await loadDemoAdmin();
+  const { settings, versions, note, instruments, failed } = await loadDemoAdmin();
   const summaryOpen =
     settings['demo.summary_after_trades'] !== null &&
     settings['demo.summary_amount'] !== null &&
     note !== null;
   const tradingOpen =
     settings['demo.stop_out_percent'] !== null && settings['demo.max_open_positions'] !== null;
+  const ordersOpen = tradingOpen && settings['demo.pending_order_days'] !== null;
 
   return (
     <>
@@ -43,6 +44,9 @@ export default async function Page({ params }: PageProps<'/[locale]/admin/demo'>
           <p data-testid="demo-trading-state" className="rounded-xl bg-card p-4 font-semibold">
             {tradingOpen ? t('demo.state.tradingOpen') : t('demo.state.tradingClosed')}
           </p>
+          <p data-testid="demo-orders-state" className="rounded-xl bg-card p-4 font-semibold">
+            {ordersOpen ? t('demo.state.ordersOpen') : t('demo.state.ordersClosed')}
+          </p>
           <section
             aria-labelledby="demo-settings-title"
             className="flex flex-col gap-4 rounded-2xl bg-card p-5"
@@ -50,7 +54,7 @@ export default async function Page({ params }: PageProps<'/[locale]/admin/demo'>
             <h2 id="demo-settings-title" className="text-lg font-semibold">
               {t('demo.settings.title')}
             </h2>
-            <DemoSettingsForm current={settings} />
+            <DemoSettingsForm current={settings} versions={versions} />
           </section>
           <section
             aria-labelledby="demo-instruments-title"

@@ -4,11 +4,12 @@ import { useTranslations } from 'next-intl';
 import { useState, type FormEvent } from 'react';
 
 import { Button } from '@/components/ui/button';
-import { TextAreaField, TextField } from '@/components/ui/field';
+import { Switch, TextAreaField, TextField } from '@/components/ui/field';
 import {
   periodDays,
   type DemoSettingKey,
   type DemoSettings,
+  type DemoSettingVersions,
   type SiteText,
 } from '@/lib/admin/demo-settings';
 import { isReason } from '@/lib/admin/trades';
@@ -22,7 +23,17 @@ const PERCENT = /^(0|[1-9][0-9]?|100)(\.[0-9]{1,6})?$/;
 const COUNT = /^[1-9][0-9]{0,5}$/;
 
 type Field =
-  'starting' | 'resetDays' | 'fee' | 'summaryAfter' | 'summaryAmount' | 'stopOut' | 'maxPositions';
+  | 'starting'
+  | 'resetDays'
+  | 'fee'
+  | 'summaryAfter'
+  | 'summaryAmount'
+  | 'stopOut'
+  | 'maxPositions'
+  | 'orderDays';
+
+// How long a pending demo order waits: a number of days, or until it is cancelled.
+const UNLIMITED = 'unlimited';
 
 const fields: { field: Field; key: DemoSettingKey; valid: (value: string) => boolean }[] = [
   {
@@ -48,6 +59,11 @@ const fields: { field: Field; key: DemoSettingKey; valid: (value: string) => boo
     valid: (v) => /^(0|[1-9][0-9]?)(\.[0-9]{1,2})?$/.test(v) && Number(v) <= 99,
   },
   { field: 'maxPositions', key: 'demo.max_open_positions', valid: (v) => COUNT.test(v) },
+  {
+    field: 'orderDays',
+    key: 'demo.pending_order_days',
+    valid: (v) => v === UNLIMITED || COUNT.test(v),
+  },
 ];
 
 /** A stored value as the field shows it: durations in days, decimals without trailing zeros. */
@@ -58,13 +74,20 @@ function shown(key: DemoSettingKey, value: string | null): string {
 }
 
 /** The demo values: the admin changes any of them, with a reason and a fresh code. */
-export function DemoSettingsForm({ current }: { current: DemoSettings }) {
+export function DemoSettingsForm({
+  current,
+  versions,
+}: {
+  current: DemoSettings;
+  versions: DemoSettingVersions;
+}) {
   const t = useTranslations('admin.demo.settings');
   const action = useAction();
   const initial = Object.fromEntries(
     fields.map(({ field, key }) => [field, shown(key, current[key])]),
   ) as Record<Field, string>;
   const [values, setValues] = useState(initial);
+  const unlimitedDays = values.orderDays === UNLIMITED;
   const [reason, setReason] = useState('');
   const [code, setCode] = useState('');
   const [problems, setProblems] = useState<Partial<Record<Field | 'reason' | 'code', boolean>>>({});
@@ -87,6 +110,8 @@ export function DemoSettingsForm({ current }: { current: DemoSettings }) {
     const changes = changed.map(({ field, key }) => ({
       key,
       value: key === 'demo.reset_period' ? `P${values[field].trim()}D` : values[field].trim(),
+      // The version this change replaces; null for a value set for the first time.
+      expected_version: versions[key],
     }));
     const ok = await action.run(
       (requestId) =>
@@ -106,29 +131,52 @@ export function DemoSettingsForm({ current }: { current: DemoSettings }) {
     <form className="flex flex-col gap-4" noValidate onSubmit={submit}>
       <OutcomeNotice outcome={action.outcome} />
       {fields.map(({ field, key }) => (
-        <TextField
-          key={field}
-          label={t(field)}
-          inputMode={
-            field === 'resetDays' || field === 'summaryAfter' || field === 'maxPositions'
-              ? 'numeric'
-              : 'decimal'
-          }
-          autoComplete="off"
-          placeholder={current[key] === null ? t('notSet') : undefined}
-          value={values[field]}
-          onChange={(event) => setValues({ ...values, [field]: event.target.value })}
-          {...((field === 'starting' ||
-            field === 'resetDays' ||
-            field === 'fee' ||
-            field === 'stopOut') && {
-            hint:
-              field === 'resetDays' && resetRaw && periodDays(resetRaw) === null
-                ? `${t('resetDaysHint')} (${resetRaw})`
-                : t(`${field}Hint`),
-          })}
-          {...(problems[field] && { error: t('invalid') })}
-        />
+        <div key={field} className="flex flex-col gap-3">
+          {field === 'orderDays' && (
+            <Switch
+              label={t('orderUnlimited')}
+              checked={unlimitedDays}
+              onChange={(event) =>
+                setValues({
+                  ...values,
+                  orderDays: event.target.checked
+                    ? UNLIMITED
+                    : initial.orderDays === UNLIMITED
+                      ? ''
+                      : initial.orderDays,
+                })
+              }
+            />
+          )}
+          {!(field === 'orderDays' && unlimitedDays) && (
+            <TextField
+              label={t(field)}
+              inputMode={
+                field === 'resetDays' ||
+                field === 'summaryAfter' ||
+                field === 'maxPositions' ||
+                field === 'orderDays'
+                  ? 'numeric'
+                  : 'decimal'
+              }
+              autoComplete="off"
+              placeholder={current[key] === null ? t('notSet') : undefined}
+              value={values[field]}
+              onChange={(event) => setValues({ ...values, [field]: event.target.value })}
+              {...((field === 'starting' ||
+                field === 'resetDays' ||
+                field === 'fee' ||
+                field === 'stopOut' ||
+                field === 'orderDays') && {
+                hint:
+                  field === 'resetDays' && resetRaw && periodDays(resetRaw) === null
+                    ? `${t('resetDaysHint')} (${resetRaw})`
+                    : t(`${field}Hint`),
+              })}
+              {...(problems[field] && { error: t('invalid') })}
+            />
+          )}
+        </div>
       ))}
       <ReasonField value={reason} onChange={setReason} error={Boolean(problems.reason)} />
       <AppCodeField value={code} onChange={setCode} error={Boolean(problems.code)} />

@@ -126,6 +126,49 @@ describe('parseCommand', () => {
     });
   });
 
+  it('reads a pending order, and sends it with the price read on the server', () => {
+    const command = parseCommand({
+      action: 'place',
+      symbol: 'BTC/USDT',
+      side: 'sell',
+      orderType: 'stop',
+      level: '95000.5',
+      margin: '250',
+      leverage: 3,
+      stopLoss: '99000',
+      requestId,
+      price: '1',
+    });
+    expect(command).toEqual({
+      action: 'place',
+      symbol: 'BTC/USDT',
+      side: 'sell',
+      orderType: 'stop',
+      level: '95000.5',
+      margin: '250',
+      leverage: 3,
+      stopLoss: '99000',
+      takeProfit: null,
+      requestId,
+    });
+    expect(rpcFor(command, 'user', '97000')).toEqual({
+      name: 'demo_place_order',
+      args: {
+        p_user: 'user',
+        p_symbol: 'BTC/USDT',
+        p_side: 'sell',
+        p_order_type: 'stop',
+        p_level: '95000.5',
+        p_margin: '250',
+        p_leverage: 3,
+        p_stop_loss: '99000',
+        p_take_profit: null,
+        p_price: '97000',
+        p_request_id: requestId,
+      },
+    });
+  });
+
   it('never takes a price from the browser', () => {
     const command = parseCommand({
       action: 'close',
@@ -148,6 +191,35 @@ describe('parseCommand', () => {
     { action: 'close', symbol: 'BTC/USDT', position: '7', percent: '50', requestId },
     { action: 'close', symbol: 'BTC/USDT', position: 7, percent: '50', requestId: 'x' },
     { action: 'withdraw', symbol: 'BTC/USDT', requestId },
+    {
+      action: 'place',
+      symbol: 'BTC/USDT',
+      side: 'buy',
+      margin: '1',
+      leverage: 1,
+      level: '9',
+      requestId,
+    },
+    {
+      action: 'place',
+      symbol: 'BTC/USDT',
+      side: 'buy',
+      orderType: 'market',
+      level: '9',
+      margin: '1',
+      leverage: 1,
+      requestId,
+    },
+    {
+      action: 'place',
+      symbol: 'BTC/USDT',
+      side: 'buy',
+      orderType: 'limit',
+      level: '9e3',
+      margin: '1',
+      leverage: 1,
+      requestId,
+    },
   ])('refuses %j', (body) => {
     expect(() => parseCommand(body)).toThrow('bad_input');
   });

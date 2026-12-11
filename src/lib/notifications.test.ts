@@ -19,6 +19,7 @@ const migration = [
   '20261222100000_challenge_payouts.sql',
   '20261226100000_demo.sql',
   '20261227100000_demo_trading.sql',
+  '20261228100000_demo_orders.sql',
 ]
   .map((name) =>
     readFileSync(new URL(`../../supabase/migrations/${name}`, import.meta.url), 'utf8'),
@@ -83,6 +84,20 @@ describe('notificationParts', () => {
     expect(
       notificationParts('referral.share_corrected', { change: '2', generation: 2 }).values,
     ).toEqual({ change: '+2.00', generation: 'second' });
+  });
+
+  it("shows a demo order's price and margin, and links to demo trading", () => {
+    const filled = notificationParts('demo.order_filled', {
+      instrument: 'BTC/USDT',
+      price: '97123.4500000000',
+    });
+    expect(filled.values).toEqual({ instrument: 'BTC/USDT', price: '\u206697,123.45\u2069' });
+    expect(filled.href).toBe('/demo/trading');
+    expect(
+      notificationParts('demo.order_expired', { instrument: 'ETH/USDT', amount: '100.000000' })
+        .values,
+    ).toEqual({ instrument: 'ETH/USDT', amount: '100.00' });
+    expect(notificationParts('demo.order_filled', { price: '1e3' }).values.price).toBe('—');
   });
 
   it('passes a moment apart, to be shown in local time', () => {

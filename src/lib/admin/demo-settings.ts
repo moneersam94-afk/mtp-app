@@ -9,11 +9,18 @@ export const demoSettingKeys = [
   'demo.summary_amount',
   'demo.stop_out_percent',
   'demo.max_open_positions',
+  'demo.pending_order_days',
 ] as const;
 export type DemoSettingKey = (typeof demoSettingKeys)[number];
 
 /** Each setting's current value as text; null when it was never set. */
 export type DemoSettings = Record<DemoSettingKey, string | null>;
+
+/**
+ * Each setting's current version; null when it was never set. A change names the version it
+ * replaces, so two admins never overwrite each other unseen.
+ */
+export type DemoSettingVersions = Record<DemoSettingKey, number | null>;
 
 export type SiteText = { text_ar: string; text_en: string; updated_at: string };
 

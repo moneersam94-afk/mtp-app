@@ -176,10 +176,18 @@ const kindIcon = {
   refund: ArrowDownLeft,
   result: ArrowDownLeft,
   correction: ArrowLeftRight,
+  // Personal trading (steps 9b-1 and 9b-2).
+  open: ArrowUpRight,
+  close: ArrowDownLeft,
+  order: ArrowUpRight,
+  order_cancel: ArrowDownLeft,
 } as const;
 type Kind = keyof typeof kindIcon;
 
-/** The last demo movements, newest first. A join moves money into trades: shown as such. */
+/**
+ * The last demo movements, newest first. Joining a trade, opening a position and placing an
+ * order move money into trades, and a refund or an ended order moves it back: shown as moves.
+ */
 export async function DemoHistory({ locale, rows }: { locale: Locale; rows: DemoMovement[] }) {
   const t = await getTranslations({ locale, namespace: 'demo.history' });
   return (
@@ -197,12 +205,14 @@ export async function DemoHistory({ locale, rows }: { locale: Locale; rows: Demo
           {rows.map((row) => {
             const kind = row.kind as Kind;
             const Icon = kindIcon[kind];
-            // A join or a refund only moves money between free and in trades: shown as a move.
-            const move = kind === 'join' ? 'inTrades' : kind === 'refund' ? 'toAvailable' : null;
+            // These only move money between free and in trades: shown as a move.
+            const intoTrades = kind === 'join' || kind === 'open' || kind === 'order';
+            const backToFree = kind === 'refund' || kind === 'order_cancel';
+            const move = intoTrades ? 'inTrades' : backToFree ? 'toAvailable' : null;
             const change = parseUsdt(
-              kind === 'join'
+              intoTrades
                 ? row.in_trades_change
-                : kind === 'refund'
+                : backToFree
                   ? row.available_change
                   : row.total_change,
             );
@@ -218,7 +228,7 @@ export async function DemoHistory({ locale, rows }: { locale: Locale; rows: Demo
                   <span className="font-semibold">{t(`kinds.${kind}`)}</span>
                   {row.instrument && (
                     <bdi dir="ltr" className="text-sm text-muted-foreground">
-                      {row.instrument} · {row.code}
+                      {row.code ? `${row.instrument} · ${row.code}` : row.instrument}
                     </bdi>
                   )}
                   <span className="text-sm text-muted-foreground">

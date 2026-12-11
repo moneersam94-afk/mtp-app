@@ -214,7 +214,13 @@ select is_empty(
             'public.get_demo_instruments()',
             'public.get_my_demo_positions()',
             'public.admin_demo_instruments()',
-            'public.admin_set_demo_instrument(text, boolean, text, text, text, text, uuid)'
+            'public.admin_set_demo_instrument(text, boolean, text, text, text, text, uuid)',
+            -- Pending demo orders, figures and notes (redesign step 9b-2).
+            'public.cancel_my_demo_order(bigint)',
+            'public.get_demo_order_rules()',
+            'public.get_my_demo_orders()',
+            'public.set_my_demo_position_note(bigint, text)',
+            'public.get_my_demo_stats()'
           ]) as signature
           where to_regprocedure(signature) is not null
         )
@@ -252,7 +258,8 @@ select is_empty(
             'public.demo_apply_market(text, text, jsonb)',
             'public.demo_market_symbols()',
             'public.demo_open_position(uuid, text, text, text, integer, text, text, text, uuid)',
-            'public.demo_close_position(uuid, bigint, text, text, text, uuid)'
+            'public.demo_close_position(uuid, bigint, text, text, text, uuid)',
+            'public.demo_place_order(uuid, text, text, text, text, text, integer, text, text, text, uuid)'
           ]) as signature
           where to_regprocedure(signature) is not null
         )

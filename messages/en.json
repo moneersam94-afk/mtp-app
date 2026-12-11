@@ -1587,7 +1587,10 @@
         "invalid": "Check this value.",
         "stopOut": "Close automatically when this much margin is left (%)",
         "stopOutHint": "0 to 99. Fixed on each position when it opens.",
-        "maxPositions": "Most open positions per person"
+        "maxPositions": "Most open positions per person",
+        "orderDays": "Days a pending order waits",
+        "orderDaysHint": "After these days an order that has not filled expires and its margin goes back.",
+        "orderUnlimited": "Pending orders wait until cancelled"
       },
       "note": {
         "title": "The \"If it were real\" note",
@@ -1602,7 +1605,9 @@
         "open": "The \"If it were real\" summary is shown to users.",
         "closed": "The \"If it were real\" summary is hidden until its values and note are complete.",
         "tradingOpen": "Personal demo trading is open in the markets switched on.",
-        "tradingClosed": "Personal demo trading stays closed until the stop-out level and the most open positions are set."
+        "tradingClosed": "Personal demo trading stays closed until the stop-out level and the most open positions are set.",
+        "ordersOpen": "Pending orders: open.",
+        "ordersClosed": "Pending orders: closed until personal trading is open and the order lifetime is set."
       },
       "instruments": {
         "title": "Personal trading markets",
@@ -2120,6 +2125,14 @@
         "position_closed": {
           "title": "A demo position closed",
           "body": "{reason, select, stop_loss {Your {instrument} position reached its stop-loss} take_profit {Your {instrument} position reached its take-profit} other {Your {instrument} position closed automatically as its margin ran out}}, with a result of <n>{pnl}</n> demo USDT."
+        },
+        "order_filled": {
+          "title": "A demo order filled",
+          "body": "Your {instrument} order filled at {price} and is now an open position."
+        },
+        "order_expired": {
+          "title": "A demo order expired",
+          "body": "Your {instrument} order did not fill in time. <n>{amount}</n> USDT went back to your demo balance."
         }
       }
     }
@@ -2282,13 +2295,80 @@
         "below_min": "The margin is below this market's minimum.",
         "above_max": "The margin is above this market's maximum.",
         "not_enough": "Your free demo balance is not enough for this margin.",
-        "too_many": "You have reached the most open positions allowed. Close one first.",
+        "too_many": "You have reached the most open positions and pending orders allowed. Close or cancel one first.",
         "bad_levels": "The stop-loss and take-profit must be on their side of the price: for a buy the stop is below and the target above, for a sell the other way round.",
+        "bad_level": "This order price would fill right away. For a buy, a limit goes below the price and a stop above it; for a sell, the other way round. Or use a market order.",
         "position_closed": "This position is already closed.",
+        "order_closed": "This order is no longer pending.",
+        "note_too_long": "A note is at most 500 characters.",
         "part_too_small": "This part is too small. Close the whole position.",
         "signed_out": "Your session ended. Sign in again.",
         "failed": "The request could not be completed. Try again."
       }
+    },
+    "orders": {
+      "title": "Pending orders",
+      "kind": "Order type",
+      "kinds": {
+        "market": "Market",
+        "limit": "Limit",
+        "stop": "Stop"
+      },
+      "types": {
+        "limit": "Limit order",
+        "stop": "Stop order"
+      },
+      "level": "Order price",
+      "levelHint": {
+        "buy_limit": "Below the current price: it buys if the price falls to it.",
+        "buy_stop": "Above the current price: it buys if the price rises to it.",
+        "sell_limit": "Above the current price: it sells if the price rises to it.",
+        "sell_stop": "Below the current price: it sells if the price falls to it."
+      },
+      "heldDays": "The margin is held from now until the order fills or you cancel it. If it has not filled after {days, plural, one {# day} other {# days}}, it expires and the margin comes back.",
+      "heldUntilCancelled": "The margin is held from now until the order fills or you cancel it.",
+      "placed": "The order is placed. It fills when the price reaches it; the engine checks every minute.",
+      "leverage": "Leverage {leverage}×",
+      "margin": "Margin",
+      "stopLoss": "Stop-loss",
+      "takeProfit": "Take-profit",
+      "none": "None",
+      "expires": "Expires",
+      "untilCancelled": "Waits until you cancel it",
+      "cancel": "Cancel order",
+      "submitBuy": "Place pending buy order",
+      "submitSell": "Place pending sell order"
+    },
+    "notes": {
+      "add": "Add a note",
+      "edit": "Edit note",
+      "title": "Note on the {symbol} position",
+      "text": "Only you see it. Write why you entered, or what you learned. Leave it empty to remove it.",
+      "label": "Your note",
+      "count": "{count} of 500 characters"
+    },
+    "stats": {
+      "title": "Your performance",
+      "since": "Since",
+      "scope": "your own trades only, without the manager's trades",
+      "empty": "Your figures appear after your first closed position.",
+      "winRate": "Winning trades",
+      "winsOf": "{wins} of {count}",
+      "total": "Total result",
+      "drawdown": "Largest drop",
+      "best": "Best trade",
+      "worst": "Worst trade",
+      "closed": "Closed positions",
+      "curveTitle": "Balance after each closed position",
+      "curveLabel": "Demo balance after each closed position this period",
+      "curveStart": "Start of the period",
+      "curveAfter": "After close {count}",
+      "curveStartLine": "The grey line is the balance the period began with.",
+      "curveNow": "Now",
+      "asTable": "Show as a table",
+      "step": "Point",
+      "at": "Time",
+      "balance": "Balance (USDT)"
     }
   },
   "team": {
@@ -2565,7 +2645,11 @@
         "join": "Joined a trade",
         "refund": "Cancelled trade refunded",
         "result": "Trade result",
-        "correction": "Trade result corrected"
+        "correction": "Trade result corrected",
+        "open": "Opened a position",
+        "close": "Closed a position",
+        "order": "Placed an order",
+        "order_cancel": "Order ended"
       },
       "inTrades": "To trades",
       "toAvailable": "To available"

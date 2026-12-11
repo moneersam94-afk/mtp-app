@@ -134,6 +134,18 @@ export type DemoCommand =
       takeProfit: string | null;
       requestId: string;
     }
+  | {
+      action: 'place';
+      symbol: DemoSymbol;
+      side: 'buy' | 'sell';
+      orderType: 'limit' | 'stop';
+      level: string;
+      margin: string;
+      leverage: number;
+      stopLoss: string | null;
+      takeProfit: string | null;
+      requestId: string;
+    }
   | { action: 'close'; symbol: DemoSymbol; position: number; percent: string; requestId: string };
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -155,23 +167,27 @@ export function parseCommand(body: unknown): DemoCommand {
   if (!isDemoSymbol(input.symbol)) throw new Error('bad_input');
   if (typeof input.requestId !== 'string' || !UUID.test(input.requestId))
     throw new Error('bad_input');
-  if (input.action === 'open') {
+  if (input.action === 'open' || input.action === 'place') {
     if (input.side !== 'buy' && input.side !== 'sell') throw new Error('bad_input');
     if (typeof input.margin !== 'string' || !DECIMAL.test(input.margin))
       throw new Error('bad_input');
     if (typeof input.leverage !== 'number' || !Number.isInteger(input.leverage)) {
       throw new Error('bad_input');
     }
-    return {
-      action: 'open',
+    const side: 'buy' | 'sell' = input.side;
+    const order = {
       symbol: input.symbol,
-      side: input.side,
+      side,
       margin: input.margin,
       leverage: input.leverage,
       stopLoss: optionalDecimal(input.stopLoss),
       takeProfit: optionalDecimal(input.takeProfit),
       requestId: input.requestId,
     };
+    if (input.action === 'open') return { action: 'open', ...order };
+    if (input.orderType !== 'limit' && input.orderType !== 'stop') throw new Error('bad_input');
+    if (typeof input.level !== 'string' || !DECIMAL.test(input.level)) throw new Error('bad_input');
+    return { action: 'place', orderType: input.orderType, level: input.level, ...order };
   }
   if (input.action === 'close') {
     if (typeof input.position !== 'number' || !Number.isSafeInteger(input.position)) {
@@ -213,6 +229,24 @@ export function rpcFor(
       },
     };
   }
+  if (command.action === 'place') {
+    return {
+      name: 'demo_place_order',
+      args: {
+        p_user: userId,
+        p_symbol: command.symbol,
+        p_side: command.side,
+        p_order_type: command.orderType,
+        p_level: command.level,
+        p_margin: command.margin,
+        p_leverage: command.leverage,
+        p_stop_loss: command.stopLoss,
+        p_take_profit: command.takeProfit,
+        p_price: price,
+        p_request_id: command.requestId,
+      },
+    };
+  }
   return {
     name: 'demo_close_position',
     args: {
@@ -238,7 +272,9 @@ export const demoErrors = [
   'not_enough',
   'too_many',
   'bad_levels',
+  'bad_level',
   'position_closed',
+  'order_closed',
   'part_too_small',
   'failed',
 ] as const;

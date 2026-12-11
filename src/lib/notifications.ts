@@ -48,6 +48,8 @@ export const notificationEvents = [
   'demo.trade_closed',
   'demo.trade_cancelled',
   'demo.position_closed',
+  'demo.order_filled',
+  'demo.order_expired',
 ] as const;
 export type NotificationEvent = (typeof notificationEvents)[number];
 
@@ -93,6 +95,17 @@ export type NotificationParts = {
 
 const text = (payload: Record<string, unknown>, key: string): string =>
   typeof payload[key] === 'string' ? (payload[key] as string).trim() : '';
+
+/**
+ * A market price as the database writes it ("97123.4500000000"), as the person reads it:
+ * "97,123.45". Isolated left to right; a malformed one shows as a dash.
+ */
+export function priceText(value: unknown): string {
+  if (typeof value !== 'string' || !/^\d+(\.\d+)?$/.test(value)) return '—';
+  const [whole = '0', fraction = ''] = value.split('.');
+  const cut = fraction.replace(/0+$/, '').padEnd(2, '0');
+  return `\u2066${whole.replace(/\B(?=(\d{3})+(?!\d))/g, ',')}.${cut}\u2069`;
+}
 
 /** An amount as the person reads it; a malformed one shows as a dash, never as zero. */
 export function amountText(value: unknown, signed = false): string {
@@ -144,7 +157,9 @@ export function notificationParts(event: string, raw: unknown): NotificationPart
   const href =
     event === 'admin.challenge_repeated'
       ? '/admin/challenges'
-      : event === 'demo.position_closed'
+      : event === 'demo.position_closed' ||
+          event === 'demo.order_filled' ||
+          event === 'demo.order_expired'
         ? '/demo/trading'
         : (links[event.split('.')[0] ?? ''] ?? null);
   const parts = (values: NotificationParts['values'], when: unknown = null): NotificationParts => ({
@@ -253,6 +268,16 @@ export function notificationParts(event: string, raw: unknown): NotificationPart
         instrument: text(payload, 'instrument') || '—',
       });
     }
+    case 'demo.order_filled':
+      return parts({
+        instrument: text(payload, 'instrument') || '—',
+        price: priceText(payload.price),
+      });
+    case 'demo.order_expired':
+      return parts({
+        instrument: text(payload, 'instrument') || '—',
+        amount: amountText(payload.amount),
+      });
     case 'admin.withdrawal_problem':
       return parts({ problem: text(payload, 'problem') });
     default:
