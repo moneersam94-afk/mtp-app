@@ -119,6 +119,9 @@ export function PriceChart({
 
     const chart = createChart(container, {
       autoSize: true,
+      // The credit under the chart (market-view) links to TradingView; the floating logo
+      // repeated it as an unnamed 35 x 19 px link.
+      layout: { attributionLogo: false },
       // Western digits in both languages.
       localization: {
         locale: 'en-US',
