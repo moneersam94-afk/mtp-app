@@ -249,6 +249,8 @@ export async function passWelcome(page: Page, locale: Locale, username = newUser
   if (!new URL(page.url()).pathname.endsWith('/welcome')) return;
   const t = messages[locale].profile;
   await expect(page.getByRole('heading', { name: t.welcome.title })).toBeVisible();
+  // Typed or pressed before the form runs, the name would be lost (seen in WebKit).
+  await expectSendable(page, t.welcome.submit);
   await page.getByLabel(t.username.label).fill(username);
   await page.getByRole('button', { name: t.welcome.submit }).click();
   await page.waitForURL((url) => !url.pathname.endsWith('/welcome'));

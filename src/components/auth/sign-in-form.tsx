@@ -3,7 +3,7 @@
 import type { AuthError } from '@supabase/supabase-js';
 import { KeyRound, LockKeyhole, Mail, MailCheck, ShieldCheck, type LucideIcon } from 'lucide-react';
 import { useTranslations } from 'next-intl';
-import { useEffect, useState, useSyncExternalStore, type FormEvent, type ReactNode } from 'react';
+import { useEffect, useState, type FormEvent, type ReactNode } from 'react';
 
 import { settleReferral } from '@/app/[locale]/(auth)/sign-in/actions';
 import { Button } from '@/components/ui/button';
@@ -13,6 +13,7 @@ import type { Locale } from '@/i18n/routing';
 import { passwordProblem, type PasswordProblem } from '@/lib/auth/password';
 import type { ReferralOutcome } from '@/lib/auth/referral';
 import { supabaseBrowser } from '@/lib/supabase/browser';
+import { useReady } from '@/lib/use-ready';
 
 import { GoogleButton } from './google-button';
 import { PasswordField } from './password-field';
@@ -48,21 +49,8 @@ const RESEND_SECONDS = 60;
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const SIX_DIGITS = /^[0-9]{6}$/;
 
-const noSubscription = () => () => {};
 /** The time, read only in event handlers (after a code is sent). */
 const clock = () => Date.now();
-
-/**
- * False in the HTML from the server, true once the page runs. Until then the buttons cannot
- * submit: the browser would send the form by itself, with the email in the address.
- */
-function useReady(): boolean {
-  return useSyncExternalStore(
-    noSubscription,
-    () => true,
-    () => false,
-  );
-}
 
 type ErrorKey =
   | 'wrongCode'
