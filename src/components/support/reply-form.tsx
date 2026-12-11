@@ -37,6 +37,7 @@ export function ReplyForm({
 }) {
   const t = useTranslations('support.ticket');
   const te = useTranslations('support.errors');
+  const tf = useTranslations('support.files');
   const router = useRouter();
   const [body, setBody] = useState('');
   const [files, setFiles] = useState<File[]>([]);
@@ -117,7 +118,9 @@ export function ReplyForm({
         files={files}
         onChange={setFiles}
         limit={filesLimit}
-        problem={fileProblem}
+        label={tf('label')}
+        hint={tf('hint', { count: filesLimit })}
+        error={fileProblem ? tf(`problems.${fileProblem}`, { count: filesLimit }) : null}
         inputKey={inputKey}
       />
       {refused && <Notice kind="error" title={te(refused)} />}

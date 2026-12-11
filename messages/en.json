@@ -1953,6 +1953,139 @@
         "exclude": "Exclude",
         "confirmExclude": "Confirm the exclusion"
       }
+    },
+    "support": {
+      "title": "Support",
+      "intro": "Subscribers’ tickets. Those waiting for us show the oldest first.",
+      "lists": {
+        "waiting_us": "Waiting for us",
+        "waiting_you": "Waiting for the subscriber",
+        "closed": "Closed"
+      },
+      "overdue": "Overdue",
+      "overdueCount": "{count, plural, one {One ticket is} other {# tickets are}} past the response target.",
+      "empty": "No tickets here.",
+      "loadFailed": "Tickets could not be loaded. Try again in a moment.",
+      "repliesLink": "Canned replies",
+      "messages": "{count, plural, one {1 message} other {# messages}}",
+      "files": "{count, plural, one {one file} other {# files}}",
+      "updated": "Last update",
+      "categories": {
+        "deposit": "Deposit",
+        "withdrawal": "Withdrawal",
+        "trade_dispute": "Trade result dispute",
+        "account": "Account",
+        "other": "Something else"
+      },
+      "statuses": {
+        "waiting_us": "Waiting for us",
+        "waiting_you": "Waiting for the subscriber",
+        "closed": "Closed"
+      },
+      "ticket": {
+        "back": "Support inbox",
+        "subscriber": "Subscriber",
+        "email": "Email",
+        "username": "Username",
+        "noUsername": "No username yet",
+        "language": "Language",
+        "languages": {
+          "ar": "Arabic",
+          "en": "English"
+        },
+        "kyc": "Identity",
+        "kycStatuses": {
+          "unverified": "Not verified",
+          "in_review": "In review",
+          "approved": "Verified",
+          "rejected": "Rejected",
+          "revoked": "Verification withdrawn"
+        },
+        "openSubscriber": "Open the subscriber",
+        "trade": "Disputed trade",
+        "instrument": "Trade",
+        "closedOn": "Closed",
+        "result": "Trade result",
+        "amount": "Subscriber’s amount",
+        "profit": "Profit",
+        "loss": "Loss",
+        "fee": "Fee",
+        "net": "Net",
+        "corrected": "Result corrected",
+        "notSettled": "No result is recorded for this subscriber in the trade.",
+        "proofs": "Trade proofs",
+        "proof": "Proof {number}",
+        "noProofs": "No proof is attached to the trade yet.",
+        "proofsElsewhere": "The trade’s proofs open from its page.",
+        "openTrade": "Open the trade",
+        "disputeHint": "If the result proves wrong, fix it from the trade’s page with a recorded correction. A reply here changes no balance.",
+        "thread": "Conversation",
+        "fromSubscriber": "Subscriber",
+        "fromTeam": "Team",
+        "file": "Attachment {number}",
+        "opened": "Opened",
+        "closedAt": "Closed",
+        "notFound": "We could not find this ticket.",
+        "loadFailed": "The ticket could not be loaded. Try again in a moment."
+      },
+      "reply": {
+        "title": "Team reply",
+        "canned": "Canned reply",
+        "cannedPick": "Choose a canned reply",
+        "cannedHint": "The text goes in in the subscriber’s language ({language}); you can edit it before sending.",
+        "cannedMissing": "This reply has no text in the subscriber’s language, so the other language went in.",
+        "noCanned": "No canned replies yet.",
+        "message": "Reply",
+        "messageHint": "The subscriber sees the reply as coming from the support team, without your name.",
+        "send": "Send",
+        "sendClose": "Send and close",
+        "close": "Close without a reply",
+        "closeHint": "The subscriber is told it closed, and can write in it to open it again.",
+        "sent": "Reply sent.",
+        "closed": "Ticket closed."
+      },
+      "filesField": {
+        "label": "Attachments (optional)",
+        "hint": "Pictures or PDFs, up to {count, plural, one {one file} other {# files}} per reply and 10 MB per file.",
+        "problems": {
+          "type": "Only JPG, PNG, WebP and PDF files are accepted.",
+          "size": "Each file can be up to 10 MB.",
+          "count": "Send up to {count, plural, one {one file} other {# files}} per reply."
+        }
+      },
+      "errors": {
+        "body": "Write a reply of up to 4000 characters.",
+        "files": "Upload the files again.",
+        "upload": "The files were not uploaded. Check their type and size, then try again.",
+        "ticket": "We could not find this ticket.",
+        "title": "Write a title in at least one language, up to 80 characters.",
+        "text": "Write the text in at least one language, up to 4000 characters.",
+        "reply": "We could not find this canned reply.",
+        "generic": "That did not work. Try again."
+      },
+      "canned": {
+        "title": "Canned replies",
+        "intro": "Texts you write once and put into your replies. Write each in Arabic and English; a missing one goes in in the other language.",
+        "back": "Support inbox",
+        "new": "New canned reply",
+        "titleAr": "Title in Arabic",
+        "titleEn": "Title in English",
+        "bodyAr": "Text in Arabic",
+        "bodyEn": "Text in English",
+        "save": "Save",
+        "saved": "Saved.",
+        "edit": "Edit",
+        "cancel": "Cancel",
+        "delete": "Delete",
+        "confirmDelete": "Confirm delete",
+        "deleteHint": "This canned reply is deleted. Replies already sent with it do not change.",
+        "deleted": "Deleted.",
+        "missingAr": "Arabic text missing",
+        "missingEn": "English text missing",
+        "empty": "No canned replies yet. Add the first one with the form below.",
+        "updated": "Last edited",
+        "loadFailed": "Canned replies could not be loaded. Try again in a moment."
+      }
     }
   },
   "trades": {

@@ -122,6 +122,14 @@ describe('notificationParts', () => {
     );
     expect(notificationParts('trade.new', {}).href).toBe('/real/trades');
     expect(notificationParts('kyc.approved', {}).href).toBe('/account/settings/identity');
+    expect(notificationParts('support.replied', { ticket_id: 7 }).href).toBe('/account/support/7');
+    expect(notificationParts('support.closed', {}).href).toBe('/account/support');
+    expect(notificationParts('admin.support_ticket', { ticket_id: 7 }).href).toBe(
+      '/admin/support/7',
+    );
+    expect(notificationParts('admin.support_reply', { ticket_id: '7' }).href).toBe(
+      '/admin/support',
+    );
     expect(notificationParts('security.password_changed', {}).href).toBe(
       '/account/settings/security',
     );

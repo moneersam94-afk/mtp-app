@@ -1,10 +1,8 @@
 'use client';
 
 import { FileText, ImageIcon } from 'lucide-react';
-import { useTranslations } from 'next-intl';
-
 import { TextField } from '@/components/ui/field';
-import { ACCEPTED_FILES, attachmentPath, fileSize, type FileProblem } from '@/lib/support';
+import { ACCEPTED_FILES, attachmentPath, fileSize } from '@/lib/support';
 import { supabaseBrowser } from '@/lib/supabase/browser';
 
 /** Uploads the files into a new folder of the private bucket; null if one was refused. */
@@ -27,17 +25,20 @@ export function AttachmentsField({
   files,
   onChange,
   limit,
-  problem,
+  label,
+  hint,
+  error,
   inputKey,
 }: {
   files: File[];
   onChange: (files: File[]) => void;
   limit: number;
-  problem: FileProblem | null;
+  label: string;
+  hint: string;
+  error: string | null;
   /** Changes after sending, so the browser forgets the files it held. */
   inputKey: number;
 }) {
-  const t = useTranslations('support.files');
   if (limit < 1) return null;
   return (
     <div className="flex flex-col gap-2">
@@ -46,11 +47,11 @@ export function AttachmentsField({
         type="file"
         multiple
         accept={ACCEPTED_FILES}
-        label={t('label')}
-        hint={t('hint', { count: limit })}
+        label={label}
+        hint={hint}
         data-testid="support-files"
         onChange={(event) => onChange(Array.from(event.target.files ?? []))}
-        {...(problem && { error: t(`problems.${problem}`, { count: limit }) })}
+        {...(error && { error })}
       />
       {files.length > 0 && (
         <ul className="flex flex-col gap-1 text-sm text-muted-foreground">

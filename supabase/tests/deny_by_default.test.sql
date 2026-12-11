@@ -259,7 +259,17 @@ select is_empty(
             'public.close_my_support_ticket(bigint)',
             'public.get_my_support_tickets()',
             'public.get_my_support_ticket(bigint)',
-            'public.get_support_info()'
+            'public.get_support_info()',
+            -- The support team's side (redesign step 10c-2): each checks support.read or
+            -- support.reply itself.
+            'public.admin_list_support_tickets(text)',
+            'public.admin_support_counts()',
+            'public.admin_get_support_ticket(bigint)',
+            'public.admin_reply_support_ticket(bigint, text, uuid, boolean, uuid)',
+            'public.admin_close_support_ticket(bigint)',
+            'public.admin_list_support_replies()',
+            'public.admin_save_support_reply(bigint, text, text, text, text)',
+            'public.admin_delete_support_reply(bigint)'
           ]) as signature
           where to_regprocedure(signature) is not null
         )

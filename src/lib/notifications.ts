@@ -165,10 +165,8 @@ const lessonLink = (value: unknown): string =>
     : '/academy';
 
 /** The support ticket a notice is about, or the support screen when the id is missing. */
-const ticketLink = (value: unknown): string =>
-  typeof value === 'number' && Number.isInteger(value) && value > 0
-    ? `/account/support/${value}`
-    : '/account/support';
+const ticketLink = (value: unknown, base: '/account/support' | '/admin/support'): string =>
+  typeof value === 'number' && Number.isInteger(value) && value > 0 ? `${base}/${value}` : base;
 
 /** A title written by the admin, kept apart from the text around it. */
 const titled = (payload: Record<string, unknown>, key: string): string => {
@@ -212,9 +210,9 @@ export function notificationParts(event: string, raw: unknown): NotificationPart
         : event === 'admin.board_review' || event === 'admin.board_repeated'
           ? '/admin/boards'
           : event === 'admin.support_ticket' || event === 'admin.support_reply'
-            ? '/admin/support'
+            ? ticketLink(payload.ticket_id, '/admin/support')
             : event.startsWith('support.')
-              ? ticketLink(payload.ticket_id)
+              ? ticketLink(payload.ticket_id, '/account/support')
               : event === 'academy.task_done'
                 ? lessonLink(payload.lesson_id)
                 : event.startsWith('board.')

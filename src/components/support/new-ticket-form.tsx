@@ -44,6 +44,7 @@ export function NewTicketForm({
   const t = useTranslations('support.new');
   const tc = useTranslations('support.categories');
   const te = useTranslations('support.errors');
+  const tf = useTranslations('support.files');
   const router = useRouter();
   const [category, setCategory] = useState<SupportCategory>(initial.category);
   const [subject, setSubject] = useState(initial.subject);
@@ -152,7 +153,9 @@ export function NewTicketForm({
           files={files}
           onChange={setFiles}
           limit={filesLimit}
-          problem={problems.files ?? null}
+          label={tf('label')}
+          hint={tf('hint', { count: filesLimit })}
+          error={problems.files ? tf(`problems.${problems.files}`, { count: filesLimit }) : null}
           inputKey={0}
         />
       </section>
