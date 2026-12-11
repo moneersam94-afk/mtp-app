@@ -1,11 +1,13 @@
-import { Trophy } from 'lucide-react';
+import { ChevronRight, Trophy } from 'lucide-react';
 import { getTranslations } from 'next-intl/server';
 import { cookies } from 'next/headers';
 
 import { ChallengeCard } from '@/components/challenges/challenge-card';
 import { screenMetadata } from '@/components/shell/placeholder-screen';
 import { EmptyState, Notice } from '@/components/ui/display';
+import { Link } from '@/i18n/navigation';
 import type { ChallengePrizeView, ChallengeView } from '@/lib/challenges';
+import { screens } from '@/lib/navigation';
 import { parseSpace, SPACE_COOKIE } from '@/lib/preferences';
 import { readLocale } from '@/lib/read-locale';
 import { supabaseServer } from '@/lib/supabase/server';
@@ -38,6 +40,18 @@ export default async function Page({ params }: PageProps<'/[locale]/challenges'>
       ) : (
         <div className="flex rise-stagger flex-col gap-6">
           {space === 'demo' && <Notice title={t('demoNote')} />}
+          {space === 'demo' && (
+            // The demo trading competition has its own screen (step 9c-1).
+            <Link
+              href={screens.demoCompetition}
+              className="flex min-h-touch pressable items-center gap-3 rounded-2xl bg-card px-4 py-3"
+              data-testid="competition-link"
+            >
+              <Trophy aria-hidden="true" className="size-5 shrink-0 text-primary" />
+              <span className="flex-1 font-semibold">{t('competitionLink')}</span>
+              <ChevronRight aria-hidden="true" className="size-5 shrink-0 rtl:rotate-180" />
+            </Link>
+          )}
           {challenges.length === 0 ? (
             <EmptyState icon={Trophy} title={t('emptyTitle')} text={t('emptyText')} />
           ) : (

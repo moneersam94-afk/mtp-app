@@ -72,6 +72,7 @@ describe('counterpart', () => {
     ['/demo/trades', 'real', '/real/trades'],
     ['/real/results', 'demo', '/demo/trades'],
     ['/demo/casino', 'real', '/real/casino'],
+    ['/demo/competition', 'real', '/real/trades'],
     ['/academy', 'real', '/academy'],
     ['/account/team', 'demo', '/account/team'],
   ] as const)('%s in %s is %s', (pathname, target, expected) => {

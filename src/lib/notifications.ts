@@ -50,6 +50,13 @@ export const notificationEvents = [
   'demo.position_closed',
   'demo.order_filled',
   'demo.order_expired',
+  'competition.ended',
+  'competition.won',
+  'competition.prize_pending',
+  'competition.prize_released',
+  'competition.prize_cancelled',
+  'admin.competition_review',
+  'admin.competition_repeated',
 ] as const;
 export type NotificationEvent = (typeof notificationEvents)[number];
 
@@ -127,6 +134,10 @@ function percentText(value: unknown): string {
   return trimmed.startsWith('-') ? `−${trimmed.slice(1)}` : `+${trimmed}`;
 }
 
+/** A place on a board (1 to 50), or a dash. */
+const placeOf = (value: unknown): string | number =>
+  typeof value === 'number' && Number.isInteger(value) && value > 0 ? value : '—';
+
 const moment = (value: unknown): string | null =>
   typeof value === 'string' && !Number.isNaN(Date.parse(value)) ? value : null;
 
@@ -140,6 +151,7 @@ const links: Partial<Record<string, string>> = {
   referral: '/account/team',
   challenge: '/challenges',
   demo: '/demo/trades',
+  competition: '/demo/competition',
   admin: '/admin/withdrawals',
 };
 
@@ -157,11 +169,13 @@ export function notificationParts(event: string, raw: unknown): NotificationPart
   const href =
     event === 'admin.challenge_repeated'
       ? '/admin/challenges'
-      : event === 'demo.position_closed' ||
-          event === 'demo.order_filled' ||
-          event === 'demo.order_expired'
-        ? '/demo/trading'
-        : (links[event.split('.')[0] ?? ''] ?? null);
+      : event === 'admin.competition_review' || event === 'admin.competition_repeated'
+        ? '/admin/competitions'
+        : event === 'demo.position_closed' ||
+            event === 'demo.order_filled' ||
+            event === 'demo.order_expired'
+          ? '/demo/trading'
+          : (links[event.split('.')[0] ?? ''] ?? null);
   const parts = (values: NotificationParts['values'], when: unknown = null): NotificationParts => ({
     values,
     when: moment(when),
@@ -242,7 +256,23 @@ export function notificationParts(event: string, raw: unknown): NotificationPart
         reason: text(payload, 'reason') === 'expired' ? 'expired' : 'cancelled',
       });
     case 'admin.challenge_repeated':
+    case 'admin.competition_repeated':
       return parts({}, payload.starts_at);
+    case 'competition.ended':
+      return parts({ percent: percentText(payload.return_percent) });
+    case 'competition.won':
+    case 'competition.prize_released':
+      return parts({ amount: amountText(payload.amount), place: placeOf(payload.place) });
+    case 'competition.prize_pending':
+      return parts(
+        { amount: amountText(payload.amount), place: placeOf(payload.place) },
+        payload.expires_at,
+      );
+    case 'competition.prize_cancelled':
+      return parts({
+        amount: amountText(payload.amount),
+        reason: text(payload, 'reason') === 'expired' ? 'expired' : 'cancelled',
+      });
     case 'demo.auto_joined':
     case 'demo.trade_cancelled':
       return parts({

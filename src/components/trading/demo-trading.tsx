@@ -47,11 +47,14 @@ function DemoTicket({
   instrument,
   available,
   orderRules,
+  competition,
 }: {
   symbol: MarketSymbol;
   instrument: DemoInstrument | null;
   available: string;
   orderRules: DemoOrderRules;
+  /** The competition whose account trades (step 9c-1); null for the personal account. */
+  competition: number | null;
 }) {
   const t = useTranslations('trading');
   const router = useRouter();
@@ -118,6 +121,7 @@ function DemoTicket({
       stopLoss: stopLoss.trim(),
       takeProfit: takeProfit.trim(),
       requestId,
+      ...(competition !== null && { competition }),
     });
     setBusy(false);
     setOutcome('price' in answer ? { ...answer, placed: pending } : answer);
@@ -656,6 +660,7 @@ export function DemoTrading({
   stats,
   available,
   closed,
+  competition,
 }: {
   instruments: DemoInstrument[];
   positions: DemoPosition[];
@@ -666,7 +671,13 @@ export function DemoTrading({
   available: string;
   /** True while the admin has not opened demo trading. */
   closed: boolean;
+  /**
+   * The competition whose account the screen trades (step 9c-1), and whether it still
+   * trades; null for the personal account.
+   */
+  competition: { id: number; trading: boolean } | null;
 }) {
+  const tc = useTranslations('trading.competition');
   const t = useTranslations('trading.demo');
   const tp = useTranslations('trading.positions');
   const tt = useTranslations('trading.ticket');
@@ -679,7 +690,23 @@ export function DemoTrading({
     <div className="flex rise-stagger flex-col gap-6">
       <MarketView symbol={symbol} onSymbolChange={setSymbol} />
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
-        {closed ? (
+        {competition && !competition.trading ? (
+          <section aria-labelledby="ticket-title" className="flex flex-col gap-3">
+            <h2 id="ticket-title" className="text-lg font-semibold">
+              {tt('title')}
+            </h2>
+            <div className="flex flex-col items-start gap-3 rounded-2xl bg-card p-5">
+              <p className="text-lg font-semibold">{tc('overTitle')}</p>
+              <p className="text-muted-foreground">{tc('overText')}</p>
+              <Link
+                href={screens.demoCompetition}
+                className={buttonStyles({ variant: 'secondary' })}
+              >
+                {tc('toCompetition')}
+              </Link>
+            </div>
+          </section>
+        ) : closed ? (
           <section aria-labelledby="ticket-title" className="flex flex-col gap-3">
             <h2 id="ticket-title" className="text-lg font-semibold">
               {tt('title')}
@@ -698,6 +725,7 @@ export function DemoTrading({
             instrument={instrument}
             available={available}
             orderRules={orderRules}
+            competition={competition?.id ?? null}
           />
         )}
         <div className="flex flex-col gap-6">

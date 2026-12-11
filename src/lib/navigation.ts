@@ -9,6 +9,7 @@ export const demoScreens = {
   demoWallet: '/demo/wallet',
   demoTrades: '/demo/trades',
   demoTrading: '/demo/trading',
+  demoCompetition: '/demo/competition',
   demoCasino: '/demo/casino',
 } as const;
 
@@ -60,7 +61,7 @@ export type Tab = (typeof tabNames)[number];
 export const tabScreens: Record<Space, Record<Tab, readonly [Screen, ...Screen[]]>> = {
   demo: {
     wallet: ['demoWallet'],
-    trading: ['demoTrades', 'demoTrading'],
+    trading: ['demoTrades', 'demoTrading', 'demoCompetition'],
     casino: ['demoCasino'],
     team: ['team'],
     academy: ['academy'],

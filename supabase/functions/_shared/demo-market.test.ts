@@ -123,7 +123,21 @@ describe('parseCommand', () => {
       stopLoss: null,
       takeProfit: '120000',
       requestId,
+      competition: null,
     });
+  });
+
+  it('reads the competition whose account trades', () => {
+    const command = parseCommand({
+      action: 'open',
+      symbol: 'BTC/USDT',
+      side: 'buy',
+      margin: '100',
+      leverage: 2,
+      requestId,
+      competition: 12,
+    });
+    expect(rpcFor(command, 'user', '97000').args.p_competition).toBe(12);
   });
 
   it('reads a pending order, and sends it with the price read on the server', () => {
@@ -150,6 +164,7 @@ describe('parseCommand', () => {
       stopLoss: '99000',
       takeProfit: null,
       requestId,
+      competition: null,
     });
     expect(rpcFor(command, 'user', '97000')).toEqual({
       name: 'demo_place_order',
@@ -165,6 +180,7 @@ describe('parseCommand', () => {
         p_take_profit: null,
         p_price: '97000',
         p_request_id: requestId,
+        p_competition: null,
       },
     });
   });
@@ -188,6 +204,24 @@ describe('parseCommand', () => {
     { action: 'open', symbol: 'BTC/USDT', side: 'up', margin: '1', leverage: 1, requestId },
     { action: 'open', symbol: 'BTC/USDT', side: 'buy', margin: '-1', leverage: 1, requestId },
     { action: 'open', symbol: 'BTC/USDT', side: 'buy', margin: '1', leverage: 1.5, requestId },
+    {
+      action: 'open',
+      symbol: 'BTC/USDT',
+      side: 'buy',
+      margin: '1',
+      leverage: 1,
+      requestId,
+      competition: '3',
+    },
+    {
+      action: 'open',
+      symbol: 'BTC/USDT',
+      side: 'buy',
+      margin: '1',
+      leverage: 1,
+      requestId,
+      competition: 0,
+    },
     { action: 'close', symbol: 'BTC/USDT', position: '7', percent: '50', requestId },
     { action: 'close', symbol: 'BTC/USDT', position: 7, percent: '50', requestId: 'x' },
     { action: 'withdraw', symbol: 'BTC/USDT', requestId },

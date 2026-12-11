@@ -48,6 +48,10 @@
       "tab": "My trading",
       "title": "My trading"
     },
+    "demoCompetition": {
+      "tab": "Competition",
+      "title": "Trading competition"
+    },
     "demoCasino": {
       "tab": "Casino",
       "title": "Casino"
@@ -448,7 +452,7 @@
       "referral_reward_gen1": "Referral reward: first generation",
       "referral_reward_gen2": "Referral reward: second generation",
       "joining_reward": "Joining reward",
-      "challenge_reward": "Challenge reward",
+      "challenge_reward": "Challenge and competition prizes",
       "correction": "Correction"
     },
     "statement": {
@@ -1625,6 +1629,137 @@
         "notSet": "Not set",
         "invalid": "Check the value."
       }
+    },
+    "competitions": {
+      "title": "Competitions",
+      "new": "New competition",
+      "lead": "Demo trading competitions. Their prizes are reserved from the monthly marketing budget when published, and paid after your review.",
+      "budgetLink": "The budget is on the challenges page",
+      "loadFailed": "The competitions could not be loaded. Reload the page.",
+      "empty": "No competitions yet.",
+      "list": "All competitions",
+      "columns": {
+        "title": "Title",
+        "status": "Status",
+        "prizes": "Total prizes",
+        "entries": "Competitors",
+        "starts": "Starts",
+        "ends": "Ends"
+      },
+      "status": {
+        "draft": "Draft",
+        "published": "Published",
+        "cancelled": "Cancelled",
+        "ended": "Waiting for review",
+        "paid": "Prizes paid"
+      },
+      "back": "Back to competitions",
+      "copy": "Copy as a new competition",
+      "copyTitle": "New competition from a copy",
+      "edit": "Edit the draft",
+      "placesTitle": "Prizes",
+      "place": "Place {place}",
+      "facts": {
+        "starts": "Starts",
+        "ends": "Ends",
+        "joinUntil": "Join until",
+        "startBalance": "Starting balance (demo)",
+        "minTrades": "Fewest trades",
+        "prizeTotal": "Total prizes (USDT)",
+        "repeats": "Repeats monthly",
+        "entries": "Competitors",
+        "yes": "Yes",
+        "no": "No"
+      },
+      "review": {
+        "title": "Ranking",
+        "lead": "The current ranking. The results are reviewed once the competition ends.",
+        "leadEnded": "The competition ended. Review the winners: you can exclude an account with a reason, and the next ones move up. Then pay the prizes.",
+        "empty": "No competitors.",
+        "caption": "Competition ranking",
+        "columns": {
+          "place": "Place",
+          "user": "Subscriber",
+          "result": "Return and balance",
+          "trades": "Trades",
+          "flags": "Flags",
+          "prize": "Prize",
+          "action": "Action"
+        },
+        "flags": {
+          "notRanked": "Not enough trades",
+          "sharedDevice": "Shares a device with another account",
+          "noIdentity": "Identity not verified",
+          "excluded": "Excluded: {reason}"
+        },
+        "prizeStatus": {
+          "paid": "Paid",
+          "pending": "Pending",
+          "released": "Paid after verification",
+          "cancelled": "Cancelled"
+        },
+        "until": "Until",
+        "excluded": "The account was excluded.",
+        "included": "The account is back in the ranking.",
+        "include": "Bring back into the ranking",
+        "exclude": "Exclude",
+        "confirmExclude": "Confirm the exclusion",
+        "prizeCancelled": "The prize was cancelled and went back to the marketing budget.",
+        "cancelPrize": "Cancel the prize",
+        "confirmCancelPrize": "Confirm cancelling the prize"
+      },
+      "actions": {
+        "publishTitle": "Publish",
+        "publishHint": "Subscribers see the competition once it is published, its details can no longer change, and its prizes are reserved from the month's budget. Enter a code from your authenticator app.",
+        "publish": "Publish the competition",
+        "payTitle": "Pay the prizes",
+        "payHint": "All prizes are paid at once from the marketing budget, by the reviewed ranking. Enter a code from your authenticator app.",
+        "pay": "{count, plural, =0 {Finish the review without prizes} one {Pay 1 prize} other {Pay # prizes}}",
+        "cancelTitle": "Cancel",
+        "discardHint": "The draft is cancelled and nobody sees it.",
+        "cancelHint": "The competition disappears, its open positions close, and no prizes are paid. Give the reason.",
+        "discard": "Cancel the draft",
+        "cancel": "Cancel the competition",
+        "done": {
+          "publish": "The competition is published.",
+          "cancel": "The competition is cancelled.",
+          "pay": "The prizes are paid."
+        },
+        "errors": {
+          "overBudget": "The marketing budget cannot cover these prizes. Raise the budget on the challenges page or lower the prizes.",
+          "overlap": "Another published competition runs at that time. Only one competition runs at a time.",
+          "notAvailable": "It cannot be published yet: open demo trading and set the monthly marketing budget first.",
+          "conflict": "This competition's status has changed. Reload the page and look again."
+        }
+      },
+      "form": {
+        "titleAr": "Title in Arabic",
+        "titleEn": "Title in English",
+        "titleError": "Write a title of 3 to 80 characters.",
+        "descriptionAr": "Description in Arabic",
+        "descriptionEn": "Description in English",
+        "starts": "Starts",
+        "ends": "Ends",
+        "endsError": "Pick an end after the start.",
+        "joinUntil": "Join until",
+        "joinUntilHint": "Between the start and the end.",
+        "joinUntilError": "Pick a moment between the start and the end.",
+        "timeHint": "In your local time, saved in UTC.",
+        "startBalance": "Starting balance (demo USDT)",
+        "startBalanceHint": "The virtual balance every competitor starts with.",
+        "minTrades": "Fewest trades to be ranked",
+        "minTradesHint": "From 0 to 1000.",
+        "minTradesError": "Enter a whole number from 0 to 1000.",
+        "places": "Prizes by place (real USDT)",
+        "placesHint": "One prize per place, in order, up to 50 places. Paid from the marketing budget.",
+        "place": "Place {place}",
+        "removePlace": "Remove place {place}",
+        "addPlace": "Add a place",
+        "repeats": "Repeats every month",
+        "repeatsHint": "When it ends, a draft for the next month is made with the same values, for you to publish.",
+        "saveDraft": "Save as draft",
+        "saveChanges": "Save changes"
+      }
     }
   },
   "trades": {
@@ -2081,6 +2216,14 @@
         "challenge_repeated": {
           "title": "New copy of a repeating challenge",
           "body": "A draft starting <when></when> was created. Review and publish it."
+        },
+        "competition_review": {
+          "title": "A competition waits for your review",
+          "body": "A trading competition ended. Review the winners, then pay the prizes."
+        },
+        "competition_repeated": {
+          "title": "New copy of a repeating competition",
+          "body": "A draft starting <when></when> was created. Review and publish it."
         }
       },
       "unknown": {
@@ -2133,6 +2276,28 @@
         "order_expired": {
           "title": "A demo order expired",
           "body": "Your {instrument} order did not fill in time. <n>{amount}</n> USDT went back to your demo balance."
+        }
+      },
+      "competition": {
+        "ended": {
+          "title": "The trading competition ended",
+          "body": "You finished with a return of <n>{percent}%</n>. Places and prizes are announced once the results are reviewed."
+        },
+        "won": {
+          "title": "You won a competition prize",
+          "body": "You finished in place {place}, and <n>{amount}</n> USDT was added to your available balance."
+        },
+        "prize_pending": {
+          "title": "Your competition prize waits for identity verification",
+          "body": "You finished in place {place} and won <n>{amount}</n> USDT. Verify your identity before <when></when> to receive it."
+        },
+        "prize_released": {
+          "title": "Your competition prize was added",
+          "body": "Your identity is verified, so <n>{amount}</n> USDT was added to your available balance."
+        },
+        "prize_cancelled": {
+          "title": "A competition prize was cancelled",
+          "body": "{reason, select, expired {Identity verification did not happen in time, so a prize of} other {A prize of}} <n>{amount}</n> USDT was cancelled."
         }
       }
     }
@@ -2303,7 +2468,9 @@
         "note_too_long": "A note is at most 500 characters.",
         "part_too_small": "This part is too small. Close the whole position.",
         "signed_out": "Your session ended. Sign in again.",
-        "failed": "The request could not be completed. Try again."
+        "failed": "The request could not be completed. Try again.",
+        "competition_closed": "Trading in this competition is not open now.",
+        "competition_not_joined": "Join the competition first, from its page."
       }
     },
     "orders": {
@@ -2369,6 +2536,11 @@
       "step": "Point",
       "at": "Time",
       "balance": "Balance (USDT)"
+    },
+    "competition": {
+      "overTitle": "Trading in this competition is over",
+      "overText": "No new positions open after its end, and open ones close automatically at the end. The results are on the competition page.",
+      "toCompetition": "Competition page"
     }
   },
   "team": {
@@ -2492,7 +2664,8 @@
       "pendingHint": "It is added to your balance once your identity is verified, before",
       "verify": "Verify your identity",
       "cancelled": "Your prize in this challenge was cancelled."
-    }
+    },
+    "competitionLink": "Demo trading competition: join and compete for real prizes"
   },
   "academy": {
     "title": "Academy",
@@ -2679,6 +2852,79 @@
       "text": "You can join the same {instrument} trade now with your demo balance, or deposit to join it with real money.",
       "toDemo": "Join it in demo",
       "deposit": "Deposit"
+    }
+  },
+  "competition": {
+    "notAvailable": "Competitions are not available now.",
+    "loadFailed": "The competition could not be loaded. Reload the page.",
+    "emptyTitle": "No competition right now",
+    "emptyText": "When a new trading competition is announced it shows here. Until then, practise in your demo account.",
+    "toTrading": "Trade in demo",
+    "phase": {
+      "upcoming": "Coming up",
+      "running": "Running",
+      "review": "Results under review",
+      "final": "Final results"
+    },
+    "endsIn": "Ends in",
+    "startsIn": "Starts in",
+    "facts": {
+      "window": "Dates",
+      "joinUntil": "Join until",
+      "startBalance": "Starting balance for each competitor",
+      "virtual": "demo USDT",
+      "minTrades": "Fewest trades to be ranked",
+      "entries": "Competitors"
+    },
+    "prizes": {
+      "title": "Prizes",
+      "place": "Place {place}",
+      "note": "Prizes are real USDT from the marketing budget, paid once the results are reviewed. A winner who has not verified their identity has 14 days to do so."
+    },
+    "join": "Join the competition",
+    "joinClosed": "Joining this competition has closed.",
+    "errors": {
+      "join_closed": "Joining this competition has closed.",
+      "competition_closed": "This competition is not open now.",
+      "feature_closed": "Competitions are not available now.",
+      "failed": "Joining did not work. Try again."
+    },
+    "rules": "The competition balance is virtual, like the demo balance, and never touches your usual demo balance. Only your own trading in the competition account counts, ranked by return. On a tie, more trades come first, then whoever joined first.",
+    "board": {
+      "title": "Leaderboard",
+      "liveNote": "Updated every minute. Ranked once you have at least {min} trades.",
+      "reviewNote": "The competition ended; the ranking is being reviewed before prizes are paid.",
+      "finalNote": "Final results after the review.",
+      "empty": "Nobody has joined yet.",
+      "noName": "Competitor",
+      "you": "(you)",
+      "trades": "{count, plural, =0 {No trades} one {1 trade} other {# trades}}",
+      "notRanked": "{left} more to be ranked",
+      "prize": "Prize",
+      "won": "Won"
+    },
+    "mine": {
+      "title": "My competition account",
+      "value": "Current value",
+      "return": "Return",
+      "trades": "Trades",
+      "left": "{left} more to be ranked",
+      "place": "Place",
+      "placeInReview": "Under review",
+      "notRanked": "Not ranked yet",
+      "prize": {
+        "paid": "Your prize was added to your available balance",
+        "pending": "Your prize waits for identity verification",
+        "released": "Your prize was added after verification",
+        "cancelled": "Your prize was cancelled"
+      },
+      "trade": "Trade with the competition account"
+    },
+    "switch": {
+      "label": "The account you trade with",
+      "personal": "My demo account",
+      "competition": "Competition account: {title}",
+      "invite": "{title}: a trading competition open to join"
     }
   }
 }

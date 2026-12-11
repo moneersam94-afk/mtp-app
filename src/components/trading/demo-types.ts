@@ -96,6 +96,8 @@ export const demoTradingErrors = [
   'order_closed',
   'note_too_long',
   'part_too_small',
+  'competition_closed',
+  'competition_not_joined',
   'signed_out',
   'failed',
 ] as const;

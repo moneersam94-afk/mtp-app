@@ -212,15 +212,27 @@ select is_empty(
             -- Personal demo trading (redesign step 9b-1).
             'public.set_my_demo_position_levels(bigint, text, text)',
             'public.get_demo_instruments()',
-            'public.get_my_demo_positions()',
+            'public.get_my_demo_positions(bigint)',
             'public.admin_demo_instruments()',
             'public.admin_set_demo_instrument(text, boolean, text, text, text, text, uuid)',
             -- Pending demo orders, figures and notes (redesign step 9b-2).
             'public.cancel_my_demo_order(bigint)',
             'public.get_demo_order_rules()',
-            'public.get_my_demo_orders()',
+            'public.get_my_demo_orders(bigint)',
             'public.set_my_demo_position_note(bigint, text)',
-            'public.get_my_demo_stats()'
+            'public.get_my_demo_stats()',
+            -- Demo competitions and their prizes (redesign step 9c-1).
+            'public.admin_save_competition(bigint, jsonb, uuid)',
+            'public.admin_set_competition_status(bigint, text, text, uuid)',
+            'public.admin_list_competitions(bigint)',
+            'public.admin_competition_standings(bigint)',
+            'public.admin_set_competition_entry(bigint, boolean, text, uuid)',
+            'public.admin_pay_competition(bigint, uuid)',
+            'public.admin_cancel_leaderboard_prize(bigint, text, uuid)',
+            'public.get_competitions()',
+            'public.join_competition(bigint)',
+            'public.get_my_competition_account(bigint)',
+            'public.get_competition_board(bigint, integer)'
           ]) as signature
           where to_regprocedure(signature) is not null
         )
@@ -257,9 +269,9 @@ select is_empty(
             -- The demo trading Edge Functions, which bring the price (redesign step 9b-1).
             'public.demo_apply_market(text, text, jsonb)',
             'public.demo_market_symbols()',
-            'public.demo_open_position(uuid, text, text, text, integer, text, text, text, uuid)',
+            'public.demo_open_position(uuid, text, text, text, integer, text, text, text, uuid, bigint)',
             'public.demo_close_position(uuid, bigint, text, text, text, uuid)',
-            'public.demo_place_order(uuid, text, text, text, text, text, integer, text, text, text, uuid)'
+            'public.demo_place_order(uuid, text, text, text, text, text, integer, text, text, text, uuid, bigint)'
           ]) as signature
           where to_regprocedure(signature) is not null
         )

@@ -133,6 +133,8 @@ export type DemoCommand =
       stopLoss: string | null;
       takeProfit: string | null;
       requestId: string;
+      /** The competition whose account trades (step 9c-1); null for the personal account. */
+      competition: number | null;
     }
   | {
       action: 'place';
@@ -145,6 +147,7 @@ export type DemoCommand =
       stopLoss: string | null;
       takeProfit: string | null;
       requestId: string;
+      competition: number | null;
     }
   | { action: 'close'; symbol: DemoSymbol; position: number; percent: string; requestId: string };
 
@@ -154,6 +157,15 @@ const DECIMAL = /^[0-9]{1,20}(\.[0-9]{1,10})?$/;
 const optionalDecimal = (value: unknown): string | null => {
   if (value === null || value === undefined || value === '') return null;
   if (typeof value !== 'string' || !DECIMAL.test(value)) throw new Error('bad_input');
+  return value;
+};
+
+// A competition's id, or null for the personal account.
+const optionalId = (value: unknown): number | null => {
+  if (value === null || value === undefined) return null;
+  if (typeof value !== 'number' || !Number.isSafeInteger(value) || value < 1) {
+    throw new Error('bad_input');
+  }
   return value;
 };
 
@@ -183,6 +195,7 @@ export function parseCommand(body: unknown): DemoCommand {
       stopLoss: optionalDecimal(input.stopLoss),
       takeProfit: optionalDecimal(input.takeProfit),
       requestId: input.requestId,
+      competition: optionalId(input.competition),
     };
     if (input.action === 'open') return { action: 'open', ...order };
     if (input.orderType !== 'limit' && input.orderType !== 'stop') throw new Error('bad_input');
@@ -226,6 +239,7 @@ export function rpcFor(
         p_take_profit: command.takeProfit,
         p_price: price,
         p_request_id: command.requestId,
+        p_competition: command.competition,
       },
     };
   }
@@ -244,6 +258,7 @@ export function rpcFor(
         p_take_profit: command.takeProfit,
         p_price: price,
         p_request_id: command.requestId,
+        p_competition: command.competition,
       },
     };
   }
@@ -276,6 +291,8 @@ export const demoErrors = [
   'position_closed',
   'order_closed',
   'part_too_small',
+  'competition_closed',
+  'competition_not_joined',
   'failed',
 ] as const;
 export type DemoError = (typeof demoErrors)[number];

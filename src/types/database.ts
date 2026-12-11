@@ -856,6 +856,192 @@ export type Database = {
           },
         ];
       };
+      competition_actions: {
+        Row: {
+          action: string;
+          competition_id: number;
+          created_at: string;
+          created_by: string;
+          request_id: string;
+        };
+        Insert: {
+          action: string;
+          competition_id: number;
+          created_at?: string;
+          created_by: string;
+          request_id: string;
+        };
+        Update: {
+          action?: string;
+          competition_id?: number;
+          created_at?: string;
+          created_by?: string;
+          request_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'competition_actions_competition_id_fkey';
+            columns: ['competition_id'];
+            isOneToOne: false;
+            referencedRelation: 'competitions';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+      competition_entries: {
+        Row: {
+          available: number;
+          competition_id: number;
+          exclude_reason: string | null;
+          excluded_at: string | null;
+          final_balance: number | null;
+          id: number;
+          in_trades: number;
+          joined_at: string;
+          trades: number | null;
+          user_id: string;
+        };
+        Insert: {
+          available: number;
+          competition_id: number;
+          exclude_reason?: string | null;
+          excluded_at?: string | null;
+          final_balance?: number | null;
+          id?: never;
+          in_trades: number;
+          joined_at?: string;
+          trades?: number | null;
+          user_id: string;
+        };
+        Update: {
+          available?: number;
+          competition_id?: number;
+          exclude_reason?: string | null;
+          excluded_at?: string | null;
+          final_balance?: number | null;
+          id?: never;
+          in_trades?: number;
+          joined_at?: string;
+          trades?: number | null;
+          user_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'competition_entries_competition_id_fkey';
+            columns: ['competition_id'];
+            isOneToOne: false;
+            referencedRelation: 'competitions';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'competition_entries_user_id_fkey';
+            columns: ['user_id'];
+            isOneToOne: false;
+            referencedRelation: 'demo_accounts';
+            referencedColumns: ['user_id'];
+          },
+        ];
+      };
+      competition_places: {
+        Row: {
+          amount: number;
+          competition_id: number;
+          place: number;
+        };
+        Insert: {
+          amount: number;
+          competition_id: number;
+          place: number;
+        };
+        Update: {
+          amount?: number;
+          competition_id?: number;
+          place?: number;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'competition_places_competition_id_fkey';
+            columns: ['competition_id'];
+            isOneToOne: false;
+            referencedRelation: 'competitions';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+      competitions: {
+        Row: {
+          created_at: string;
+          created_by: string;
+          description_ar: string;
+          description_en: string;
+          ended_at: string | null;
+          ends_at: string;
+          id: number;
+          join_until: string;
+          min_trades: number;
+          paid_at: string | null;
+          published_at: string | null;
+          repeated_from: number | null;
+          repeats_monthly: boolean;
+          start_balance: number;
+          starts_at: string;
+          status: string;
+          title_ar: string;
+          title_en: string;
+          updated_at: string;
+        };
+        Insert: {
+          created_at?: string;
+          created_by: string;
+          description_ar?: string;
+          description_en?: string;
+          ended_at?: string | null;
+          ends_at: string;
+          id?: never;
+          join_until: string;
+          min_trades: number;
+          paid_at?: string | null;
+          published_at?: string | null;
+          repeated_from?: number | null;
+          repeats_monthly?: boolean;
+          start_balance: number;
+          starts_at: string;
+          status?: string;
+          title_ar: string;
+          title_en: string;
+          updated_at?: string;
+        };
+        Update: {
+          created_at?: string;
+          created_by?: string;
+          description_ar?: string;
+          description_en?: string;
+          ended_at?: string | null;
+          ends_at?: string;
+          id?: never;
+          join_until?: string;
+          min_trades?: number;
+          paid_at?: string | null;
+          published_at?: string | null;
+          repeated_from?: number | null;
+          repeats_monthly?: boolean;
+          start_balance?: number;
+          starts_at?: string;
+          status?: string;
+          title_ar?: string;
+          title_en?: string;
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'competitions_repeated_from_fkey';
+            columns: ['repeated_from'];
+            isOneToOne: true;
+            referencedRelation: 'competitions';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
       demo_accounts: {
         Row: {
           available: number;
@@ -1024,6 +1210,7 @@ export type Database = {
       };
       demo_orders: {
         Row: {
+          competition_entry_id: number | null;
           ended_at: string | null;
           expires_at: string | null;
           id: number;
@@ -1043,6 +1230,7 @@ export type Database = {
           user_id: string;
         };
         Insert: {
+          competition_entry_id?: number | null;
           ended_at?: string | null;
           expires_at?: string | null;
           id?: never;
@@ -1062,6 +1250,7 @@ export type Database = {
           user_id: string;
         };
         Update: {
+          competition_entry_id?: number | null;
           ended_at?: string | null;
           expires_at?: string | null;
           id?: never;
@@ -1081,6 +1270,13 @@ export type Database = {
           user_id?: string;
         };
         Relationships: [
+          {
+            foreignKeyName: 'demo_orders_competition_entry_id_fkey';
+            columns: ['competition_entry_id'];
+            isOneToOne: false;
+            referencedRelation: 'competition_entries';
+            referencedColumns: ['id'];
+          },
           {
             foreignKeyName: 'demo_orders_symbol_fkey';
             columns: ['symbol'];
@@ -1214,6 +1410,7 @@ export type Database = {
         Row: {
           close_reason: string | null;
           closed_at: string | null;
+          competition_entry_id: number | null;
           entry_price: number;
           id: number;
           initial_margin: number;
@@ -1238,6 +1435,7 @@ export type Database = {
         Insert: {
           close_reason?: string | null;
           closed_at?: string | null;
+          competition_entry_id?: number | null;
           entry_price: number;
           id?: never;
           initial_margin: number;
@@ -1262,6 +1460,7 @@ export type Database = {
         Update: {
           close_reason?: string | null;
           closed_at?: string | null;
+          competition_entry_id?: number | null;
           entry_price?: number;
           id?: never;
           initial_margin?: number;
@@ -1284,6 +1483,13 @@ export type Database = {
           user_id?: string;
         };
         Relationships: [
+          {
+            foreignKeyName: 'demo_positions_competition_entry_id_fkey';
+            columns: ['competition_entry_id'];
+            isOneToOne: false;
+            referencedRelation: 'competition_entries';
+            referencedColumns: ['id'];
+          },
           {
             foreignKeyName: 'demo_positions_order_id_fkey';
             columns: ['order_id'];
@@ -1310,6 +1516,7 @@ export type Database = {
       demo_transactions: {
         Row: {
           available_change: number;
+          competition_entry_id: number | null;
           created_at: string;
           dedupe_key: string;
           house_change: number;
@@ -1323,6 +1530,7 @@ export type Database = {
         };
         Insert: {
           available_change: number;
+          competition_entry_id?: number | null;
           created_at?: string;
           dedupe_key: string;
           house_change: number;
@@ -1336,6 +1544,7 @@ export type Database = {
         };
         Update: {
           available_change?: number;
+          competition_entry_id?: number | null;
           created_at?: string;
           dedupe_key?: string;
           house_change?: number;
@@ -1348,6 +1557,13 @@ export type Database = {
           user_id?: string;
         };
         Relationships: [
+          {
+            foreignKeyName: 'demo_transactions_competition_entry_id_fkey';
+            columns: ['competition_entry_id'];
+            isOneToOne: false;
+            referencedRelation: 'competition_entries';
+            referencedColumns: ['id'];
+          },
           {
             foreignKeyName: 'demo_transactions_order_id_fkey';
             columns: ['order_id'];
@@ -1892,6 +2108,79 @@ export type Database = {
           },
           {
             foreignKeyName: 'kyc_submissions_user_id_fkey';
+            columns: ['user_id'];
+            isOneToOne: false;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+      leaderboard_prizes: {
+        Row: {
+          amount: number;
+          awarded_at: string;
+          board: string;
+          board_id: number;
+          cancel_reason: string | null;
+          cancel_request_id: string | null;
+          expires_at: string | null;
+          id: number;
+          place: number;
+          settle_transaction_id: number | null;
+          settled_at: string | null;
+          status: string;
+          transaction_id: number;
+          user_id: string;
+        };
+        Insert: {
+          amount: number;
+          awarded_at?: string;
+          board: string;
+          board_id: number;
+          cancel_reason?: string | null;
+          cancel_request_id?: string | null;
+          expires_at?: string | null;
+          id?: never;
+          place: number;
+          settle_transaction_id?: number | null;
+          settled_at?: string | null;
+          status: string;
+          transaction_id: number;
+          user_id: string;
+        };
+        Update: {
+          amount?: number;
+          awarded_at?: string;
+          board?: string;
+          board_id?: number;
+          cancel_reason?: string | null;
+          cancel_request_id?: string | null;
+          expires_at?: string | null;
+          id?: never;
+          place?: number;
+          settle_transaction_id?: number | null;
+          settled_at?: string | null;
+          status?: string;
+          transaction_id?: number;
+          user_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'leaderboard_prizes_settle_transaction_id_fkey';
+            columns: ['settle_transaction_id'];
+            isOneToOne: false;
+            referencedRelation: 'ledger_transactions';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'leaderboard_prizes_transaction_id_fkey';
+            columns: ['transaction_id'];
+            isOneToOne: false;
+            referencedRelation: 'ledger_transactions';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'leaderboard_prizes_user_id_fkey';
             columns: ['user_id'];
             isOneToOne: false;
             referencedRelation: 'profiles';
@@ -3345,6 +3634,31 @@ export type Database = {
         Args: { p_prize_id: number; p_reason: string; p_request_id: string };
         Returns: undefined;
       };
+      admin_cancel_leaderboard_prize: {
+        Args: { p_prize_id: number; p_reason: string; p_request_id: string };
+        Returns: undefined;
+      };
+      admin_competition_standings: {
+        Args: { p_id: number };
+        Returns: {
+          entry_id: number;
+          exclude_reason: string;
+          excluded: boolean;
+          final_balance: string;
+          identity_approved: boolean;
+          paid_expires_at: string;
+          paid_prize: string;
+          paid_prize_id: number;
+          paid_status: string;
+          place: number;
+          prize: string;
+          qualified: boolean;
+          return_percent: string;
+          shared_device: boolean;
+          trades: number;
+          username: string;
+        }[];
+      };
       admin_demo_instruments: {
         Args: never;
         Returns: {
@@ -3373,6 +3687,30 @@ export type Database = {
         Args: { p_id?: number };
         Returns: {
           challenge: Json;
+        }[];
+      };
+      admin_list_competitions: {
+        Args: { p_id?: number };
+        Returns: {
+          created_at: string;
+          description_ar: string;
+          description_en: string;
+          ended_at: string;
+          ends_at: string;
+          entries: number;
+          id: number;
+          join_until: string;
+          min_trades: number;
+          paid_at: string;
+          places: string[];
+          prize_total: string;
+          repeated_from: number;
+          repeats_monthly: boolean;
+          start_balance: string;
+          starts_at: string;
+          status: string;
+          title_ar: string;
+          title_en: string;
         }[];
       };
       admin_list_kyc: {
@@ -3498,6 +3836,10 @@ export type Database = {
         Returns: string;
       };
       admin_open_subscriber: { Args: { p_user: string }; Returns: Json };
+      admin_pay_competition: {
+        Args: { p_id: number; p_request_id: string };
+        Returns: number;
+      };
       admin_remove_avatar: {
         Args: { p_reason: string; p_request_id: string; p_user: string };
         Returns: string;
@@ -3535,6 +3877,10 @@ export type Database = {
         Args: { p_challenge: Json; p_id: number; p_request_id: string };
         Returns: number;
       };
+      admin_save_competition: {
+        Args: { p_competition: Json; p_id: number; p_request_id: string };
+        Returns: number;
+      };
       admin_search_subscribers: {
         Args: { p_query?: string };
         Returns: {
@@ -3556,6 +3902,14 @@ export type Database = {
           p_reason: string;
           p_request_id: string;
         };
+        Returns: undefined;
+      };
+      admin_set_competition_entry: {
+        Args: { p_entry: number; p_excluded: boolean; p_reason: string; p_request_id: string };
+        Returns: undefined;
+      };
+      admin_set_competition_status: {
+        Args: { p_action: string; p_id: number; p_reason: string; p_request_id: string };
         Returns: undefined;
       };
       admin_set_demo_instrument: {
@@ -3734,6 +4088,7 @@ export type Database = {
       demo_market_symbols: { Args: never; Returns: string[] };
       demo_open_position: {
         Args: {
+          p_competition?: number;
           p_leverage: number;
           p_margin: string;
           p_price: string;
@@ -3748,6 +4103,7 @@ export type Database = {
       };
       demo_place_order: {
         Args: {
+          p_competition?: number;
           p_level: string;
           p_leverage: number;
           p_margin: string;
@@ -3773,6 +4129,48 @@ export type Database = {
       get_academy_course: { Args: { p_course_id: number }; Returns: Json };
       get_academy_lesson: { Args: { p_lesson_id: number }; Returns: Json };
       get_academy_quiz: { Args: { p_quiz_id: number }; Returns: Json };
+      get_competition_board: {
+        Args: { p_competition: number; p_limit?: number };
+        Returns: {
+          avatar_path: string;
+          is_me: boolean;
+          level: string;
+          place: number;
+          prize: string;
+          qualified: boolean;
+          return_percent: string;
+          team_rank: string;
+          trades: number;
+          username: string;
+        }[];
+      };
+      get_competitions: {
+        Args: never;
+        Returns: {
+          can_join: boolean;
+          description_ar: string;
+          description_en: string;
+          ends_at: string;
+          entries: number;
+          id: number;
+          join_until: string;
+          joined: boolean;
+          min_trades: number;
+          my_place: number;
+          my_prize: string;
+          my_prize_status: string;
+          my_return_percent: string;
+          my_trades: number;
+          my_value: string;
+          phase: string;
+          places: string[];
+          start_balance: string;
+          starts_at: string;
+          status: string;
+          title_ar: string;
+          title_en: string;
+        }[];
+      };
       get_demo_instruments: {
         Args: never;
         Returns: {
@@ -3874,6 +4272,20 @@ export type Database = {
           title_en: string;
         }[];
       };
+      get_my_competition_account: {
+        Args: { p_competition: number };
+        Returns: {
+          available: string;
+          in_trades: string;
+          min_trades: number;
+          place: number;
+          return_percent: string;
+          start_balance: string;
+          trades: number;
+          trading: boolean;
+          value: string;
+        }[];
+      };
       get_my_demo_auto_participation: {
         Args: never;
         Returns: {
@@ -3897,7 +4309,7 @@ export type Database = {
         }[];
       };
       get_my_demo_orders: {
-        Args: never;
+        Args: { p_competition?: number };
         Returns: {
           ended_at: string;
           expires_at: string;
@@ -3916,7 +4328,7 @@ export type Database = {
         }[];
       };
       get_my_demo_positions: {
-        Args: never;
+        Args: { p_competition?: number };
         Returns: {
           close_reason: string;
           closed_at: string;
@@ -4271,6 +4683,10 @@ export type Database = {
         }[];
       };
       i_have_permission: { Args: { p_permission: string }; Returns: boolean };
+      join_competition: {
+        Args: { p_competition: number };
+        Returns: number;
+      };
       join_demo_trade: {
         Args: { p_amount: string; p_code: string; p_request_id: string };
         Returns: number;

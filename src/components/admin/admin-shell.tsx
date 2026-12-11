@@ -45,6 +45,9 @@ export function AdminShell({ children }: { children: ReactNode }) {
             <Link href="/admin/challenges" className={controlClass}>
               {t('admin.challenges.title')}
             </Link>
+            <Link href="/admin/competitions" className={controlClass}>
+              {t('admin.competitions.title')}
+            </Link>
             <Link href="/admin/academy" className={controlClass}>
               {t('admin.academy.title')}
             </Link>
