@@ -128,6 +128,38 @@ export type Database = {
           },
         ];
       };
+      academy_lesson_tasks: {
+        Row: {
+          lesson_id: number;
+          template: string;
+          updated_at: string;
+          updated_by: string;
+          value: number | null;
+        };
+        Insert: {
+          lesson_id: number;
+          template: string;
+          updated_at?: string;
+          updated_by: string;
+          value?: number | null;
+        };
+        Update: {
+          lesson_id?: number;
+          template?: string;
+          updated_at?: string;
+          updated_by?: string;
+          value?: number | null;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'academy_lesson_tasks_lesson_id_fkey';
+            columns: ['lesson_id'];
+            isOneToOne: true;
+            referencedRelation: 'academy_lessons';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
       academy_lessons: {
         Row: {
           created_at: string;
@@ -443,6 +475,44 @@ export type Database = {
             columns: ['unit_id'];
             isOneToOne: true;
             referencedRelation: 'academy_units';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+      academy_task_progress: {
+        Row: {
+          checked_at: string;
+          completed_at: string | null;
+          lesson_id: number;
+          started_at: string;
+          template: string | null;
+          user_id: string;
+          value: number | null;
+        };
+        Insert: {
+          checked_at?: string;
+          completed_at?: string | null;
+          lesson_id: number;
+          started_at?: string;
+          template?: string | null;
+          user_id: string;
+          value?: number | null;
+        };
+        Update: {
+          checked_at?: string;
+          completed_at?: string | null;
+          lesson_id?: number;
+          started_at?: string;
+          template?: string | null;
+          user_id?: string;
+          value?: number | null;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'academy_task_progress_lesson_id_fkey';
+            columns: ['lesson_id'];
+            isOneToOne: false;
+            referencedRelation: 'academy_lessons';
             referencedColumns: ['id'];
           },
         ];
@@ -3874,6 +3944,10 @@ export type Database = {
           updated_at: string;
         }[];
       };
+      admin_lesson_task: {
+        Args: { p_lesson_id: number };
+        Returns: Json;
+      };
       admin_list_challenge_prizes: {
         Args: { p_challenge_id: number };
         Returns: {
@@ -4170,6 +4244,10 @@ export type Database = {
           p_spread_percent: string;
           p_symbol: string;
         };
+        Returns: undefined;
+      };
+      admin_set_lesson_task: {
+        Args: { p_lesson_id: number; p_request_id: string; p_template: string; p_value: string };
         Returns: undefined;
       };
       admin_set_marketing_budget: {
@@ -4481,6 +4559,10 @@ export type Database = {
           is_enabled: boolean;
           key: string;
         }[];
+      };
+      get_lesson_task: {
+        Args: { p_lesson_id: number };
+        Returns: Json;
       };
       get_monthly_board: {
         Args: { p_kind: string; p_limit?: number; p_previous?: boolean };

@@ -241,7 +241,10 @@ select is_empty(
             'public.admin_set_monthly_board_entry(bigint, uuid, boolean, text, uuid)',
             'public.admin_pay_monthly_board(bigint, uuid)',
             'public.get_monthly_board_info(text, boolean)',
-            'public.get_monthly_board(text, boolean, integer)'
+            'public.get_monthly_board(text, boolean, integer)',
+            'public.get_lesson_task(bigint)',
+            'public.admin_set_lesson_task(bigint, text, text, uuid)',
+            'public.admin_lesson_task(bigint)'
           ]) as signature
           where to_regprocedure(signature) is not null
         )

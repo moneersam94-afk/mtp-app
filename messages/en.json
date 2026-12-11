@@ -1569,6 +1569,44 @@
         "explanationHint": "Shown to the subscriber once they pass. Optional.",
         "save": "Save",
         "create": "Add the question"
+      },
+      "task": {
+        "title": "Practical task",
+        "hint": "One task the subscriber does in their own demo account, checked by itself every minute. It does not lock finishing the lesson.",
+        "template": "Task",
+        "none": "No task",
+        "templates": {
+          "risk_max": "A stop loss risking at most X% of the balance",
+          "sl_and_tp": "A position with a stop loss and a take profit",
+          "reward_risk_min": "A reward to risk of at least R",
+          "leverage_max": "A leverage of at most X",
+          "pending_order": "Place a pending order",
+          "partial_close": "Close part of a position",
+          "positions_closed": "Close N positions",
+          "positions_closed_sl": "Close N positions with a stop loss",
+          "return_min": "A return of at least X%",
+          "demo_trades_joined": "Join N of the manager’s trades in the demo",
+          "demo_auto_on": "Switch on demo auto-participation",
+          "competition_joined": "Join a competition"
+        },
+        "value": {
+          "percent": "Share (%)",
+          "ratio": "Ratio (times)",
+          "count": "Number",
+          "leverage": "Highest leverage"
+        },
+        "valueHint": {
+          "percent": "From 0.01 to 100, at most two decimals.",
+          "ratio": "From 0.1 to 100, at most two decimals.",
+          "count": "A whole number from 1 to 1000.",
+          "leverage": "A whole number from 1 to 1000."
+        },
+        "preview": "The subscriber sees:",
+        "save": "Save the task",
+        "saved": "The task is saved.",
+        "removed": "The task is removed.",
+        "stats": "Started by {started}, done by {completed}.",
+        "keepsDone": "Whoever already did the task stays done if you change it."
       }
     },
     "demo": {
@@ -2456,6 +2494,12 @@
           "title": "A champions prize was cancelled",
           "body": "{reason, select, expired {The time to verify your identity ran out, so a prize of} other {A prize of}} <n>{amount}</n> USDT was cancelled."
         }
+      },
+      "academy": {
+        "task_done": {
+          "title": "Practical task done",
+          "body": "You completed the practical task in “{titleEn}”."
+        }
       }
     }
   },
@@ -2920,7 +2964,37 @@
       "open": "Open the certificate page",
       "shareMessage": "I finished the “{path}” path at King4Trade Academy. Check my certificate:"
     },
-    "pathFinished": "You finished this path"
+    "pathFinished": "You finished this path",
+    "task": {
+      "title": "Practical task",
+      "demo": "Demo",
+      "templates": {
+        "risk_max": "Open a position whose stop loss risks at most {value}% of your demo balance.",
+        "sl_and_tp": "Open a position with both a stop loss and a take profit.",
+        "reward_risk_min": "Open a position whose take profit is at least {value} times as far as its stop loss.",
+        "leverage_max": "Open a position with a leverage of {value}x or less.",
+        "pending_order": "Place a pending order, limit or stop.",
+        "partial_close": "Close part of an open position.",
+        "positions_closed": "{value, plural, one {Close one position.} other {Close {value} positions.}}",
+        "positions_closed_sl": "{value, plural, one {Close one position that has a stop loss.} other {Close {value} positions that have a stop loss.}}",
+        "return_min": "Reach a return of at least {value}% of the starting balance in your own trading.",
+        "demo_trades_joined": "{value, plural, one {Join one of the manager’s trades in the demo.} other {Join {value} of the manager’s trades in the demo.}}",
+        "demo_auto_on": "Switch on auto-participation in the demo.",
+        "competition_joined": "Join the trading competition."
+      },
+      "count": "{progress} of {goal}",
+      "return": "Your return now: {progress}% of {goal}%",
+      "progressLabel": "Your progress in the task",
+      "notYet": "Not done yet.",
+      "done": "Well done, you completed this task.",
+      "rule": "It is checked by itself from your own demo account, counting what you do after you first opened this lesson. The competition account does not count, and you can finish the lesson without it.",
+      "go": {
+        "trading": "Open demo trading",
+        "trades": "Open the manager’s demo trades",
+        "competition": "Open the competition"
+      },
+      "failed": "The practical task could not be loaded. Refresh the page later."
+    }
   },
   "certificate": {
     "academy": "<brand></brand> Academy",

@@ -5,6 +5,7 @@ import { getMessages, getTranslations } from 'next-intl/server';
 import { notFound } from 'next/navigation';
 
 import { FinishLesson } from '@/components/academy/finish-lesson';
+import { LessonTaskCard } from '@/components/academy/lesson-task';
 import { VideoPlayer } from '@/components/academy/video-player';
 import { buttonStyles } from '@/components/ui/button-styles';
 import { Notice } from '@/components/ui/display';
@@ -127,6 +128,8 @@ export default async function Page({ params }: PageProps<'/[locale]/academy/less
           </ul>
         </section>
       )}
+
+      <LessonTaskCard locale={locale} lessonId={lesson.id} />
 
       {[
         { quiz: lesson.unit_quiz, label: t('quiz.unitLabel'), hint: t('quiz.waitingForYou') },

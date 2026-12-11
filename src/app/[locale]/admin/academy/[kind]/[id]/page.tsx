@@ -1,12 +1,14 @@
 import type { Metadata } from 'next';
-import { getTranslations } from 'next-intl/server';
+import { NextIntlClientProvider } from 'next-intl';
+import { getMessages, getTranslations } from 'next-intl/server';
 import { notFound } from 'next/navigation';
 
 import { AcademyItemForm } from '@/components/admin/academy-form';
+import { LessonTaskForm } from '@/components/admin/lesson-task-form';
 import { Notice } from '@/components/ui/display';
 import { Link } from '@/i18n/navigation';
 import { isAcademyKind, titleOf } from '@/lib/academy';
-import { findItem, loadAcademyTree } from '@/lib/admin/academy';
+import { findItem, loadAcademyTree, loadLessonTask } from '@/lib/admin/academy';
 import { readLocale } from '@/lib/read-locale';
 
 export async function generateMetadata({
@@ -43,6 +45,8 @@ export default async function Page({
   if (!failed && isNew && kind !== 'path' && !parent) notFound();
 
   const trail = found ? found.trail : parent ? [...parent.trail, parent.item] : [];
+  const task = found && kind === 'lesson' ? await loadLessonTask(id) : null;
+  const messages = task ? await getMessages({ locale }) : null;
   const otherPaths = paths
     .filter((path) => kind === 'path' && path.id !== id)
     .map((path) => ({ id: path.id, title: titleOf(path, locale) }));
@@ -70,6 +74,20 @@ export default async function Page({
           {...(parent && { parentId: parent.item.id })}
           otherPaths={otherPaths}
         />
+      )}
+      {task && messages && (
+        // The task's preview reads the subscriber's own wording.
+        <NextIntlClientProvider
+          messages={{
+            language: messages.language,
+            money: messages.money,
+            auth: messages.auth,
+            admin: messages.admin,
+            academy: { task: messages.academy.task },
+          }}
+        >
+          <LessonTaskForm lessonId={id} task={task} />
+        </NextIntlClientProvider>
       )}
     </>
   );

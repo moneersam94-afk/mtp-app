@@ -1,6 +1,7 @@
 import { notFound } from 'next/navigation';
 
 import type { AcademyKind, AdminAcademyItem, AdminPath, AdminQuiz } from '@/lib/academy';
+import { readAdminLessonTask, type AdminLessonTask } from '@/lib/lesson-tasks';
 import { supabaseServer } from '@/lib/supabase/server';
 
 /**
@@ -55,4 +56,11 @@ export function findQuizParent(paths: AdminPath[], unitId: number | null, course
     }
   }
   return null;
+}
+
+/** A lesson's practical task as the admin edits it; null when it cannot be read. */
+export async function loadLessonTask(lessonId: number): Promise<AdminLessonTask | null> {
+  const supabase = await supabaseServer();
+  const { data, error } = await supabase.rpc('admin_lesson_task', { p_lesson_id: lessonId });
+  return error ? null : readAdminLessonTask(data);
 }
