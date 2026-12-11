@@ -11,13 +11,14 @@ import { getTranslations } from 'next-intl/server';
 import { Amount } from '@/components/ui/amount';
 import { buttonStyles } from '@/components/ui/button-styles';
 import { Notice } from '@/components/ui/display';
-import { SelectField, TextField } from '@/components/ui/field';
+import { SelectField } from '@/components/ui/field';
 import { Link } from '@/i18n/navigation';
 import type { Locale } from '@/i18n/routing';
 import { parseUsdt } from '@/lib/money';
 import { formatUsdt } from '@/lib/money/format';
 import {
   historyCategories,
+  historyPeriods,
   historySearch,
   type HistoryFilter,
   type HistoryRow,
@@ -25,6 +26,7 @@ import {
 import { cn } from '@/lib/utils';
 
 import { HideBalancesButton, Masked } from './balance-privacy';
+import { HistoryPeriodField } from './history-period';
 import { LocalTime } from './local-time';
 
 export type Balances = {
@@ -266,7 +268,7 @@ export async function WalletHistory({
   hasMore: boolean;
 }) {
   const t = await getTranslations({ locale, namespace: 'wallet' });
-  const filtered = Boolean(filter.category || filter.from || filter.to);
+  const filtered = Boolean(filter.category || filter.period);
   const last = rows.at(-1);
   return (
     <section aria-labelledby="history-title" className="flex flex-col gap-3">
@@ -283,24 +285,21 @@ export async function WalletHistory({
             </option>
           ))}
         </SelectField>
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-          <TextField
-            label={t('history.from')}
-            name="from"
-            type="date"
-            dir="ltr"
-            className="min-w-0"
-            defaultValue={filter.from ?? ''}
-          />
-          <TextField
-            label={t('history.to')}
-            name="to"
-            type="date"
-            dir="ltr"
-            className="min-w-0"
-            defaultValue={filter.to ?? ''}
-          />
-        </div>
+        <HistoryPeriodField
+          period={filter.period}
+          from={filter.from}
+          to={filter.to}
+          labels={{
+            period: t('history.period'),
+            all: t('history.periods.all'),
+            from: t('history.from'),
+            to: t('history.to'),
+          }}
+          options={historyPeriods.map((value) => ({
+            value,
+            label: t(`history.periods.${value}`),
+          }))}
+        />
         <p className="text-sm text-muted-foreground">{t('history.daysNote')}</p>
         <div className="flex flex-wrap gap-3">
           <button type="submit" className={buttonStyles({ variant: 'primary' })}>

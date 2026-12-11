@@ -37,9 +37,24 @@ export type HistoryRow = {
   tx_hash: string | null;
 };
 
+/**
+ * The periods a user picks from; "custom" shows two days to choose. No period means all
+ * time. The days are counted in UTC, the platform's time.
+ */
+export const historyPeriods = [
+  'this_month',
+  'last_month',
+  'last_30_days',
+  'last_90_days',
+  'this_year',
+  'custom',
+] as const;
+export type HistoryPeriod = (typeof historyPeriods)[number];
+
 export type HistoryFilter = {
   category: HistoryCategory | null;
-  /** Calendar days in UTC, as YYYY-MM-DD, both included. */
+  period: HistoryPeriod | null;
+  /** Calendar days in UTC, as YYYY-MM-DD, both included; a named period sets them itself. */
   from: string | null;
   to: string | null;
   before: number | null;
@@ -53,9 +68,34 @@ function day(value: string | undefined): string | null {
   return Number.isNaN(date.getTime()) || date.toISOString().slice(0, 10) !== value ? null : value;
 }
 
+const isoDay = (date: Date) => date.toISOString().slice(0, 10);
+const utcDay = (year: number, month: number, date: number) =>
+  isoDay(new Date(Date.UTC(year, month, date)));
+
+/** The first and last UTC day of a named period, as of now. */
+function periodDays(period: Exclude<HistoryPeriod, 'custom'>, now: Date) {
+  const year = now.getUTCFullYear();
+  const month = now.getUTCMonth();
+  const today = isoDay(now);
+  const daysBack = (days: number) => utcDay(year, month, now.getUTCDate() - (days - 1));
+  switch (period) {
+    case 'this_month':
+      return { from: utcDay(year, month, 1), to: today };
+    case 'last_month':
+      return { from: utcDay(year, month - 1, 1), to: utcDay(year, month, 0) };
+    case 'last_30_days':
+      return { from: daysBack(30), to: today };
+    case 'last_90_days':
+      return { from: daysBack(90), to: today };
+    case 'this_year':
+      return { from: utcDay(year, 0, 1), to: today };
+  }
+}
+
 /** Reads the filter from the address; anything malformed is left out, never guessed. */
 export function readHistoryFilter(
   params: Record<string, string | string[] | undefined>,
+  now: Date = new Date(),
 ): HistoryFilter {
   const one = (name: string) => {
     const value = params[name];
@@ -63,13 +103,24 @@ export function readHistoryFilter(
   };
   const category = one('category');
   const before = one('before');
-  let from = day(one('from'));
-  let to = day(one('to'));
-  if (from && to && from > to) [from, to] = [to, from];
+  const named = one('period');
+  let period = historyPeriods.includes(named as HistoryPeriod) ? (named as HistoryPeriod) : null;
+  let from: string | null = null;
+  let to: string | null = null;
+  if (period && period !== 'custom') {
+    ({ from, to } = periodDays(period, now));
+  } else if (period === 'custom' || (!named && (one('from') || one('to')))) {
+    // An address with days and no period (an older link) is a custom period.
+    period = 'custom';
+    from = day(one('from'));
+    to = day(one('to'));
+    if (from && to && from > to) [from, to] = [to, from];
+  }
   return {
     category: historyCategories.includes(category as HistoryCategory)
       ? (category as HistoryCategory)
       : null,
+    period,
     from,
     to,
     before: before && /^[1-9]\d{0,17}$/.test(before) ? Number(before) : null,
@@ -94,8 +145,10 @@ export function historySearch(filter: HistoryFilter, changes: Partial<HistoryFil
   const merged = { ...filter, ...changes };
   const search = new URLSearchParams();
   if (merged.category) search.set('category', merged.category);
-  if (merged.from) search.set('from', merged.from);
-  if (merged.to) search.set('to', merged.to);
+  if (merged.period) search.set('period', merged.period);
+  // A named period is worked out again on each visit; only a custom one carries its days.
+  if (merged.period === 'custom' && merged.from) search.set('from', merged.from);
+  if (merged.period === 'custom' && merged.to) search.set('to', merged.to);
   if (merged.before) search.set('before', String(merged.before));
   const text = search.toString();
   return text ? `?${text}` : '';

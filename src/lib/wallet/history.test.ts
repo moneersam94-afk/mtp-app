@@ -19,6 +19,7 @@ describe('readHistoryFilter', () => {
       }),
     ).toEqual({
       category: 'deposit',
+      period: 'custom',
       from: '2026-12-01',
       to: '2026-12-31',
       before: 42,
@@ -33,9 +34,48 @@ describe('readHistoryFilter', () => {
         to: 'yesterday',
         before: '-1',
       }),
-    ).toEqual({ category: null, from: null, to: null, before: null });
+    ).toEqual({ category: null, period: 'custom', from: null, to: null, before: null });
     expect(readHistoryFilter({ before: '0' }).before).toBeNull();
     expect(readHistoryFilter({ category: ['deposit', 'withdrawal'] }).category).toBe('deposit');
+  });
+
+  it('reads no period as all time', () => {
+    expect(readHistoryFilter({})).toEqual({
+      category: null,
+      period: null,
+      from: null,
+      to: null,
+      before: null,
+    });
+    expect(readHistoryFilter({ period: 'forever' })).toMatchObject({ period: null, from: null });
+  });
+
+  it('works out a named period in UTC days, and ignores days sent with it', () => {
+    // 00:30 on 1 March in UTC; still 28 February in the Americas.
+    const now = new Date('2026-03-01T00:30:00Z');
+    const read = (period: string) =>
+      readHistoryFilter({ period, from: '2020-01-01', to: '2020-01-02' }, now);
+    expect(read('this_month')).toMatchObject({ from: '2026-03-01', to: '2026-03-01' });
+    expect(read('last_month')).toMatchObject({ from: '2026-02-01', to: '2026-02-28' });
+    expect(read('last_30_days')).toMatchObject({ from: '2026-01-31', to: '2026-03-01' });
+    expect(read('last_90_days')).toMatchObject({ from: '2025-12-02', to: '2026-03-01' });
+    expect(read('this_year')).toMatchObject({ from: '2026-01-01', to: '2026-03-01' });
+    // Last month across a year, and a leap February.
+    expect(
+      readHistoryFilter({ period: 'last_month' }, new Date('2027-01-15T12:00:00Z')),
+    ).toMatchObject({ from: '2026-12-01', to: '2026-12-31' });
+    expect(
+      readHistoryFilter({ period: 'last_month' }, new Date('2028-03-10T12:00:00Z')),
+    ).toMatchObject({ from: '2028-02-01', to: '2028-02-29' });
+  });
+
+  it('reads a custom period with its days, or none', () => {
+    expect(readHistoryFilter({ period: 'custom', from: '2026-12-01' })).toMatchObject({
+      period: 'custom',
+      from: '2026-12-01',
+      to: null,
+    });
+    expect(readHistoryFilter({ period: 'custom' })).toMatchObject({ from: null, to: null });
   });
 
   it('puts a reversed period the right way round', () => {
@@ -50,7 +90,13 @@ describe('historyArguments', () => {
   it('turns days into UTC times, the last day included', () => {
     expect(
       historyArguments(
-        { category: 'deposit', from: '2026-12-01', to: '2026-12-31', before: 9 },
+        {
+          category: 'deposit',
+          period: 'custom',
+          from: '2026-12-01',
+          to: '2026-12-31',
+          before: 9,
+        },
         50,
       ),
     ).toEqual({
@@ -60,18 +106,33 @@ describe('historyArguments', () => {
       p_before: 9,
       p_limit: 50,
     });
-    expect(historyArguments({ category: null, from: null, to: null, before: null }, 10)).toEqual({
-      p_limit: 10,
-    });
+    expect(
+      historyArguments({ category: null, period: null, from: null, to: null, before: null }, 10),
+    ).toEqual({ p_limit: 10 });
   });
 });
 
 describe('historySearch', () => {
   it('keeps the filter and changes only what is asked', () => {
-    const filter = { category: 'deposit' as const, from: '2026-12-01', to: null, before: 77 };
-    expect(historySearch(filter)).toBe('?category=deposit&from=2026-12-01&before=77');
-    expect(historySearch(filter, { before: null })).toBe('?category=deposit&from=2026-12-01');
-    expect(historySearch({ category: null, from: null, to: null, before: null })).toBe('');
+    const filter = {
+      category: 'deposit' as const,
+      period: 'custom' as const,
+      from: '2026-12-01',
+      to: null,
+      before: 77,
+    };
+    expect(historySearch(filter)).toBe('?category=deposit&period=custom&from=2026-12-01&before=77');
+    expect(historySearch(filter, { before: null })).toBe(
+      '?category=deposit&period=custom&from=2026-12-01',
+    );
+    expect(
+      historySearch({ category: null, period: null, from: null, to: null, before: null }),
+    ).toBe('');
+  });
+
+  it('carries a named period by name, so it is worked out again on the next visit', () => {
+    const filter = readHistoryFilter({ period: 'last_30_days' }, new Date('2026-12-11T09:00:00Z'));
+    expect(historySearch(filter)).toBe('?period=last_30_days');
   });
 });
 
