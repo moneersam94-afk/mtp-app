@@ -2482,6 +2482,28 @@
           "body": "لم يُنفَّذ أمرك على {instrument} في وقته. عاد <n>{amount}</n> USDT إلى رصيدك التجريبي."
         }
       },
+      "house": {
+        "position_closed": {
+          "title": "أُغلق مركز تلقائياً",
+          "body": "{reason, select, stop_loss {بلغ مركز {instrument} وقف الخسارة} take_profit {بلغ مركز {instrument} جني الأرباح} other {أُغلق مركز {instrument} تلقائياً لأن ما بقي من هامشه بلغ حدّ الإغلاق}}، والنتيجة <n>{pnl}</n> USDT."
+        },
+        "margin_call": {
+          "title": "مركز يقترب من حدّ الإغلاق",
+          "body": "خسر مركز {instrument} <n>{percent}%</n> من هامشه أو أكثر. سيُغلق تلقائياً عند {price} إن لم يتحسّن السعر."
+        },
+        "order_filled": {
+          "title": "نُفّذ أمرك",
+          "body": "نُفّذ أمرك على {instrument} بسعر {price}، وصار مركزاً مفتوحاً."
+        },
+        "order_expired": {
+          "title": "انتهى أمرك",
+          "body": "لم يُنفَّذ أمرك على {instrument} في وقته. عاد <n>{amount}</n> USDT إلى رصيدك المتاح."
+        },
+        "order_cancelled": {
+          "title": "أُلغي أمرك",
+          "body": "أُوقف التداول الشخصي مؤقتاً، فأُلغي أمرك على {instrument}. عاد <n>{amount}</n> USDT إلى رصيدك المتاح."
+        }
+      },
       "competition": {
         "ended": {
           "title": "انتهت مسابقة التداول",

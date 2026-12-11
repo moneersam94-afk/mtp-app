@@ -2482,6 +2482,28 @@
           "body": "Your {instrument} order did not fill in time. <n>{amount}</n> USDT went back to your demo balance."
         }
       },
+      "house": {
+        "position_closed": {
+          "title": "A position closed automatically",
+          "body": "{reason, select, stop_loss {Your {instrument} position reached its stop-loss} take_profit {Your {instrument} position reached its take-profit} other {Your {instrument} position closed automatically as what was left of its margin reached the stop-out level}}, with a result of <n>{pnl}</n> USDT."
+        },
+        "margin_call": {
+          "title": "A position is near its stop-out",
+          "body": "Your {instrument} position has lost <n>{percent}%</n> of its margin or more. It closes automatically at {price} unless the price recovers."
+        },
+        "order_filled": {
+          "title": "Your order filled",
+          "body": "Your {instrument} order filled at {price} and is now an open position."
+        },
+        "order_expired": {
+          "title": "Your order expired",
+          "body": "Your {instrument} order did not fill in time. <n>{amount}</n> USDT went back to your available balance."
+        },
+        "order_cancelled": {
+          "title": "Your order was cancelled",
+          "body": "Personal trading was paused, so your {instrument} order was cancelled. <n>{amount}</n> USDT went back to your available balance."
+        }
+      },
       "competition": {
         "ended": {
           "title": "The trading competition ended",

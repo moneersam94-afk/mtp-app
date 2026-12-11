@@ -1,5 +1,5 @@
 /**
- * Personal trading with real money (redesign step 5b-3): what a person may ask the
+ * Personal trading with real money (redesign steps 5b-3 and 5b-4): what a person may ask the
  * house-trading Edge Function to do, and how the database's refusals reach the screen. The
  * function reads both price sources itself (house-prices.ts); the browser never sends a
  * price. It may send the price its screen showed, only to check the deviation the person
@@ -19,6 +19,19 @@ export type HouseCommand =
       /** The price the screen showed for this side, and the deviation accepted, in percent. */
       shownPrice: string | null;
       maxDeviation: string | null;
+      requestId: string;
+    }
+  | {
+      action: 'order';
+      symbol: HouseSymbol;
+      side: 'buy' | 'sell';
+      orderType: 'limit' | 'stop';
+      /** The price that fills it, on the side's own price (ask for a buy, bid for a sell). */
+      level: string;
+      margin: string;
+      leverage: number;
+      stopLoss: string | null;
+      takeProfit: string | null;
       requestId: string;
     }
   | { action: 'close'; symbol: HouseSymbol; position: number; percent: string; requestId: string };
@@ -43,7 +56,7 @@ export function parseHouseCommand(body: unknown): HouseCommand {
   if (typeof input.requestId !== 'string' || !UUID.test(input.requestId)) {
     throw new Error('bad_input');
   }
-  if (input.action === 'open') {
+  if (input.action === 'open' || input.action === 'order') {
     if (input.side !== 'buy' && input.side !== 'sell') throw new Error('bad_input');
     if (typeof input.margin !== 'string' || !DECIMAL.test(input.margin)) {
       throw new Error('bad_input');
@@ -51,12 +64,30 @@ export function parseHouseCommand(body: unknown): HouseCommand {
     if (typeof input.leverage !== 'number' || !Number.isInteger(input.leverage)) {
       throw new Error('bad_input');
     }
+  }
+  if (input.action === 'order') {
+    if (input.orderType !== 'limit' && input.orderType !== 'stop') throw new Error('bad_input');
+    if (typeof input.level !== 'string' || !DECIMAL.test(input.level)) throw new Error('bad_input');
+    return {
+      action: 'order',
+      symbol: input.symbol,
+      side: input.side as 'buy' | 'sell',
+      orderType: input.orderType,
+      level: input.level,
+      margin: input.margin as string,
+      leverage: input.leverage as number,
+      stopLoss: optionalDecimal(input.stopLoss),
+      takeProfit: optionalDecimal(input.takeProfit),
+      requestId: input.requestId,
+    };
+  }
+  if (input.action === 'open') {
     return {
       action: 'open',
       symbol: input.symbol,
-      side: input.side,
-      margin: input.margin,
-      leverage: input.leverage,
+      side: input.side as 'buy' | 'sell',
+      margin: input.margin as string,
+      leverage: input.leverage as number,
       stopLoss: optionalDecimal(input.stopLoss),
       takeProfit: optionalDecimal(input.takeProfit),
       shownPrice: optionalDecimal(input.shownPrice),
@@ -106,6 +137,24 @@ export function houseRpcFor(
       },
     };
   }
+  if (command.action === 'order') {
+    return {
+      name: 'house_place_order',
+      args: {
+        p_user: userId,
+        p_symbol: command.symbol,
+        p_side: command.side,
+        p_order_type: command.orderType,
+        p_level: command.level,
+        p_margin: command.margin,
+        p_leverage: command.leverage,
+        p_stop_loss: command.stopLoss,
+        p_take_profit: command.takeProfit,
+        p_prices: prices,
+        p_request_id: command.requestId,
+      },
+    };
+  }
   return {
     name: 'house_close_position',
     args: {
@@ -135,6 +184,7 @@ export const houseErrors = [
   'not_enough',
   'too_many',
   'bad_levels',
+  'bad_level',
   'price_unavailable',
   'price_moved',
   'position_closed',

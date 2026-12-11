@@ -1,10 +1,11 @@
 /**
- * The personal trading engine with real money (redesign step 5b-2): a Supabase Edge Function
- * called every minute by the database's scheduler (private.run_house_market). For each open
- * instrument it reads Binance and the second source the owner picked, on the server, and
- * hands both prices with their exchange times to public.house_record_prices. The database
- * decides whether they are fresh and agree, logs outages and alerts the owner. Part 5b-4 adds
- * the one-minute candles that fill stops, targets, stop-outs and pending orders.
+ * The personal trading engine with real money (redesign steps 5b-2 and 5b-4): a Supabase Edge
+ * Function called every minute by the database's scheduler (private.run_house_market). For
+ * each watched instrument it reads Binance and the second source the owner picked, on the
+ * server: the latest prices with their exchange times, and the closed one-minute candles. It
+ * hands them to public.house_apply_market. The database decides whether the prices are fresh
+ * and agree, logs outages, alerts the owner, and fills stops, targets, stop-outs and pending
+ * orders where both sources reached the level in the same minute.
  *
  * Secrets, set by the owner in the Supabase dashboard (Edge Functions → Secrets):
  *   HOUSE_MARKET_TOKEN  a long random value, also stored in Vault as house_market_token
@@ -48,8 +49,8 @@ async function call<T>(name: string, args: Record<string, unknown>): Promise<T> 
 
 const store: HouseMarketStore = {
   symbols: () => call<WatchedSymbol[]>('house_market_symbols', {}),
-  record: (symbol, prices) =>
-    call<string>('house_record_prices', { p_symbol: symbol, p_prices: prices }),
+  apply: (symbol, prices, candles) =>
+    call<string>('house_apply_market', { p_symbol: symbol, p_prices: prices, p_candles: candles }),
 };
 
 Deno.serve(async (request) => {
@@ -60,7 +61,7 @@ Deno.serve(async (request) => {
     return new Response('Unauthorized', { status: 401 });
   }
   try {
-    const run = await runHouseMarket({ store, fetch });
+    const run = await runHouseMarket({ store, fetch, now: () => Date.now() });
     if (run.failed.length > 0) console.error('House market failures', run.failed);
     return Response.json(run);
   } catch (error) {

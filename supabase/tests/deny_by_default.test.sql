@@ -260,7 +260,9 @@ select is_empty(
             'public.get_house_disclosure()',
             'public.accept_house_disclosure(integer)',
             'public.get_my_house_eligibility()',
-            'public.set_my_house_position_levels(bigint, text, text)'
+            'public.set_my_house_position_levels(bigint, text, text)',
+            -- Step 5b-4: a person cancels their own pending order.
+            'public.cancel_my_house_order(bigint)'
           ]) as signature
           where to_regprocedure(signature) is not null
         )
@@ -306,7 +308,10 @@ select is_empty(
             -- The house-trading Edge Function, which brings both prices (step 5b-3).
             'public.house_open_position(uuid, text, text, text, integer, text, text, text, text, jsonb, uuid)',
             'public.house_close_position(uuid, bigint, text, jsonb, uuid)',
-            'public.house_second_source()'
+            'public.house_second_source()',
+            -- Step 5b-4: the engine's minute, and placing an order, with the prices read on the server.
+            'public.house_apply_market(text, jsonb, jsonb)',
+            'public.house_place_order(uuid, text, text, text, text, text, integer, text, text, jsonb, uuid)'
           ]) as signature
           where to_regprocedure(signature) is not null
         )

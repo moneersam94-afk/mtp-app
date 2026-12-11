@@ -3,7 +3,10 @@ import { describe, expect, it } from 'vitest';
 import {
   fetchBinance,
   fetchCoinbase,
+  fetchCoinbaseCandles,
   fetchOkx,
+  fetchOkxCandles,
+  fetchSourceCandles,
   fetchSourcePrices,
   runHouseMarket,
   type Fetch,
@@ -113,38 +116,112 @@ describe('fetchSourcePrices', () => {
   });
 });
 
+const binanceCandles = 'https://data-api.binance.vision/api/v3/klines?symbol=BTCUSDT';
+const okxCandles = 'https://www.okx.com/api/v5/market/candles?instId=BTC-USDT';
+const coinbaseCandles =
+  'https://api.exchange.coinbase.com/products/BTC-USDT/candles?granularity=60';
+const NOW = 1_700_000_200_000;
+
+describe('the candles', () => {
+  it("reads OKX's closed candles, oldest first", async () => {
+    const fetch = fakeFetch({
+      [okxCandles]: () =>
+        json({
+          code: '0',
+          data: [
+            ['1700000160000', '102', '103', '101', '102.5', '1', '1', '1', '0'],
+            ['1700000100000', '101', '102', '100', '101.5', '1', '1', '1', '1'],
+            ['1700000040000', '100', '101', '99', '100.5', '1', '1', '1', '1'],
+          ],
+        }),
+    });
+    await expect(fetchOkxCandles(fetch, 'BTC/USDT', NOW)).resolves.toEqual([
+      { t: 1_700_000_040_000, o: '100', h: '101', l: '99', c: '100.5' },
+      { t: 1_700_000_100_000, o: '101', h: '102', l: '100', c: '101.5' },
+    ]);
+  });
+
+  it("reads Coinbase's candles, written as numbers, low before high, without the running one", async () => {
+    const fetch = fakeFetch({
+      [coinbaseCandles]: () =>
+        json([
+          [1_700_000_160, 101, 103, 102, 102.5, 1],
+          [1_700_000_100, 100, 102, 101, 101.5, 1],
+        ]),
+    });
+    await expect(fetchCoinbaseCandles(fetch, 'BTC/USDT', NOW)).resolves.toEqual([
+      { t: 1_700_000_100_000, o: '101', h: '102', l: '100', c: '101.5' },
+    ]);
+  });
+
+  it('refuses a Coinbase price written in exponent form', async () => {
+    const fetch = fakeFetch({
+      [coinbaseCandles]: () => json([[1_700_000_100, 1e-7, 102, 101, 101.5, 1]]),
+    });
+    await expect(fetchCoinbaseCandles(fetch, 'BTC/USDT', NOW)).rejects.toThrow('Not a price');
+  });
+
+  it('refuses an OKX answer with an error code', async () => {
+    const fetch = fakeFetch({ [okxCandles]: () => json({ code: '50011', data: [] }) });
+    await expect(fetchOkxCandles(fetch, 'BTC/USDT', NOW)).rejects.toThrow();
+  });
+
+  it('leaves out a source whose candles fail', async () => {
+    const fetch = fakeFetch({
+      [binanceCandles]: () =>
+        json([[1_700_000_100_000, '1', '2', '0.5', '1.5', '1', 1_700_000_159_999]]),
+      [okxCandles]: () => json({}, 500),
+    });
+    const result = await fetchSourceCandles(fetch, 'BTC/USDT', 'okx', NOW);
+    expect(result.candles).toEqual({
+      binance: [{ t: 1_700_000_100_000, o: '1', h: '2', l: '0.5', c: '1.5' }],
+    });
+    expect(result.errors).toHaveLength(1);
+  });
+});
+
 describe('runHouseMarket', () => {
-  it('records each instrument on its own', async () => {
-    const recorded: string[] = [];
+  const market = {
+    [binance]: () => json([{ price: '100', time: 1 }]),
+    [okx]: () => json({ code: '0', data: [{ last: '100', ts: '1' }] }),
+    [binanceCandles]: () =>
+      json([[1_700_000_100_000, '1', '2', '0.5', '1.5', '1', 1_700_000_159_999]]),
+    [okxCandles]: () =>
+      json({ code: '0', data: [['1700000100000', '1', '2', '0.5', '1.5', '1', '1', '1', '1']] }),
+  };
+
+  it("hands each instrument's prices and candles to the database on its own", async () => {
+    const applied: string[] = [];
     const store: HouseMarketStore = {
       symbols: () =>
         Promise.resolve([
           { symbol: 'BTC/USDT', second_source: 'okx' },
           { symbol: 'XAU/USD', second_source: 'okx' },
         ]),
-      record: (symbol, prices) => {
-        recorded.push(`${symbol}:${Object.keys(prices).sort().join(',')}`);
+      apply: (symbol, prices, candles) => {
+        applied.push(
+          `${symbol}:${Object.keys(prices).sort().join(',')}:${Object.keys(candles).sort().join(',')}`,
+        );
         return Promise.resolve('ok');
       },
     };
-    const fetch = fakeFetch({
-      [binance]: () => json([{ price: '100', time: 1 }]),
-      [okx]: () => json({ code: '0', data: [{ last: '100', ts: '1' }] }),
-    });
-    const run = await runHouseMarket({ store, fetch });
-    expect(recorded).toEqual(['BTC/USDT:binance,okx']);
+    const run = await runHouseMarket({ store, fetch: fakeFetch(market), now: () => NOW });
+    expect(applied).toEqual(['BTC/USDT:binance,okx:binance,okx']);
     expect(run.checked).toEqual([{ symbol: 'BTC/USDT', verdict: 'ok' }]);
     expect(run.failed).toEqual([{ symbol: 'XAU/USD', error: 'no price source' }]);
   });
 
-  it('still records when a source fails, so the database logs the outage', async () => {
+  it('still hands over what it has when a source fails, so the database logs the outage', async () => {
     const store: HouseMarketStore = {
       symbols: () => Promise.resolve([{ symbol: 'BTC/USDT', second_source: 'okx' }]),
-      record: () => Promise.resolve('source_missing'),
+      apply: () => Promise.resolve('source_missing'),
     };
-    const fetch = fakeFetch({ [binance]: () => json([{ price: '100', time: 1 }]) });
-    const run = await runHouseMarket({ store, fetch });
+    const fetch = fakeFetch({
+      [binance]: market[binance],
+      [binanceCandles]: market[binanceCandles],
+    });
+    const run = await runHouseMarket({ store, fetch, now: () => NOW });
     expect(run.checked).toEqual([{ symbol: 'BTC/USDT', verdict: 'source_missing' }]);
-    expect(run.failed).toHaveLength(1);
+    expect(run.failed).toHaveLength(2);
   });
 });

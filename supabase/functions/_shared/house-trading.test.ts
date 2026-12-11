@@ -124,6 +124,43 @@ describe('houseRpcFor', () => {
   });
 });
 
+describe('a pending order', () => {
+  const prices = { binance: { price: '100000', at: 1 }, okx: { price: '100001', at: 2 } };
+  const order = { ...open, action: 'order', orderType: 'limit', level: '99000' };
+
+  it('is placed with the prices read on the server, which decide the kinds of level allowed', () => {
+    expect(
+      houseRpcFor(parseHouseCommand({ ...order, stopLoss: '98000' }), 'user-1', prices),
+    ).toEqual({
+      name: 'house_place_order',
+      args: {
+        p_user: 'user-1',
+        p_symbol: 'BTC/USDT',
+        p_side: 'buy',
+        p_order_type: 'limit',
+        p_level: '99000',
+        p_margin: '100',
+        p_leverage: 10,
+        p_stop_loss: '98000',
+        p_take_profit: null,
+        p_prices: prices,
+        p_request_id: requestId,
+      },
+    });
+  });
+
+  it('needs a limit or a stop, and a level written as a decimal', () => {
+    expect(() => parseHouseCommand({ ...order, orderType: 'market' })).toThrow('bad_input');
+    expect(() => parseHouseCommand({ ...order, level: 99000 })).toThrow('bad_input');
+    expect(() => parseHouseCommand({ ...order, level: '-1' })).toThrow('bad_input');
+    expect(() => parseHouseCommand({ ...order, margin: undefined })).toThrow('bad_input');
+  });
+
+  it('explains a level that would fill now', () => {
+    expect(houseErrorOf({ code: '22023', hint: 'bad_level' })).toBe('bad_level');
+  });
+});
+
 describe('houseErrorOf', () => {
   it.each([
     [{ code: 'PT409', hint: 'price_unavailable' }, 'price_unavailable'],

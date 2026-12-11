@@ -1,10 +1,11 @@
 /**
- * Personal trading orders with real money (redesign step 5b-3). The signed-in person's
- * browser calls this function to open or close a position. Both prices are read here, on the
- * server: Binance and the second source the owner picked. The browser never sends a price.
- * The database (public.house_open_position, public.house_close_position, which only
- * service_role may call) agrees the two prices, keeps them as evidence and checks every
- * limit.
+ * Personal trading orders with real money (redesign steps 5b-3 and 5b-4). The signed-in
+ * person's browser calls this function to open or close a position, or to place a pending
+ * order. Both prices are read here, on the server: Binance and the second source the owner
+ * picked. The browser never sends a price. The database (public.house_open_position,
+ * public.house_close_position, public.house_place_order, which only service_role may call)
+ * agrees the two prices, keeps them as evidence and checks every limit. Cancelling an order
+ * needs no price: the browser calls public.cancel_my_house_order directly.
  *
  * The gateway checks the person's token (verify_jwt); this function asks Supabase Auth who
  * it belongs to. SUPABASE_URL, SUPABASE_ANON_KEY and SUPABASE_SERVICE_ROLE_KEY are provided

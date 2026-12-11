@@ -2043,6 +2043,68 @@ export type Database = {
           },
         ];
       };
+      house_candles: {
+        Row: {
+          binance_close: number;
+          binance_high: number;
+          binance_low: number;
+          binance_open: number;
+          id: number;
+          joint_high: number;
+          joint_low: number;
+          joint_open: number;
+          opened_at: string;
+          second_close: number;
+          second_high: number;
+          second_low: number;
+          second_open: number;
+          second_source: string;
+          symbol: string;
+        };
+        Insert: {
+          binance_close: number;
+          binance_high: number;
+          binance_low: number;
+          binance_open: number;
+          id?: never;
+          joint_high: number;
+          joint_low: number;
+          joint_open: number;
+          opened_at: string;
+          second_close: number;
+          second_high: number;
+          second_low: number;
+          second_open: number;
+          second_source: string;
+          symbol: string;
+        };
+        Update: {
+          binance_close?: number;
+          binance_high?: number;
+          binance_low?: number;
+          binance_open?: number;
+          id?: never;
+          joint_high?: number;
+          joint_low?: number;
+          joint_open?: number;
+          opened_at?: string;
+          second_close?: number;
+          second_high?: number;
+          second_low?: number;
+          second_open?: number;
+          second_source?: string;
+          symbol?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'house_candles_symbol_fkey';
+            columns: ['symbol'];
+            isOneToOne: false;
+            referencedRelation: 'house_instruments';
+            referencedColumns: ['symbol'];
+          },
+        ];
+      };
       house_config: {
         Row: {
           appropriateness_quiz: number | null;
@@ -2186,6 +2248,7 @@ export type Database = {
         Row: {
           agreed_at: string | null;
           agreed_price: number | null;
+          candle_through: string | null;
           checked_at: string;
           primary_at: string | null;
           primary_price: number | null;
@@ -2198,6 +2261,7 @@ export type Database = {
         Insert: {
           agreed_at?: string | null;
           agreed_price?: number | null;
+          candle_through?: string | null;
           checked_at: string;
           primary_at?: string | null;
           primary_price?: number | null;
@@ -2210,6 +2274,7 @@ export type Database = {
         Update: {
           agreed_at?: string | null;
           agreed_price?: number | null;
+          candle_through?: string | null;
           checked_at?: string;
           primary_at?: string | null;
           primary_price?: number | null;
@@ -2226,6 +2291,91 @@ export type Database = {
             isOneToOne: true;
             referencedRelation: 'house_instruments';
             referencedColumns: ['symbol'];
+          },
+        ];
+      };
+      house_orders: {
+        Row: {
+          ended_at: string | null;
+          expires_at: string | null;
+          id: number;
+          level: number;
+          leverage: number;
+          margin: number;
+          order_type: string;
+          place_check_id: number;
+          placed_at: string;
+          request_id: string;
+          side: string;
+          spread_percent: number;
+          status: string;
+          stop_loss: number | null;
+          stop_out_percent: number;
+          symbol: string;
+          take_profit: number | null;
+          user_id: string;
+        };
+        Insert: {
+          ended_at?: string | null;
+          expires_at?: string | null;
+          id?: never;
+          level: number;
+          leverage: number;
+          margin: number;
+          order_type: string;
+          place_check_id: number;
+          placed_at?: string;
+          request_id: string;
+          side: string;
+          spread_percent: number;
+          status?: string;
+          stop_loss?: number | null;
+          stop_out_percent: number;
+          symbol: string;
+          take_profit?: number | null;
+          user_id: string;
+        };
+        Update: {
+          ended_at?: string | null;
+          expires_at?: string | null;
+          id?: never;
+          level?: number;
+          leverage?: number;
+          margin?: number;
+          order_type?: string;
+          place_check_id?: number;
+          placed_at?: string;
+          request_id?: string;
+          side?: string;
+          spread_percent?: number;
+          status?: string;
+          stop_loss?: number | null;
+          stop_out_percent?: number;
+          symbol?: string;
+          take_profit?: number | null;
+          user_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'house_orders_place_check_id_fkey';
+            columns: ['place_check_id'];
+            isOneToOne: false;
+            referencedRelation: 'house_price_checks';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'house_orders_symbol_fkey';
+            columns: ['symbol'];
+            isOneToOne: false;
+            referencedRelation: 'house_instruments';
+            referencedColumns: ['symbol'];
+          },
+          {
+            foreignKeyName: 'house_orders_user_id_fkey';
+            columns: ['user_id'];
+            isOneToOne: false;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
           },
         ];
       };
@@ -2266,6 +2416,7 @@ export type Database = {
       };
       house_position_closes: {
         Row: {
+          candle_id: number | null;
           created_at: string;
           id: number;
           margin: number;
@@ -2279,6 +2430,7 @@ export type Database = {
           transaction_id: number | null;
         };
         Insert: {
+          candle_id?: number | null;
           created_at?: string;
           id?: never;
           margin: number;
@@ -2292,6 +2444,7 @@ export type Database = {
           transaction_id?: number | null;
         };
         Update: {
+          candle_id?: number | null;
           created_at?: string;
           id?: never;
           margin?: number;
@@ -2305,6 +2458,13 @@ export type Database = {
           transaction_id?: number | null;
         };
         Relationships: [
+          {
+            foreignKeyName: 'house_position_closes_candle_id_fkey';
+            columns: ['candle_id'];
+            isOneToOne: false;
+            referencedRelation: 'house_candles';
+            referencedColumns: ['id'];
+          },
           {
             foreignKeyName: 'house_position_closes_position_id_fkey';
             columns: ['position_id'];
@@ -2338,9 +2498,12 @@ export type Database = {
           levels_at: string;
           leverage: number;
           margin: number;
+          margin_called_at: string | null;
           max_deviation_percent: number | null;
-          open_check_id: number;
+          open_candle_id: number | null;
+          open_check_id: number | null;
           opened_at: string;
+          order_id: number | null;
           request_id: string;
           shown_price: number | null;
           side: string;
@@ -2363,9 +2526,12 @@ export type Database = {
           levels_at?: string;
           leverage: number;
           margin: number;
+          margin_called_at?: string | null;
           max_deviation_percent?: number | null;
-          open_check_id: number;
+          open_candle_id?: number | null;
+          open_check_id?: number | null;
           opened_at?: string;
+          order_id?: number | null;
           request_id: string;
           shown_price?: number | null;
           side: string;
@@ -2388,9 +2554,12 @@ export type Database = {
           levels_at?: string;
           leverage?: number;
           margin?: number;
+          margin_called_at?: string | null;
           max_deviation_percent?: number | null;
-          open_check_id?: number;
+          open_candle_id?: number | null;
+          open_check_id?: number | null;
           opened_at?: string;
+          order_id?: number | null;
           request_id?: string;
           shown_price?: number | null;
           side?: string;
@@ -2406,10 +2575,24 @@ export type Database = {
         };
         Relationships: [
           {
+            foreignKeyName: 'house_positions_open_candle_id_fkey';
+            columns: ['open_candle_id'];
+            isOneToOne: false;
+            referencedRelation: 'house_candles';
+            referencedColumns: ['id'];
+          },
+          {
             foreignKeyName: 'house_positions_open_check_id_fkey';
             columns: ['open_check_id'];
             isOneToOne: false;
             referencedRelation: 'house_price_checks';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'house_positions_order_id_fkey';
+            columns: ['order_id'];
+            isOneToOne: true;
+            referencedRelation: 'house_orders';
             referencedColumns: ['id'];
           },
           {
@@ -4418,10 +4601,7 @@ export type Database = {
       [_ in never]: never;
     };
     Functions: {
-      accept_house_disclosure: {
-        Args: { p_version: number };
-        Returns: string;
-      };
+      accept_house_disclosure: { Args: { p_version: number }; Returns: string };
       add_withdrawal_sender: {
         Args: { p_address: string; p_label: string };
         Returns: undefined;
@@ -4960,6 +5140,7 @@ export type Database = {
         Returns: undefined;
       };
       cancel_my_demo_order: { Args: { p_order: number }; Returns: undefined };
+      cancel_my_house_order: { Args: { p_order: number }; Returns: undefined };
       cancel_trade: {
         Args: { p_reason: string; p_request_id: string; p_trade_id: number };
         Returns: number;
@@ -5441,10 +5622,7 @@ export type Database = {
           currency: string;
         }[];
       };
-      get_my_house_eligibility: {
-        Args: never;
-        Returns: string[];
-      };
+      get_my_house_eligibility: { Args: never; Returns: string[] };
       get_my_kyc: {
         Args: never;
         Returns: {
@@ -5696,6 +5874,10 @@ export type Database = {
           stop_loss_level: string;
         }[];
       };
+      house_apply_market: {
+        Args: { p_candles: Json; p_prices: Json; p_symbol: string };
+        Returns: string;
+      };
       house_close_position: {
         Args: {
           p_percent: string;
@@ -5729,14 +5911,27 @@ export type Database = {
         };
         Returns: number;
       };
+      house_place_order: {
+        Args: {
+          p_level: string;
+          p_leverage: number;
+          p_margin: string;
+          p_order_type: string;
+          p_prices: Json;
+          p_request_id: string;
+          p_side: string;
+          p_stop_loss: string;
+          p_symbol: string;
+          p_take_profit: string;
+          p_user: string;
+        };
+        Returns: number;
+      };
       house_record_prices: {
         Args: { p_prices: Json; p_symbol: string };
         Returns: string;
       };
-      house_second_source: {
-        Args: never;
-        Returns: string;
-      };
+      house_second_source: { Args: never; Returns: string };
       i_have_permission: { Args: { p_permission: string }; Returns: boolean };
       join_competition: { Args: { p_competition: number }; Returns: number };
       join_demo_trade: {

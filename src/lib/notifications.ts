@@ -64,6 +64,11 @@ export const notificationEvents = [
   'admin.board_review',
   'admin.board_repeated',
   'admin.house_outage',
+  'house.position_closed',
+  'house.margin_call',
+  'house.order_filled',
+  'house.order_expired',
+  'house.order_cancelled',
   'academy.task_done',
 ] as const;
 export type NotificationEvent = (typeof notificationEvents)[number];
@@ -181,6 +186,7 @@ const links: Partial<Record<string, string>> = {
   demo: '/demo/trades',
   competition: '/demo/competition',
   admin: '/admin/withdrawals',
+  house: '/real/trading',
 };
 
 /**
@@ -372,6 +378,31 @@ export function notificationParts(event: string, raw: unknown): NotificationPart
         price: priceText(payload.price),
       });
     case 'demo.order_expired':
+      return parts({
+        instrument: text(payload, 'instrument') || '—',
+        amount: amountText(payload.amount),
+      });
+    case 'house.position_closed': {
+      const why = text(payload, 'reason');
+      return parts({
+        reason: why === 'stop_loss' || why === 'take_profit' ? why : 'stop_out',
+        pnl: amountText(payload.pnl, true),
+        instrument: text(payload, 'instrument') || '—',
+      });
+    }
+    case 'house.margin_call':
+      return parts({
+        instrument: text(payload, 'instrument') || '—',
+        percent: /^\d+(\.\d+)?$/.test(text(payload, 'percent')) ? text(payload, 'percent') : '—',
+        price: priceText(payload.stop_out_price),
+      });
+    case 'house.order_filled':
+      return parts({
+        instrument: text(payload, 'instrument') || '—',
+        price: priceText(payload.price),
+      });
+    case 'house.order_expired':
+    case 'house.order_cancelled':
       return parts({
         instrument: text(payload, 'instrument') || '—',
         amount: amountText(payload.amount),
