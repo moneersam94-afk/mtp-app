@@ -73,7 +73,8 @@ export async function ComingSoon({
               >
                 <Check strokeWidth={2.5} className="size-4" />
               </span>
-              <span>{point}</span>
+              {/* A long word may break at 320 px with text at 200%. */}
+              <span className="min-w-0 wrap-anywhere">{point}</span>
             </li>
           ))}
         </ul>
