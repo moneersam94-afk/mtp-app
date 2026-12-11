@@ -65,22 +65,25 @@ export default async function Page({ params }: PageProps<'/[locale]/account/sett
         <div className="rounded-xl bg-card px-4">
           <Link
             href="/account/settings/security"
-            className="flex min-h-14 pressable items-center gap-3 text-foreground -outline-offset-2 hover:bg-muted"
+            // The status moves to its own line only when the row is too narrow for it.
+            className="flex min-h-14 pressable flex-wrap items-center gap-3 py-2 text-foreground -outline-offset-2 hover:bg-muted"
             data-testid="security-link"
           >
             <ShieldCheck aria-hidden="true" strokeWidth={1.75} className="size-5 shrink-0" />
-            <span className="min-w-0">{t('auth.securityPage.link')}</span>
+            <span className="min-w-0 grow basis-0 wrap-anywhere">
+              {t('auth.securityPage.link')}
+            </span>
             {noPassword && (
-              <span className="ms-auto text-sm text-destructive" data-testid="password-reminder">
+              <span
+                className="ms-auto text-end text-sm text-destructive"
+                data-testid="password-reminder"
+              >
                 {t('auth.password.notSetShort')}
               </span>
             )}
             <ChevronRight
               aria-hidden="true"
-              className={cn(
-                'size-5 shrink-0 text-muted-foreground rtl:-scale-x-100',
-                !noPassword && 'ms-auto',
-              )}
+              className="ms-auto size-5 shrink-0 text-muted-foreground rtl:-scale-x-100"
             />
           </Link>
         </div>
@@ -90,22 +93,20 @@ export default async function Page({ params }: PageProps<'/[locale]/account/sett
         <div className="rounded-xl bg-card px-4">
           <Link
             href="/account/settings/identity"
-            className="flex min-h-14 pressable items-center gap-3 text-foreground -outline-offset-2 hover:bg-muted"
+            // The status moves to its own line only when the row is too narrow for it.
+            className="flex min-h-14 pressable flex-wrap items-center gap-3 py-2 text-foreground -outline-offset-2 hover:bg-muted"
             data-testid="identity-link"
           >
             <IdCard aria-hidden="true" strokeWidth={1.75} className="size-5 shrink-0" />
-            <span className="min-w-0">{t('identity.link')}</span>
+            <span className="min-w-0 grow basis-0 wrap-anywhere">{t('identity.link')}</span>
             {status && (
-              <span className="ms-auto text-sm text-muted-foreground">
+              <span className="ms-auto text-end text-sm text-muted-foreground">
                 {t(`identity.status.${status}`)}
               </span>
             )}
             <ChevronRight
               aria-hidden="true"
-              className={cn(
-                'size-5 shrink-0 text-muted-foreground rtl:-scale-x-100',
-                !status && 'ms-auto',
-              )}
+              className="ms-auto size-5 shrink-0 text-muted-foreground rtl:-scale-x-100"
             />
           </Link>
         </div>
