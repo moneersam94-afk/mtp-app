@@ -1760,6 +1760,137 @@
         "saveDraft": "Save as draft",
         "saveChanges": "Save changes"
       }
+    },
+    "boards": {
+      "title": "Champions boards",
+      "new": "Prizes for a new month",
+      "copy": "Copy to another month",
+      "copyTitle": "Prizes for a new month, from a copy",
+      "back": "Back to the champions boards",
+      "lead": "The referral and academy champions show every month. Prizes are optional: set per board and month, and reserved from the marketing budget when published.",
+      "budgetLink": "The marketing budget is on the challenges page.",
+      "legal": "The referral champions prize is real money for a count of members who deposited. Have your lawyer review it before publishing its first prize.",
+      "loadFailed": "Could not load. Try again.",
+      "empty": "No prizes yet. Both boards show to subscribers without prizes.",
+      "list": "Board prizes",
+      "kinds": {
+        "referral": "Referral champions",
+        "academy": "Academy champions"
+      },
+      "status": {
+        "draft": "Draft",
+        "published": "Published",
+        "cancelled": "Cancelled",
+        "ended": "Waiting for review",
+        "paid": "Paid"
+      },
+      "columns": {
+        "board": "Board",
+        "month": "Month",
+        "status": "Status",
+        "prizes": "Prize total",
+        "results": "In the results"
+      },
+      "facts": {
+        "prizeTotal": "Prize total (USDT)",
+        "repeats": "Repeats monthly",
+        "minScore": "Minimum fixed",
+        "results": "In the results",
+        "yes": "Yes",
+        "no": "No"
+      },
+      "placesTitle": "Prizes by place",
+      "place": "Place {place}",
+      "edit": "Edit the draft",
+      "settings": {
+        "title": "The minimum to be ranked",
+        "lead": "Each board stays closed until its number is set. The number is fixed in the month's results when it ends.",
+        "referralMin": "Referral champions: fewest qualified members",
+        "referralMinHint": "1 to 10,000.",
+        "academyMin": "Academy champions: fewest points",
+        "academyMinHint": "1 to 10,000.",
+        "notSet": "Not set",
+        "invalid": "Enter a whole number from 1 to 10,000.",
+        "nothing": "Nothing changed.",
+        "saved": "Saved.",
+        "save": "Save the values"
+      },
+      "form": {
+        "kind": "Board",
+        "month": "Month",
+        "monthHint": "In UTC. One set of prizes per board each month.",
+        "choose": "Choose",
+        "monthTaken": "This board already has prizes for this month. Open them from the list.",
+        "places": "Prizes by place (real USDT)",
+        "placesHint": "One prize per place, in order, up to 50 places. Paid from the marketing budget after the review.",
+        "place": "Place {place}",
+        "removePlace": "Remove place {place}",
+        "addPlace": "Add a place",
+        "repeats": "Repeats monthly",
+        "repeatsHint": "When the month ends, a draft for the next month is made with the same prizes. It is published only by you.",
+        "saveDraft": "Save the draft",
+        "saveChanges": "Save the changes"
+      },
+      "actions": {
+        "publishTitle": "Publish",
+        "publishHint": "Subscribers see the prizes on the board once published. They no longer change, and are reserved from the month's budget. Enter a code from your authenticator app.",
+        "publish": "Publish the prizes",
+        "payTitle": "Pay the prizes",
+        "payHint": "All prizes are paid at once from the marketing budget, in the reviewed order. Enter a code from your authenticator app.",
+        "pay": "{count, plural, =0 {Finish the review without prizes} one {Pay one prize} other {Pay # prizes}}",
+        "cancelTitle": "Cancel",
+        "discardHint": "The draft is discarded; nobody sees it.",
+        "cancelHint": "The prizes leave the board and go back to the budget; the board still shows. Write the reason.",
+        "discard": "Discard the draft",
+        "cancel": "Cancel the prizes",
+        "done": {
+          "publish": "The prizes are published.",
+          "cancel": "The prizes are cancelled.",
+          "pay": "The prizes are paid."
+        },
+        "errors": {
+          "overBudget": "The marketing budget cannot cover these prizes. Raise the budget on the challenges page or lower the prizes.",
+          "notAvailable": "Not yet: set this board's minimum and the monthly marketing budget first.",
+          "conflict": "These prizes changed. Reload the page and check them."
+        }
+      },
+      "review": {
+        "title": "Standings",
+        "lead": "The standings now. Results are reviewed after the month ends.",
+        "leadEnded": "The month is over. Review the winners: you can take an account out with a reason, and the next one moves up. Then pay the prizes.",
+        "empty": "Nobody in the results.",
+        "caption": "Board standings",
+        "columns": {
+          "place": "Place",
+          "user": "Subscriber",
+          "score": {
+            "referral": "Qualified members",
+            "academy": "Points"
+          },
+          "reached": "Reached it",
+          "flags": "Flags",
+          "prize": "Prize",
+          "action": "Action"
+        },
+        "flags": {
+          "notRanked": "Below the minimum",
+          "sharedDevice": "Device shared with another account",
+          "noIdentity": "Identity not verified",
+          "excluded": "Excluded: {reason}"
+        },
+        "prizeStatus": {
+          "paid": "Paid",
+          "pending": "Pending",
+          "released": "Paid after verification",
+          "cancelled": "Cancelled"
+        },
+        "until": "until",
+        "excluded": "The account is excluded.",
+        "included": "The account is back in the standings.",
+        "include": "Bring it back",
+        "exclude": "Exclude",
+        "confirmExclude": "Confirm the exclusion"
+      }
     }
   },
   "trades": {
@@ -2224,6 +2355,14 @@
         "competition_repeated": {
           "title": "New copy of a repeating competition",
           "body": "A draft starting <when></when> was created. Review and publish it."
+        },
+        "board_review": {
+          "title": "A champions board waits for your review",
+          "body": "{board, select, referral {The referral champions of {month} are final.} other {The academy champions of {month} are final.}} Review the winners, then pay the prizes."
+        },
+        "board_repeated": {
+          "title": "Next month's prizes are ready as a draft",
+          "body": "{board, select, referral {A draft of the referral champions' prizes for {month} was made.} other {A draft of the academy champions' prizes for {month} was made.}} Review it and publish it."
         }
       },
       "unknown": {
@@ -2298,6 +2437,24 @@
         "prize_cancelled": {
           "title": "A competition prize was cancelled",
           "body": "{reason, select, expired {Identity verification did not happen in time, so a prize of} other {A prize of}} <n>{amount}</n> USDT was cancelled."
+        }
+      },
+      "board": {
+        "won": {
+          "title": "You won a champions prize",
+          "body": "{board, select, referral {You placed {place} among the referral champions of {month}} other {You placed {place} among the academy champions of {month}}}, and <n>{amount}</n> USDT was added to your available balance."
+        },
+        "prize_pending": {
+          "title": "Your champions prize waits for your identity",
+          "body": "{board, select, referral {You placed {place} among the referral champions of {month}} other {You placed {place} among the academy champions of {month}}} and won <n>{amount}</n> USDT. Verify your identity before <when></when> to receive it."
+        },
+        "prize_released": {
+          "title": "Your champions prize was added",
+          "body": "Your identity is verified: <n>{amount}</n> USDT was added to your available balance."
+        },
+        "prize_cancelled": {
+          "title": "A champions prize was cancelled",
+          "body": "{reason, select, expired {The time to verify your identity ran out, so a prize of} other {A prize of}} <n>{amount}</n> USDT was cancelled."
         }
       }
     }
@@ -2926,5 +3083,46 @@
       "competition": "Competition account: {title}",
       "invite": "{title}: a trading competition open to join"
     }
+  },
+  "boards": {
+    "referral": {
+      "title": "Referral champions",
+      "lead": "Ranked by the people you invited directly who qualified in the month: they verified their identity and closed a first real trade of at least the minimum.",
+      "score": "{count, plural, =0 {No qualified members} one {# qualified member} other {# qualified members}}",
+      "rules": "Each member counts once. Only usernames and counts show, never amounts or the names in anyone's team. Results are reviewed before any prize is paid.",
+      "unit": "qualified"
+    },
+    "academy": {
+      "title": "Academy champions",
+      "lead": "One point for each lesson you finish for the first time in the month, and one for each quiz you pass for the first time.",
+      "score": "{count, plural, =0 {No points} one {# point} other {# points}}",
+      "rules": "Repeating a lesson or a quiz adds nothing. On a tie, whoever reached the number first comes first. Results are reviewed before any prize is paid.",
+      "unit": "points"
+    },
+    "months": "Month",
+    "thisMonth": "This month",
+    "lastMonth": "Last month",
+    "endsIn": "The month ends in",
+    "reviewNote": "The month is over, and the results are under review.",
+    "finalNote": "Final results after the review.",
+    "prizes": "Prizes",
+    "place": "Place {place}",
+    "placeOf": "{place} of {of}",
+    "yourScore": "Your count",
+    "yourPlace": "Your place",
+    "left": "{left} more to be ranked",
+    "prizeStatus": {
+      "paid": "added to your balance",
+      "pending": "waiting for your identity",
+      "released": "added to your balance",
+      "cancelled": "cancelled"
+    },
+    "empty": "Nobody is ranked yet.",
+    "notOpen": "This board is not open yet.",
+    "loadFailed": "The board could not load. Try again.",
+    "noName": "Member",
+    "you": "(you)",
+    "prize": "Prize",
+    "won": "Won"
   }
 }

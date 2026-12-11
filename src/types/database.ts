@@ -2334,6 +2334,162 @@ export type Database = {
           },
         ];
       };
+      monthly_board_actions: {
+        Row: {
+          action: string;
+          board_id: number;
+          created_at: string;
+          created_by: string;
+          request_id: string;
+        };
+        Insert: {
+          action: string;
+          board_id: number;
+          created_at?: string;
+          created_by: string;
+          request_id: string;
+        };
+        Update: {
+          action?: string;
+          board_id?: number;
+          created_at?: string;
+          created_by?: string;
+          request_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'monthly_board_actions_board_id_fkey';
+            columns: ['board_id'];
+            isOneToOne: false;
+            referencedRelation: 'monthly_boards';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+      monthly_board_places: {
+        Row: {
+          amount: number;
+          board_id: number;
+          place: number;
+        };
+        Insert: {
+          amount: number;
+          board_id: number;
+          place: number;
+        };
+        Update: {
+          amount?: number;
+          board_id?: number;
+          place?: number;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'monthly_board_places_board_id_fkey';
+            columns: ['board_id'];
+            isOneToOne: false;
+            referencedRelation: 'monthly_boards';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+      monthly_board_results: {
+        Row: {
+          board_id: number;
+          exclude_reason: string | null;
+          excluded_at: string | null;
+          reached_at: string;
+          score: number;
+          user_id: string;
+        };
+        Insert: {
+          board_id: number;
+          exclude_reason?: string | null;
+          excluded_at?: string | null;
+          reached_at: string;
+          score: number;
+          user_id: string;
+        };
+        Update: {
+          board_id?: number;
+          exclude_reason?: string | null;
+          excluded_at?: string | null;
+          reached_at?: string;
+          score?: number;
+          user_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'monthly_board_results_board_id_fkey';
+            columns: ['board_id'];
+            isOneToOne: false;
+            referencedRelation: 'monthly_boards';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'monthly_board_results_user_id_fkey';
+            columns: ['user_id'];
+            isOneToOne: false;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+      monthly_boards: {
+        Row: {
+          created_at: string;
+          created_by: string;
+          ended_at: string | null;
+          id: number;
+          kind: string;
+          min_score: number | null;
+          month: string;
+          paid_at: string | null;
+          published_at: string | null;
+          repeated_from: number | null;
+          repeats_monthly: boolean;
+          status: string;
+          updated_at: string;
+        };
+        Insert: {
+          created_at?: string;
+          created_by: string;
+          ended_at?: string | null;
+          id?: never;
+          kind: string;
+          min_score?: number | null;
+          month: string;
+          paid_at?: string | null;
+          published_at?: string | null;
+          repeated_from?: number | null;
+          repeats_monthly?: boolean;
+          status?: string;
+          updated_at?: string;
+        };
+        Update: {
+          created_at?: string;
+          created_by?: string;
+          ended_at?: string | null;
+          id?: never;
+          kind?: string;
+          min_score?: number | null;
+          month?: string;
+          paid_at?: string | null;
+          published_at?: string | null;
+          repeated_from?: number | null;
+          repeats_monthly?: boolean;
+          status?: string;
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'monthly_boards_repeated_from_fkey';
+            columns: ['repeated_from'];
+            isOneToOne: true;
+            referencedRelation: 'monthly_boards';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
       notification_events: {
         Row: {
           category: string;
@@ -2546,6 +2702,52 @@ export type Database = {
             isOneToOne: false;
             referencedRelation: 'username_claims';
             referencedColumns: ['username', 'user_id'];
+          },
+        ];
+      };
+      referral_qualifications: {
+        Row: {
+          qualified_at: string;
+          recorded_at: string;
+          referee_id: string;
+          referrer_id: string;
+          trade_id: number;
+        };
+        Insert: {
+          qualified_at: string;
+          recorded_at?: string;
+          referee_id: string;
+          referrer_id: string;
+          trade_id: number;
+        };
+        Update: {
+          qualified_at?: string;
+          recorded_at?: string;
+          referee_id?: string;
+          referrer_id?: string;
+          trade_id?: number;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'referral_qualifications_referee_id_fkey';
+            columns: ['referee_id'];
+            isOneToOne: true;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'referral_qualifications_referrer_id_fkey';
+            columns: ['referrer_id'];
+            isOneToOne: false;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'referral_qualifications_trade_id_fkey';
+            columns: ['trade_id'];
+            isOneToOne: false;
+            referencedRelation: 'trades';
+            referencedColumns: ['id'];
           },
         ];
       };
@@ -3735,6 +3937,24 @@ export type Database = {
           user_id: string;
         }[];
       };
+      admin_list_monthly_boards: {
+        Args: { p_id?: number };
+        Returns: {
+          created_at: string;
+          ended_at: string;
+          id: number;
+          kind: string;
+          min_score: number;
+          month: string;
+          paid_at: string;
+          places: string[];
+          prize_total: string;
+          repeated_from: number;
+          repeats_monthly: boolean;
+          results: number;
+          status: string;
+        }[];
+      };
       admin_list_trades: {
         Args: { p_trade_id?: number };
         Returns: {
@@ -3831,12 +4051,36 @@ export type Database = {
           spent: string;
         }[];
       };
+      admin_monthly_board_standings: {
+        Args: { p_id: number };
+        Returns: {
+          exclude_reason: string;
+          excluded: boolean;
+          identity_approved: boolean;
+          paid_expires_at: string;
+          paid_prize: string;
+          paid_prize_id: number;
+          paid_status: string;
+          place: number;
+          prize: string;
+          qualified: boolean;
+          reached_at: string;
+          score: number;
+          shared_device: boolean;
+          user_id: string;
+          username: string;
+        }[];
+      };
       admin_open_kyc_document: {
         Args: { p_document_id: number };
         Returns: string;
       };
       admin_open_subscriber: { Args: { p_user: string }; Returns: Json };
       admin_pay_competition: {
+        Args: { p_id: number; p_request_id: string };
+        Returns: number;
+      };
+      admin_pay_monthly_board: {
         Args: { p_id: number; p_request_id: string };
         Returns: number;
       };
@@ -3879,6 +4123,10 @@ export type Database = {
       };
       admin_save_competition: {
         Args: { p_competition: Json; p_id: number; p_request_id: string };
+        Returns: number;
+      };
+      admin_save_monthly_board: {
+        Args: { p_board: Json; p_id: number; p_request_id: string };
         Returns: number;
       };
       admin_search_subscribers: {
@@ -3926,6 +4174,20 @@ export type Database = {
       };
       admin_set_marketing_budget: {
         Args: { p_amount: string; p_request_id: string };
+        Returns: undefined;
+      };
+      admin_set_monthly_board_entry: {
+        Args: {
+          p_excluded: boolean;
+          p_id: number;
+          p_reason: string;
+          p_request_id: string;
+          p_user: string;
+        };
+        Returns: undefined;
+      };
+      admin_set_monthly_board_status: {
+        Args: { p_action: string; p_id: number; p_reason: string; p_request_id: string };
         Returns: undefined;
       };
       admin_set_site_text: {
@@ -4218,6 +4480,38 @@ export type Database = {
           category: string;
           is_enabled: boolean;
           key: string;
+        }[];
+      };
+      get_monthly_board: {
+        Args: { p_kind: string; p_limit?: number; p_previous?: boolean };
+        Returns: {
+          avatar_path: string;
+          is_me: boolean;
+          level: string;
+          place: number;
+          prize: string;
+          qualified: boolean;
+          score: number;
+          team_rank: string;
+          username: string;
+        }[];
+      };
+      get_monthly_board_info: {
+        Args: { p_kind: string; p_previous?: boolean };
+        Returns: {
+          ends_at: string;
+          is_open: boolean;
+          kind: string;
+          min_score: number;
+          month: string;
+          my_place: number;
+          my_prize: string;
+          my_prize_status: string;
+          my_score: number;
+          phase: string;
+          places: string[];
+          ranked: number;
+          starts_at: string;
         }[];
       };
       get_my_academy_certificates: { Args: never; Returns: Json };

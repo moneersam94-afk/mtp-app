@@ -1,6 +1,7 @@
 import { getTranslations } from 'next-intl/server';
 import { cookies, headers } from 'next/headers';
 
+import { MonthlyBoard } from '@/components/boards/monthly-board';
 import { screenMetadata } from '@/components/shell/placeholder-screen';
 import {
   InviteCard,
@@ -35,7 +36,10 @@ async function siteOrigin() {
 // the code, the counts and the members (get_my_team*), the rewards from the ledger.
 export default async function Page({ params, searchParams }: PageProps<'/[locale]/account/team'>) {
   const locale = await readLocale(params);
-  const generation = (await searchParams).gen === '2' ? 2 : 1;
+  const query = await searchParams;
+  const generation = query.gen === '2' ? 2 : 1;
+  // The referral champions of this month, or of the last one (redesign step 9c-2).
+  const lastMonth = query.champions === 'last';
   const t = await getTranslations({ locale, namespace: 'team' });
   const space = parseSpace((await cookies()).get(SPACE_COOKIE)?.value);
   const supabase = await supabaseServer();
@@ -70,6 +74,7 @@ export default async function Page({ params, searchParams }: PageProps<'/[locale
             gen1={totals.referral_rewards_gen1}
             gen2={totals.referral_rewards_gen2}
           />
+          <MonthlyBoard locale={locale} kind="referral" previous={lastMonth} href="/account/team" />
           <TeamMembers
             locale={locale}
             team={mine}

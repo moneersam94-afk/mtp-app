@@ -57,6 +57,12 @@ export const notificationEvents = [
   'competition.prize_cancelled',
   'admin.competition_review',
   'admin.competition_repeated',
+  'board.won',
+  'board.prize_pending',
+  'board.prize_released',
+  'board.prize_cancelled',
+  'admin.board_review',
+  'admin.board_repeated',
 ] as const;
 export type NotificationEvent = (typeof notificationEvents)[number];
 
@@ -138,6 +144,14 @@ function percentText(value: unknown): string {
 const placeOf = (value: unknown): string | number =>
   typeof value === 'number' && Number.isInteger(value) && value > 0 ? value : '—';
 
+/** Which monthly board a notice is about; anything else reads as the academy board. */
+const boardOf = (value: unknown): 'referral' | 'academy' =>
+  value === 'referral' ? 'referral' : 'academy';
+
+/** A board's month as the database sends it ("2026-12"), isolated left to right. */
+const monthOf = (value: unknown): string =>
+  typeof value === 'string' && /^\d{4}-(0[1-9]|1[0-2])$/.test(value) ? `\u2066${value}\u2069` : '—';
+
 const moment = (value: unknown): string | null =>
   typeof value === 'string' && !Number.isNaN(Date.parse(value)) ? value : null;
 
@@ -171,11 +185,17 @@ export function notificationParts(event: string, raw: unknown): NotificationPart
       ? '/admin/challenges'
       : event === 'admin.competition_review' || event === 'admin.competition_repeated'
         ? '/admin/competitions'
-        : event === 'demo.position_closed' ||
-            event === 'demo.order_filled' ||
-            event === 'demo.order_expired'
-          ? '/demo/trading'
-          : (links[event.split('.')[0] ?? ''] ?? null);
+        : event === 'admin.board_review' || event === 'admin.board_repeated'
+          ? '/admin/boards'
+          : event.startsWith('board.')
+            ? boardOf(payload.board) === 'referral'
+              ? '/account/team'
+              : '/academy'
+            : event === 'demo.position_closed' ||
+                event === 'demo.order_filled' ||
+                event === 'demo.order_expired'
+              ? '/demo/trading'
+              : (links[event.split('.')[0] ?? ''] ?? null);
   const parts = (values: NotificationParts['values'], when: unknown = null): NotificationParts => ({
     values,
     when: moment(when),
@@ -273,6 +293,34 @@ export function notificationParts(event: string, raw: unknown): NotificationPart
         amount: amountText(payload.amount),
         reason: text(payload, 'reason') === 'expired' ? 'expired' : 'cancelled',
       });
+    case 'board.won':
+    case 'board.prize_released':
+      return parts({
+        board: boardOf(payload.board),
+        month: monthOf(payload.month),
+        amount: amountText(payload.amount),
+        place: placeOf(payload.place),
+      });
+    case 'board.prize_pending':
+      return parts(
+        {
+          board: boardOf(payload.board),
+          month: monthOf(payload.month),
+          amount: amountText(payload.amount),
+          place: placeOf(payload.place),
+        },
+        payload.expires_at,
+      );
+    case 'board.prize_cancelled':
+      return parts({
+        board: boardOf(payload.board),
+        month: monthOf(payload.month),
+        amount: amountText(payload.amount),
+        reason: text(payload, 'reason') === 'expired' ? 'expired' : 'cancelled',
+      });
+    case 'admin.board_review':
+    case 'admin.board_repeated':
+      return parts({ board: boardOf(payload.board), month: monthOf(payload.month) });
     case 'demo.auto_joined':
     case 'demo.trade_cancelled':
       return parts({

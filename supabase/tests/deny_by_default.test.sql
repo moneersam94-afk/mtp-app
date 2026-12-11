@@ -232,7 +232,16 @@ select is_empty(
             'public.get_competitions()',
             'public.join_competition(bigint)',
             'public.get_my_competition_account(bigint)',
-            'public.get_competition_board(bigint, integer)'
+            'public.get_competition_board(bigint, integer)',
+            -- Monthly referral and academy boards and their prizes (redesign step 9c-2).
+            'public.admin_save_monthly_board(bigint, jsonb, uuid)',
+            'public.admin_set_monthly_board_status(bigint, text, text, uuid)',
+            'public.admin_list_monthly_boards(bigint)',
+            'public.admin_monthly_board_standings(bigint)',
+            'public.admin_set_monthly_board_entry(bigint, uuid, boolean, text, uuid)',
+            'public.admin_pay_monthly_board(bigint, uuid)',
+            'public.get_monthly_board_info(text, boolean)',
+            'public.get_monthly_board(text, boolean, integer)'
           ]) as signature
           where to_regprocedure(signature) is not null
         )

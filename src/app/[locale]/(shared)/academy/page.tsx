@@ -1,6 +1,7 @@
 import { Award, ChevronRight, CircleCheck, GraduationCap } from 'lucide-react';
 import { getTranslations } from 'next-intl/server';
 
+import { MonthlyBoard } from '@/components/boards/monthly-board';
 import { PathLock } from '@/components/academy/path-lock';
 import { screenMetadata } from '@/components/shell/placeholder-screen';
 import { EmptyState, Notice, Progress } from '@/components/ui/display';
@@ -13,8 +14,10 @@ export const generateMetadata = screenMetadata('academy');
 
 // The published paths in order, each with its courses and the caller's progress
 // (get_academy). A closed path still shows its courses, and says what opens it.
-export default async function Page({ params }: PageProps<'/[locale]/academy'>) {
+export default async function Page({ params, searchParams }: PageProps<'/[locale]/academy'>) {
   const locale = await readLocale(params);
+  // The academy champions of this month, or of the last one (redesign step 9c-2).
+  const lastMonth = (await searchParams).champions === 'last';
   const t = await getTranslations({ locale, namespace: 'academy' });
   const supabase = await supabaseServer();
   const { data, error } = await supabase.rpc('get_academy');
@@ -123,6 +126,7 @@ export default async function Page({ params }: PageProps<'/[locale]/academy'>) {
           })}
         </div>
       )}
+      <MonthlyBoard locale={locale} kind="academy" previous={lastMonth} href="/academy" />
     </>
   );
 }
