@@ -14,7 +14,8 @@ This section states plainly what the platform is, so the work can be judged on t
 
 - **What it is:** a managed-trading service. The owner is a trader who trades a real trading account. Subscribers allocate part of their balance to specific trades, and each trade's **actual** result is passed on to them pro-rata. That includes losses, capped at the amount each subscriber allocated.
 - **Where returns come from:** only from real trading results the admin enters, with proof attached, after a trade closes. There are no fixed, promised or scheduled returns, and no profit that isn't tied to a recorded trade.
-- **Platform income:** a performance fee on profitable trades only, plus a withdrawal fee. No fee on losses.
+- **Platform income:** a performance fee on profitable managed trades only, a withdrawal fee, and the house result of personal trading (users' losses and the spread, less users' profits). No fee on managed-trade losses.
+- **Personal trading (house as counterparty, step 5b):** subscribers may also open their own leveraged positions with real money on the "My trading" screen. The house (the owner) is the counterparty: a user's profit is paid only from the house reserve, a user's loss goes to the house reserve, and no order reaches an external market. This is a conflict of interest and is disclosed before the first position and on the trading screen. Returns here come only from market prices agreed by two independent sources, never from other users' deposits. A user can never lose more than a position's margin. No referral share, performance fee or welcome discount applies to personal trading. The full rules are in `docs/rules/counterparty-trading.md` (Arabic, the reference) and its English copy.
 - **Referral:** two generations only. Rewards are a share of the platform's own fee on a referee's profitable trades, never of anyone's deposit or capital. Small fixed sign-up and challenge rewards come from a capped marketing budget. No rewards for recruiting deposits, and no purchasable ranks. Team ranks count active members, not team capital.
 - **Transparency:** a public results history showing every closed trade, wins and losses. A planned stop-loss is disclosed before joining. A risk disclaimer is shown before the first deposit. No guaranteed-return claims in any copy.
 - **Integrity controls:** double-entry ledger, append-only audit log, results locked after distribution with corrections only as recorded transactions, daily reconciliation against real external balances, KYC before withdrawals, and withdrawals that are honored and sent from real funds.
@@ -72,7 +73,7 @@ Two spaces in one app, switched from the top bar:
 These protect real money. Never weaken or "simplify" them on your own. Any change needs the owner's explicit approval.
 
 1. **Double-entry ledger.** Every money movement is a set of `ledger_entries` that sum to zero inside one `ledger_transactions` row. Balances are derived from entries (or from a balance table updated in the same transaction and verified against entries). Never `UPDATE balance = ...` directly.
-2. **Accounts.** Per user: `available`, `in_trades`, `pending_withdrawal`, `pending_rewards`. Platform: `platform_revenue`, `marketing_budget`. External mirrors: `custody:self` (the deposit addresses and the owner's vault), `trading_account`, `payout_wallet`. Suspense: `pending_deposits` for held deposits. Demo money lives in separate demo tables and can never touch real accounts.
+2. **Accounts.** Per user: `available`, `in_trades`, `pending_withdrawal`, `pending_rewards`. Platform: `platform_revenue`, `marketing_budget`. External mirrors: `custody:self` (the deposit addresses and the owner's vault), `trading_account`, `payout_wallet`. Suspense: `pending_deposits` for held deposits. Per user also `in_positions` (margin of open personal positions and pending orders). Platform also `house_reserve`, funded only from `owner_capital` by a recorded transaction; users' profits in personal trading are paid only from it. Demo money lives in separate demo tables and can never touch real accounts.
 3. **Server-side only.** All financial operations are Postgres functions (`SECURITY DEFINER`, explicit `search_path`) called through RPC or Edge Functions. The browser never writes to financial tables. RLS denies all direct writes.
 4. **Types.** Amounts are `numeric(20,6)` in USDT. Never JS floats for money: use a decimal library in TypeScript. Round only at the final display or at a defined rounding step, and write a test for it.
 5. **Idempotency.** Every external event (an on-chain deposit, a payout) and every admin action carries an idempotency key with a unique constraint. Re-delivery must be a no-op.
@@ -151,6 +152,16 @@ Weekly trade quota:
 - Managed trades are mirrored automatically: same code and window. The result applies the real % with a 15% fee.
 - Personal demo trading: market and pending orders, SL/TP, partial close, leverage, margin and auto-close, simulated spread. A server-side matching worker runs even when the user is offline. Start with crypto (BTC/USDT, ETH/USDT) and add the other 12 instruments when the price provider is chosen.
 
+**Personal trading (house as counterparty)**
+- Rules: `docs/rules/counterparty-trading.md`. Every value there is an admin setting, empty until set; the feature stays closed until all of them exist and the owner switches it on.
+- Eligibility: approved KYC, an appropriateness test and a recorded risk acknowledgement.
+- Prices: two independent sources that must be fresh and agree; no execution on one source; never a browser price. Same one-minute candle engine as demo, levels filled at the level, both sources must reach a level.
+- Isolated margin per position, stop-out per position, no negative balance ever.
+- No commission and no overnight fee at launch; spread only.
+- House limits: net exposure cap per instrument, total cap, per-user caps, a solvency check against the house reserve before every opening, automatic reduce-only at a limit, its own kill switch (the global kill switch also stops it). Closing always works.
+- Corrections are symmetric, time-limited, recorded transactions with evidence; never edits.
+- Real and demo stay fully separate: own tables, own ledger accounts.
+
 ## 4b. Risk, continuity, support (current decisions)
 
 - **Platform risk limits** (settings): a max total open exposure as % of total user balances, and a max single-trade size. A **kill switch** stops new trades and auto-participation immediately. A **maintenance mode** shows a banner while keeping login and withdrawals working.
@@ -212,3 +223,4 @@ Build so that a false abuse report fails on review, and the platform can be back
 - Do not let any client code compute balances, fees or distributions as the source of truth.
 - Never put a private key or seed on a server. Withdrawals stay manual: the owner signs them on their own computer.
 - Do not mix demo and real data in any query, table or UI without a persistent "Demo" badge.
+- Do not pay a personal-trading profit from anything but the house reserve, cancel only winning trades as "errors", give referral shares from personal trading, or raise leverage by level.

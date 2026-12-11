@@ -1,9 +1,10 @@
 # Personal trading with real money, the house as counterparty (step 5b): rules
 
-> **Status:** draft 1, 2026-12-11. The owner approved the outline and the twenty decisions on
-> 2026-12-11, then settled the engineering details D1–D4 the same day, and chose to add no other
-> fee or limit that raises the house income for now. The numeric values are still open. Legal
-> review has not started.
+> **Status:** version 1, **approved by the owner on 2026-12-11**. On that day the owner approved
+> the outline and the twenty decisions, settled the engineering details D1–D4, and chose to add no
+> other fee or limit that raises the house income for now. The numeric values are filled in from
+> the admin panel (15.1). Legal review has not started; any change after it is recorded in a new
+> version of this document.
 >
 > **Audience:** the owner, to make decisions, and the lawyer, to review. This is the spec the engine
 > will later be built from. It is not the terms of use and not marketing copy. Nothing here goes to
@@ -13,10 +14,11 @@
 > `docs/rules/counterparty-trading.md` is the reference. Where the two differ, the Arabic file
 > prevails.
 
-**No code for step 5b is written before** (owner's decision, 2026-12-10):
-1. the owner approves an update of `CLAUDE.md` §0b and §4 (proposed wording in section 12);
-2. the owner gives the open values (section 15);
-3. the owner approves this document after the lawyer's review.
+**The three conditions before any 5b code** (owner's decision, 2026-12-10), as of 2026-12-11:
+1. ✅ The owner approved the `CLAUDE.md` update, and the wording is applied (section 12).
+2. ✅ Values: the owner decided they are all filled in from the admin panel. Each is built as an
+   empty setting; the feature stays closed until all are set and the owner switches it on.
+3. ✅ The owner approved this document.
 
 **No value, limit, fee or legal text is invented here.** Markers:
 - **[Owner: Vn]**: a value the owner has not given yet.
@@ -507,9 +509,11 @@ All texts: **[Lawyer: L5]**. Below is **what** must be disclosed, not the wordin
 
 ---
 
-## 12. Proposed wording for `CLAUDE.md`
+## 12. The `CLAUDE.md` update
 
-**A proposal only, applied after the owner approves it.**
+**The owner approved this wording on 2026-12-11, and it is applied to `CLAUDE.md`.** One
+difference: the "Platform income" line keeps "No fee on managed-trade losses", so the existing
+safeguard for managed trades is not lost.
 
 ### 12.1 Add to §0b (after "Platform income")
 ```
@@ -629,7 +633,15 @@ personal trading with the real balance", and the compliance section.
 
 ## 15. Final table of open values
 
-### 15.1 Owner
+### 15.1 Owner, set in the admin panel
+
+Owner's decision, 2026-12-11: every value here is an admin-panel setting, empty until set, with
+every change written to the audit log. The feature stays closed until all are set and the owner
+switches it on.
+- **V12** is not a typed setting: the reserve is funded from the panel by a recorded transaction
+  from `owner_capital`.
+- **V17** is picked in the panel among the sources that have code.
+
 | Code | Value | Section |
 | --- | --- | --- |
 | V1 | Maximum leverage per instrument | 4.2 |
