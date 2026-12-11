@@ -1,13 +1,20 @@
 import { expect, test } from '@playwright/test';
 
-import { allPages, horizontalOverflow, locales, messages, watchProblems } from './support';
+import {
+  allPages,
+  horizontalOverflow,
+  locales,
+  localized,
+  messages,
+  watchProblems,
+} from './support';
 
 // Every screen, in both languages, on every project (desktop and mobile).
 for (const locale of locales) {
   test.describe(locale, () => {
     test.use({ locale: locale === 'ar' ? 'ar-SA' : 'en-US' });
 
-    for (const { path, title } of allPages(locale)) {
+    for (const { path, title, heading = title } of allPages(locale)) {
       test(`${path} renders with the right language and direction`, async ({ page, baseURL }) => {
         const problems = watchProblems(page, baseURL!);
         const response = await page.goto(path);
@@ -17,10 +24,13 @@ for (const locale of locales) {
         await expect(page.locator('html')).toHaveAttribute('lang', locale);
         await expect(page.locator('html')).toHaveAttribute('dir', locale === 'ar' ? 'rtl' : 'ltr');
         await expect(
-          page.getByRole('heading', { level: 1, name: title, exact: true }),
+          page.getByRole('heading', { level: 1, name: heading, exact: true }),
         ).toBeVisible();
         await expect(page).toHaveTitle(`${title} | ${messages[locale].app.name}`);
-        await expect(page.getByTestId('space-badge')).toBeVisible();
+        // Only the demo says so on every screen; a fresh visitor's shared screens are demo.
+        const badge = page.getByTestId('space-badge');
+        if (path.startsWith(localized(locale, '/real/'))) await expect(badge).toHaveCount(0);
+        else await expect(badge).toBeVisible();
         expect(await horizontalOverflow(page)).toBeLessThanOrEqual(0);
         expect(problems).toEqual([]);
       });

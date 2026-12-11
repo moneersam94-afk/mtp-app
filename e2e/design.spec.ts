@@ -4,15 +4,18 @@ import { horizontalOverflow, locales, localized, messages, watchProblems } from 
 
 const spaceArea = (page: Page, space: 'demo' | 'real') => page.locator(`[data-space=${space}]`);
 
+// Every area of one space resolves the same tokens; the page shows several of each.
 const color = (page: Page, token: string, space: 'demo' | 'real') =>
-  spaceArea(page, space).evaluate((node, name) => {
-    const probe = document.createElement('i');
-    probe.style.color = `var(--${name})`;
-    node.append(probe);
-    const value = getComputedStyle(probe).color;
-    probe.remove();
-    return value;
-  }, token);
+  spaceArea(page, space)
+    .first()
+    .evaluate((node, name) => {
+      const probe = document.createElement('i');
+      probe.style.color = `var(--${name})`;
+      node.append(probe);
+      const value = getComputedStyle(probe).color;
+      probe.remove();
+      return value;
+    }, token);
 
 for (const locale of locales) {
   const t = messages[locale].design;

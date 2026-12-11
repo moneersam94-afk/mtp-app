@@ -6,6 +6,8 @@ import type { Candle, CandleInterval, FeedHandlers, MarketSymbol, PriceSource } 
  */
 const REST = 'https://data-api.binance.vision/api/v3/klines';
 const STREAM = 'wss://data-stream.binance.vision/stream';
+/** The one web origin the browser fetches from; the end-to-end tests allow it by name. */
+export const priceFeedOrigin = new URL(REST).origin;
 const CANDLES = 300;
 /** Waits between reconnection attempts grow to this, in milliseconds. */
 const MAX_RETRY = 30_000;

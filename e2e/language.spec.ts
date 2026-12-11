@@ -67,7 +67,7 @@ test.describe('with an English browser', () => {
     await expect(page.locator('html')).toHaveAttribute('dir', 'ltr');
 
     await page.goto('/');
-    await expect(page).toHaveURL('/en/real');
+    await expect(page).toHaveURL('/en/real/wallet');
   });
 
   test('declining is remembered', async ({ page }) => {

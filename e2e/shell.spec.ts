@@ -79,6 +79,8 @@ for (const locale of locales) {
     test('on a shared screen the switcher changes the tint in place', async ({ page }) => {
       await page.goto(localized(locale, '/demo/wallet'));
       await tabs(page, locale).getByRole('link', { name: t.tabs.academy, exact: true }).click();
+      // The bar stays on screen while the academy loads: wait until it is the academy's.
+      await expect(page).toHaveURL(localized(locale, '/academy'));
       await expect(page.getByTestId('space-badge')).toBeVisible();
 
       await switcher(page, locale)
@@ -157,6 +159,16 @@ for (const locale of locales) {
     test('touch targets are at least 44 px', async ({ page }) => {
       for (const path of paths) {
         await page.goto(localized(locale, path));
+        // Measure the settled screen: a block still rising in is measured through its
+        // moving transform (43.9999 px). Endless effects, like the card's shine, are skipped.
+        await page.evaluate(() =>
+          Promise.all(
+            document
+              .getAnimations()
+              .filter((animation) => animation.effect?.getComputedTiming().endTime !== Infinity)
+              .map((animation) => animation.finished),
+          ),
+        );
         const small = await page.locator('a:visible, button:visible').evaluateAll((nodes) =>
           nodes
             .filter((node) => !node.matches('.sr-only'))
