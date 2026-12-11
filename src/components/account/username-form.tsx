@@ -10,6 +10,7 @@ import { formatLocalTime } from '@/components/wallet/local-time';
 import { CodeField } from '@/components/ui/field';
 import { useRouter } from '@/i18n/navigation';
 import type { Locale } from '@/i18n/routing';
+import { useReady } from '@/lib/use-ready';
 import { supabaseBrowser } from '@/lib/supabase/browser';
 import {
   isUsernameForm,
@@ -50,6 +51,7 @@ export function UsernameForm({
   const [refused, setRefused] = useState<{ key: UsernameErrorKey; at: string | null } | null>(null);
   const [saved, setSaved] = useState(false);
   const [busy, setBusy] = useState(false);
+  const ready = useReady();
   const [requestId, setRequestId] = useState(() => crypto.randomUUID());
   const latest = useRef('');
   const name = normalizeUsername(value);
@@ -155,7 +157,11 @@ export function UsernameForm({
       {notice && <Notice kind="error" title={notice} />}
       {saved && <Notice title={t('page.saved')} />}
       <div>
-        <Button type="submit" busy={busy} data-testid="username-submit">
+        <Button
+          type={ready ? 'submit' : 'button'}
+          busy={busy || !ready}
+          data-testid="username-submit"
+        >
           {submitLabel}
         </Button>
       </div>
