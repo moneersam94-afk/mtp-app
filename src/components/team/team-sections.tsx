@@ -167,7 +167,7 @@ export async function InviteCard({
         <p
           dir="ltr"
           data-testid="team-code"
-          className="font-mono tracking-widest rounded-xl bg-muted p-3 text-center text-2xl font-semibold select-all"
+          className="font-mono rounded-xl bg-muted p-3 text-center text-2xl font-semibold select-all"
         >
           {code}
         </p>

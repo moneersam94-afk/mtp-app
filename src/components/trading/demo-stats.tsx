@@ -7,6 +7,7 @@ import { Amount, ProfitLoss } from '@/components/ui/amount';
 import { DataTable, Disclosure } from '@/components/ui/display';
 import { LocalTime } from '@/components/wallet/local-time';
 import type { Locale } from '@/i18n/routing';
+import { cn } from '@/lib/utils';
 
 import { Money, usdt } from './demo-parts';
 import type { DemoCurvePoint, DemoStats } from './demo-types';
@@ -17,7 +18,7 @@ function percentShown(value: string): string {
   return `⁦${trimmed}%⁩`;
 }
 
-const HEIGHT = 180;
+// The box is h-45 (180 px at the default text size); the curve fills what it measures.
 const PAD = { top: 16, bottom: 24, start: 8, end: 8 };
 
 /**
@@ -30,13 +31,15 @@ function BalanceCurve({ points }: { points: DemoCurvePoint[] }) {
   const t = useTranslations('trading.stats');
   const locale = useLocale() as Locale;
   const box = useRef<HTMLDivElement>(null);
-  const [width, setWidth] = useState(0);
+  const [size, setSize] = useState({ width: 0, height: 0 });
   const [hover, setHover] = useState<number | null>(null);
 
   useEffect(() => {
     const element = box.current;
     if (!element) return;
-    const observer = new ResizeObserver(([entry]) => setWidth(entry?.contentRect.width ?? 0));
+    const observer = new ResizeObserver(([entry]) =>
+      setSize({ width: entry?.contentRect.width ?? 0, height: entry?.contentRect.height ?? 0 }),
+    );
     observer.observe(element);
     return () => observer.disconnect();
   }, []);
@@ -52,8 +55,9 @@ function BalanceCurve({ points }: { points: DemoCurvePoint[] }) {
   const top = high + span * 0.1;
   const bottom = low - span * 0.1;
 
+  const { width, height } = size;
   const plotWidth = Math.max(width - PAD.start - PAD.end, 1);
-  const plotHeight = HEIGHT - PAD.top - PAD.bottom;
+  const plotHeight = Math.max(height - PAD.top - PAD.bottom, 1);
   const x = (index: number) =>
     PAD.start + (points.length === 1 ? plotWidth / 2 : (plotWidth * index) / (points.length - 1));
   const y = (value: number) => PAD.top + ((top - value) / (top - bottom)) * plotHeight;
@@ -74,11 +78,11 @@ function BalanceCurve({ points }: { points: DemoCurvePoint[] }) {
   return (
     <div className="flex flex-col gap-3">
       {/* Time runs left to right in both languages, as on the market chart. */}
-      <div ref={box} dir="ltr" className="relative w-full" style={{ height: HEIGHT }}>
+      <div ref={box} dir="ltr" className="relative h-45 w-full">
         {width > 0 && (
           <svg
             width={width}
-            height={HEIGHT}
+            height={height}
             role="img"
             aria-label={t('curveLabel')}
             className="touch-none overflow-visible"
@@ -116,7 +120,7 @@ function BalanceCurve({ points }: { points: DemoCurvePoint[] }) {
                   x1={x(hover)}
                   x2={x(hover)}
                   y1={PAD.top}
-                  y2={HEIGHT - PAD.bottom}
+                  y2={height - PAD.bottom}
                   className="stroke-muted-foreground"
                   strokeWidth={1}
                 />
@@ -134,8 +138,11 @@ function BalanceCurve({ points }: { points: DemoCurvePoint[] }) {
         {shown && shownValue && hover !== null && (
           <div
             role="status"
-            className="pointer-events-none absolute top-0 flex -translate-x-1/2 flex-col rounded-xl bg-card px-3 py-2 text-sm shadow-floating"
-            style={{ left: Math.min(Math.max(x(hover), 70), Math.max(width - 70, 70)) }}
+            className={cn(
+              'pointer-events-none absolute top-0 flex flex-col rounded-xl bg-card px-3 py-2 text-sm shadow-floating',
+              // The opposite corner from the point, so the finger never covers either.
+              x(hover) > width / 2 ? 'start-0' : 'end-0',
+            )}
           >
             <span className="font-semibold">
               <Amount value={shownValue} precision="short" /> USDT

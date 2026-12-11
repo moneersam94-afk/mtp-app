@@ -245,9 +245,7 @@ export async function MonthlyBoard({
                   </div>
                   <div className="flex shrink-0 flex-col items-end gap-1 text-end">
                     <span className="flex flex-col items-end">
-                      <span className="leading-tight text-lg font-semibold tabular-nums">
-                        {row.score}
-                      </span>
+                      <span className="text-lg font-semibold tabular-nums">{row.score}</span>
                       <span className="text-xs text-muted-foreground">{t(`${kind}.unit`)}</span>
                     </span>
                     {!row.qualified && (

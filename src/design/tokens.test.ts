@@ -53,8 +53,15 @@ const modes = [
 
 function resolve(mode: (typeof modes)[number], space: 'demo' | 'real' | null): Tokens {
   const applies = (media: string) => !media.includes('contrast: more') || mode.more;
+  // A rule may list several selectors (":root, [data-surface='casino']").
   const pick = (selector: string) =>
-    rules.filter((rule) => rule.selector === selector && applies(rule.media));
+    rules.filter(
+      (rule) =>
+        rule.selector
+          .split(',')
+          .map((part) => part.trim())
+          .includes(selector) && applies(rule.media),
+    );
   const merged = Object.assign(
     {},
     ...[...pick(':root'), ...(space ? pick(`[data-space='${space}']`) : [])].map(
