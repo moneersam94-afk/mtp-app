@@ -1,0 +1,343 @@
+'use client';
+
+import { useTranslations } from 'next-intl';
+import { useState, type FormEvent } from 'react';
+
+import { verifyAppCode } from '@/components/auth/verify-app-code';
+import { Button } from '@/components/ui/button';
+import { Notice } from '@/components/ui/display';
+import { TextField } from '@/components/ui/field';
+import { useRouter } from '@/i18n/navigation';
+import {
+  subscriberErrorKey,
+  type FlagKind,
+  type SubscriberErrorKey,
+} from '@/lib/admin/subscribers';
+import { isReason, localInputToIso } from '@/lib/admin/trades';
+import { AVATAR_BUCKET } from '@/lib/avatar';
+import { supabaseBrowser } from '@/lib/supabase/browser';
+
+import { AppCodeField, SIX_DIGITS } from './trade-actions';
+
+type Done = 'suspended' | 'lifted' | 'pictureRemoved' | 'flagReviewed';
+type Problem = SubscriberErrorKey | 'wrongAppCode' | 'tooMany';
+type Outcome = { kind: 'done'; key: Done } | { kind: 'error'; key: Problem };
+type CallError = { code?: string; message?: string; hint?: string } | null;
+
+/** One action: its own request id, a fresh code checked first when the database needs one. */
+function useSubscriberAction() {
+  const [requestId, setRequestId] = useState(() => crypto.randomUUID());
+  const [busy, setBusy] = useState(false);
+  const [outcome, setOutcome] = useState<Outcome | null>(null);
+  const router = useRouter();
+
+  async function run(
+    code: string | null,
+    call: (requestId: string) => PromiseLike<{ error: CallError }>,
+    done: Done,
+  ) {
+    setBusy(true);
+    setOutcome(null);
+    if (code !== null) {
+      const verified = await verifyAppCode(supabaseBrowser(), code);
+      if (verified !== 'ok') {
+        setBusy(false);
+        setOutcome({ kind: 'error', key: verified === 'too-many' ? 'tooMany' : 'wrongAppCode' });
+        return false;
+      }
+    }
+    const { error } = await call(requestId);
+    setBusy(false);
+    if (error) {
+      setOutcome({ kind: 'error', key: subscriberErrorKey(error) });
+      return false;
+    }
+    setOutcome({ kind: 'done', key: done });
+    setRequestId(crypto.randomUUID());
+    router.refresh();
+    return true;
+  }
+
+  return { busy, outcome, run };
+}
+
+type Action = ReturnType<typeof useSubscriberAction>;
+
+function ActionNotice({ outcome }: { outcome: Outcome | null }) {
+  const t = useTranslations('admin.subscribers');
+  if (!outcome) return null;
+  if (outcome.kind === 'done') return <Notice title={t(`done.${outcome.key}`)} />;
+  return <Notice kind="error" title={t(`errors.${outcome.key}`)} />;
+}
+
+function Reason({
+  label,
+  value,
+  onChange,
+  error,
+}: {
+  label: string;
+  value: string;
+  onChange: (value: string) => void;
+  error: boolean;
+}) {
+  const t = useTranslations('admin.subscribers.errors');
+  return (
+    <TextField
+      label={label}
+      value={value}
+      onChange={(event) => onChange(event.target.value)}
+      maxLength={500}
+      {...(error && { error: t('reason') })}
+    />
+  );
+}
+
+/**
+ * The suspension's actions. One panel holds the answer, so it stays on screen when the page
+ * refreshes and one form takes the other's place.
+ */
+export function SuspensionActions({ userId, suspended }: { userId: string; suspended: boolean }) {
+  const action = useSubscriberAction();
+  return (
+    <div className="flex flex-col gap-3">
+      <ActionNotice outcome={action.outcome} />
+      {suspended ? (
+        <LiftForm userId={userId} action={action} />
+      ) : (
+        <SuspendForm userId={userId} action={action} />
+      )}
+    </div>
+  );
+}
+
+/** Stops new trades for a while or until lifted. A fresh code; the reason stays internal. */
+function SuspendForm({ userId, action }: { userId: string; action: Action }) {
+  const t = useTranslations('admin.subscribers');
+  const [reason, setReason] = useState('');
+  const [endsAt, setEndsAt] = useState('');
+  const [code, setCode] = useState('');
+  const [problems, setProblems] = useState({ reason: false, endsAt: false, code: false });
+
+  async function suspend(event: FormEvent) {
+    event.preventDefault();
+    const end = localInputToIso(endsAt);
+    const found = {
+      reason: !isReason(reason),
+      endsAt: Boolean(endsAt) && (!end || new Date(end).getTime() <= Date.now()),
+      code: !SIX_DIGITS.test(code),
+    };
+    setProblems(found);
+    if (found.reason || found.endsAt || found.code) return;
+    const ok = await action.run(
+      code,
+      (requestId) =>
+        supabaseBrowser().rpc('suspend_user', {
+          p_user: userId,
+          p_reason: reason.trim(),
+          // No end: suspended until lifted. The generated type lists a time only.
+          p_ends_at: end ?? (null as unknown as string),
+          p_request_id: requestId,
+        }),
+      'suspended',
+    );
+    setCode('');
+    if (ok) {
+      setReason('');
+      setEndsAt('');
+    }
+  }
+
+  return (
+    <form className="flex flex-col gap-3" onSubmit={suspend} noValidate data-testid="suspend-form">
+      <Reason
+        label={t('suspension.reason')}
+        value={reason}
+        onChange={setReason}
+        error={problems.reason}
+      />
+      <TextField
+        type="datetime-local"
+        label={t('suspension.endsAt')}
+        hint={t('suspension.endsAtHint')}
+        value={endsAt}
+        onChange={(event) => setEndsAt(event.target.value)}
+        {...(problems.endsAt && { error: t('errors.endsAt') })}
+      />
+      <AppCodeField value={code} onChange={setCode} error={problems.code} />
+      <div>
+        <Button type="submit" busy={action.busy}>
+          {t('suspension.suspend')}
+        </Button>
+      </div>
+    </form>
+  );
+}
+
+/** Ends the suspension in force now. A fresh code and a reason, both recorded. */
+function LiftForm({ userId, action }: { userId: string; action: Action }) {
+  const t = useTranslations('admin.subscribers');
+  const [reason, setReason] = useState('');
+  const [code, setCode] = useState('');
+  const [problems, setProblems] = useState({ reason: false, code: false });
+
+  async function lift(event: FormEvent) {
+    event.preventDefault();
+    const found = { reason: !isReason(reason), code: !SIX_DIGITS.test(code) };
+    setProblems(found);
+    if (found.reason || found.code) return;
+    const ok = await action.run(
+      code,
+      (requestId) =>
+        supabaseBrowser().rpc('lift_suspension', {
+          p_user: userId,
+          p_reason: reason.trim(),
+          p_request_id: requestId,
+        }),
+      'lifted',
+    );
+    setCode('');
+    if (ok) setReason('');
+  }
+
+  return (
+    <form className="flex flex-col gap-3" onSubmit={lift} noValidate data-testid="lift-form">
+      <Reason
+        label={t('suspension.liftReason')}
+        value={reason}
+        onChange={setReason}
+        error={problems.reason}
+      />
+      <AppCodeField value={code} onChange={setCode} error={problems.code} />
+      <div>
+        <Button type="submit" variant="secondary" busy={action.busy}>
+          {t('suspension.lift')}
+        </Button>
+      </div>
+    </form>
+  );
+}
+
+/**
+ * Takes an unsuitable picture down. The database clears it and returns the file, which is
+ * then deleted from storage: a file no profile uses any more is all the admin may delete.
+ */
+export function PictureActions({ userId, hasPicture }: { userId: string; hasPicture: boolean }) {
+  const t = useTranslations('admin.subscribers');
+  const action = useSubscriberAction();
+  return (
+    <div className="flex flex-col gap-3">
+      <ActionNotice outcome={action.outcome} />
+      {hasPicture ? (
+        <RemovePictureForm userId={userId} action={action} />
+      ) : (
+        <p className="text-muted-foreground" data-testid="subscriber-no-picture">
+          {t('picture.none')}
+        </p>
+      )}
+    </div>
+  );
+}
+
+function RemovePictureForm({ userId, action }: { userId: string; action: Action }) {
+  const t = useTranslations('admin.subscribers');
+  const [reason, setReason] = useState('');
+  const [problem, setProblem] = useState(false);
+
+  async function remove(event: FormEvent) {
+    event.preventDefault();
+    setProblem(!isReason(reason));
+    if (!isReason(reason)) return;
+    const ok = await action.run(
+      null,
+      async (requestId) => {
+        const supabase = supabaseBrowser();
+        const removed = await supabase.rpc('admin_remove_avatar', {
+          p_user: userId,
+          p_reason: reason.trim(),
+          p_request_id: requestId,
+        });
+        if (!removed.error && removed.data) {
+          await supabase.storage.from(AVATAR_BUCKET).remove([removed.data]);
+        }
+        return removed;
+      },
+      'pictureRemoved',
+    );
+    if (ok) setReason('');
+  }
+
+  return (
+    <form
+      className="flex flex-col gap-3"
+      onSubmit={remove}
+      noValidate
+      data-testid="remove-picture-form"
+    >
+      <Reason label={t('picture.reason')} value={reason} onChange={setReason} error={problem} />
+      <div>
+        <Button type="submit" variant="secondary" busy={action.busy}>
+          {t('picture.remove')}
+        </Button>
+      </div>
+    </form>
+  );
+}
+
+/** Marks one flag reviewed with what the admin found. The flag stays listed with it. */
+export function ReviewFlagForm({
+  userId,
+  kind,
+  subject,
+}: {
+  userId: string;
+  kind: FlagKind;
+  subject: string;
+}) {
+  const t = useTranslations('admin.subscribers');
+  const action = useSubscriberAction();
+  const [reason, setReason] = useState('');
+  const [problem, setProblem] = useState(false);
+
+  async function review(event: FormEvent) {
+    event.preventDefault();
+    setProblem(!isReason(reason));
+    if (!isReason(reason)) return;
+    const ok = await action.run(
+      null,
+      (requestId) =>
+        supabaseBrowser().rpc('review_device_flag', {
+          p_user: userId,
+          p_kind: kind,
+          p_subject: subject,
+          p_reason: reason.trim(),
+          p_request_id: requestId,
+        }),
+      'flagReviewed',
+    );
+    if (ok) setReason('');
+  }
+
+  return (
+    <form
+      className="flex flex-col gap-3"
+      onSubmit={review}
+      noValidate
+      data-testid="review-flag-form"
+      data-kind={kind}
+    >
+      <ActionNotice outcome={action.outcome} />
+      <Reason
+        label={t('devices.reviewReason')}
+        value={reason}
+        onChange={setReason}
+        error={problem}
+      />
+      <div>
+        <Button type="submit" variant="secondary" busy={action.busy}>
+          {t('devices.review')}
+        </Button>
+      </div>
+    </form>
+  );
+}

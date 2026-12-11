@@ -23,8 +23,9 @@ describe('splitLocale', () => {
 });
 
 describe('isPublicPath', () => {
-  it('opens only the sign-in page', () => {
+  it('opens only the sign-in and sign-up pages', () => {
     expect(isPublicPath('/sign-in')).toBe(true);
+    expect(isPublicPath('/sign-up')).toBe(true);
     for (const path of ['/', '/demo', '/real/wallet', '/account', '/sign-in/x', '/design']) {
       expect(isPublicPath(path), path).toBe(false);
     }
@@ -32,10 +33,22 @@ describe('isPublicPath', () => {
 });
 
 describe('isOpenPath', () => {
-  it('adds only the design preview, which guards itself', () => {
+  it('adds the design preview, which guards itself, and certificate checks', () => {
     expect(isOpenPath('/sign-in')).toBe(true);
     expect(isOpenPath('/design')).toBe(true);
-    for (const path of ['/', '/demo', '/design/x', '/account']) {
+    expect(isOpenPath('/certificate/ABCDE-23456')).toBe(true);
+    expect(isOpenPath('/certificate/ABCDE-23456/image')).toBe(true);
+    for (const path of [
+      '/',
+      '/demo',
+      '/design/x',
+      '/account',
+      '/certificate',
+      '/certificate/',
+      '/certificate/ABCDE-23456/x',
+      '/certificate/ABCDE-23456/opengraph-image',
+      '/certificate/../account',
+    ]) {
       expect(isOpenPath(path), path).toBe(false);
     }
   });
@@ -63,6 +76,8 @@ describe('safeNextPath', () => {
     ' /real',
     '/sign-in',
     '/en/sign-in?next=/real',
+    '/sign-up',
+    '/en/sign-up',
     '/welcome',
     '/en/welcome?next=/real',
   ])('refuses anything that could lead elsewhere or loop: %s', (value) => {

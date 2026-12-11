@@ -1,0 +1,638 @@
+import type { Metadata } from 'next';
+import { notFound } from 'next/navigation';
+import { getTranslations } from 'next-intl/server';
+import type { ReactNode } from 'react';
+
+import { Avatar } from '@/components/account/avatar';
+import { PhaseTag } from '@/components/admin/phase-tag';
+import {
+  PictureActions,
+  ReviewFlagForm,
+  SuspensionActions,
+} from '@/components/admin/subscriber-actions';
+import { Amount, ProfitLoss } from '@/components/ui/amount';
+import { DataTable, Notice, Tag } from '@/components/ui/display';
+import { Group, Row } from '@/components/ui/list';
+import { LocalTime } from '@/components/wallet/local-time';
+import { Link } from '@/i18n/navigation';
+import { loadSubscriber } from '@/lib/admin/load';
+import {
+  activeSuspension,
+  readUserId,
+  type DeviceReport,
+  type SubscriberProfile,
+} from '@/lib/admin/subscribers';
+import { avatarUrl } from '@/lib/avatar';
+import type { KycStatus } from '@/lib/kyc';
+import { parseUsdt } from '@/lib/money';
+import { readLocale } from '@/lib/read-locale';
+import { supabaseUrl } from '@/lib/supabase/env';
+
+type Props = PageProps<'/[locale]/admin/subscribers/[id]'>;
+type T = Awaited<ReturnType<typeof getTranslations<'admin.subscribers'>>>;
+type Locale = Awaited<ReturnType<typeof readLocale>>;
+
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const t = await getTranslations({ locale: await readLocale(params), namespace: 'admin' });
+  return { title: t('subscribers.title') };
+}
+
+const BALANCES = ['available', 'in_trades', 'pending_withdrawal', 'pending_rewards'] as const;
+
+type Loose = { (key: string): string; has(key: string): boolean };
+
+/** A code the messages may not know yet is shown as it is rather than breaking the page. */
+function label(translator: unknown, group: string | null, key: string) {
+  const t = translator as Loose;
+  const full = group ? `${group}.${key}` : key;
+  return t.has(full) ? t(full) : key;
+}
+
+// One subscriber (task 1.9b). Opening the page is recorded by the database before it
+// answers; everything shown comes from that one call.
+export default async function Page({ params }: Props) {
+  const locale = await readLocale(params);
+  const userId = readUserId((await params).id);
+  if (!userId) notFound();
+  const t = await getTranslations({ locale, namespace: 'admin.subscribers' });
+  const { profile, devices, failed } = await loadSubscriber(userId);
+
+  return (
+    <>
+      <Link
+        href="/admin/subscribers"
+        className="inline-flex min-h-11 items-center self-start underline underline-offset-4"
+      >
+        {t('back')}
+      </Link>
+      {failed || !profile ? (
+        <Notice kind="error" title={t('loadFailed')} />
+      ) : (
+        <Profile profile={profile} devices={devices} locale={locale} t={t} />
+      )}
+    </>
+  );
+}
+
+async function Profile({
+  profile,
+  devices,
+  locale,
+  t,
+}: {
+  profile: SubscriberProfile;
+  devices: DeviceReport | null;
+  locale: Locale;
+  t: T;
+}) {
+  const kycT = await getTranslations({ locale, namespace: 'identity.status' });
+  const categoryT = await getTranslations({ locale, namespace: 'wallet.categories' });
+  const withdrawalT = await getTranslations({ locale, namespace: 'wallet.withdraw.mine.status' });
+  const countries = new Intl.DisplayNames([locale], { type: 'region' });
+  const { account, kyc } = profile;
+  const suspension = activeSuspension(profile);
+  const none = t('account.none');
+  const time = (iso: string | null) => (iso ? <LocalTime iso={iso} locale={locale} /> : none);
+  const person = (p: { id: string; username: string | null; email: string }) => (
+    <Link
+      href={`/admin/subscribers/${p.id}`}
+      className="inline-flex min-h-11 items-center underline underline-offset-4"
+    >
+      <bdi>{p.username ?? p.email}</bdi>
+    </Link>
+  );
+  const code = (value: string | null) =>
+    value ? (
+      <bdi dir="ltr" className="break-all">
+        {value}
+      </bdi>
+    ) : (
+      none
+    );
+
+  return (
+    <article className="flex flex-col gap-6" data-testid="subscriber-profile" data-id={account.id}>
+      <header className="flex flex-wrap items-center gap-4">
+        <Avatar
+          username={account.username}
+          url={avatarUrl(supabaseUrl, account.avatar_path)}
+          size="lg"
+        />
+        <div className="flex min-w-0 flex-col gap-1">
+          <h1 className="text-xl font-semibold" data-testid="subscriber-name">
+            <bdi>{account.username ?? t('noUsername')}</bdi>
+          </h1>
+          <p className="text-muted-foreground">
+            <bdi>{account.email}</bdi>
+          </p>
+          <div className="flex flex-wrap gap-2">
+            <Tag>{kycT(kyc.status as KycStatus)}</Tag>
+            {suspension && (
+              <Tag>
+                <span data-testid="subscriber-suspended">{t('suspendedTag')}</span>
+              </Tag>
+            )}
+          </div>
+        </div>
+      </header>
+
+      <Group title={t('sections.account')}>
+        <Row label={t('account.email')}>
+          <bdi>{account.email}</bdi>
+        </Row>
+        <Row label={t('account.username')}>
+          <bdi>{account.username ?? none}</bdi>
+        </Row>
+        <Row label={t('account.createdAt')}>{time(account.created_at)}</Row>
+        <Row label={t('account.lastSignIn')}>{time(account.last_sign_in_at)}</Row>
+        <Row label={t('account.referralCode')}>{code(account.referral_code)}</Row>
+        <Row label={t('account.twoFactor')}>
+          {account.two_factor ? t('account.on') : t('account.off')}
+        </Row>
+        <Row label={t('account.roles')}>
+          {account.roles.length ? <bdi dir="ltr">{account.roles.join(', ')}</bdi> : none}
+        </Row>
+        {profile.withdrawal_controls && (
+          <Row label={t('account.withdrawalControls')} note={profile.withdrawal_controls.reason}>
+            <span className="flex flex-wrap gap-2">
+              {profile.withdrawal_controls.paused && <Tag>{t('account.paused')}</Tag>}
+              {profile.withdrawal_controls.address_locked && (
+                <Tag>{t('account.addressLocked')}</Tag>
+              )}
+            </span>
+          </Row>
+        )}
+      </Group>
+
+      <Group title={t('sections.balances')}>
+        {BALANCES.map((key) => (
+          <Row key={key} label={t(`balances.${key}`)}>
+            <span data-testid={`subscriber-balance-${key}`}>
+              <Amount value={parseUsdt(profile.balances[key])} />
+            </span>
+          </Row>
+        ))}
+      </Group>
+
+      <Card title={t('sections.suspension')} id="suspension">
+        <p className="text-muted-foreground">{t('suspension.explain')}</p>
+        {suspension ? (
+          <Notice title={t('suspension.active')}>
+            <p data-testid="suspension-end">
+              {suspension.ends_at ? (
+                <>
+                  {t('suspension.until')} <LocalTime iso={suspension.ends_at} locale={locale} />
+                </>
+              ) : (
+                t('suspension.noEnd')
+              )}
+            </p>
+            <p>
+              <bdi>{suspension.reason}</bdi>
+            </p>
+          </Notice>
+        ) : (
+          <p data-testid="subscriber-not-suspended">{t('suspension.none')}</p>
+        )}
+        <SuspensionActions userId={account.id} suspended={Boolean(suspension)} />
+        {profile.suspensions.length > 0 && (
+          <div className="flex flex-col gap-2">
+            <h3 className="font-semibold">{t('suspension.history')}</h3>
+            <ul className="divide-y" data-testid="suspension-history">
+              {profile.suspensions.map((row) => (
+                <li key={row.id} className="flex flex-col gap-1 py-3">
+                  <span>
+                    <LocalTime iso={row.created_at} locale={locale} /> · <bdi>{row.reason}</bdi>
+                  </span>
+                  {row.created_by && (
+                    <span className="text-sm text-muted-foreground">
+                      {t('suspension.by', { email: row.created_by })}
+                    </span>
+                  )}
+                  {row.lifted_at && (
+                    <span className="text-sm text-muted-foreground">
+                      {t('suspension.liftedAt')} <LocalTime iso={row.lifted_at} locale={locale} />
+                      {row.lift_reason && (
+                        <>
+                          {' · '}
+                          <bdi>{row.lift_reason}</bdi>
+                        </>
+                      )}
+                    </span>
+                  )}
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
+      </Card>
+
+      <Card title={t('sections.picture')} id="picture">
+        <PictureActions userId={account.id} hasPicture={Boolean(account.avatar_path)} />
+      </Card>
+
+      <Group title={t('sections.kyc')}>
+        <Row label={t('kyc.status')}>{kycT(kyc.status as KycStatus)}</Row>
+        {kyc.full_name && (
+          <Row label={t('kyc.name')}>
+            <bdi>{kyc.full_name}</bdi>
+          </Row>
+        )}
+        {kyc.country && (
+          <Row label={t('kyc.country')}>{countries.of(kyc.country) ?? kyc.country}</Row>
+        )}
+        {kyc.submitted_at && <Row label={t('kyc.submittedAt')}>{time(kyc.submitted_at)}</Row>}
+        {kyc.reason && (
+          <Row label={t('kyc.reason')}>
+            <bdi>{kyc.reason}</bdi>
+          </Row>
+        )}
+        {kyc.status !== 'unverified' && (
+          <Row label={t('kyc.open')}>
+            <Link
+              href={{ pathname: '/admin/kyc', query: { status: kyc.status } }}
+              className="inline-flex min-h-11 items-center underline underline-offset-4"
+            >
+              {kycT(kyc.status as KycStatus)}
+            </Link>
+          </Row>
+        )}
+      </Group>
+
+      <Card title={t('sections.flags')} id="flags">
+        {profile.flags.same_id_number.length === 0 &&
+        profile.flags.same_withdrawal_address.length === 0 ? (
+          <p data-testid="subscriber-no-flags">{t('flags.none')}</p>
+        ) : (
+          <>
+            {profile.flags.same_id_number.length > 0 && (
+              <div className="flex flex-col gap-1" data-testid="flag-same-id">
+                <h3 className="font-semibold">{t('flags.sameIdNumber')}</h3>
+                <ul>
+                  {profile.flags.same_id_number.map((p) => (
+                    <li key={p.id}>{person(p)}</li>
+                  ))}
+                </ul>
+              </div>
+            )}
+            {profile.flags.same_withdrawal_address.length > 0 && (
+              <div className="flex flex-col gap-1" data-testid="flag-same-address">
+                <h3 className="font-semibold">{t('flags.sameWithdrawalAddress')}</h3>
+                <ul>
+                  {profile.flags.same_withdrawal_address.map((p) => (
+                    <li key={`${p.id}-${p.address}`} className="flex flex-wrap gap-2">
+                      {person(p)}
+                      <span className="text-sm text-muted-foreground">{code(p.address)}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
+          </>
+        )}
+      </Card>
+
+      <Devices report={devices} userId={account.id} locale={locale} t={t} />
+
+      <Card title={t('sections.referral')} id="referral">
+        <p>
+          {profile.referrer ? (
+            <>
+              {t('referral.referrer')} {person(profile.referrer)}
+            </>
+          ) : (
+            t('referral.noReferrer')
+          )}
+        </p>
+        <h3 className="font-semibold">
+          {t('referral.referees', { count: profile.referee_count })}
+        </h3>
+        {profile.referees.length === 0 ? (
+          <p className="text-muted-foreground">{t('referral.noReferees')}</p>
+        ) : (
+          <ul data-testid="subscriber-referees">
+            {profile.referees.map((p) => (
+              <li key={p.id}>{person(p)}</li>
+            ))}
+          </ul>
+        )}
+        <p className="text-muted-foreground">
+          {t('referral.secondGeneration', { count: profile.second_generation_count })}
+        </p>
+      </Card>
+
+      <List title={t('sections.trades')} empty={profile.trades.length === 0} t={t}>
+        <DataTable
+          caption={t('sections.trades')}
+          columns={[
+            { key: 'date', label: t('lists.date'), date: true },
+            { key: 'code', label: t('lists.code') },
+            { key: 'status', label: t('lists.status') },
+            { key: 'amount', label: t('lists.amount'), numeric: true },
+            { key: 'result', label: t('lists.result'), numeric: true },
+          ]}
+          rows={profile.trades.map((row) => ({
+            id: String(row.id),
+            cells: {
+              date: time(row.joined_at),
+              code: (
+                <span className="flex flex-col gap-1">
+                  <Link
+                    href={`/admin/trades/${row.trade_id}`}
+                    className="underline underline-offset-4"
+                  >
+                    <bdi dir="ltr">{row.code}</bdi>
+                  </Link>
+                  <span className="text-sm text-muted-foreground">
+                    <bdi dir="ltr">{row.instrument}</bdi> · {label(t, 'sources', row.source)}
+                  </span>
+                </span>
+              ),
+              status: (
+                <span className="flex flex-wrap gap-1">
+                  <PhaseTag phase={row.phase} />
+                  <Tag>{label(t, 'participationStatus', row.status)}</Tag>
+                </span>
+              ),
+              amount: <Amount value={parseUsdt(row.amount)} />,
+              result: row.net ? <ProfitLoss value={parseUsdt(row.net)} /> : none,
+            },
+          }))}
+        />
+      </List>
+
+      <List title={t('sections.deposits')} empty={profile.deposits.length === 0} t={t}>
+        <DataTable
+          caption={t('sections.deposits')}
+          columns={[
+            { key: 'date', label: t('lists.date'), date: true },
+            { key: 'status', label: t('lists.status') },
+            { key: 'amount', label: t('lists.amount'), numeric: true },
+          ]}
+          rows={profile.deposits.map((row) => ({
+            id: String(row.id),
+            cells: {
+              date: time(row.created_at),
+              status: (
+                <span className="flex flex-col gap-1">
+                  <span>{label(t, 'depositStatus', row.status)}</span>
+                  {row.hold_reason && (
+                    <span className="text-sm text-muted-foreground">
+                      {label(t, 'holdReasons', row.hold_reason)}
+                    </span>
+                  )}
+                </span>
+              ),
+              amount: row.amount ? (
+                <span>
+                  <Amount value={parseUsdt(row.amount)} />{' '}
+                  <bdi dir="ltr" className="text-sm text-muted-foreground">
+                    {row.currency}
+                  </bdi>
+                </span>
+              ) : (
+                none
+              ),
+            },
+          }))}
+        />
+      </List>
+
+      <List title={t('sections.withdrawals')} empty={profile.withdrawals.length === 0} t={t}>
+        <DataTable
+          caption={t('sections.withdrawals')}
+          columns={[
+            { key: 'date', label: t('lists.date'), date: true },
+            { key: 'status', label: t('lists.status') },
+            { key: 'address', label: t('lists.address') },
+            { key: 'amount', label: t('lists.amount'), numeric: true },
+            { key: 'fee', label: t('lists.fee'), numeric: true },
+            { key: 'net', label: t('lists.net'), numeric: true },
+          ]}
+          rows={profile.withdrawals.map((row) => ({
+            id: String(row.id),
+            cells: {
+              date: time(row.created_at),
+              status: label(withdrawalT, null, row.status),
+              address: code(row.address),
+              amount: <Amount value={parseUsdt(row.amount)} />,
+              fee: <Amount value={parseUsdt(row.fee)} />,
+              net: <Amount value={parseUsdt(row.net)} />,
+            },
+          }))}
+        />
+      </List>
+
+      <Group title={t('sections.addresses')}>
+        <Row label={t('addresses.deposit')}>{code(profile.deposit_address)}</Row>
+        {profile.withdrawal_addresses.map((row) => (
+          <Row
+            key={`${row.address}-${row.created_at}`}
+            label={t('addresses.withdrawal')}
+            note={label(t, 'addressStatus', row.status)}
+          >
+            {code(row.address)}
+          </Row>
+        ))}
+      </Group>
+
+      <List title={t('sections.history')} empty={profile.history.length === 0} t={t}>
+        <DataTable
+          caption={t('sections.history')}
+          columns={[
+            { key: 'date', label: t('lists.date'), date: true },
+            { key: 'type', label: t('lists.type') },
+            { key: 'account', label: t('lists.account') },
+            { key: 'amount', label: t('lists.amount'), numeric: true },
+          ]}
+          rows={profile.history.map((row) => ({
+            id: String(row.id),
+            cells: {
+              date: time(row.created_at),
+              type: label(categoryT, null, row.category),
+              account: label(t, 'balances', row.account),
+              amount: <ProfitLoss value={parseUsdt(row.amount)} />,
+            },
+          }))}
+        />
+      </List>
+    </article>
+  );
+}
+
+/** The device section (task 1.9d): each device, the accounts on it, the addresses, the flags. */
+function Devices({
+  report,
+  userId,
+  locale,
+  t,
+}: {
+  report: DeviceReport | null;
+  userId: string;
+  locale: Locale;
+  t: T;
+}) {
+  const time = (iso: string) => <LocalTime iso={iso} locale={locale} />;
+  const person = (p: { id: string; username: string | null; email: string }) => (
+    <Link
+      href={`/admin/subscribers/${p.id}`}
+      className="inline-flex min-h-11 items-center underline underline-offset-4"
+    >
+      <bdi>{p.username ?? p.email}</bdi>
+    </Link>
+  );
+  return (
+    <Card title={t('devices.title')} id="devices">
+      <p className="text-muted-foreground">{t('devices.intro')}</p>
+      {!report ? (
+        <Notice kind="error" title={t('loadFailed')} />
+      ) : (
+        <>
+          <div className="flex flex-col gap-3" data-testid="device-flags">
+            <h3 className="font-semibold">{t('devices.flags')}</h3>
+            {report.flags.length === 0 && (
+              <p className="text-muted-foreground">{t('devices.noFlags')}</p>
+            )}
+            {report.flags.map((flag) => (
+              <div
+                key={`${flag.kind}-${flag.subject}`}
+                className="flex flex-col gap-2 rounded-md border p-3"
+                data-testid="device-flag"
+                data-kind={flag.kind}
+              >
+                <p className="font-semibold">
+                  {t(`devices.kinds.${flag.kind}`, { count: flag.count ?? 0 })}
+                  {flag.kind === 'shared_network' && (
+                    <>
+                      {' · '}
+                      <bdi dir="ltr">{flag.subject}</bdi>
+                    </>
+                  )}
+                  {(flag.kind === 'shared_device' || flag.kind === 'referral_same_device') && (
+                    <> · {t('devices.device', { id: flag.subject })}</>
+                  )}
+                </p>
+                {flag.accounts.length > 0 && (
+                  <ul className="flex flex-wrap gap-x-4">
+                    {flag.accounts.map((account) => (
+                      <li key={account.id}>{person(account)}</li>
+                    ))}
+                  </ul>
+                )}
+                {flag.review ? (
+                  <p className="text-sm text-muted-foreground" data-testid="device-flag-review">
+                    {t('devices.reviewed', { email: flag.review.reviewed_by })} ·{' '}
+                    {time(flag.review.reviewed_at)} · <bdi>{flag.review.reason}</bdi>
+                  </p>
+                ) : (
+                  <ReviewFlagForm userId={userId} kind={flag.kind} subject={flag.subject} />
+                )}
+              </div>
+            ))}
+          </div>
+          {report.devices.length === 0 ? (
+            <p className="text-muted-foreground" data-testid="no-devices">
+              {t('devices.none')}
+            </p>
+          ) : (
+            <ul className="divide-y" data-testid="device-list">
+              {report.devices.map((device) => (
+                <li key={device.id} className="flex flex-col gap-1 py-3" data-testid="device">
+                  <span className="font-semibold">
+                    {t('devices.device', { id: String(device.id) })}
+                  </span>
+                  <span className="text-sm text-muted-foreground">
+                    {t('devices.firstSeen')} {time(device.first_seen_at)} · {t('devices.lastSeen')}{' '}
+                    {time(device.last_seen_at)}
+                  </span>
+                  <span className="text-sm text-muted-foreground">
+                    {t('devices.ip')}: <bdi dir="ltr">{device.ip ?? '—'}</bdi>
+                    {device.country && (
+                      <>
+                        {' · '}
+                        {t('devices.country')}: <bdi dir="ltr">{device.country}</bdi>
+                      </>
+                    )}
+                    {device.fingerprint && (
+                      <>
+                        {' · '}
+                        {t('devices.fingerprint')}:{' '}
+                        <bdi dir="ltr">{device.fingerprint.slice(0, 12)}</bdi>
+                      </>
+                    )}
+                  </span>
+                  <span className="text-sm">
+                    {device.others.length === 0 ? (
+                      t('devices.alone')
+                    ) : (
+                      <>
+                        {t('devices.others')}:{' '}
+                        {device.others.map((other, index) => (
+                          <span key={other.id}>
+                            {index > 0 && ', '}
+                            {person(other)}
+                          </span>
+                        ))}
+                      </>
+                    )}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          )}
+          {report.networks.length > 0 && (
+            <div className="flex flex-col gap-1">
+              <h3 className="font-semibold">{t('devices.networks')}</h3>
+              <ul>
+                {report.networks.map((network) => (
+                  <li key={network.ip}>
+                    <bdi dir="ltr">{network.ip}</bdi> ·{' '}
+                    {t('devices.networkAccounts', { count: network.accounts })}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+        </>
+      )}
+    </Card>
+  );
+}
+
+function Card({ title, id, children }: { title: string; id: string; children: ReactNode }) {
+  const headingId = `subscriber-${id}`;
+  return (
+    <section aria-labelledby={headingId} className="flex flex-col gap-3 rounded-xl bg-card p-4">
+      <h2 id={headingId} className="text-lg font-semibold">
+        {title}
+      </h2>
+      {children}
+    </section>
+  );
+}
+
+function List({
+  title,
+  empty,
+  t,
+  children,
+}: {
+  title: string;
+  empty: boolean;
+  t: T;
+  children: ReactNode;
+}) {
+  return (
+    <section className="flex flex-col gap-2">
+      <h2 className="text-lg font-semibold">{title}</h2>
+      {empty ? (
+        <p className="text-muted-foreground">{t('lists.empty')}</p>
+      ) : (
+        <>
+          {children}
+          <p className="text-sm text-muted-foreground">{t('lists.latest')}</p>
+        </>
+      )}
+    </section>
+  );
+}

@@ -43,7 +43,7 @@ export async function addAuthenticator(
   locale: (typeof locales)[number],
 ): Promise<TOTP> {
   const auth = messages[locale].auth;
-  await page.goto(localized(locale, '/account/settings'));
+  await page.goto(localized(locale, '/account/settings/security'));
   await page.getByRole('button', { name: auth.security.add }).click();
   const secret = (await page.getByTestId('totp-secret').textContent())!.trim();
   const totp = new TOTP({ secret: Secret.fromBase32(secret) });

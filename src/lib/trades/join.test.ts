@@ -18,6 +18,7 @@ describe('joinErrorKey', () => {
     expect(joinErrorKey({ code: 'PT429', hint: 'too_many_codes' })).toBe('too_many_codes');
     expect(joinErrorKey({ code: 'PT503', hint: 'paused' })).toBe('paused');
     expect(joinErrorKey({ code: '22023', hint: 'below_min' })).toBe('below_min');
+    expect(joinErrorKey({ code: 'PT409', hint: 'suspended' })).toBe('suspended');
   });
 
   it('falls back on the error code, then on a general message', () => {

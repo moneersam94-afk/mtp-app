@@ -6,6 +6,7 @@ import { buttonStyles } from '@/components/ui/button-styles';
 import { Notice } from '@/components/ui/display';
 import { LocalTime } from '@/components/wallet/local-time';
 import { PrintButton } from '@/components/wallet/print-button';
+import { WalletSubHeader } from '@/components/wallet/wallet-sub-header';
 import { Link } from '@/i18n/navigation';
 import { parseUsdt } from '@/lib/money';
 import { readLocale } from '@/lib/read-locale';
@@ -34,8 +35,7 @@ export default async function StatementPage({ params, searchParams }: Props) {
 
   return (
     <>
-      <div className="flex flex-col gap-1">
-        <h1 className="text-xl font-semibold">{t('statement.title')}</h1>
+      <WalletSubHeader locale={locale} title={t('statement.title')}>
         <p className="text-muted-foreground">
           {filter.from || filter.to
             ? t('statement.period', {
@@ -48,12 +48,12 @@ export default async function StatementPage({ params, searchParams }: Props) {
         <p className="text-sm text-muted-foreground">
           {t('statement.generated', { time: generated })}
         </p>
-      </div>
+      </WalletSubHeader>
 
       <div className="flex flex-wrap gap-3 print:hidden">
         <PrintButton label={t('statement.printNow')} />
         <Link
-          href={`/real/wallet${historySearch(filter)}`}
+          href={`/real/wallet/history${historySearch(filter)}`}
           className={buttonStyles({ variant: 'plain' })}
         >
           {t('statement.back')}

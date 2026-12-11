@@ -179,7 +179,9 @@ enable_anonymous_sign_ins = false
 # Allow/disallow testing manual linking of accounts
 enable_manual_linking = false
 # Passwords shorter than this value will be rejected as weak. Minimum 6, recommended 8 or more.
-minimum_password_length = 6
+# Approved by the owner for task 1.9e: at least 12 characters. The app also refuses common
+# passwords (src/lib/auth/password.ts).
+minimum_password_length = 12
 # Passwords that do not meet the following requirements will be rejected as weak. Supported values
 # are: `letters_digits`, `lower_upper_letters_digits`, `lower_upper_letters_digits_symbols`
 password_requirements = ""
@@ -215,11 +217,13 @@ token_verifications = 500
 # Number of Web3 logins that can be made in a 5 minute interval per IP address.
 web3 = 30
 
-# Configure one of the supported captcha providers: `hcaptcha`, `turnstile`.
-# [auth.captcha]
-# enabled = true
-# provider = "hcaptcha"
-# secret = ""
+# Turnstile on sign-up, sign-in and every emailed code (task 1.9e). Locally and in CI this is
+# Cloudflare's published test secret, which accepts the test site key's token; staging and
+# production use the owner's own Turnstile site (docs/AUTH_SETUP.md).
+[auth.captcha]
+enabled = true
+provider = "turnstile"
+secret = "1x0000000000000000000000000000000AA"
 
 [auth.email]
 # Allow/disallow new user signups via email to your project.
@@ -228,9 +232,11 @@ enable_signup = true
 # addresses. If disabled, only the new email is required to confirm.
 double_confirm_changes = true
 # If enabled, users need to confirm their email address before signing in.
-enable_confirmations = false
+# Task 1.9e: a new email account confirms its address with a code before it can sign in.
+enable_confirmations = true
 # If enabled, users will need to reauthenticate or have logged in recently to change their password.
-secure_password_change = false
+# Task 1.9e: a password change needs a code sent to the email.
+secure_password_change = true
 # Controls the minimum amount of time that must pass before sending another signup confirmation or password reset email.
 # Approved by the owner for task 1.1: 60 seconds between codes.
 max_frequency = "60s"
@@ -240,15 +246,26 @@ otp_length = 6
 # Approved by the owner for task 1.1: a code is valid for 10 minutes.
 otp_expiry = 600
 
-# The sign-in code. New accounts get the confirmation email, existing ones the magic link
-# email; both carry the same code, never a link.
+# Every email carries a code, never a link (task 1.9e).
+# A new account confirms its email.
 [auth.email.template.confirmation]
-subject = "رمز الدخول | Sign-in code"
-content_path = "./supabase/templates/sign-in-code.html"
+subject = "رمز تأكيد البريد | Email confirmation code"
+content_path = "./supabase/templates/sign-up-code.html"
 
+# Signing in with a code instead of the password.
 [auth.email.template.magic_link]
 subject = "رمز الدخول | Sign-in code"
 content_path = "./supabase/templates/sign-in-code.html"
+
+# Resetting a forgotten password.
+[auth.email.template.recovery]
+subject = "رمز إعادة تعيين كلمة المرور | Password reset code"
+content_path = "./supabase/templates/reset-code.html"
+
+# Confirming a password change from "Sign-in and security".
+[auth.email.template.reauthentication]
+subject = "رمز التأكيد | Confirmation code"
+content_path = "./supabase/templates/security-code.html"
 
 # Use a production-ready SMTP server
 # [auth.email.smtp]
@@ -434,5 +451,16 @@ enabled = true
 # The chain watcher (task 1.3). Called by the database's scheduler with its own token, not
 # a user's session, so the gateway's JWT check is off; the function checks the token itself.
 [functions.chain-watcher]
+enabled = true
+verify_jwt = false
+
+# Personal demo trading (redesign step 9b-1). Orders come from a signed-in person, so the
+# gateway checks the token; the engine is called by the database's scheduler with its own
+# token, like the chain watcher.
+[functions.demo-trading]
+enabled = true
+verify_jwt = true
+
+[functions.demo-market]
 enabled = true
 verify_jwt = false

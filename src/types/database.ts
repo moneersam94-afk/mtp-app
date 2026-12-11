@@ -3,6 +3,558 @@ export type Json = string | number | boolean | null | { [key: string]: Json | un
 export type Database = {
   public: {
     Tables: {
+      academy_actions: {
+        Row: {
+          action: string;
+          created_at: string;
+          created_by: string;
+          item_id: number;
+          kind: string;
+          request_id: string;
+        };
+        Insert: {
+          action: string;
+          created_at?: string;
+          created_by: string;
+          item_id: number;
+          kind: string;
+          request_id: string;
+        };
+        Update: {
+          action?: string;
+          created_at?: string;
+          created_by?: string;
+          item_id?: number;
+          kind?: string;
+          request_id?: string;
+        };
+        Relationships: [];
+      };
+      academy_certificates: {
+        Row: {
+          code: string;
+          id: number;
+          issued_at: string;
+          name: string;
+          name_kind: string;
+          path_id: number;
+          path_title_ar: string;
+          path_title_en: string;
+          user_id: string;
+        };
+        Insert: {
+          code: string;
+          id?: never;
+          issued_at?: string;
+          name: string;
+          name_kind: string;
+          path_id: number;
+          path_title_ar: string;
+          path_title_en: string;
+          user_id: string;
+        };
+        Update: {
+          code?: string;
+          id?: never;
+          issued_at?: string;
+          name?: string;
+          name_kind?: string;
+          path_id?: number;
+          path_title_ar?: string;
+          path_title_en?: string;
+          user_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'academy_certificates_path_id_fkey';
+            columns: ['path_id'];
+            isOneToOne: false;
+            referencedRelation: 'academy_paths';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'academy_certificates_user_id_fkey';
+            columns: ['user_id'];
+            isOneToOne: false;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+      academy_courses: {
+        Row: {
+          created_at: string;
+          description_ar: string;
+          description_en: string;
+          id: number;
+          path_id: number;
+          position: number;
+          published_at: string | null;
+          title_ar: string;
+          title_en: string;
+          updated_at: string;
+        };
+        Insert: {
+          created_at?: string;
+          description_ar?: string;
+          description_en?: string;
+          id?: never;
+          path_id: number;
+          position: number;
+          published_at?: string | null;
+          title_ar: string;
+          title_en: string;
+          updated_at?: string;
+        };
+        Update: {
+          created_at?: string;
+          description_ar?: string;
+          description_en?: string;
+          id?: never;
+          path_id?: number;
+          position?: number;
+          published_at?: string | null;
+          title_ar?: string;
+          title_en?: string;
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'academy_courses_path_id_fkey';
+            columns: ['path_id'];
+            isOneToOne: false;
+            referencedRelation: 'academy_paths';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+      academy_lesson_tasks: {
+        Row: {
+          lesson_id: number;
+          template: string;
+          updated_at: string;
+          updated_by: string;
+          value: number | null;
+        };
+        Insert: {
+          lesson_id: number;
+          template: string;
+          updated_at?: string;
+          updated_by: string;
+          value?: number | null;
+        };
+        Update: {
+          lesson_id?: number;
+          template?: string;
+          updated_at?: string;
+          updated_by?: string;
+          value?: number | null;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'academy_lesson_tasks_lesson_id_fkey';
+            columns: ['lesson_id'];
+            isOneToOne: true;
+            referencedRelation: 'academy_lessons';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+      academy_lessons: {
+        Row: {
+          created_at: string;
+          duration_minutes: number | null;
+          id: number;
+          links: Json;
+          position: number;
+          published_at: string | null;
+          summary_ar: string;
+          summary_en: string;
+          title_ar: string;
+          title_en: string;
+          unit_id: number;
+          updated_at: string;
+          video_url: string | null;
+        };
+        Insert: {
+          created_at?: string;
+          duration_minutes?: number | null;
+          id?: never;
+          links?: Json;
+          position: number;
+          published_at?: string | null;
+          summary_ar?: string;
+          summary_en?: string;
+          title_ar: string;
+          title_en: string;
+          unit_id: number;
+          updated_at?: string;
+          video_url?: string | null;
+        };
+        Update: {
+          created_at?: string;
+          duration_minutes?: number | null;
+          id?: never;
+          links?: Json;
+          position?: number;
+          published_at?: string | null;
+          summary_ar?: string;
+          summary_en?: string;
+          title_ar?: string;
+          title_en?: string;
+          unit_id?: number;
+          updated_at?: string;
+          video_url?: string | null;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'academy_lessons_unit_id_fkey';
+            columns: ['unit_id'];
+            isOneToOne: false;
+            referencedRelation: 'academy_units';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+      academy_path_completions: {
+        Row: {
+          completed_at: string;
+          path_id: number;
+          user_id: string;
+        };
+        Insert: {
+          completed_at?: string;
+          path_id: number;
+          user_id: string;
+        };
+        Update: {
+          completed_at?: string;
+          path_id?: number;
+          user_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'academy_path_completions_path_id_fkey';
+            columns: ['path_id'];
+            isOneToOne: false;
+            referencedRelation: 'academy_paths';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'academy_path_completions_user_id_fkey';
+            columns: ['user_id'];
+            isOneToOne: false;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+      academy_paths: {
+        Row: {
+          created_at: string;
+          description_ar: string;
+          description_en: string;
+          id: number;
+          position: number;
+          published_at: string | null;
+          title_ar: string;
+          title_en: string;
+          unlock_after_path: number | null;
+          unlock_level: string | null;
+          updated_at: string;
+        };
+        Insert: {
+          created_at?: string;
+          description_ar?: string;
+          description_en?: string;
+          id?: never;
+          position: number;
+          published_at?: string | null;
+          title_ar: string;
+          title_en: string;
+          unlock_after_path?: number | null;
+          unlock_level?: string | null;
+          updated_at?: string;
+        };
+        Update: {
+          created_at?: string;
+          description_ar?: string;
+          description_en?: string;
+          id?: never;
+          position?: number;
+          published_at?: string | null;
+          title_ar?: string;
+          title_en?: string;
+          unlock_after_path?: number | null;
+          unlock_level?: string | null;
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'academy_paths_unlock_after_path_fkey';
+            columns: ['unlock_after_path'];
+            isOneToOne: false;
+            referencedRelation: 'academy_paths';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+      academy_progress: {
+        Row: {
+          completed_at: string | null;
+          lesson_id: number;
+          position_seconds: number;
+          updated_at: string;
+          user_id: string;
+        };
+        Insert: {
+          completed_at?: string | null;
+          lesson_id: number;
+          position_seconds?: number;
+          updated_at?: string;
+          user_id: string;
+        };
+        Update: {
+          completed_at?: string | null;
+          lesson_id?: number;
+          position_seconds?: number;
+          updated_at?: string;
+          user_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'academy_progress_lesson_id_fkey';
+            columns: ['lesson_id'];
+            isOneToOne: false;
+            referencedRelation: 'academy_lessons';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+      academy_questions: {
+        Row: {
+          correct: number;
+          created_at: string;
+          explanation_ar: string;
+          explanation_en: string;
+          id: number;
+          kind: string;
+          options: Json;
+          quiz_id: number;
+          retired_at: string | null;
+          text_ar: string;
+          text_en: string;
+          updated_at: string;
+        };
+        Insert: {
+          correct: number;
+          created_at?: string;
+          explanation_ar?: string;
+          explanation_en?: string;
+          id?: never;
+          kind: string;
+          options?: Json;
+          quiz_id: number;
+          retired_at?: string | null;
+          text_ar: string;
+          text_en: string;
+          updated_at?: string;
+        };
+        Update: {
+          correct?: number;
+          created_at?: string;
+          explanation_ar?: string;
+          explanation_en?: string;
+          id?: never;
+          kind?: string;
+          options?: Json;
+          quiz_id?: number;
+          retired_at?: string | null;
+          text_ar?: string;
+          text_en?: string;
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'academy_questions_quiz_id_fkey';
+            columns: ['quiz_id'];
+            isOneToOne: false;
+            referencedRelation: 'academy_quizzes';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+      academy_quiz_attempts: {
+        Row: {
+          answers: Json | null;
+          correct_count: number | null;
+          id: number;
+          pass_percent: number;
+          passed: boolean | null;
+          question_ids: number[];
+          questions: Json;
+          quiz_id: number;
+          started_at: string;
+          submitted_at: string | null;
+          user_id: string;
+        };
+        Insert: {
+          answers?: Json | null;
+          correct_count?: number | null;
+          id?: never;
+          pass_percent: number;
+          passed?: boolean | null;
+          question_ids: number[];
+          questions: Json;
+          quiz_id: number;
+          started_at?: string;
+          submitted_at?: string | null;
+          user_id: string;
+        };
+        Update: {
+          answers?: Json | null;
+          correct_count?: number | null;
+          id?: never;
+          pass_percent?: number;
+          passed?: boolean | null;
+          question_ids?: number[];
+          questions?: Json;
+          quiz_id?: number;
+          started_at?: string;
+          submitted_at?: string | null;
+          user_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'academy_quiz_attempts_quiz_id_fkey';
+            columns: ['quiz_id'];
+            isOneToOne: false;
+            referencedRelation: 'academy_quizzes';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+      academy_quizzes: {
+        Row: {
+          course_id: number | null;
+          created_at: string;
+          id: number;
+          published_at: string | null;
+          question_count: number;
+          unit_id: number | null;
+          updated_at: string;
+        };
+        Insert: {
+          course_id?: number | null;
+          created_at?: string;
+          id?: never;
+          published_at?: string | null;
+          question_count: number;
+          unit_id?: number | null;
+          updated_at?: string;
+        };
+        Update: {
+          course_id?: number | null;
+          created_at?: string;
+          id?: never;
+          published_at?: string | null;
+          question_count?: number;
+          unit_id?: number | null;
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'academy_quizzes_course_id_fkey';
+            columns: ['course_id'];
+            isOneToOne: true;
+            referencedRelation: 'academy_courses';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'academy_quizzes_unit_id_fkey';
+            columns: ['unit_id'];
+            isOneToOne: true;
+            referencedRelation: 'academy_units';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+      academy_task_progress: {
+        Row: {
+          checked_at: string;
+          completed_at: string | null;
+          lesson_id: number;
+          started_at: string;
+          template: string | null;
+          user_id: string;
+          value: number | null;
+        };
+        Insert: {
+          checked_at?: string;
+          completed_at?: string | null;
+          lesson_id: number;
+          started_at?: string;
+          template?: string | null;
+          user_id: string;
+          value?: number | null;
+        };
+        Update: {
+          checked_at?: string;
+          completed_at?: string | null;
+          lesson_id?: number;
+          started_at?: string;
+          template?: string | null;
+          user_id?: string;
+          value?: number | null;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'academy_task_progress_lesson_id_fkey';
+            columns: ['lesson_id'];
+            isOneToOne: false;
+            referencedRelation: 'academy_lessons';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+      academy_units: {
+        Row: {
+          course_id: number;
+          created_at: string;
+          id: number;
+          position: number;
+          title_ar: string;
+          title_en: string;
+          updated_at: string;
+        };
+        Insert: {
+          course_id: number;
+          created_at?: string;
+          id?: never;
+          position: number;
+          title_ar: string;
+          title_en: string;
+          updated_at?: string;
+        };
+        Update: {
+          course_id?: number;
+          created_at?: string;
+          id?: never;
+          position?: number;
+          title_ar?: string;
+          title_en?: string;
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'academy_units_course_id_fkey';
+            columns: ['course_id'];
+            isOneToOne: false;
+            referencedRelation: 'academy_courses';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
       audit_log: {
         Row: {
           action: string;
@@ -75,6 +627,51 @@ export type Database = {
         };
         Relationships: [];
       };
+      avatar_removals: {
+        Row: {
+          avatar_path: string;
+          id: number;
+          reason: string;
+          removed_at: string;
+          removed_by: string;
+          request_id: string;
+          user_id: string;
+        };
+        Insert: {
+          avatar_path: string;
+          id?: never;
+          reason: string;
+          removed_at?: string;
+          removed_by: string;
+          request_id: string;
+          user_id: string;
+        };
+        Update: {
+          avatar_path?: string;
+          id?: never;
+          reason?: string;
+          removed_at?: string;
+          removed_by?: string;
+          request_id?: string;
+          user_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'avatar_removals_removed_by_fkey';
+            columns: ['removed_by'];
+            isOneToOne: false;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'avatar_removals_user_id_fkey';
+            columns: ['user_id'];
+            isOneToOne: false;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
       blocked_withdrawal_addresses: {
         Row: {
           address: string;
@@ -113,6 +710,959 @@ export type Database = {
           updated_at?: string;
         };
         Relationships: [];
+      };
+      challenge_actions: {
+        Row: {
+          action: string;
+          challenge_id: number;
+          created_at: string;
+          created_by: string;
+          request_id: string;
+        };
+        Insert: {
+          action: string;
+          challenge_id: number;
+          created_at?: string;
+          created_by: string;
+          request_id: string;
+        };
+        Update: {
+          action?: string;
+          challenge_id?: number;
+          created_at?: string;
+          created_by?: string;
+          request_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'challenge_actions_challenge_id_fkey';
+            columns: ['challenge_id'];
+            isOneToOne: false;
+            referencedRelation: 'challenges';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+      challenge_prizes: {
+        Row: {
+          amount: number;
+          awarded_at: string;
+          cancel_reason: string | null;
+          cancel_request_id: string | null;
+          challenge_id: number;
+          expires_at: string | null;
+          id: number;
+          settle_transaction_id: number | null;
+          settled_at: string | null;
+          status: string;
+          transaction_id: number;
+          user_id: string;
+        };
+        Insert: {
+          amount: number;
+          awarded_at?: string;
+          cancel_reason?: string | null;
+          cancel_request_id?: string | null;
+          challenge_id: number;
+          expires_at?: string | null;
+          id?: never;
+          settle_transaction_id?: number | null;
+          settled_at?: string | null;
+          status: string;
+          transaction_id: number;
+          user_id: string;
+        };
+        Update: {
+          amount?: number;
+          awarded_at?: string;
+          cancel_reason?: string | null;
+          cancel_request_id?: string | null;
+          challenge_id?: number;
+          expires_at?: string | null;
+          id?: never;
+          settle_transaction_id?: number | null;
+          settled_at?: string | null;
+          status?: string;
+          transaction_id?: number;
+          user_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'challenge_prizes_challenge_id_fkey';
+            columns: ['challenge_id'];
+            isOneToOne: false;
+            referencedRelation: 'challenges';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'challenge_prizes_settle_transaction_id_fkey';
+            columns: ['settle_transaction_id'];
+            isOneToOne: false;
+            referencedRelation: 'ledger_transactions';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'challenge_prizes_transaction_id_fkey';
+            columns: ['transaction_id'];
+            isOneToOne: false;
+            referencedRelation: 'ledger_transactions';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'challenge_prizes_user_id_fkey';
+            columns: ['user_id'];
+            isOneToOne: false;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+      challenge_tasks: {
+        Row: {
+          challenge_id: number;
+          position: number;
+          target: number;
+          template: string;
+        };
+        Insert: {
+          challenge_id: number;
+          position: number;
+          target: number;
+          template: string;
+        };
+        Update: {
+          challenge_id?: number;
+          position?: number;
+          target?: number;
+          template?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'challenge_tasks_challenge_id_fkey';
+            columns: ['challenge_id'];
+            isOneToOne: false;
+            referencedRelation: 'challenges';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+      challenges: {
+        Row: {
+          budget: number | null;
+          closed_at: string | null;
+          created_at: string;
+          created_by: string;
+          description_ar: string;
+          description_en: string;
+          ends_at: string;
+          icon: string;
+          id: number;
+          max_winners: number | null;
+          published_at: string | null;
+          repeat: string;
+          repeated_from: number | null;
+          reward: number;
+          segment: string;
+          segment_value: string | null;
+          starts_at: string;
+          status: string;
+          title_ar: string;
+          title_en: string;
+          updated_at: string;
+        };
+        Insert: {
+          budget?: number | null;
+          closed_at?: string | null;
+          created_at?: string;
+          created_by: string;
+          description_ar?: string;
+          description_en?: string;
+          ends_at: string;
+          icon: string;
+          id?: never;
+          max_winners?: number | null;
+          published_at?: string | null;
+          repeat: string;
+          repeated_from?: number | null;
+          reward: number;
+          segment: string;
+          segment_value?: string | null;
+          starts_at: string;
+          status?: string;
+          title_ar: string;
+          title_en: string;
+          updated_at?: string;
+        };
+        Update: {
+          budget?: number | null;
+          closed_at?: string | null;
+          created_at?: string;
+          created_by?: string;
+          description_ar?: string;
+          description_en?: string;
+          ends_at?: string;
+          icon?: string;
+          id?: never;
+          max_winners?: number | null;
+          published_at?: string | null;
+          repeat?: string;
+          repeated_from?: number | null;
+          reward?: number;
+          segment?: string;
+          segment_value?: string | null;
+          starts_at?: string;
+          status?: string;
+          title_ar?: string;
+          title_en?: string;
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'challenges_repeated_from_fkey';
+            columns: ['repeated_from'];
+            isOneToOne: true;
+            referencedRelation: 'challenges';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+      competition_actions: {
+        Row: {
+          action: string;
+          competition_id: number;
+          created_at: string;
+          created_by: string;
+          request_id: string;
+        };
+        Insert: {
+          action: string;
+          competition_id: number;
+          created_at?: string;
+          created_by: string;
+          request_id: string;
+        };
+        Update: {
+          action?: string;
+          competition_id?: number;
+          created_at?: string;
+          created_by?: string;
+          request_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'competition_actions_competition_id_fkey';
+            columns: ['competition_id'];
+            isOneToOne: false;
+            referencedRelation: 'competitions';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+      competition_entries: {
+        Row: {
+          available: number;
+          competition_id: number;
+          exclude_reason: string | null;
+          excluded_at: string | null;
+          final_balance: number | null;
+          id: number;
+          in_trades: number;
+          joined_at: string;
+          trades: number | null;
+          user_id: string;
+        };
+        Insert: {
+          available: number;
+          competition_id: number;
+          exclude_reason?: string | null;
+          excluded_at?: string | null;
+          final_balance?: number | null;
+          id?: never;
+          in_trades: number;
+          joined_at?: string;
+          trades?: number | null;
+          user_id: string;
+        };
+        Update: {
+          available?: number;
+          competition_id?: number;
+          exclude_reason?: string | null;
+          excluded_at?: string | null;
+          final_balance?: number | null;
+          id?: never;
+          in_trades?: number;
+          joined_at?: string;
+          trades?: number | null;
+          user_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'competition_entries_competition_id_fkey';
+            columns: ['competition_id'];
+            isOneToOne: false;
+            referencedRelation: 'competitions';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'competition_entries_user_id_fkey';
+            columns: ['user_id'];
+            isOneToOne: false;
+            referencedRelation: 'demo_accounts';
+            referencedColumns: ['user_id'];
+          },
+        ];
+      };
+      competition_places: {
+        Row: {
+          amount: number;
+          competition_id: number;
+          place: number;
+        };
+        Insert: {
+          amount: number;
+          competition_id: number;
+          place: number;
+        };
+        Update: {
+          amount?: number;
+          competition_id?: number;
+          place?: number;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'competition_places_competition_id_fkey';
+            columns: ['competition_id'];
+            isOneToOne: false;
+            referencedRelation: 'competitions';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+      competitions: {
+        Row: {
+          created_at: string;
+          created_by: string;
+          description_ar: string;
+          description_en: string;
+          ended_at: string | null;
+          ends_at: string;
+          id: number;
+          join_until: string;
+          min_trades: number;
+          paid_at: string | null;
+          published_at: string | null;
+          repeated_from: number | null;
+          repeats_monthly: boolean;
+          start_balance: number;
+          starts_at: string;
+          status: string;
+          title_ar: string;
+          title_en: string;
+          updated_at: string;
+        };
+        Insert: {
+          created_at?: string;
+          created_by: string;
+          description_ar?: string;
+          description_en?: string;
+          ended_at?: string | null;
+          ends_at: string;
+          id?: never;
+          join_until: string;
+          min_trades: number;
+          paid_at?: string | null;
+          published_at?: string | null;
+          repeated_from?: number | null;
+          repeats_monthly?: boolean;
+          start_balance: number;
+          starts_at: string;
+          status?: string;
+          title_ar: string;
+          title_en: string;
+          updated_at?: string;
+        };
+        Update: {
+          created_at?: string;
+          created_by?: string;
+          description_ar?: string;
+          description_en?: string;
+          ended_at?: string | null;
+          ends_at?: string;
+          id?: never;
+          join_until?: string;
+          min_trades?: number;
+          paid_at?: string | null;
+          published_at?: string | null;
+          repeated_from?: number | null;
+          repeats_monthly?: boolean;
+          start_balance?: number;
+          starts_at?: string;
+          status?: string;
+          title_ar?: string;
+          title_en?: string;
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'competitions_repeated_from_fkey';
+            columns: ['repeated_from'];
+            isOneToOne: true;
+            referencedRelation: 'competitions';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+      demo_accounts: {
+        Row: {
+          available: number;
+          created_at: string;
+          in_trades: number;
+          last_reset_at: string | null;
+          period_started_at: string;
+          user_id: string;
+        };
+        Insert: {
+          available: number;
+          created_at?: string;
+          in_trades: number;
+          last_reset_at?: string | null;
+          period_started_at: string;
+          user_id: string;
+        };
+        Update: {
+          available?: number;
+          created_at?: string;
+          in_trades?: number;
+          last_reset_at?: string | null;
+          period_started_at?: string;
+          user_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'demo_accounts_user_id_fkey';
+            columns: ['user_id'];
+            isOneToOne: true;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+      demo_auto_participation: {
+        Row: {
+          enabled: boolean;
+          enabled_at: string | null;
+          instruments: string[] | null;
+          percent: number;
+          updated_at: string;
+          user_id: string;
+        };
+        Insert: {
+          enabled: boolean;
+          enabled_at?: string | null;
+          instruments?: string[] | null;
+          percent: number;
+          updated_at?: string;
+          user_id: string;
+        };
+        Update: {
+          enabled?: boolean;
+          enabled_at?: string | null;
+          instruments?: string[] | null;
+          percent?: number;
+          updated_at?: string;
+          user_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'demo_auto_participation_user_id_fkey';
+            columns: ['user_id'];
+            isOneToOne: true;
+            referencedRelation: 'demo_accounts';
+            referencedColumns: ['user_id'];
+          },
+        ];
+      };
+      demo_auto_runs: {
+        Row: {
+          ran_at: string;
+          trade_id: number;
+        };
+        Insert: {
+          ran_at?: string;
+          trade_id: number;
+        };
+        Update: {
+          ran_at?: string;
+          trade_id?: number;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'demo_auto_runs_trade_id_fkey';
+            columns: ['trade_id'];
+            isOneToOne: true;
+            referencedRelation: 'trades';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+      demo_instruments: {
+        Row: {
+          enabled: boolean;
+          max_leverage: number | null;
+          max_margin: number | null;
+          min_margin: number | null;
+          request_id: string | null;
+          spread_percent: number | null;
+          symbol: string;
+          updated_at: string;
+          updated_by: string | null;
+        };
+        Insert: {
+          enabled?: boolean;
+          max_leverage?: number | null;
+          max_margin?: number | null;
+          min_margin?: number | null;
+          request_id?: string | null;
+          spread_percent?: number | null;
+          symbol: string;
+          updated_at?: string;
+          updated_by?: string | null;
+        };
+        Update: {
+          enabled?: boolean;
+          max_leverage?: number | null;
+          max_margin?: number | null;
+          min_margin?: number | null;
+          request_id?: string | null;
+          spread_percent?: number | null;
+          symbol?: string;
+          updated_at?: string;
+          updated_by?: string | null;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'demo_instruments_symbol_fkey';
+            columns: ['symbol'];
+            isOneToOne: true;
+            referencedRelation: 'instruments';
+            referencedColumns: ['key'];
+          },
+        ];
+      };
+      demo_markets: {
+        Row: {
+          candle_through: string | null;
+          price: number;
+          price_at: string;
+          symbol: string;
+        };
+        Insert: {
+          candle_through?: string | null;
+          price: number;
+          price_at: string;
+          symbol: string;
+        };
+        Update: {
+          candle_through?: string | null;
+          price?: number;
+          price_at?: string;
+          symbol?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'demo_markets_symbol_fkey';
+            columns: ['symbol'];
+            isOneToOne: true;
+            referencedRelation: 'demo_instruments';
+            referencedColumns: ['symbol'];
+          },
+        ];
+      };
+      demo_orders: {
+        Row: {
+          competition_entry_id: number | null;
+          ended_at: string | null;
+          expires_at: string | null;
+          id: number;
+          level: number;
+          leverage: number;
+          margin: number;
+          order_type: string;
+          placed_at: string;
+          request_id: string;
+          side: string;
+          spread_percent: number;
+          status: string;
+          stop_loss: number | null;
+          stop_out_percent: number;
+          symbol: string;
+          take_profit: number | null;
+          user_id: string;
+        };
+        Insert: {
+          competition_entry_id?: number | null;
+          ended_at?: string | null;
+          expires_at?: string | null;
+          id?: never;
+          level: number;
+          leverage: number;
+          margin: number;
+          order_type: string;
+          placed_at?: string;
+          request_id: string;
+          side: string;
+          spread_percent: number;
+          status?: string;
+          stop_loss?: number | null;
+          stop_out_percent: number;
+          symbol: string;
+          take_profit?: number | null;
+          user_id: string;
+        };
+        Update: {
+          competition_entry_id?: number | null;
+          ended_at?: string | null;
+          expires_at?: string | null;
+          id?: never;
+          level?: number;
+          leverage?: number;
+          margin?: number;
+          order_type?: string;
+          placed_at?: string;
+          request_id?: string;
+          side?: string;
+          spread_percent?: number;
+          status?: string;
+          stop_loss?: number | null;
+          stop_out_percent?: number;
+          symbol?: string;
+          take_profit?: number | null;
+          user_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'demo_orders_competition_entry_id_fkey';
+            columns: ['competition_entry_id'];
+            isOneToOne: false;
+            referencedRelation: 'competition_entries';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'demo_orders_symbol_fkey';
+            columns: ['symbol'];
+            isOneToOne: false;
+            referencedRelation: 'demo_instruments';
+            referencedColumns: ['symbol'];
+          },
+          {
+            foreignKeyName: 'demo_orders_user_id_fkey';
+            columns: ['user_id'];
+            isOneToOne: false;
+            referencedRelation: 'demo_accounts';
+            referencedColumns: ['user_id'];
+          },
+        ];
+      };
+      demo_participations: {
+        Row: {
+          amount: number;
+          fee: number | null;
+          fee_percent: number;
+          id: number;
+          joined_at: string;
+          loss: number | null;
+          profit: number | null;
+          request_id: string | null;
+          result_percent: number | null;
+          returned: number | null;
+          settled_at: string | null;
+          source: string;
+          status: string;
+          trade_id: number;
+          user_id: string;
+        };
+        Insert: {
+          amount: number;
+          fee?: number | null;
+          fee_percent: number;
+          id?: never;
+          joined_at?: string;
+          loss?: number | null;
+          profit?: number | null;
+          request_id?: string | null;
+          result_percent?: number | null;
+          returned?: number | null;
+          settled_at?: string | null;
+          source: string;
+          status?: string;
+          trade_id: number;
+          user_id: string;
+        };
+        Update: {
+          amount?: number;
+          fee?: number | null;
+          fee_percent?: number;
+          id?: never;
+          joined_at?: string;
+          loss?: number | null;
+          profit?: number | null;
+          request_id?: string | null;
+          result_percent?: number | null;
+          returned?: number | null;
+          settled_at?: string | null;
+          source?: string;
+          status?: string;
+          trade_id?: number;
+          user_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'demo_participations_trade_id_fkey';
+            columns: ['trade_id'];
+            isOneToOne: false;
+            referencedRelation: 'trades';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'demo_participations_user_id_fkey';
+            columns: ['user_id'];
+            isOneToOne: false;
+            referencedRelation: 'demo_accounts';
+            referencedColumns: ['user_id'];
+          },
+        ];
+      };
+      demo_position_closes: {
+        Row: {
+          created_at: string;
+          id: number;
+          margin: number;
+          pnl: number;
+          position_id: number;
+          price: number;
+          reason: string;
+          request_id: string | null;
+          size: number;
+        };
+        Insert: {
+          created_at?: string;
+          id?: never;
+          margin: number;
+          pnl: number;
+          position_id: number;
+          price: number;
+          reason: string;
+          request_id?: string | null;
+          size: number;
+        };
+        Update: {
+          created_at?: string;
+          id?: never;
+          margin?: number;
+          pnl?: number;
+          position_id?: number;
+          price?: number;
+          reason?: string;
+          request_id?: string | null;
+          size?: number;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'demo_position_closes_position_id_fkey';
+            columns: ['position_id'];
+            isOneToOne: false;
+            referencedRelation: 'demo_positions';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+      demo_positions: {
+        Row: {
+          close_reason: string | null;
+          closed_at: string | null;
+          competition_entry_id: number | null;
+          entry_price: number;
+          id: number;
+          initial_margin: number;
+          levels_at: string;
+          leverage: number;
+          margin: number;
+          note: string | null;
+          opened_at: string;
+          order_id: number | null;
+          request_id: string;
+          side: string;
+          size: number;
+          spread_percent: number;
+          status: string;
+          stop_loss: number | null;
+          stop_out_percent: number;
+          stop_out_price: number;
+          symbol: string;
+          take_profit: number | null;
+          user_id: string;
+        };
+        Insert: {
+          close_reason?: string | null;
+          closed_at?: string | null;
+          competition_entry_id?: number | null;
+          entry_price: number;
+          id?: never;
+          initial_margin: number;
+          levels_at?: string;
+          leverage: number;
+          margin: number;
+          note?: string | null;
+          opened_at?: string;
+          order_id?: number | null;
+          request_id: string;
+          side: string;
+          size: number;
+          spread_percent: number;
+          status?: string;
+          stop_loss?: number | null;
+          stop_out_percent: number;
+          stop_out_price: number;
+          symbol: string;
+          take_profit?: number | null;
+          user_id: string;
+        };
+        Update: {
+          close_reason?: string | null;
+          closed_at?: string | null;
+          competition_entry_id?: number | null;
+          entry_price?: number;
+          id?: never;
+          initial_margin?: number;
+          levels_at?: string;
+          leverage?: number;
+          margin?: number;
+          note?: string | null;
+          opened_at?: string;
+          order_id?: number | null;
+          request_id?: string;
+          side?: string;
+          size?: number;
+          spread_percent?: number;
+          status?: string;
+          stop_loss?: number | null;
+          stop_out_percent?: number;
+          stop_out_price?: number;
+          symbol?: string;
+          take_profit?: number | null;
+          user_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'demo_positions_competition_entry_id_fkey';
+            columns: ['competition_entry_id'];
+            isOneToOne: false;
+            referencedRelation: 'competition_entries';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'demo_positions_order_id_fkey';
+            columns: ['order_id'];
+            isOneToOne: true;
+            referencedRelation: 'demo_orders';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'demo_positions_symbol_fkey';
+            columns: ['symbol'];
+            isOneToOne: false;
+            referencedRelation: 'demo_instruments';
+            referencedColumns: ['symbol'];
+          },
+          {
+            foreignKeyName: 'demo_positions_user_id_fkey';
+            columns: ['user_id'];
+            isOneToOne: false;
+            referencedRelation: 'demo_accounts';
+            referencedColumns: ['user_id'];
+          },
+        ];
+      };
+      demo_transactions: {
+        Row: {
+          available_change: number;
+          competition_entry_id: number | null;
+          created_at: string;
+          dedupe_key: string;
+          house_change: number;
+          id: number;
+          in_trades_change: number;
+          kind: string;
+          order_id: number | null;
+          participation_id: number | null;
+          position_id: number | null;
+          user_id: string;
+        };
+        Insert: {
+          available_change: number;
+          competition_entry_id?: number | null;
+          created_at?: string;
+          dedupe_key: string;
+          house_change: number;
+          id?: never;
+          in_trades_change: number;
+          kind: string;
+          order_id?: number | null;
+          participation_id?: number | null;
+          position_id?: number | null;
+          user_id: string;
+        };
+        Update: {
+          available_change?: number;
+          competition_entry_id?: number | null;
+          created_at?: string;
+          dedupe_key?: string;
+          house_change?: number;
+          id?: never;
+          in_trades_change?: number;
+          kind?: string;
+          order_id?: number | null;
+          participation_id?: number | null;
+          position_id?: number | null;
+          user_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'demo_transactions_competition_entry_id_fkey';
+            columns: ['competition_entry_id'];
+            isOneToOne: false;
+            referencedRelation: 'competition_entries';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'demo_transactions_order_id_fkey';
+            columns: ['order_id'];
+            isOneToOne: false;
+            referencedRelation: 'demo_orders';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'demo_transactions_participation';
+            columns: ['participation_id'];
+            isOneToOne: false;
+            referencedRelation: 'demo_participations';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'demo_transactions_position_id_fkey';
+            columns: ['position_id'];
+            isOneToOne: false;
+            referencedRelation: 'demo_positions';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'demo_transactions_user_id_fkey';
+            columns: ['user_id'];
+            isOneToOne: false;
+            referencedRelation: 'demo_accounts';
+            referencedColumns: ['user_id'];
+          },
+        ];
       };
       deposit_addresses: {
         Row: {
@@ -242,6 +1792,123 @@ export type Database = {
             referencedColumns: ['id'];
           },
         ];
+      };
+      device_flag_reviews: {
+        Row: {
+          id: number;
+          kind: string;
+          reason: string;
+          request_id: string;
+          reviewed_at: string;
+          reviewed_by: string;
+          subject: string;
+          user_id: string;
+        };
+        Insert: {
+          id?: never;
+          kind: string;
+          reason: string;
+          request_id: string;
+          reviewed_at?: string;
+          reviewed_by: string;
+          subject: string;
+          user_id: string;
+        };
+        Update: {
+          id?: never;
+          kind?: string;
+          reason?: string;
+          request_id?: string;
+          reviewed_at?: string;
+          reviewed_by?: string;
+          subject?: string;
+          user_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'device_flag_reviews_reviewed_by_fkey';
+            columns: ['reviewed_by'];
+            isOneToOne: false;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'device_flag_reviews_user_id_fkey';
+            columns: ['user_id'];
+            isOneToOne: false;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+      device_sightings: {
+        Row: {
+          country: string | null;
+          device_id: number;
+          fingerprint_hash: string | null;
+          id: number;
+          ip: unknown;
+          ip_cleared_at: string | null;
+          seen_at: string;
+          seen_on: string;
+          user_id: string;
+        };
+        Insert: {
+          country?: string | null;
+          device_id: number;
+          fingerprint_hash?: string | null;
+          id?: never;
+          ip?: unknown;
+          ip_cleared_at?: string | null;
+          seen_at?: string;
+          seen_on: string;
+          user_id: string;
+        };
+        Update: {
+          country?: string | null;
+          device_id?: number;
+          fingerprint_hash?: string | null;
+          id?: never;
+          ip?: unknown;
+          ip_cleared_at?: string | null;
+          seen_at?: string;
+          seen_on?: string;
+          user_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'device_sightings_device_id_fkey';
+            columns: ['device_id'];
+            isOneToOne: false;
+            referencedRelation: 'devices';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'device_sightings_user_id_fkey';
+            columns: ['user_id'];
+            isOneToOne: false;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+      devices: {
+        Row: {
+          device_hash: string;
+          first_seen_at: string;
+          id: number;
+        };
+        Insert: {
+          device_hash: string;
+          first_seen_at?: string;
+          id?: never;
+        };
+        Update: {
+          device_hash?: string;
+          first_seen_at?: string;
+          id?: never;
+        };
+        Relationships: [];
       };
       email_challenges: {
         Row: {
@@ -518,6 +2185,79 @@ export type Database = {
           },
         ];
       };
+      leaderboard_prizes: {
+        Row: {
+          amount: number;
+          awarded_at: string;
+          board: string;
+          board_id: number;
+          cancel_reason: string | null;
+          cancel_request_id: string | null;
+          expires_at: string | null;
+          id: number;
+          place: number;
+          settle_transaction_id: number | null;
+          settled_at: string | null;
+          status: string;
+          transaction_id: number;
+          user_id: string;
+        };
+        Insert: {
+          amount: number;
+          awarded_at?: string;
+          board: string;
+          board_id: number;
+          cancel_reason?: string | null;
+          cancel_request_id?: string | null;
+          expires_at?: string | null;
+          id?: never;
+          place: number;
+          settle_transaction_id?: number | null;
+          settled_at?: string | null;
+          status: string;
+          transaction_id: number;
+          user_id: string;
+        };
+        Update: {
+          amount?: number;
+          awarded_at?: string;
+          board?: string;
+          board_id?: number;
+          cancel_reason?: string | null;
+          cancel_request_id?: string | null;
+          expires_at?: string | null;
+          id?: never;
+          place?: number;
+          settle_transaction_id?: number | null;
+          settled_at?: string | null;
+          status?: string;
+          transaction_id?: number;
+          user_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'leaderboard_prizes_settle_transaction_id_fkey';
+            columns: ['settle_transaction_id'];
+            isOneToOne: false;
+            referencedRelation: 'ledger_transactions';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'leaderboard_prizes_transaction_id_fkey';
+            columns: ['transaction_id'];
+            isOneToOne: false;
+            referencedRelation: 'ledger_transactions';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'leaderboard_prizes_user_id_fkey';
+            columns: ['user_id'];
+            isOneToOne: false;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
       ledger_accounts: {
         Row: {
           balance: number;
@@ -664,6 +2404,183 @@ export type Database = {
           },
         ];
       };
+      monthly_board_actions: {
+        Row: {
+          action: string;
+          board_id: number;
+          created_at: string;
+          created_by: string;
+          request_id: string;
+        };
+        Insert: {
+          action: string;
+          board_id: number;
+          created_at?: string;
+          created_by: string;
+          request_id: string;
+        };
+        Update: {
+          action?: string;
+          board_id?: number;
+          created_at?: string;
+          created_by?: string;
+          request_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'monthly_board_actions_board_id_fkey';
+            columns: ['board_id'];
+            isOneToOne: false;
+            referencedRelation: 'monthly_boards';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+      monthly_board_places: {
+        Row: {
+          amount: number;
+          board_id: number;
+          place: number;
+        };
+        Insert: {
+          amount: number;
+          board_id: number;
+          place: number;
+        };
+        Update: {
+          amount?: number;
+          board_id?: number;
+          place?: number;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'monthly_board_places_board_id_fkey';
+            columns: ['board_id'];
+            isOneToOne: false;
+            referencedRelation: 'monthly_boards';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+      monthly_board_results: {
+        Row: {
+          board_id: number;
+          exclude_reason: string | null;
+          excluded_at: string | null;
+          reached_at: string;
+          score: number;
+          user_id: string;
+        };
+        Insert: {
+          board_id: number;
+          exclude_reason?: string | null;
+          excluded_at?: string | null;
+          reached_at: string;
+          score: number;
+          user_id: string;
+        };
+        Update: {
+          board_id?: number;
+          exclude_reason?: string | null;
+          excluded_at?: string | null;
+          reached_at?: string;
+          score?: number;
+          user_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'monthly_board_results_board_id_fkey';
+            columns: ['board_id'];
+            isOneToOne: false;
+            referencedRelation: 'monthly_boards';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'monthly_board_results_user_id_fkey';
+            columns: ['user_id'];
+            isOneToOne: false;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+      monthly_boards: {
+        Row: {
+          created_at: string;
+          created_by: string;
+          ended_at: string | null;
+          id: number;
+          kind: string;
+          min_score: number | null;
+          month: string;
+          paid_at: string | null;
+          published_at: string | null;
+          repeated_from: number | null;
+          repeats_monthly: boolean;
+          status: string;
+          updated_at: string;
+        };
+        Insert: {
+          created_at?: string;
+          created_by: string;
+          ended_at?: string | null;
+          id?: never;
+          kind: string;
+          min_score?: number | null;
+          month: string;
+          paid_at?: string | null;
+          published_at?: string | null;
+          repeated_from?: number | null;
+          repeats_monthly?: boolean;
+          status?: string;
+          updated_at?: string;
+        };
+        Update: {
+          created_at?: string;
+          created_by?: string;
+          ended_at?: string | null;
+          id?: never;
+          kind?: string;
+          min_score?: number | null;
+          month?: string;
+          paid_at?: string | null;
+          published_at?: string | null;
+          repeated_from?: number | null;
+          repeats_monthly?: boolean;
+          status?: string;
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'monthly_boards_repeated_from_fkey';
+            columns: ['repeated_from'];
+            isOneToOne: true;
+            referencedRelation: 'monthly_boards';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+      notification_events: {
+        Row: {
+          category: string;
+          event: string;
+          in_app: boolean;
+          locked: boolean;
+        };
+        Insert: {
+          category: string;
+          event: string;
+          in_app: boolean;
+          locked: boolean;
+        };
+        Update: {
+          category?: string;
+          event?: string;
+          in_app?: boolean;
+          locked?: boolean;
+        };
+        Relationships: [];
+      };
       notification_outbox: {
         Row: {
           created_at: string;
@@ -692,6 +2609,104 @@ export type Database = {
           payload?: Json;
           user_id?: string;
         };
+        Relationships: [
+          {
+            foreignKeyName: 'notification_outbox_event_known';
+            columns: ['event'];
+            isOneToOne: false;
+            referencedRelation: 'notification_events';
+            referencedColumns: ['event'];
+          },
+        ];
+      };
+      notification_preferences: {
+        Row: {
+          category: string;
+          channel: string;
+          enabled: boolean;
+          updated_at: string;
+          user_id: string;
+        };
+        Insert: {
+          category: string;
+          channel: string;
+          enabled: boolean;
+          updated_at?: string;
+          user_id: string;
+        };
+        Update: {
+          category?: string;
+          channel?: string;
+          enabled?: boolean;
+          updated_at?: string;
+          user_id?: string;
+        };
+        Relationships: [];
+      };
+      notifications: {
+        Row: {
+          category: string;
+          created_at: string;
+          event: string;
+          id: number;
+          outbox_id: number;
+          payload: Json;
+          read_at: string | null;
+          user_id: string;
+        };
+        Insert: {
+          category: string;
+          created_at?: string;
+          event: string;
+          id?: never;
+          outbox_id: number;
+          payload: Json;
+          read_at?: string | null;
+          user_id: string;
+        };
+        Update: {
+          category?: string;
+          created_at?: string;
+          event?: string;
+          id?: never;
+          outbox_id?: number;
+          payload?: Json;
+          read_at?: string | null;
+          user_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'notifications_event_fkey';
+            columns: ['event'];
+            isOneToOne: false;
+            referencedRelation: 'notification_events';
+            referencedColumns: ['event'];
+          },
+          {
+            foreignKeyName: 'notifications_outbox_id_fkey';
+            columns: ['outbox_id'];
+            isOneToOne: true;
+            referencedRelation: 'notification_outbox';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+      password_failures: {
+        Row: {
+          email_hash: string;
+          failed_at: string;
+          id: number;
+        };
+        Insert: {
+          email_hash: string;
+          failed_at?: string;
+          id?: never;
+        };
+        Update: {
+          email_hash?: string;
+          failed_at?: string;
+          id?: never;
+        };
         Relationships: [];
       };
       permissions: {
@@ -714,6 +2729,7 @@ export type Database = {
           avatar_path: string | null;
           created_at: string;
           id: string;
+          language: string;
           referral_code: string;
           referral_settled_at: string | null;
           referrer_id: string | null;
@@ -724,6 +2740,7 @@ export type Database = {
           avatar_path?: string | null;
           created_at?: string;
           id: string;
+          language?: string;
           referral_code: string;
           referral_settled_at?: string | null;
           referrer_id?: string | null;
@@ -734,6 +2751,7 @@ export type Database = {
           avatar_path?: string | null;
           created_at?: string;
           id?: string;
+          language?: string;
           referral_code?: string;
           referral_settled_at?: string | null;
           referrer_id?: string | null;
@@ -754,6 +2772,52 @@ export type Database = {
             isOneToOne: false;
             referencedRelation: 'username_claims';
             referencedColumns: ['username', 'user_id'];
+          },
+        ];
+      };
+      referral_qualifications: {
+        Row: {
+          qualified_at: string;
+          recorded_at: string;
+          referee_id: string;
+          referrer_id: string;
+          trade_id: number;
+        };
+        Insert: {
+          qualified_at: string;
+          recorded_at?: string;
+          referee_id: string;
+          referrer_id: string;
+          trade_id: number;
+        };
+        Update: {
+          qualified_at?: string;
+          recorded_at?: string;
+          referee_id?: string;
+          referrer_id?: string;
+          trade_id?: number;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'referral_qualifications_referee_id_fkey';
+            columns: ['referee_id'];
+            isOneToOne: true;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'referral_qualifications_referrer_id_fkey';
+            columns: ['referrer_id'];
+            isOneToOne: false;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'referral_qualifications_trade_id_fkey';
+            columns: ['trade_id'];
+            isOneToOne: false;
+            referencedRelation: 'trades';
+            referencedColumns: ['id'];
           },
         ];
       };
@@ -879,6 +2943,33 @@ export type Database = {
           min_value?: number | null;
           unit?: string | null;
           value_type?: string;
+        };
+        Relationships: [];
+      };
+      site_texts: {
+        Row: {
+          key: string;
+          request_id: string;
+          text_ar: string;
+          text_en: string;
+          updated_at: string;
+          updated_by: string;
+        };
+        Insert: {
+          key: string;
+          request_id: string;
+          text_ar: string;
+          text_en: string;
+          updated_at?: string;
+          updated_by: string;
+        };
+        Update: {
+          key?: string;
+          request_id?: string;
+          text_ar?: string;
+          text_en?: string;
+          updated_at?: string;
+          updated_by?: string;
         };
         Relationships: [];
       };
@@ -1306,6 +3397,70 @@ export type Database = {
           },
         ];
       };
+      user_suspensions: {
+        Row: {
+          created_at: string;
+          created_by: string;
+          ends_at: string | null;
+          id: number;
+          lift_reason: string | null;
+          lift_request_id: string | null;
+          lifted_at: string | null;
+          lifted_by: string | null;
+          reason: string;
+          request_id: string;
+          user_id: string;
+        };
+        Insert: {
+          created_at?: string;
+          created_by: string;
+          ends_at?: string | null;
+          id?: never;
+          lift_reason?: string | null;
+          lift_request_id?: string | null;
+          lifted_at?: string | null;
+          lifted_by?: string | null;
+          reason: string;
+          request_id: string;
+          user_id: string;
+        };
+        Update: {
+          created_at?: string;
+          created_by?: string;
+          ends_at?: string | null;
+          id?: never;
+          lift_reason?: string | null;
+          lift_request_id?: string | null;
+          lifted_at?: string | null;
+          lifted_by?: string | null;
+          reason?: string;
+          request_id?: string;
+          user_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'user_suspensions_created_by_fkey';
+            columns: ['created_by'];
+            isOneToOne: false;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'user_suspensions_lifted_by_fkey';
+            columns: ['lifted_by'];
+            isOneToOne: false;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'user_suspensions_user_id_fkey';
+            columns: ['user_id'];
+            isOneToOne: false;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
       username_changes: {
         Row: {
           changed_at: string;
@@ -1725,6 +3880,112 @@ export type Database = {
         Args: { p_address: string; p_label: string };
         Returns: undefined;
       };
+      admin_academy_action: {
+        Args: {
+          p_action: string;
+          p_id: number;
+          p_kind: string;
+          p_publish_at: string;
+          p_request_id: string;
+        };
+        Returns: undefined;
+      };
+      admin_academy_quiz: { Args: { p_quiz_id: number }; Returns: Json };
+      admin_academy_quiz_action: {
+        Args: {
+          p_action: string;
+          p_id: number;
+          p_kind: string;
+          p_publish_at: string;
+          p_request_id: string;
+        };
+        Returns: undefined;
+      };
+      admin_academy_tree: { Args: never; Returns: Json };
+      admin_cancel_challenge_prize: {
+        Args: { p_prize_id: number; p_reason: string; p_request_id: string };
+        Returns: undefined;
+      };
+      admin_cancel_leaderboard_prize: {
+        Args: { p_prize_id: number; p_reason: string; p_request_id: string };
+        Returns: undefined;
+      };
+      admin_competition_standings: {
+        Args: { p_id: number };
+        Returns: {
+          entry_id: number;
+          exclude_reason: string;
+          excluded: boolean;
+          final_balance: string;
+          identity_approved: boolean;
+          paid_expires_at: string;
+          paid_prize: string;
+          paid_prize_id: number;
+          paid_status: string;
+          place: number;
+          prize: string;
+          qualified: boolean;
+          return_percent: string;
+          shared_device: boolean;
+          trades: number;
+          username: string;
+        }[];
+      };
+      admin_demo_instruments: {
+        Args: never;
+        Returns: {
+          enabled: boolean;
+          max_leverage: number;
+          max_margin: string;
+          min_margin: string;
+          open_positions: number;
+          spread_percent: string;
+          symbol: string;
+          updated_at: string;
+        }[];
+      };
+      admin_lesson_task: { Args: { p_lesson_id: number }; Returns: Json };
+      admin_list_challenge_prizes: {
+        Args: { p_challenge_id: number };
+        Returns: {
+          amount: string;
+          awarded_at: string;
+          expires_at: string;
+          id: number;
+          status: string;
+          username: string;
+        }[];
+      };
+      admin_list_challenges: {
+        Args: { p_id?: number };
+        Returns: {
+          challenge: Json;
+        }[];
+      };
+      admin_list_competitions: {
+        Args: { p_id?: number };
+        Returns: {
+          created_at: string;
+          description_ar: string;
+          description_en: string;
+          ended_at: string;
+          ends_at: string;
+          entries: number;
+          id: number;
+          join_until: string;
+          min_trades: number;
+          paid_at: string;
+          places: string[];
+          prize_total: string;
+          repeated_from: number;
+          repeats_monthly: boolean;
+          start_balance: string;
+          starts_at: string;
+          status: string;
+          title_ar: string;
+          title_en: string;
+        }[];
+      };
       admin_list_kyc: {
         Args: { p_status?: string };
         Returns: {
@@ -1745,6 +4006,24 @@ export type Database = {
           same_number_users: number;
           status: string;
           user_id: string;
+        }[];
+      };
+      admin_list_monthly_boards: {
+        Args: { p_id?: number };
+        Returns: {
+          created_at: string;
+          ended_at: string;
+          id: number;
+          kind: string;
+          min_score: number;
+          month: string;
+          paid_at: string;
+          places: string[];
+          prize_total: string;
+          repeated_from: number;
+          repeats_monthly: boolean;
+          results: number;
+          status: string;
         }[];
       };
       admin_list_trades: {
@@ -1833,10 +4112,198 @@ export type Database = {
           user_paused: boolean;
         }[];
       };
+      admin_marketing_budget: {
+        Args: never;
+        Returns: {
+          free: string;
+          month_start: string;
+          monthly: string;
+          reserved: string;
+          spent: string;
+        }[];
+      };
+      admin_monthly_board_standings: {
+        Args: { p_id: number };
+        Returns: {
+          exclude_reason: string;
+          excluded: boolean;
+          identity_approved: boolean;
+          paid_expires_at: string;
+          paid_prize: string;
+          paid_prize_id: number;
+          paid_status: string;
+          place: number;
+          prize: string;
+          qualified: boolean;
+          reached_at: string;
+          score: number;
+          shared_device: boolean;
+          user_id: string;
+          username: string;
+        }[];
+      };
       admin_open_kyc_document: {
         Args: { p_document_id: number };
         Returns: string;
       };
+      admin_open_subscriber: { Args: { p_user: string }; Returns: Json };
+      admin_pay_competition: {
+        Args: { p_id: number; p_request_id: string };
+        Returns: number;
+      };
+      admin_pay_monthly_board: {
+        Args: { p_id: number; p_request_id: string };
+        Returns: number;
+      };
+      admin_remove_avatar: {
+        Args: { p_reason: string; p_request_id: string; p_user: string };
+        Returns: string;
+      };
+      admin_save_academy_item: {
+        Args: {
+          p_id: number;
+          p_item: Json;
+          p_kind: string;
+          p_parent_id: number;
+          p_request_id: string;
+        };
+        Returns: number;
+      };
+      admin_save_academy_question: {
+        Args: {
+          p_id: number;
+          p_item: Json;
+          p_quiz_id: number;
+          p_request_id: string;
+        };
+        Returns: number;
+      };
+      admin_save_academy_quiz: {
+        Args: {
+          p_course_id: number;
+          p_id: number;
+          p_question_count: number;
+          p_request_id: string;
+          p_unit_id: number;
+        };
+        Returns: number;
+      };
+      admin_save_challenge: {
+        Args: { p_challenge: Json; p_id: number; p_request_id: string };
+        Returns: number;
+      };
+      admin_save_competition: {
+        Args: { p_competition: Json; p_id: number; p_request_id: string };
+        Returns: number;
+      };
+      admin_save_monthly_board: {
+        Args: { p_board: Json; p_id: number; p_request_id: string };
+        Returns: number;
+      };
+      admin_search_subscribers: {
+        Args: { p_query?: string };
+        Returns: {
+          avatar_path: string;
+          created_at: string;
+          email: string;
+          full_name: string;
+          kyc_status: string;
+          referral_code: string;
+          suspended: boolean;
+          user_id: string;
+          username: string;
+        }[];
+      };
+      admin_set_challenge_status: {
+        Args: {
+          p_action: string;
+          p_id: number;
+          p_reason: string;
+          p_request_id: string;
+        };
+        Returns: undefined;
+      };
+      admin_set_competition_entry: {
+        Args: {
+          p_entry: number;
+          p_excluded: boolean;
+          p_reason: string;
+          p_request_id: string;
+        };
+        Returns: undefined;
+      };
+      admin_set_competition_status: {
+        Args: {
+          p_action: string;
+          p_id: number;
+          p_reason: string;
+          p_request_id: string;
+        };
+        Returns: undefined;
+      };
+      admin_set_demo_instrument: {
+        Args: {
+          p_enabled: boolean;
+          p_max_leverage: string;
+          p_max_margin: string;
+          p_min_margin: string;
+          p_request_id: string;
+          p_spread_percent: string;
+          p_symbol: string;
+        };
+        Returns: undefined;
+      };
+      admin_set_lesson_task: {
+        Args: {
+          p_lesson_id: number;
+          p_request_id: string;
+          p_template: string;
+          p_value: string;
+        };
+        Returns: undefined;
+      };
+      admin_set_marketing_budget: {
+        Args: { p_amount: string; p_request_id: string };
+        Returns: undefined;
+      };
+      admin_set_monthly_board_entry: {
+        Args: {
+          p_excluded: boolean;
+          p_id: number;
+          p_reason: string;
+          p_request_id: string;
+          p_user: string;
+        };
+        Returns: undefined;
+      };
+      admin_set_monthly_board_status: {
+        Args: {
+          p_action: string;
+          p_id: number;
+          p_reason: string;
+          p_request_id: string;
+        };
+        Returns: undefined;
+      };
+      admin_set_site_text: {
+        Args: {
+          p_key: string;
+          p_request_id: string;
+          p_text_ar: string;
+          p_text_en: string;
+        };
+        Returns: undefined;
+      };
+      admin_site_texts: {
+        Args: never;
+        Returns: {
+          key: string;
+          text_ar: string;
+          text_en: string;
+          updated_at: string;
+        }[];
+      };
+      admin_subscriber_devices: { Args: { p_user: string }; Returns: Json };
       admin_trade_corrections: {
         Args: { p_trade_id: number };
         Returns: {
@@ -1882,12 +4349,14 @@ export type Database = {
         };
         Returns: undefined;
       };
+      avatar_admin_can_remove: { Args: { p_name: string }; Returns: boolean };
       avatar_can_remove: { Args: { p_name: string }; Returns: boolean };
       avatar_can_upload: { Args: { p_name: string }; Returns: boolean };
       block_withdrawal_address: {
         Args: { p_address: string; p_reason: string };
         Returns: undefined;
       };
+      cancel_my_demo_order: { Args: { p_order: number }; Returns: undefined };
       cancel_trade: {
         Args: { p_reason: string; p_request_id: string; p_trade_id: number };
         Returns: number;
@@ -1904,7 +4373,13 @@ export type Database = {
         Args: { p_batch_id: number; p_reason: string; p_request_id: string };
         Returns: number;
       };
+      check_my_password: { Args: { p_password: string }; Returns: boolean };
+      check_my_security_code: { Args: { p_code: string }; Returns: boolean };
       check_username: { Args: { p_username: string }; Returns: string };
+      claim_academy_certificate: {
+        Args: { p_name_kind: string; p_path_id: number };
+        Returns: string;
+      };
       close_trade: {
         Args: {
           p_note_ar: string;
@@ -1957,10 +4432,147 @@ export type Database = {
         Args: { p_request_id: string; p_withdrawal_ids: number[] };
         Returns: number;
       };
+      demo_apply_market: {
+        Args: { p_candles: Json; p_price: string; p_symbol: string };
+        Returns: number;
+      };
+      demo_close_position: {
+        Args: {
+          p_percent: string;
+          p_position: number;
+          p_price: string;
+          p_request_id: string;
+          p_symbol: string;
+          p_user: string;
+        };
+        Returns: number;
+      };
+      demo_market_symbols: { Args: never; Returns: string[] };
+      demo_open_position: {
+        Args: {
+          p_competition?: number;
+          p_leverage: number;
+          p_margin: string;
+          p_price: string;
+          p_request_id: string;
+          p_side: string;
+          p_stop_loss: string;
+          p_symbol: string;
+          p_take_profit: string;
+          p_user: string;
+        };
+        Returns: number;
+      };
+      demo_place_order: {
+        Args: {
+          p_competition?: number;
+          p_level: string;
+          p_leverage: number;
+          p_margin: string;
+          p_order_type: string;
+          p_price: string;
+          p_request_id: string;
+          p_side: string;
+          p_stop_loss: string;
+          p_symbol: string;
+          p_take_profit: string;
+          p_user: string;
+        };
+        Returns: number;
+      };
       find_trade_by_code: {
         Args: { p_code: string };
         Returns: {
           id: number;
+        }[];
+      };
+      get_academy: { Args: never; Returns: Json };
+      get_academy_certificate: { Args: { p_code: string }; Returns: Json };
+      get_academy_course: { Args: { p_course_id: number }; Returns: Json };
+      get_academy_lesson: { Args: { p_lesson_id: number }; Returns: Json };
+      get_academy_quiz: { Args: { p_quiz_id: number }; Returns: Json };
+      get_competition_board: {
+        Args: { p_competition: number; p_limit?: number };
+        Returns: {
+          avatar_path: string;
+          is_me: boolean;
+          level: string;
+          place: number;
+          prize: string;
+          qualified: boolean;
+          return_percent: string;
+          team_rank: string;
+          trades: number;
+          username: string;
+        }[];
+      };
+      get_competitions: {
+        Args: never;
+        Returns: {
+          can_join: boolean;
+          description_ar: string;
+          description_en: string;
+          ends_at: string;
+          entries: number;
+          id: number;
+          join_until: string;
+          joined: boolean;
+          min_trades: number;
+          my_place: number;
+          my_prize: string;
+          my_prize_status: string;
+          my_return_percent: string;
+          my_trades: number;
+          my_value: string;
+          phase: string;
+          places: string[];
+          start_balance: string;
+          starts_at: string;
+          status: string;
+          title_ar: string;
+          title_en: string;
+        }[];
+      };
+      get_demo_challenge_rules: { Args: never; Returns: Json };
+      get_demo_instruments: {
+        Args: never;
+        Returns: {
+          max_leverage: number;
+          max_margin: string;
+          max_open_positions: number;
+          min_margin: string;
+          price: string;
+          price_at: string;
+          spread_percent: string;
+          stop_out_percent: string;
+          symbol: string;
+        }[];
+      };
+      get_demo_order_rules: {
+        Args: never;
+        Returns: {
+          days: number;
+          open: boolean;
+        }[];
+      };
+      get_demo_trade_cards: {
+        Args: never;
+        Returns: {
+          allow_auto: boolean;
+          code: string;
+          entry_closes_at: string;
+          entry_opens_at: string;
+          id: number;
+          instrument: string;
+          max_loss_percent: string;
+          max_per_user: string;
+          min_per_user: string;
+          my_allowed: string;
+          my_amount: string;
+          note_ar: string;
+          note_en: string;
+          phase: string;
+          stop_loss_level: string;
         }[];
       };
       get_instruments: {
@@ -1969,6 +4581,47 @@ export type Database = {
           category: string;
           is_enabled: boolean;
           key: string;
+        }[];
+      };
+      get_lesson_task: { Args: { p_lesson_id: number }; Returns: Json };
+      get_monthly_board: {
+        Args: { p_kind: string; p_limit?: number; p_previous?: boolean };
+        Returns: {
+          avatar_path: string;
+          is_me: boolean;
+          level: string;
+          place: number;
+          prize: string;
+          qualified: boolean;
+          score: number;
+          team_rank: string;
+          username: string;
+        }[];
+      };
+      get_monthly_board_info: {
+        Args: { p_kind: string; p_previous?: boolean };
+        Returns: {
+          ends_at: string;
+          is_open: boolean;
+          kind: string;
+          min_score: number;
+          month: string;
+          my_place: number;
+          my_prize: string;
+          my_prize_status: string;
+          my_score: number;
+          phase: string;
+          places: string[];
+          ranked: number;
+          starts_at: string;
+        }[];
+      };
+      get_my_academy_certificates: { Args: never; Returns: Json };
+      get_my_account_setup: {
+        Args: never;
+        Returns: {
+          needs_password: boolean;
+          username: string;
         }[];
       };
       get_my_auto_participation: {
@@ -1987,6 +4640,183 @@ export type Database = {
           in_trades: string;
           pending_rewards: string;
           pending_withdrawal: string;
+          total: string;
+        }[];
+      };
+      get_my_challenge_prizes: {
+        Args: never;
+        Returns: {
+          amount: string;
+          challenge_id: number;
+          expires_at: string;
+          status: string;
+        }[];
+      };
+      get_my_challenges: {
+        Args: never;
+        Returns: {
+          description_ar: string;
+          description_en: string;
+          ends_at: string;
+          icon: string;
+          id: number;
+          reward: string;
+          starts_at: string;
+          state: string;
+          tasks: Json;
+          title_ar: string;
+          title_en: string;
+        }[];
+      };
+      get_my_competition_account: {
+        Args: { p_competition: number };
+        Returns: {
+          available: string;
+          in_trades: string;
+          min_trades: number;
+          place: number;
+          return_percent: string;
+          start_balance: string;
+          trades: number;
+          trading: boolean;
+          value: string;
+        }[];
+      };
+      get_my_demo_auto_participation: {
+        Args: never;
+        Returns: {
+          enabled: boolean;
+          enabled_at: string;
+          instruments: string[];
+          percent: string;
+        }[];
+      };
+      get_my_demo_history: {
+        Args: { p_before?: number; p_limit: number };
+        Returns: {
+          available_change: string;
+          code: string;
+          created_at: string;
+          id: number;
+          in_trades_change: string;
+          instrument: string;
+          kind: string;
+          total_change: string;
+        }[];
+      };
+      get_my_demo_orders: {
+        Args: { p_competition?: number };
+        Returns: {
+          ended_at: string;
+          expires_at: string;
+          id: number;
+          level: string;
+          leverage: number;
+          margin: string;
+          order_type: string;
+          placed_at: string;
+          position_id: number;
+          side: string;
+          status: string;
+          stop_loss: string;
+          symbol: string;
+          take_profit: string;
+        }[];
+      };
+      get_my_demo_positions: {
+        Args: { p_competition?: number };
+        Returns: {
+          close_reason: string;
+          closed_at: string;
+          closed_pnl: string;
+          entry_price: string;
+          id: number;
+          initial_margin: string;
+          leverage: number;
+          margin: string;
+          market_price: string;
+          market_price_at: string;
+          note: string;
+          open_pnl: string;
+          opened_at: string;
+          side: string;
+          size: string;
+          status: string;
+          stop_loss: string;
+          stop_out_price: string;
+          symbol: string;
+          take_profit: string;
+        }[];
+      };
+      get_my_demo_stats: {
+        Args: never;
+        Returns: {
+          best: string;
+          closed_count: number;
+          curve: Json;
+          losses: number;
+          max_drawdown_percent: string;
+          period_started_at: string;
+          start_balance: string;
+          total_pnl: string;
+          win_rate: string;
+          wins: number;
+          worst: string;
+        }[];
+      };
+      get_my_demo_summary: {
+        Args: never;
+        Returns: {
+          amount: string;
+          closed_trades: number;
+          if_real_net: string;
+          level: string;
+          level_weekly_trades: number;
+          losses: number;
+          needed: number;
+          note_ar: string;
+          note_en: string;
+          summary_open: boolean;
+          week_joined: number;
+          wins: number;
+        }[];
+      };
+      get_my_demo_trades: {
+        Args: never;
+        Returns: {
+          amount: string;
+          closed_at: string;
+          code: string;
+          corrected: boolean;
+          entry_closes_at: string;
+          fee: string;
+          fee_percent: string;
+          instrument: string;
+          joined_at: string;
+          loss: string;
+          max_loss_percent: string;
+          net: string;
+          participation_id: number;
+          phase: string;
+          profit: string;
+          result_percent: string;
+          returned: string;
+          source: string;
+          status: string;
+          stop_loss_level: string;
+          trade_id: number;
+        }[];
+      };
+      get_my_demo_wallet: {
+        Args: never;
+        Returns: {
+          available: string;
+          in_trades: string;
+          next_reset_at: string;
+          performance_fee: string;
+          period_result: string;
+          period_started_at: string;
+          starting_balance: string;
           total: string;
         }[];
       };
@@ -2009,6 +4839,26 @@ export type Database = {
           submitted_at: string;
         }[];
       };
+      get_my_notification_preferences: {
+        Args: never;
+        Returns: {
+          category: string;
+          channel: string;
+          enabled: boolean;
+          locked: boolean;
+        }[];
+      };
+      get_my_notifications: {
+        Args: { p_before?: number; p_category?: string; p_limit?: number };
+        Returns: {
+          category: string;
+          created_at: string;
+          event: string;
+          id: number;
+          payload: Json;
+          read_at: string;
+        }[];
+      };
       get_my_profile: {
         Args: never;
         Returns: {
@@ -2016,6 +4866,43 @@ export type Database = {
           next_change_at: string;
           username: string;
           username_changed_at: string;
+        }[];
+      };
+      get_my_sign_in_methods: {
+        Args: never;
+        Returns: {
+          google_email: string;
+          has_email: boolean;
+          has_password: boolean;
+        }[];
+      };
+      get_my_suspension: {
+        Args: never;
+        Returns: {
+          ends_at: string;
+          suspended: boolean;
+        }[];
+      };
+      get_my_team: {
+        Args: never;
+        Returns: {
+          active_days: number;
+          direct_active: number;
+          direct_total: number;
+          referral_code: string;
+          rewards_on: boolean;
+          second_active: number;
+          second_total: number;
+          team_rank: string;
+        }[];
+      };
+      get_my_team_members: {
+        Args: { p_generation: number; p_limit?: number };
+        Returns: {
+          is_active: boolean;
+          joined_at: string;
+          rewards: string;
+          short_name: string;
         }[];
       };
       get_my_trades: {
@@ -2057,6 +4944,7 @@ export type Database = {
           weekly_trades: number;
         }[];
       };
+      get_my_unread_count: { Args: never; Returns: number };
       get_my_wallet_history: {
         Args: {
           p_before?: number;
@@ -2157,6 +5045,16 @@ export type Database = {
           version_id: number;
         }[];
       };
+      get_team_ranks: {
+        Args: never;
+        Returns: {
+          direct_active: number;
+          first_share: string;
+          second_active: number;
+          second_share: string;
+          team_rank: string;
+        }[];
+      };
       get_trade_cards: {
         Args: never;
         Returns: {
@@ -2181,16 +5079,31 @@ export type Database = {
         }[];
       };
       i_have_permission: { Args: { p_permission: string }; Returns: boolean };
+      join_competition: { Args: { p_competition: number }; Returns: number };
+      join_demo_trade: {
+        Args: { p_amount: string; p_code: string; p_request_id: string };
+        Returns: number;
+      };
       join_trade: {
         Args: { p_amount: string; p_code: string; p_request_id: string };
         Returns: number;
       };
       kyc_can_open: { Args: { p_name: string }; Returns: boolean };
       kyc_can_upload: { Args: { p_name: string }; Returns: boolean };
+      lift_suspension: {
+        Args: { p_reason: string; p_request_id: string; p_user: string };
+        Returns: number;
+      };
+      mark_my_notifications_read: {
+        Args: { p_ids?: number[] };
+        Returns: number;
+      };
       mark_trade_executed: {
         Args: { p_request_id: string; p_trade_id: number };
         Returns: undefined;
       };
+      note_password_failure: { Args: { p_email: string }; Returns: boolean };
+      password_sign_in_open: { Args: { p_email: string }; Returns: boolean };
       preview_trade_result: {
         Args: { p_result_percent: string; p_trade_id: number };
         Returns: {
@@ -2227,6 +5140,17 @@ export type Database = {
           p_provider: string;
           p_received_at?: string;
           p_tx_hash?: string;
+        };
+        Returns: number;
+      };
+      record_device_signal: {
+        Args: {
+          p_country: string;
+          p_device: string;
+          p_fingerprint: string;
+          p_ip: string;
+          p_issued_at: number;
+          p_signature: string;
         };
         Returns: number;
       };
@@ -2269,6 +5193,7 @@ export type Database = {
         Args: { p_address: string; p_request_id: string };
         Returns: number;
       };
+      reset_my_demo: { Args: { p_request_id: string }; Returns: undefined };
       return_withdrawal: {
         Args: {
           p_reason: string;
@@ -2276,6 +5201,16 @@ export type Database = {
           p_withdrawal_id: number;
         };
         Returns: undefined;
+      };
+      review_device_flag: {
+        Args: {
+          p_kind: string;
+          p_reason: string;
+          p_request_id: string;
+          p_subject: string;
+          p_user: string;
+        };
+        Returns: number;
       };
       review_kyc: {
         Args: {
@@ -2312,6 +5247,14 @@ export type Database = {
         };
         Returns: string;
       };
+      save_lesson_progress: {
+        Args: {
+          p_completed: boolean;
+          p_lesson_id: number;
+          p_position_seconds: number;
+        };
+        Returns: undefined;
+      };
       set_instrument_enabled: {
         Args: { p_enabled: boolean; p_key: string; p_reason: string };
         Returns: undefined;
@@ -2321,6 +5264,23 @@ export type Database = {
         Returns: undefined;
       };
       set_my_avatar: { Args: { p_path: string }; Returns: undefined };
+      set_my_demo_auto_participation: {
+        Args: { p_enabled: boolean; p_instruments: string[]; p_percent: string };
+        Returns: undefined;
+      };
+      set_my_demo_position_levels: {
+        Args: { p_position: number; p_stop_loss: string; p_take_profit: string };
+        Returns: undefined;
+      };
+      set_my_demo_position_note: {
+        Args: { p_note: string; p_position: number };
+        Returns: undefined;
+      };
+      set_my_language: { Args: { p_language: string }; Returns: undefined };
+      set_my_notification_preference: {
+        Args: { p_category: string; p_channel: string; p_enabled: boolean };
+        Returns: undefined;
+      };
       set_my_username: {
         Args: { p_request_id: string; p_username: string };
         Returns: string;
@@ -2346,6 +5306,11 @@ export type Database = {
         Returns: undefined;
       };
       settle_referral: { Args: { p_code: string }; Returns: string };
+      start_academy_quiz: { Args: { p_quiz_id: number }; Returns: number };
+      submit_academy_quiz: {
+        Args: { p_answers: Json; p_attempt_id: number };
+        Returns: Json;
+      };
       submit_kyc: {
         Args: {
           p_birth_date: string;
@@ -2358,10 +5323,20 @@ export type Database = {
         };
         Returns: number;
       };
+      suspend_user: {
+        Args: {
+          p_ends_at: string;
+          p_reason: string;
+          p_request_id: string;
+          p_user: string;
+        };
+        Returns: number;
+      };
       unblock_withdrawal_address: {
         Args: { p_address: string };
         Returns: undefined;
       };
+      unlink_my_google: { Args: never; Returns: undefined };
       update_trade_limits: {
         Args: {
           p_cap: string;

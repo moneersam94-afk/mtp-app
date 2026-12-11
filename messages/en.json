@@ -1,6 +1,6 @@
 {
   "app": {
-    "name": "Managed Trades Platform",
+    "name": "King4Trade",
     "description": "Under construction."
   },
   "spaces": {
@@ -14,7 +14,18 @@
     "skip": "Skip to content",
     "spaceNavigation": "Space screens",
     "accountNavigation": "Account",
-    "account": "Account"
+    "account": "Account",
+    "tabs": "Main sections",
+    "tradingSections": "Trading sections",
+    "challenges": "Challenges",
+    "demoBanner": "Demo mode · virtual money",
+    "language": "Language",
+    "menu": {
+      "open": "Account menu",
+      "verification": "Verification",
+      "settings": "Settings & security",
+      "admin": "Admin panel"
+    }
   },
   "language": {
     "other": "العربية",
@@ -25,17 +36,45 @@
     "suggestionDismiss": "Keep Arabic"
   },
   "screens": {
-    "demoHome": {
-      "tab": "Home",
-      "title": "Demo home"
-    },
-    "demoTrading": {
-      "tab": "Trading",
-      "title": "Demo trading"
+    "demoWallet": {
+      "tab": "Wallet",
+      "title": "Demo wallet"
     },
     "demoTrades": {
-      "tab": "Trades",
-      "title": "Try the trader's trades"
+      "tab": "Manager's trades",
+      "title": "Manager's trades"
+    },
+    "demoTrading": {
+      "tab": "My trading",
+      "title": "My trading"
+    },
+    "demoCompetition": {
+      "tab": "Competition",
+      "title": "Trading competition"
+    },
+    "demoCasino": {
+      "tab": "Casino",
+      "title": "Casino"
+    },
+    "wallet": {
+      "tab": "Wallet",
+      "title": "Wallet"
+    },
+    "realTrades": {
+      "tab": "Manager's trades",
+      "title": "Manager's trades"
+    },
+    "realTrading": {
+      "tab": "My trading",
+      "title": "My trading"
+    },
+    "results": {
+      "tab": "Results",
+      "title": "Results history"
+    },
+    "realCasino": {
+      "tab": "Casino",
+      "title": "Casino"
     },
     "academy": {
       "tab": "Academy",
@@ -45,25 +84,9 @@
       "tab": "Challenges",
       "title": "Competitions and challenges"
     },
-    "realHome": {
-      "tab": "Home",
-      "title": "Home"
-    },
-    "realTrades": {
-      "tab": "Trades",
-      "title": "Trades and codes"
-    },
-    "wallet": {
-      "tab": "Wallet",
-      "title": "Wallet"
-    },
-    "results": {
-      "tab": "Results",
-      "title": "Results history"
-    },
     "team": {
       "tab": "Team",
-      "title": "Team and referral"
+      "title": "Team and referrals"
     },
     "levels": {
       "tab": "Levels",
@@ -82,8 +105,42 @@
       "title": "Support"
     }
   },
+  "tabs": {
+    "wallet": "Wallet",
+    "trading": "Trading",
+    "casino": "Casino",
+    "team": "Team",
+    "academy": "Academy"
+  },
   "placeholder": {
     "text": "This screen is under construction."
+  },
+  "soon": {
+    "badge": "Coming soon",
+    "casino": {
+      "lead": "Original games with a premium feel, and results you can check for fairness yourself.",
+      "points": {
+        "p1": "Exclusive original games",
+        "p2": "Provably fair, every round",
+        "p3": "Responsible play tools and limits you set"
+      }
+    },
+    "results": {
+      "lead": "Every closed trade, win or loss.",
+      "points": {
+        "p1": "A complete record, nothing removed",
+        "p2": "Each trade's actual result",
+        "p3": "Profit and loss as a percentage"
+      }
+    },
+    "levels": {
+      "lead": "Your level sets your limits and fee, and rises with your capital.",
+      "points": {}
+    },
+    "support": {
+      "lead": "Reach us with an in-app ticket and follow the reply.",
+      "points": {}
+    }
   },
   "notFound": {
     "title": "Page not found",
@@ -175,16 +232,17 @@
     "longName": "Bartholomew Fitzgerald of Northwind Industries Holdings"
   },
   "auth": {
+    "tagline": "Learn, practice, then trade with confidence.",
+    "switchLabel": "Sign in or sign up",
     "signIn": {
       "title": "Sign in",
-      "intro": "Use your email or your Google account. If you have no account yet, we create one for you.",
+      "intro": "Sign in with your email and password, or with your Google account.",
       "email": "Email",
       "emailError": "Enter a valid email, like name@example.com",
       "referralCode": "Referral code (optional)",
       "referralHint": "From the person who invited you. It is linked only when your account is created, and never changes after that.",
       "sendCode": "Send code",
       "or": "or",
-      "codeTitle": "Enter the code",
       "codeSent": "We sent a 6-digit code to {email}. It is valid for 10 minutes.",
       "code": "Code",
       "codeError": "The code has 6 digits.",
@@ -194,7 +252,11 @@
       "changeEmail": "Use another email",
       "secondFactorTitle": "Authenticator code",
       "secondFactorText": "Open your authenticator app and enter the code it shows for this account.",
-      "googleLoading": "Loading the Google button…"
+      "googleLoading": "Loading the Google button…",
+      "submit": "Sign in",
+      "forgot": "Forgot your password?",
+      "useCode": "Sign in with a code sent to your email instead",
+      "noAccount": "New here?"
     },
     "errors": {
       "wrongCode": "The code is wrong or has expired. Ask for a new one.",
@@ -202,7 +264,12 @@
       "tooMany": "Too many attempts. Wait a little, then try again.",
       "emailNotSent": "The code could not be sent. Check the email and try again.",
       "google": "Signing in with Google did not work. Try again, or use your email.",
-      "generic": "Something went wrong. Try again."
+      "generic": "Something went wrong. Try again.",
+      "wrongPassword": "The email or the password is wrong.",
+      "passwordLocked": "Too many wrong passwords. Sign in with a code sent to your email, or reset your password.",
+      "notConfirmed": "This email is not confirmed yet. Enter the code we sent, or ask for a new one.",
+      "weakPassword": "This password is too easy to guess. Choose another one.",
+      "human": "We could not check that you are a person. Wait a moment, then try again."
     },
     "referral": {
       "invalidTitle": "We did not find that referral code",
@@ -230,6 +297,95 @@
       "lost": "If you lose your phone and have no backup device, contact support.",
       "added": "Two-factor authentication is on.",
       "removed": "The device was removed."
+    },
+    "signUp": {
+      "title": "Create an account",
+      "intro": "Choose a password, then confirm your email with a 6-digit code.",
+      "submit": "Create the account",
+      "alreadyHint": "If this email already has an account, no code is sent. Sign in instead.",
+      "haveAccount": "Already have an account?",
+      "confirmAgain": "Send the confirmation code again"
+    },
+    "emailCode": {
+      "title": "Sign in with a code",
+      "intro": "We send a 6-digit code to your email. It works only for an account that already exists.",
+      "back": "Sign in with your password"
+    },
+    "reset": {
+      "title": "Reset your password",
+      "intro": "Enter your account's email. We send a 6-digit code to it.",
+      "newTitle": "Choose a new password",
+      "newText": "After saving, every other device is signed out.",
+      "save": "Save the password"
+    },
+    "codeTitles": {
+      "email": "Enter the sign-in code",
+      "signup": "Confirm your email",
+      "recovery": "Enter the reset code"
+    },
+    "password": {
+      "label": "Password",
+      "new": "New password",
+      "current": "Current password",
+      "rule": "At least {min} characters. A phrase of a few words is easy to remember.",
+      "show": "Show the password",
+      "missing": "Enter your password.",
+      "problems": {
+        "short": "Use at least {min} characters.",
+        "long": "This password is too long. Use a shorter one.",
+        "common": "This password is too easy to guess. Choose another one.",
+        "email": "Do not use your email in the password."
+      },
+      "title": "Password",
+      "isSet": "A password is set for this account.",
+      "notSet": "No password yet. You sign in with Google.",
+      "notSetShort": "No password yet",
+      "reminderTitle": "Add a password",
+      "reminder": "With a password you can still sign in if you lose access to your Google account.",
+      "change": "Change the password",
+      "forgot": "Forgot the current password?",
+      "set": "Add a password",
+      "setTitle": "Choose a password",
+      "setIntro": "Your account now needs a password. You use it with your email to sign in.",
+      "setSubmit": "Save and continue",
+      "codeNote": "To confirm, we send a 6-digit code to {email}.",
+      "continue": "Continue",
+      "cancel": "Cancel",
+      "save": "Save the password",
+      "tooMany": "Too many wrong passwords. Wait 15 minutes, or use “Forgot the current password?”.",
+      "done": {
+        "changed": "Your password was changed. Every other device was signed out.",
+        "set": "Your password was saved. Every other device was signed out."
+      }
+    },
+    "google": {
+      "title": "Google",
+      "linkedTo": "Linked to {email}.",
+      "notLinked": "No Google account is linked.",
+      "link": "Link Google",
+      "unlink": "Unlink Google",
+      "onlyWay": "Google is your only way to sign in. Add a password before unlinking it.",
+      "sameEmail": "Only the Google account with your email, {email}, can be linked.",
+      "unavailable": "Signing in with Google is not available right now.",
+      "linked": "Google is linked. You can sign in with it now.",
+      "unlinked": "Google was unlinked.",
+      "errors": {
+        "otherEmail": "That Google account uses another email. Choose the one with this account's email.",
+        "google": "Linking Google did not work. Try again.",
+        "lastMethod": "Google is your only way to sign in. Add a password first."
+      }
+    },
+    "devices": {
+      "title": "Other devices",
+      "intro": "Signed in on a device you no longer use, or do not recognize? Sign it out. This device stays signed in.",
+      "signOutOthers": "Sign out every other device",
+      "done": "Every other device was signed out."
+    },
+    "securityPage": {
+      "title": "Sign-in and security",
+      "intro": "How you sign in, and what protects your account.",
+      "link": "Password, Google, two-factor authentication and devices",
+      "loadFailed": "This page could not be loaded. Try again."
     }
   },
   "wallet": {
@@ -274,6 +430,16 @@
       "title": "History",
       "category": "Type",
       "allCategories": "All types",
+      "period": "Period",
+      "periods": {
+        "all": "All time",
+        "this_month": "This month",
+        "last_month": "Last month",
+        "last_30_days": "Last 30 days",
+        "last_90_days": "Last 90 days",
+        "this_year": "This year",
+        "custom": "Custom period"
+      },
       "from": "From day",
       "to": "To day",
       "apply": "Apply",
@@ -282,7 +448,9 @@
       "emptyFiltered": "No movements match this filter.",
       "more": "Show more",
       "viewTransaction": "View the transaction on BscScan",
-      "daysNote": "Days in UTC; times shown in your time zone."
+      "daysNote": "Days in UTC; times shown in your time zone.",
+      "recent": "Recent activity",
+      "seeAll": "See all"
     },
     "categories": {
       "deposit": "Deposit",
@@ -294,7 +462,7 @@
       "referral_reward_gen1": "Referral reward: first generation",
       "referral_reward_gen2": "Referral reward: second generation",
       "joining_reward": "Joining reward",
-      "challenge_reward": "Challenge reward",
+      "challenge_reward": "Challenge and competition prizes",
       "correction": "Correction"
     },
     "statement": {
@@ -432,7 +600,15 @@
         "sixDigits": "Enter the six digits."
       }
     },
-    "withdrawLink": "Withdraw"
+    "withdrawLink": "Withdraw",
+    "depositLink": "Deposit",
+    "statementLink": "Statement",
+    "backToWallet": "Wallet",
+    "privacy": {
+      "hide": "Hide balances",
+      "show": "Show balances",
+      "hidden": "Hidden"
+    }
   },
   "admin": {
     "badge": "Admin",
@@ -900,11 +1076,887 @@
         "wrongAppCode": "The code is not right. Enter the current code from your authenticator app.",
         "tooMany": "Too many attempts. Wait a little, then try again."
       }
+    },
+    "subscribers": {
+      "title": "Subscribers",
+      "intro": "Find a subscriber and open their profile. Every opening is recorded in the audit log.",
+      "search": "Search",
+      "searchLabel": "Username, email, referral code, deposit address or the name on an identity document",
+      "searchHint": "At least 3 characters. Without a search, the newest 50 accounts show.",
+      "short": "Type at least 3 characters.",
+      "empty": "No subscriber matches the search.",
+      "loadFailed": "The subscribers could not be loaded. Reload the page.",
+      "noUsername": "No username",
+      "suspendedTag": "Suspended",
+      "joined": "Joined",
+      "back": "Back to subscribers",
+      "sections": {
+        "account": "Account",
+        "balances": "Balances",
+        "suspension": "Temporary suspension",
+        "picture": "Profile picture",
+        "kyc": "Identity verification",
+        "flags": "Abuse flags",
+        "referral": "Referral",
+        "trades": "Trades",
+        "deposits": "Deposits",
+        "withdrawals": "Withdrawals",
+        "addresses": "Addresses",
+        "history": "Ledger history"
+      },
+      "account": {
+        "email": "Email",
+        "username": "Username",
+        "createdAt": "Signed up",
+        "lastSignIn": "Last sign-in",
+        "referralCode": "Referral code",
+        "twoFactor": "Two-factor",
+        "on": "On",
+        "off": "Off",
+        "roles": "Roles",
+        "none": "—",
+        "withdrawalControls": "Own withdrawal settings",
+        "paused": "Withdrawals paused",
+        "addressLocked": "Address locked"
+      },
+      "balances": {
+        "available": "Available",
+        "in_trades": "In trades",
+        "pending_withdrawal": "Pending withdrawal",
+        "pending_rewards": "Pending rewards"
+      },
+      "kyc": {
+        "status": "Status",
+        "name": "Name",
+        "country": "Country",
+        "submittedAt": "Submitted",
+        "reason": "Reason",
+        "open": "Open the identity review"
+      },
+      "flags": {
+        "sameIdNumber": "The same ID number on other accounts",
+        "sameWithdrawalAddress": "The same withdrawal address on other accounts",
+        "none": "No flags."
+      },
+      "referral": {
+        "referrer": "Invited by",
+        "noReferrer": "Signed up without an invitation",
+        "referees": "Invited ({count})",
+        "secondGeneration": "Second generation: {count}",
+        "noReferees": "Has not invited anyone yet."
+      },
+      "lists": {
+        "empty": "Nothing yet.",
+        "latest": "The latest 100 only.",
+        "amount": "Amount",
+        "status": "Status",
+        "date": "Date",
+        "result": "Result",
+        "code": "Code",
+        "fee": "Fee",
+        "net": "Net",
+        "address": "Address",
+        "type": "Type",
+        "account": "Account"
+      },
+      "addresses": {
+        "deposit": "Deposit address",
+        "withdrawal": "Withdrawal addresses"
+      },
+      "suspension": {
+        "active": "Suspended from new trades",
+        "until": "Ends at",
+        "noEnd": "No end date",
+        "none": "Not suspended.",
+        "explain": "A suspension stops new trades only. Open trades settle as usual; sign-in and withdrawals stay available.",
+        "reason": "Reason (internal, the subscriber does not see it)",
+        "endsAt": "Ends at (optional)",
+        "endsAtHint": "In your local time. Leave empty to keep it until you lift it.",
+        "suspend": "Suspend",
+        "lift": "Lift the suspension",
+        "liftReason": "Reason for lifting",
+        "history": "History",
+        "by": "By {email}",
+        "liftedAt": "Lifted"
+      },
+      "picture": {
+        "remove": "Remove picture",
+        "reason": "Reason for removing",
+        "none": "No picture."
+      },
+      "done": {
+        "suspended": "The account is suspended.",
+        "lifted": "The suspension is lifted.",
+        "pictureRemoved": "The picture is removed.",
+        "flagReviewed": "The flag is marked reviewed."
+      },
+      "errors": {
+        "generic": "Something went wrong. Reload the page and try again.",
+        "freshCode": "Enter a new code from the authenticator app.",
+        "reason": "Write a reason of at least 3 characters.",
+        "endsAt": "Choose a time in the future.",
+        "alreadySuspended": "This account is already suspended. Reload the page.",
+        "notSuspended": "This account is not suspended. Reload the page.",
+        "noPicture": "There is no picture any more. Reload the page.",
+        "notFound": "This account does not exist.",
+        "wrongAppCode": "The code is wrong. Enter the current code from the authenticator app.",
+        "tooMany": "Too many attempts. Wait a little and try again.",
+        "noFlag": "This flag is no longer raised. Reload the page."
+      },
+      "depositStatus": {
+        "credited": "Credited",
+        "held": "Held for review",
+        "released": "Released"
+      },
+      "holdReasons": {
+        "below_minimum": "Below the minimum",
+        "wrong_asset": "Wrong coin or network",
+        "unknown_address": "Unknown address",
+        "review_threshold": "Above the review threshold",
+        "deposits_closed": "Deposits were closed"
+      },
+      "addressStatus": {
+        "awaiting_email": "Awaiting email confirmation",
+        "pending_review": "Awaiting review",
+        "approved": "Approved",
+        "rejected": "Rejected",
+        "cancelled": "Cancelled",
+        "replaced": "Replaced"
+      },
+      "participationStatus": {
+        "active": "Open",
+        "refunded": "Refunded",
+        "closed": "Settled"
+      },
+      "sources": {
+        "code": "By code",
+        "auto": "Auto-participation"
+      },
+      "devices": {
+        "title": "Devices and networks",
+        "intro": "Signals for your review only: a flag never blocks anything. Families and offices share devices and networks.",
+        "none": "No device recorded yet.",
+        "device": "Device {id}",
+        "firstSeen": "First seen",
+        "lastSeen": "Last seen",
+        "fingerprint": "Fingerprint",
+        "ip": "Latest IP address",
+        "country": "Country",
+        "others": "Also used by",
+        "alone": "Only this account",
+        "networks": "IP addresses in the last 30 days",
+        "networkAccounts": "{count, plural, one {# account} other {# accounts}}",
+        "flags": "Flags",
+        "noFlags": "No device flags.",
+        "kinds": {
+          "shared_device": "A device used by other accounts",
+          "many_devices": "Seen on {count} devices in the last 30 days",
+          "referral_same_device": "Shares a device with their referrer or a referee",
+          "shared_network": "{count} accounts on the same IP address (a weak signal)"
+        },
+        "reviewed": "Reviewed by {email}",
+        "review": "Mark reviewed",
+        "reviewReason": "What you found"
+      }
+    },
+    "challenges": {
+      "title": "Challenges",
+      "new": "New challenge",
+      "list": "All challenges",
+      "empty": "No challenges yet.",
+      "back": "Back to challenges",
+      "copy": "Copy as a new challenge",
+      "copyTitle": "New challenge from a copy",
+      "edit": "Edit the draft",
+      "preview": "As subscribers see it",
+      "loadFailed": "The challenges could not be loaded. Reload the page.",
+      "columns": {
+        "title": "Title",
+        "status": "Status",
+        "reward": "Prize",
+        "starts": "Starts",
+        "ends": "Ends"
+      },
+      "status": {
+        "draft": "Draft",
+        "published": "Published",
+        "paused": "Paused",
+        "cancelled": "Cancelled",
+        "closed": "Closed (filled)"
+      },
+      "icons": {
+        "trophy": "Trophy",
+        "star": "Star",
+        "target": "Target",
+        "rocket": "Rocket",
+        "flame": "Flame",
+        "gift": "Gift",
+        "medal": "Medal",
+        "zap": "Bolt"
+      },
+      "templates": {
+        "kyc_approved": "Verify identity",
+        "two_factor_on": "Turn on two-step verification",
+        "auto_participation_on": "Turn on auto-participation",
+        "invite_active": "Invite members who join a trade",
+        "lessons_completed": "Finish academy lessons",
+        "quizzes_passed": "Pass academy quizzes",
+        "courses_completed": "Finish academy courses",
+        "learning_streak": "Learn on days in a row",
+        "demo_positions_closed": "Close demo positions",
+        "demo_positions_closed_sl": "Close demo positions with a stop loss",
+        "demo_return_min": "A minimum demo return (%)",
+        "demo_trades_joined": "Join the manager's trades in the demo",
+        "competition_joined": "Join the trading competition"
+      },
+      "segments": {
+        "everyone": "Everyone",
+        "non_depositors": "Not deposited yet",
+        "level": "An investment level",
+        "rank": "A team rank"
+      },
+      "segmentValues": {
+        "bronze": "Bronze",
+        "silver": "Silver",
+        "gold": "Gold",
+        "platinum": "Platinum",
+        "diamond": "Diamond",
+        "member": "Member",
+        "ambassador": "Ambassador",
+        "gold_ambassador": "Gold Ambassador",
+        "partner": "Partner"
+      },
+      "repeats": {
+        "none": "No repeat",
+        "weekly": "Weekly",
+        "monthly": "Monthly"
+      },
+      "form": {
+        "titleAr": "Title in Arabic",
+        "titleEn": "Title in English",
+        "titleError": "Write a title of 3 to 80 characters.",
+        "descriptionAr": "Description in Arabic",
+        "descriptionEn": "Description in English",
+        "icon": "Icon",
+        "starts": "Starts",
+        "ends": "Ends",
+        "timeHint": "In your local time, saved in UTC.",
+        "endsError": "Pick an end after the start.",
+        "tasks": "Tasks",
+        "tasksHint": "Only what a subscriber does inside the challenge's dates counts.",
+        "tasksError": "Pick at least one task, and a target from 1 to 999 for invitations.",
+        "target": "Count",
+        "reward": "Prize per winner (USDT)",
+        "rewardHint": "Paid from the marketing budget.",
+        "maxWinners": "Most winners",
+        "budget": "Challenge budget (USDT)",
+        "wholeNumber": "Enter a whole number above zero.",
+        "capHint": "Set a maximum of winners or a budget for the challenge, or both. It closes when either is reached.",
+        "segment": "Who it is for",
+        "segmentValue": "Which one",
+        "choose": "Choose",
+        "repeat": "Repeat",
+        "repeatHint": "Saved now; it runs once prizes are paid.",
+        "saveDraft": "Save as draft",
+        "saveChanges": "Save changes",
+        "demoTasks": "Tasks in the demo",
+        "demoHint": "{minutes, plural, one {Counted from the personal demo account only, a position if it stayed open at least # minute. The prize is real, from the marketing budget.} other {Counted from the personal demo account only, a position if it stayed open at least # minutes. The prize is real, from the marketing budget.}}",
+        "demoLocked": "Demo tasks stay locked until you set how long a position must stay open.",
+        "demoSettings": "Open the demo settings",
+        "percent": "Percent (%)",
+        "demoTag": "Demo"
+      },
+      "actions": {
+        "publishTitle": "Publish",
+        "publishHint": "Subscribers see the challenge once it is published, and its details can no longer change. Enter a code from your authenticator app.",
+        "publish": "Publish the challenge",
+        "pauseTitle": "Pause",
+        "pauseHint": "The challenge stays visible, marked paused, until you resume it.",
+        "pause": "Pause",
+        "resume": "Resume",
+        "cancelTitle": "Cancel",
+        "discardHint": "The draft is cancelled and nobody sees it.",
+        "cancelHint": "The challenge disappears for subscribers. Give the reason.",
+        "discard": "Cancel the draft",
+        "cancel": "Cancel the challenge",
+        "done": {
+          "publish": "The challenge is published.",
+          "pause": "The challenge is paused.",
+          "resume": "The challenge is running again.",
+          "cancel": "The challenge is cancelled."
+        },
+        "errors": {
+          "notAvailable": "It cannot be published yet: set the monthly marketing budget in the settings first.",
+          "conflict": "This challenge's status has changed. Reload the page and look again.",
+          "overBudget": "This month's budget cannot cover this challenge. Raise the budget or lower the winners or the prize."
+        }
+      },
+      "budget": {
+        "title": "Marketing budget",
+        "lead": "One number per month (UTC). Challenge prizes are paid from it, and what is not spent does not carry over.",
+        "monthly": "Monthly budget",
+        "spent": "Spent this month",
+        "reserved": "Reserved by running challenges",
+        "free": "Free for new challenges",
+        "notSet": "The budget is not set yet, so no challenge can be published.",
+        "field": "Monthly budget (USDT)",
+        "fieldHint": "Zero stops new prizes.",
+        "fieldError": "Enter a number from zero up, with at most 6 decimals.",
+        "save": "Save the budget",
+        "saved": "The budget is saved.",
+        "belowCommitted": "The budget cannot go below what this month spent and what running challenges reserved."
+      },
+      "prizes": {
+        "title": "{count, plural, one {# winner} other {# winners}}",
+        "empty": "No winners yet.",
+        "caption": "Winners and their prizes",
+        "columns": {
+          "user": "Subscriber",
+          "amount": "Prize",
+          "status": "Status",
+          "when": "When",
+          "action": "Action"
+        },
+        "status": {
+          "paid": "Paid",
+          "pending": "Awaiting verification",
+          "released": "Paid after verification",
+          "cancelled": "Cancelled"
+        },
+        "until": "until",
+        "cancel": "Cancel the prize",
+        "confirmCancel": "Confirm cancelling",
+        "cancelled": "The prize is cancelled and back in the marketing budget."
+      }
+    },
+    "academy": {
+      "title": "Academy",
+      "newPath": "New path",
+      "lead": "Path → course → unit → lesson. Subscribers see only what is published; a path opens with a level or by finishing the path before it.",
+      "loadFailed": "The academy could not be loaded.",
+      "empty": "No paths yet. Start with a new path.",
+      "back": "Back to the academy",
+      "kinds": {
+        "path": "Path",
+        "course": "Course",
+        "unit": "Unit",
+        "lesson": "Lesson"
+      },
+      "states": {
+        "draft": "Draft",
+        "scheduled": "Scheduled",
+        "published": "Published"
+      },
+      "opens": "{both, select, both {Opens at {level} or after “{after}”} level {Opens at {level}} other {Opens after “{after}”}}",
+      "opensFree": "Open to every subscriber",
+      "addCourse": "Add a course",
+      "addUnit": "Add a unit",
+      "addLesson": "Add a lesson",
+      "finished": "{count, plural, =0 {Nobody finished it yet} one {# subscriber finished it} other {# subscribers finished it}}",
+      "noVideo": "no video",
+      "new": {
+        "path": "New path",
+        "course": "New course",
+        "unit": "New unit",
+        "lesson": "New lesson"
+      },
+      "edit": {
+        "path": "Edit path",
+        "course": "Edit course",
+        "unit": "Edit unit",
+        "lesson": "Edit lesson"
+      },
+      "form": {
+        "titleAr": "Title in Arabic",
+        "titleEn": "Title in English",
+        "titleError": "3 to 120 characters.",
+        "descriptionAr": "Description in Arabic",
+        "descriptionEn": "Description in English",
+        "unlockLevel": "Opens at level",
+        "unlockHint": "It also opens for whoever finished the path chosen next to it.",
+        "unlockFree": "Open to everyone",
+        "unlockAfter": "Or after finishing",
+        "unlockAfterNone": "No condition",
+        "levels": {
+          "silver": "Silver",
+          "gold": "Gold",
+          "platinum": "Platinum",
+          "diamond": "Diamond"
+        },
+        "videoUrl": "Video link (https)",
+        "videoHint": "YouTube, Vimeo, Bunny or a video file. Can stay empty.",
+        "videoError": "Enter a link that starts with https://",
+        "minutes": "Length in minutes",
+        "minutesError": "1 to 600 minutes.",
+        "summaryAr": "Summary in Arabic",
+        "summaryHint": "Plain text. Leave an empty line between paragraphs.",
+        "summaryEn": "Summary in English",
+        "links": "Files and links to download",
+        "linksHint": "Up to 10 links, each with a title in both languages and an https address.",
+        "linksError": "Each link needs a title in both languages (2 letters at least) and an address that starts with https://",
+        "linkTitleAr": "Title in Arabic",
+        "linkTitleEn": "Title in English",
+        "linkUrl": "Address",
+        "removeLink": "Remove the link",
+        "addLink": "Add a link",
+        "save": "Save",
+        "create": "Create"
+      },
+      "actions": {
+        "moveUp": "Move “{title}” up",
+        "moveDown": "Move “{title}” down",
+        "publishNow": "Publish now",
+        "schedule": "Schedule",
+        "unpublish": "Back to draft",
+        "delete": "Delete",
+        "confirmDelete": "Confirm delete",
+        "when": "Publish at",
+        "whenError": "Choose a time in the future.",
+        "confirmSchedule": "Schedule",
+        "done": {
+          "publish": "Published.",
+          "unpublish": "Back to draft.",
+          "move_up": "Moved up.",
+          "move_down": "Moved down.",
+          "delete": "Deleted."
+        }
+      },
+      "quiz": {
+        "addUnit": "Add a unit quiz",
+        "addFinal": "Add a final quiz",
+        "unitLabel": "Unit quiz",
+        "finalLabel": "Final quiz",
+        "brief": "{count} per attempt · bank {bank}",
+        "newUnit": "New unit quiz",
+        "newFinal": "New final quiz",
+        "exists": "It already has a quiz.",
+        "manage": "Manage the quiz",
+        "lead": "Set how many questions each attempt draws from the question bank. The quiz is published once the bank holds at least twice that. The pass mark and the wait before a retry come from settings.",
+        "unitTitle": "Unit quiz: {title}",
+        "finalTitle": "Final quiz: {title}",
+        "results": "{attempts} submitted attempts · {passes} passes",
+        "settings": "Settings and publishing",
+        "bank": "Question bank",
+        "addQuestion": "Add a question",
+        "bankCount": "{bank} active questions in the bank. Publishing needs at least {needed}.",
+        "empty": "No questions yet.",
+        "retired": "Retired",
+        "questionStats": "Drawn {drawn} times · answered wrong {wrong} times",
+        "edit": "Edit",
+        "backToQuiz": "Back to the quiz",
+        "count": "Questions per attempt",
+        "countHint": "1 to 50.",
+        "countError": "Enter a number from 1 to 50.",
+        "countBank": "The quiz is published: this needs {needed} questions in the bank, and it has {bank}.",
+        "save": "Save",
+        "create": "Create the quiz",
+        "saved": "Saved.",
+        "needBank": "Add questions until the bank holds twice the questions per attempt, then publish.",
+        "delete": "Delete the quiz",
+        "retire": "Retire",
+        "restore": "Bring back",
+        "done": {
+          "retire": "Retired: it will not be drawn again.",
+          "restore": "Back in the bank.",
+          "delete": "Question deleted."
+        }
+      },
+      "question": {
+        "kinds": {
+          "single": "Multiple choice",
+          "true_false": "True or false"
+        },
+        "true": "True",
+        "false": "False",
+        "isCorrect": "Right answer",
+        "new": "New question",
+        "edit": "Edit question",
+        "drawnNote": "Earlier attempts drew this question. Changing it does not change their results: each attempt keeps the question as drawn.",
+        "kind": "Kind of question",
+        "textAr": "Question in Arabic",
+        "textEn": "Question in English",
+        "textError": "3 to 1000 characters in each language.",
+        "answers": "Answers",
+        "answersHint": "2 to 6 answers, each in both languages. Mark the right one.",
+        "trueFalseHint": "Mark the right answer.",
+        "optionsError": "Each answer needs a text in both languages.",
+        "correctError": "Mark the right answer.",
+        "optionAr": "Answer {number} in Arabic",
+        "optionEn": "Answer {number} in English",
+        "removeOption": "Remove the answer",
+        "addOption": "Add an answer",
+        "explanationAr": "Explanation in Arabic",
+        "explanationEn": "Explanation in English",
+        "explanationHint": "Shown to the subscriber once they pass. Optional.",
+        "save": "Save",
+        "create": "Add the question"
+      },
+      "task": {
+        "title": "Practical task",
+        "hint": "One task the subscriber does in their own demo account, checked by itself every minute. It does not lock finishing the lesson.",
+        "template": "Task",
+        "none": "No task",
+        "templates": {
+          "risk_max": "A stop loss risking at most X% of the balance",
+          "sl_and_tp": "A position with a stop loss and a take profit",
+          "reward_risk_min": "A reward to risk of at least R",
+          "leverage_max": "A leverage of at most X",
+          "pending_order": "Place a pending order",
+          "partial_close": "Close part of a position",
+          "positions_closed": "Close N positions",
+          "positions_closed_sl": "Close N positions with a stop loss",
+          "return_min": "A return of at least X%",
+          "demo_trades_joined": "Join N of the manager’s trades in the demo",
+          "demo_auto_on": "Switch on demo auto-participation",
+          "competition_joined": "Join a competition"
+        },
+        "value": {
+          "percent": "Share (%)",
+          "ratio": "Ratio (times)",
+          "count": "Number",
+          "leverage": "Highest leverage"
+        },
+        "valueHint": {
+          "percent": "From 0.01 to 100, at most two decimals.",
+          "ratio": "From 0.1 to 100, at most two decimals.",
+          "count": "A whole number from 1 to 1000.",
+          "leverage": "A whole number from 1 to 1000."
+        },
+        "preview": "The subscriber sees:",
+        "save": "Save the task",
+        "saved": "The task is saved.",
+        "removed": "The task is removed.",
+        "stats": "Started by {started}, done by {completed}.",
+        "keepsDone": "Whoever already did the task stays done if you change it."
+      }
+    },
+    "demo": {
+      "title": "Demo account",
+      "intro": "Values of the demo account. Demo money is virtual and never touches a real balance. Every change needs the authenticator code and is kept in the audit log.",
+      "settings": {
+        "title": "Settings",
+        "starting": "Starting balance (USDT)",
+        "startingHint": "Each user's balance on the first visit and after each reset.",
+        "resetDays": "Reset at most once every (days)",
+        "resetDaysHint": "The shortest time between two resets a user asks for.",
+        "fee": "Fee on the manager's trades in demo (%)",
+        "feeHint": "Fixed on each trade when it is joined.",
+        "summaryAfter": "The \"If it were real\" summary shows after (closed trades)",
+        "summaryAmount": "The real amount imagined per trade (USDT)",
+        "notSet": "Not set",
+        "save": "Save the settings",
+        "saved": "The settings were saved.",
+        "nothing": "No value was changed.",
+        "invalid": "Check this value.",
+        "stopOut": "Close automatically when this much margin is left (%)",
+        "stopOutHint": "0 to 99. Fixed on each position when it opens.",
+        "maxPositions": "Most open positions per person",
+        "orderDays": "Days a pending order waits",
+        "orderDaysHint": "After these days an order that has not filled expires and its margin goes back.",
+        "orderUnlimited": "Pending orders wait until cancelled",
+        "challengeHold": "Least time a position stays open for challenges (minutes)",
+        "challengeHoldHint": "A demo position closed sooner does not count in challenge tasks. Demo challenge tasks stay locked until you set it."
+      },
+      "note": {
+        "title": "The \"If it were real\" note",
+        "intro": "Shown under the summary. The summary stays hidden from users until this note is written in both languages and the number of trades and the amount are set.",
+        "ar": "In Arabic",
+        "en": "In English",
+        "error": "Write the note (up to 1000 characters).",
+        "save": "Save the note",
+        "saved": "The note was saved."
+      },
+      "state": {
+        "open": "The \"If it were real\" summary is shown to users.",
+        "closed": "The \"If it were real\" summary is hidden until its values and note are complete.",
+        "tradingOpen": "Personal demo trading is open in the markets switched on.",
+        "tradingClosed": "Personal demo trading stays closed until the stop-out level and the most open positions are set.",
+        "ordersOpen": "Pending orders: open.",
+        "ordersClosed": "Pending orders: closed until personal trading is open and the order lifetime is set."
+      },
+      "instruments": {
+        "title": "Personal trading markets",
+        "intro": "Each market has its own values. A market opens only once all of them are set and it is switched on. Open positions keep the terms they opened with.",
+        "enabled": "Open for demo trading",
+        "maxLeverage": "Maximum leverage",
+        "spread": "Spread %",
+        "spreadHint": "The whole spread; each side pays half. Below 10, with at most 4 decimals.",
+        "minMargin": "Smallest margin (USDT)",
+        "maxMargin": "Largest margin (USDT)",
+        "openPositions": "Open positions now: {count}",
+        "incomplete": "Set every value before opening the market.",
+        "save": "Save {symbol}",
+        "saved": "The {symbol} values were saved.",
+        "notSet": "Not set",
+        "invalid": "Check the value."
+      }
+    },
+    "competitions": {
+      "title": "Competitions",
+      "new": "New competition",
+      "lead": "Demo trading competitions. Their prizes are reserved from the monthly marketing budget when published, and paid after your review.",
+      "budgetLink": "The budget is on the challenges page",
+      "loadFailed": "The competitions could not be loaded. Reload the page.",
+      "empty": "No competitions yet.",
+      "list": "All competitions",
+      "columns": {
+        "title": "Title",
+        "status": "Status",
+        "prizes": "Total prizes",
+        "entries": "Competitors",
+        "starts": "Starts",
+        "ends": "Ends"
+      },
+      "status": {
+        "draft": "Draft",
+        "published": "Published",
+        "cancelled": "Cancelled",
+        "ended": "Waiting for review",
+        "paid": "Prizes paid"
+      },
+      "back": "Back to competitions",
+      "copy": "Copy as a new competition",
+      "copyTitle": "New competition from a copy",
+      "edit": "Edit the draft",
+      "placesTitle": "Prizes",
+      "place": "Place {place}",
+      "facts": {
+        "starts": "Starts",
+        "ends": "Ends",
+        "joinUntil": "Join until",
+        "startBalance": "Starting balance (demo)",
+        "minTrades": "Fewest trades",
+        "prizeTotal": "Total prizes (USDT)",
+        "repeats": "Repeats monthly",
+        "entries": "Competitors",
+        "yes": "Yes",
+        "no": "No"
+      },
+      "review": {
+        "title": "Ranking",
+        "lead": "The current ranking. The results are reviewed once the competition ends.",
+        "leadEnded": "The competition ended. Review the winners: you can exclude an account with a reason, and the next ones move up. Then pay the prizes.",
+        "empty": "No competitors.",
+        "caption": "Competition ranking",
+        "columns": {
+          "place": "Place",
+          "user": "Subscriber",
+          "result": "Return and balance",
+          "trades": "Trades",
+          "flags": "Flags",
+          "prize": "Prize",
+          "action": "Action"
+        },
+        "flags": {
+          "notRanked": "Not enough trades",
+          "sharedDevice": "Shares a device with another account",
+          "noIdentity": "Identity not verified",
+          "excluded": "Excluded: {reason}"
+        },
+        "prizeStatus": {
+          "paid": "Paid",
+          "pending": "Pending",
+          "released": "Paid after verification",
+          "cancelled": "Cancelled"
+        },
+        "until": "Until",
+        "excluded": "The account was excluded.",
+        "included": "The account is back in the ranking.",
+        "include": "Bring back into the ranking",
+        "exclude": "Exclude",
+        "confirmExclude": "Confirm the exclusion",
+        "prizeCancelled": "The prize was cancelled and went back to the marketing budget.",
+        "cancelPrize": "Cancel the prize",
+        "confirmCancelPrize": "Confirm cancelling the prize"
+      },
+      "actions": {
+        "publishTitle": "Publish",
+        "publishHint": "Subscribers see the competition once it is published, its details can no longer change, and its prizes are reserved from the month's budget. Enter a code from your authenticator app.",
+        "publish": "Publish the competition",
+        "payTitle": "Pay the prizes",
+        "payHint": "All prizes are paid at once from the marketing budget, by the reviewed ranking. Enter a code from your authenticator app.",
+        "pay": "{count, plural, =0 {Finish the review without prizes} one {Pay 1 prize} other {Pay # prizes}}",
+        "cancelTitle": "Cancel",
+        "discardHint": "The draft is cancelled and nobody sees it.",
+        "cancelHint": "The competition disappears, its open positions close, and no prizes are paid. Give the reason.",
+        "discard": "Cancel the draft",
+        "cancel": "Cancel the competition",
+        "done": {
+          "publish": "The competition is published.",
+          "cancel": "The competition is cancelled.",
+          "pay": "The prizes are paid."
+        },
+        "errors": {
+          "overBudget": "The marketing budget cannot cover these prizes. Raise the budget on the challenges page or lower the prizes.",
+          "overlap": "Another published competition runs at that time. Only one competition runs at a time.",
+          "notAvailable": "It cannot be published yet: open demo trading and set the monthly marketing budget first.",
+          "conflict": "This competition's status has changed. Reload the page and look again."
+        }
+      },
+      "form": {
+        "titleAr": "Title in Arabic",
+        "titleEn": "Title in English",
+        "titleError": "Write a title of 3 to 80 characters.",
+        "descriptionAr": "Description in Arabic",
+        "descriptionEn": "Description in English",
+        "starts": "Starts",
+        "ends": "Ends",
+        "endsError": "Pick an end after the start.",
+        "joinUntil": "Join until",
+        "joinUntilHint": "Between the start and the end.",
+        "joinUntilError": "Pick a moment between the start and the end.",
+        "timeHint": "In your local time, saved in UTC.",
+        "startBalance": "Starting balance (demo USDT)",
+        "startBalanceHint": "The virtual balance every competitor starts with.",
+        "minTrades": "Fewest trades to be ranked",
+        "minTradesHint": "From 0 to 1000.",
+        "minTradesError": "Enter a whole number from 0 to 1000.",
+        "places": "Prizes by place (real USDT)",
+        "placesHint": "One prize per place, in order, up to 50 places. Paid from the marketing budget.",
+        "place": "Place {place}",
+        "removePlace": "Remove place {place}",
+        "addPlace": "Add a place",
+        "repeats": "Repeats every month",
+        "repeatsHint": "When it ends, a draft for the next month is made with the same values, for you to publish.",
+        "saveDraft": "Save as draft",
+        "saveChanges": "Save changes"
+      }
+    },
+    "boards": {
+      "title": "Champions boards",
+      "new": "Prizes for a new month",
+      "copy": "Copy to another month",
+      "copyTitle": "Prizes for a new month, from a copy",
+      "back": "Back to the champions boards",
+      "lead": "The referral and academy champions show every month. Prizes are optional: set per board and month, and reserved from the marketing budget when published.",
+      "budgetLink": "The marketing budget is on the challenges page.",
+      "legal": "The referral champions prize is real money for a count of members who deposited. Have your lawyer review it before publishing its first prize.",
+      "loadFailed": "Could not load. Try again.",
+      "empty": "No prizes yet. Both boards show to subscribers without prizes.",
+      "list": "Board prizes",
+      "kinds": {
+        "referral": "Referral champions",
+        "academy": "Academy champions"
+      },
+      "status": {
+        "draft": "Draft",
+        "published": "Published",
+        "cancelled": "Cancelled",
+        "ended": "Waiting for review",
+        "paid": "Paid"
+      },
+      "columns": {
+        "board": "Board",
+        "month": "Month",
+        "status": "Status",
+        "prizes": "Prize total",
+        "results": "In the results"
+      },
+      "facts": {
+        "prizeTotal": "Prize total (USDT)",
+        "repeats": "Repeats monthly",
+        "minScore": "Minimum fixed",
+        "results": "In the results",
+        "yes": "Yes",
+        "no": "No"
+      },
+      "placesTitle": "Prizes by place",
+      "place": "Place {place}",
+      "edit": "Edit the draft",
+      "settings": {
+        "title": "The minimum to be ranked",
+        "lead": "Each board stays closed until its number is set. The number is fixed in the month's results when it ends.",
+        "referralMin": "Referral champions: fewest qualified members",
+        "referralMinHint": "1 to 10,000.",
+        "academyMin": "Academy champions: fewest points",
+        "academyMinHint": "1 to 10,000.",
+        "notSet": "Not set",
+        "invalid": "Enter a whole number from 1 to 10,000.",
+        "nothing": "Nothing changed.",
+        "saved": "Saved.",
+        "save": "Save the values"
+      },
+      "form": {
+        "kind": "Board",
+        "month": "Month",
+        "monthHint": "In UTC. One set of prizes per board each month.",
+        "choose": "Choose",
+        "monthTaken": "This board already has prizes for this month. Open them from the list.",
+        "places": "Prizes by place (real USDT)",
+        "placesHint": "One prize per place, in order, up to 50 places. Paid from the marketing budget after the review.",
+        "place": "Place {place}",
+        "removePlace": "Remove place {place}",
+        "addPlace": "Add a place",
+        "repeats": "Repeats monthly",
+        "repeatsHint": "When the month ends, a draft for the next month is made with the same prizes. It is published only by you.",
+        "saveDraft": "Save the draft",
+        "saveChanges": "Save the changes"
+      },
+      "actions": {
+        "publishTitle": "Publish",
+        "publishHint": "Subscribers see the prizes on the board once published. They no longer change, and are reserved from the month's budget. Enter a code from your authenticator app.",
+        "publish": "Publish the prizes",
+        "payTitle": "Pay the prizes",
+        "payHint": "All prizes are paid at once from the marketing budget, in the reviewed order. Enter a code from your authenticator app.",
+        "pay": "{count, plural, =0 {Finish the review without prizes} one {Pay one prize} other {Pay # prizes}}",
+        "cancelTitle": "Cancel",
+        "discardHint": "The draft is discarded; nobody sees it.",
+        "cancelHint": "The prizes leave the board and go back to the budget; the board still shows. Write the reason.",
+        "discard": "Discard the draft",
+        "cancel": "Cancel the prizes",
+        "done": {
+          "publish": "The prizes are published.",
+          "cancel": "The prizes are cancelled.",
+          "pay": "The prizes are paid."
+        },
+        "errors": {
+          "overBudget": "The marketing budget cannot cover these prizes. Raise the budget on the challenges page or lower the prizes.",
+          "notAvailable": "Not yet: set this board's minimum and the monthly marketing budget first.",
+          "conflict": "These prizes changed. Reload the page and check them."
+        }
+      },
+      "review": {
+        "title": "Standings",
+        "lead": "The standings now. Results are reviewed after the month ends.",
+        "leadEnded": "The month is over. Review the winners: you can take an account out with a reason, and the next one moves up. Then pay the prizes.",
+        "empty": "Nobody in the results.",
+        "caption": "Board standings",
+        "columns": {
+          "place": "Place",
+          "user": "Subscriber",
+          "score": {
+            "referral": "Qualified members",
+            "academy": "Points"
+          },
+          "reached": "Reached it",
+          "flags": "Flags",
+          "prize": "Prize",
+          "action": "Action"
+        },
+        "flags": {
+          "notRanked": "Below the minimum",
+          "sharedDevice": "Device shared with another account",
+          "noIdentity": "Identity not verified",
+          "excluded": "Excluded: {reason}"
+        },
+        "prizeStatus": {
+          "paid": "Paid",
+          "pending": "Pending",
+          "released": "Paid after verification",
+          "cancelled": "Cancelled"
+        },
+        "until": "until",
+        "excluded": "The account is excluded.",
+        "included": "The account is back in the standings.",
+        "include": "Bring it back",
+        "exclude": "Exclude",
+        "confirmExclude": "Confirm the exclusion"
+      }
     }
   },
   "trades": {
     "limits": {
-      "title": "Your limits",
+      "title": "Your trades this week",
       "level": "Level",
       "levels": {
         "bronze": "Bronze",
@@ -914,13 +1966,14 @@
         "diamond": "Diamond"
       },
       "tradesLeft": "{left} of {total} trades left this week",
-      "unlimited": "No weekly trade limit",
       "quotaReset": "The week starts again on Monday at 00:00 UTC.",
       "fee": "Performance fee on profit",
       "feeNote": "Fixed when you join a trade. No fee on a loss.",
       "levelCap": "Most per trade at your level",
       "noLevelCap": "Set by each trade",
-      "available": "Available to join"
+      "available": "Available to join",
+      "leftCaption": "trades left in your weekly allowance",
+      "unlimitedCaption": "No weekly trade limit at your level"
     },
     "status": {
       "pausedTitle": "Joining trades is paused",
@@ -930,7 +1983,12 @@
       "noBalanceTitle": "Deposit to join real trades",
       "noBalanceText": "Your available balance is zero.",
       "toWallet": "Go to the wallet",
-      "quotaTitle": "No trades left this week"
+      "quotaTitle": "No trades left this week",
+      "suspendedTitle": "Your account is suspended from new trades for now",
+      "suspendedText": "Your open trades settle as usual, and you can withdraw. Contact support for details.",
+      "suspendedUntil": "The suspension ends at:",
+      "quotaText": "Higher levels give you more trades every week, and your new week starts on Monday.",
+      "quotaLink": "See the levels"
     },
     "code": {
       "title": "Enter a trade code",
@@ -938,7 +1996,8 @@
       "hint": "Letters and digits, from the notice or the trade card.",
       "submit": "Find the trade",
       "notFound": "No open trade has this code. Check it and try again.",
-      "entryClosed": "Entry to this trade is closed."
+      "entryClosed": "Entry to this trade is closed.",
+      "intro": "Got a code from the trader? Enter it here to open their trade directly."
     },
     "list": {
       "title": "Open trades",
@@ -965,7 +2024,8 @@
       "auto": "Open to auto-participation",
       "exempt": "Does not count in your weekly trades",
       "note": "Trader's note",
-      "dayAndTime": "{days} d {time}"
+      "dayAndTime": "{days} d {time}",
+      "capLeft": "{remaining} of {cap} USDT"
     },
     "join": {
       "title": "Join {instrument}",
@@ -993,7 +2053,8 @@
       "paused": "Joining trades is paused for now.",
       "notAvailable": "Trades are not open yet.",
       "generic": "Something went wrong. Try again.",
-      "loadFailed": "The trades could not be loaded. Reload the page."
+      "loadFailed": "The trades could not be loaded. Reload the page.",
+      "suspended": "Your account is suspended from new trades for now."
     },
     "mine": {
       "title": "Your trades",
@@ -1157,5 +2218,1015 @@
         "generic": "The picture could not be saved. Try again later."
       }
     }
+  },
+  "notifications": {
+    "bell": {
+      "label": "Notifications",
+      "unread": "{count, plural, =0 {No unread notifications} one {# unread notification} other {# unread notifications}}"
+    },
+    "center": {
+      "title": "Notification center",
+      "filter": "Category",
+      "all": "All",
+      "markAll": "Mark all as read",
+      "markRead": "Mark as read",
+      "unread": "Unread",
+      "open": "Open",
+      "more": "Show older",
+      "emptyTitle": "No notifications here",
+      "emptyText": "When something happens to your account, money or trades, you will see it here.",
+      "loadFailed": "Notifications could not be loaded. Try again in a moment.",
+      "actionFailed": "That did not work. Try again.",
+      "preferences": "Notification settings",
+      "live": "New notifications appear here as they arrive."
+    },
+    "categories": {
+      "security": "Security",
+      "money": "Money",
+      "trades": "Trades",
+      "team": "Team",
+      "levels": "Levels",
+      "academy": "Academy",
+      "demo": "Demo",
+      "announcements": "Announcements",
+      "admin": "Admin alerts"
+    },
+    "channels": {
+      "in_app": "In the app",
+      "email": "Email",
+      "push": "Push"
+    },
+    "preferences": {
+      "title": "Notification settings",
+      "intro": "Choose which notifications reach you, and where.",
+      "locked": "Always on. These protect your account and your balance.",
+      "soon": "Coming soon",
+      "saveFailed": "Not saved. Try again.",
+      "back": "Back to notifications",
+      "loadFailed": "Settings could not be loaded. Try again in a moment."
+    },
+    "events": {
+      "security": {
+        "email_code": {
+          "title": "Confirmation code sent",
+          "body": "We sent a confirmation code to your email."
+        },
+        "password_set": {
+          "title": "Password added",
+          "body": "A password was added to your account. If this was not you, reset your password and contact support."
+        },
+        "password_changed": {
+          "title": "Password changed",
+          "body": "Your account's password was changed. If this was not you, reset your password and contact support."
+        },
+        "google_linked": {
+          "title": "Google linked",
+          "body": "A Google account was linked for signing in. If this was not you, unlink it and change your password."
+        },
+        "google_unlinked": {
+          "title": "Google unlinked",
+          "body": "Google was unlinked from your account. If this was not you, contact support."
+        },
+        "two_factor_on": {
+          "title": "Authenticator app added",
+          "body": "An authenticator app was added for two-factor authentication. If this was not you, contact support."
+        },
+        "two_factor_off": {
+          "title": "Authenticator app removed",
+          "body": "An authenticator app was removed from your account. If this was not you, contact support."
+        }
+      },
+      "account": {
+        "suspended": {
+          "title": "Account suspended",
+          "body": "{hasEnd, select, yes {Your account is suspended until <when></when>.} other {Your account is suspended.}} Contact support if you have questions."
+        },
+        "unsuspended": {
+          "title": "Suspension lifted",
+          "body": "Your account works as usual again."
+        }
+      },
+      "kyc": {
+        "approved": {
+          "title": "Identity verified",
+          "body": "Your identity is verified. You can now request withdrawals."
+        },
+        "rejected": {
+          "title": "Identity not verified",
+          "body": "Reason: {reason}. You can send your documents again."
+        },
+        "revoked": {
+          "title": "Verification withdrawn",
+          "body": "Your identity verification was withdrawn. Reason: {reason}."
+        }
+      },
+      "withdrawal": {
+        "address_approved": {
+          "title": "Withdrawal address approved",
+          "body": "{hasFreeze, select, yes {You can withdraw to it from <when></when>.} other {You can withdraw to it now.}}"
+        },
+        "address_rejected": {
+          "title": "Withdrawal address rejected",
+          "body": "Reason: {reason}."
+        },
+        "requested": {
+          "title": "Withdrawal requested",
+          "body": "You asked to withdraw <n>{amount}</n> USDT. Fee <n>{fee}</n> USDT, you receive <n>{net}</n> USDT once it is approved."
+        },
+        "approved": {
+          "title": "Withdrawal approved",
+          "body": "Your withdrawal of <n>{net}</n> USDT is approved and will be sent soon."
+        },
+        "rejected": {
+          "title": "Withdrawal rejected",
+          "body": "Your withdrawal request was rejected and its amount is back in your available balance. Reason: {reason}."
+        },
+        "sent": {
+          "title": "Withdrawal sent",
+          "body": "<n>{net}</n> USDT was sent to your address."
+        }
+      },
+      "deposit": {
+        "credited": {
+          "title": "Deposit received",
+          "body": "<n>{amount}</n> USDT was added to your available balance."
+        },
+        "held": {
+          "title": "Deposit under review",
+          "body": "We received <n>{amount}</n> USDT and are holding it because {reason, select, below_minimum {it is below the minimum} wrong_asset {it came on the wrong coin or network} review_threshold {it is above the review threshold} deposits_closed {deposits were closed} other {it needs a review}}. We will tell you once it is reviewed."
+        },
+        "released": {
+          "title": "Deposit released",
+          "body": "<n>{amount}</n> USDT was added to your available balance after review."
+        }
+      },
+      "trade": {
+        "new": {
+          "title": "New trade: {instrument}",
+          "body": "Code <n>{code}</n>. You can join until <when></when>."
+        },
+        "auto_joined": {
+          "title": "Joined automatically",
+          "body": "Auto-participation put <n>{amount}</n> USDT into a new trade."
+        },
+        "auto_skipped": {
+          "title": "Auto-participation skipped a trade",
+          "body": "{reason, select, quota {You have no trades left this week. It resumes next week.} other {The trade could not be joined automatically.}}"
+        },
+        "limits_changed": {
+          "title": "Trade limits changed",
+          "body": "A trade you joined has new limits: cap <n>{cap}</n> USDT, stop-loss <n>{stopLoss}</n>, max loss <n>{maxLoss}%</n>."
+        },
+        "closed": {
+          "title": "Trade closed",
+          "body": "Result <n>{percent}%</n>. <n>{returned}</n> USDT is back in your available balance, after the fee if any."
+        },
+        "cancelled": {
+          "title": "Trade cancelled",
+          "body": "The trade was cancelled before it ran. <n>{amount}</n> USDT is back in your available balance."
+        },
+        "corrected": {
+          "title": "Trade result corrected",
+          "body": "The result of a trade you joined was corrected to <n>{percent}%</n>. Change to your balance: <n>{change}</n> USDT."
+        }
+      },
+      "referral": {
+        "share": {
+          "title": "Team share received",
+          "body": "You earned <n>{amount}</n> USDT from the platform fee on a {generation, select, second {second-generation} other {first-generation}} member's profitable trade."
+        },
+        "share_corrected": {
+          "title": "Team share corrected",
+          "body": "A {generation, select, second {second-generation} other {first-generation}} share was corrected by <n>{change}</n> USDT."
+        }
+      },
+      "admin": {
+        "withdrawal_problem": {
+          "title": "Withdrawal needs attention",
+          "body": "{problem, select, failed {A sent withdrawal failed on the network.} not_seen {A sent withdrawal was not found on the network.} mismatch {A sent withdrawal does not match its request.} other {A withdrawal has a problem.}} Open the withdrawals page."
+        },
+        "challenge_repeated": {
+          "title": "New copy of a repeating challenge",
+          "body": "A draft starting <when></when> was created. Review and publish it."
+        },
+        "competition_review": {
+          "title": "A competition waits for your review",
+          "body": "A trading competition ended. Review the winners, then pay the prizes."
+        },
+        "competition_repeated": {
+          "title": "New copy of a repeating competition",
+          "body": "A draft starting <when></when> was created. Review and publish it."
+        },
+        "board_review": {
+          "title": "A champions board waits for your review",
+          "body": "{board, select, referral {The referral champions of {month} are final.} other {The academy champions of {month} are final.}} Review the winners, then pay the prizes."
+        },
+        "board_repeated": {
+          "title": "Next month's prizes are ready as a draft",
+          "body": "{board, select, referral {A draft of the referral champions' prizes for {month} was made.} other {A draft of the academy champions' prizes for {month} was made.}} Review it and publish it."
+        }
+      },
+      "unknown": {
+        "title": "Notification",
+        "body": "Open the app for the details."
+      },
+      "challenge": {
+        "won": {
+          "title": "You won a challenge prize",
+          "body": "<n>{amount}</n> USDT was added to your available balance."
+        },
+        "prize_pending": {
+          "title": "Your prize waits for identity verification",
+          "body": "You won <n>{amount}</n> USDT. Verify your identity before <when></when> to receive it."
+        },
+        "prize_released": {
+          "title": "Your prize was added",
+          "body": "Your identity is verified, so <n>{amount}</n> USDT was added to your available balance."
+        },
+        "prize_cancelled": {
+          "title": "A prize was cancelled",
+          "body": "{reason, select, expired {Identity verification did not happen in time, so a prize of} other {A prize of}} <n>{amount}</n> USDT was cancelled."
+        }
+      },
+      "demo": {
+        "auto_joined": {
+          "title": "Joined automatically in demo",
+          "body": "Auto-participation put <n>{amount}</n> virtual USDT in a {instrument} trade."
+        },
+        "auto_skipped": {
+          "title": "Demo auto-participation skipped a trade",
+          "body": "{reason, select, below_min {Your share of the demo balance is below the {instrument} trade's minimum.} other {The {instrument} trade could not be joined automatically.}}"
+        },
+        "trade_closed": {
+          "title": "A demo trade closed",
+          "body": "{instrument} trade: result <n>{percent}%</n>, and <n>{net}</n> USDT net on your demo balance after the fee."
+        },
+        "trade_cancelled": {
+          "title": "A demo trade was cancelled",
+          "body": "The {instrument} trade was cancelled before it ran. <n>{amount}</n> USDT went back to your demo balance."
+        },
+        "position_closed": {
+          "title": "A demo position closed",
+          "body": "{reason, select, stop_loss {Your {instrument} position reached its stop-loss} take_profit {Your {instrument} position reached its take-profit} other {Your {instrument} position closed automatically as its margin ran out}}, with a result of <n>{pnl}</n> demo USDT."
+        },
+        "order_filled": {
+          "title": "A demo order filled",
+          "body": "Your {instrument} order filled at {price} and is now an open position."
+        },
+        "order_expired": {
+          "title": "A demo order expired",
+          "body": "Your {instrument} order did not fill in time. <n>{amount}</n> USDT went back to your demo balance."
+        }
+      },
+      "competition": {
+        "ended": {
+          "title": "The trading competition ended",
+          "body": "You finished with a return of <n>{percent}%</n>. Places and prizes are announced once the results are reviewed."
+        },
+        "won": {
+          "title": "You won a competition prize",
+          "body": "You finished in place {place}, and <n>{amount}</n> USDT was added to your available balance."
+        },
+        "prize_pending": {
+          "title": "Your competition prize waits for identity verification",
+          "body": "You finished in place {place} and won <n>{amount}</n> USDT. Verify your identity before <when></when> to receive it."
+        },
+        "prize_released": {
+          "title": "Your competition prize was added",
+          "body": "Your identity is verified, so <n>{amount}</n> USDT was added to your available balance."
+        },
+        "prize_cancelled": {
+          "title": "A competition prize was cancelled",
+          "body": "{reason, select, expired {Identity verification did not happen in time, so a prize of} other {A prize of}} <n>{amount}</n> USDT was cancelled."
+        }
+      },
+      "board": {
+        "won": {
+          "title": "You won a champions prize",
+          "body": "{board, select, referral {You placed {place} among the referral champions of {month}} other {You placed {place} among the academy champions of {month}}}, and <n>{amount}</n> USDT was added to your available balance."
+        },
+        "prize_pending": {
+          "title": "Your champions prize waits for your identity",
+          "body": "{board, select, referral {You placed {place} among the referral champions of {month}} other {You placed {place} among the academy champions of {month}}} and won <n>{amount}</n> USDT. Verify your identity before <when></when> to receive it."
+        },
+        "prize_released": {
+          "title": "Your champions prize was added",
+          "body": "Your identity is verified: <n>{amount}</n> USDT was added to your available balance."
+        },
+        "prize_cancelled": {
+          "title": "A champions prize was cancelled",
+          "body": "{reason, select, expired {The time to verify your identity ran out, so a prize of} other {A prize of}} <n>{amount}</n> USDT was cancelled."
+        }
+      },
+      "academy": {
+        "task_done": {
+          "title": "Practical task done",
+          "body": "You completed the practical task in “{titleEn}”."
+        }
+      }
+    }
+  },
+  "theme": {
+    "label": "Appearance",
+    "auto": "Auto",
+    "light": "Light",
+    "dark": "Dark"
+  },
+  "brand": {
+    "title": "King4Trade identity",
+    "intro": "The colors, logo, type and motion of the new identity, in light and dark. Switch the appearance to compare. This page is blocked in production, and its numbers are examples.",
+    "logo": "Logo",
+    "logoNote": "A crown whose three points are rising candles. Indigo for the brand, gold for the crown.",
+    "palette": "Colors",
+    "paletteNote": "About 70% calm neutrals, 20% indigo, 5% gold, 5% profit, loss and demo.",
+    "indigo": "King Indigo",
+    "indigoUse": "The brand: buttons, links, the selected tab.",
+    "gold": "Crown Gold",
+    "goldUse": "Only for the trophy, rewards, VIP and the casino.",
+    "demo": "Demo orange",
+    "demoUse": "Everything virtual, always with the Demo badge.",
+    "profit": "Profit",
+    "loss": "Loss",
+    "neutral": "Neutrals",
+    "neutralUse": "Background, surfaces and text.",
+    "levels": "Levels",
+    "bronze": "Bronze",
+    "silver": "Silver",
+    "goldLevel": "Gold",
+    "platinum": "Platinum",
+    "diamond": "Diamond",
+    "wallet": "Wallet card",
+    "walletBalance": "Total balance",
+    "walletAvailable": "Available",
+    "walletInTrades": "In trades",
+    "deposit": "Deposit",
+    "withdraw": "Withdraw",
+    "levelProgress": "Silver: 320 USDT to Gold",
+    "buttons": "Buttons",
+    "primary": "Join trade",
+    "secondary": "Details",
+    "casino": "Casino (always night)",
+    "casinoNote": "A deeper indigo canvas with gold, whatever the app mode.",
+    "casinoPlay": "Play",
+    "type": "Type",
+    "typeSample": "Your trades, clear and calm",
+    "motion": "Motion",
+    "motionNote": "Blocks rise in gently, presses shrink slightly, and the wallet card has a slow shine. Everything calms down when the system asks for reduced motion."
+  },
+  "trading": {
+    "market": {
+      "title": "Market",
+      "symbol": "Market",
+      "interval": "Candle length",
+      "intervals": {
+        "15m": "15 min",
+        "1h": "1 hour",
+        "4h": "4 hours",
+        "1d": "1 day"
+      },
+      "intervalsShort": {
+        "15m": "15m",
+        "1h": "1H",
+        "4h": "4H",
+        "1d": "1D"
+      },
+      "change": "Change over 24 hours",
+      "up": "up",
+      "down": "down",
+      "status": {
+        "connecting": "Connecting",
+        "live": "Live",
+        "offline": "Disconnected, retrying"
+      },
+      "chartLabel": "{symbol} price chart, one candle every {interval}",
+      "failedTitle": "Prices could not load",
+      "failedText": "Check your connection, then refresh the page.",
+      "displayOnly": "Prices from {source}, for display only; the execution price may differ.",
+      "credit": "Chart by <name>TradingView Lightweight Charts™</name>"
+    },
+    "ticket": {
+      "title": "New order",
+      "side": "Direction",
+      "buy": "Buy",
+      "sell": "Sell",
+      "amount": "Amount (USDT)",
+      "amountDemo": "Amount (demo USDT)",
+      "leverage": "Leverage",
+      "leverageHint": "The maximum leverage is announced before trading opens.",
+      "stopLoss": "Stop loss (price)",
+      "takeProfit": "Take profit (price)",
+      "optional": "Optional",
+      "submitBuy": "Place buy order",
+      "submitSell": "Place sell order",
+      "soon": "Coming soon",
+      "lockedReal": "Execution is not available yet: no order is sent and no money is held.",
+      "lockedDemo": "Demo trading opens soon: no order is sent for now."
+    },
+    "positions": {
+      "title": "My open positions",
+      "emptyTitle": "No open positions",
+      "emptyText": "Once trading opens, your positions and their live profit or loss appear here.",
+      "toManager": "Browse the manager's trades",
+      "emptyTextDemo": "Open your first position from the order ticket, and its result, stop and target show here.",
+      "leverage": "Leverage {leverage}×",
+      "entry": "Entry price",
+      "margin": "Margin",
+      "stopLoss": "Stop-loss",
+      "takeProfit": "Take-profit",
+      "stopOut": "Closes automatically at",
+      "none": "None",
+      "openPnl": "Result now",
+      "pnlAt": "At {price}, updated every minute",
+      "noPrice": "Shows after the first price update",
+      "close": "Close",
+      "closeTitle": "Close the {symbol} position",
+      "closeText": "It closes at the market price when you ask. Choose the part to close.",
+      "part": "Part",
+      "closeSubmit": "Close {percent}",
+      "closedAt": "Closed at {price}.",
+      "edit": "Stop and target",
+      "editTitle": "Stop-loss and take-profit",
+      "editText": "Leave a field empty to remove it. The new levels count from now.",
+      "save": "Save",
+      "saved": "The stop and target were saved.",
+      "cancel": "Cancel",
+      "dismiss": "Close",
+      "recentTitle": "Recently closed positions",
+      "result": "Result",
+      "reasons": {
+        "manual": "You closed it",
+        "stop_loss": "Stop-loss",
+        "take_profit": "Take-profit",
+        "stop_out": "Closed automatically",
+        "reset": "Reset"
+      }
+    },
+    "demo": {
+      "closedTitle": "Personal demo trading is not open yet",
+      "closedText": "It opens once its values are set. Until then, try the manager's trades with your demo balance.",
+      "marketClosed": "This market is not open for demo trading right now. Choose another market.",
+      "available": "Free",
+      "margin": "Margin (demo USDT)",
+      "marginHint": "From {min} to {max} USDT",
+      "leverageHint": "From 1 to {max}",
+      "value": "Position value",
+      "valueText": "Margin × leverage = {amount} USDT",
+      "spread": "Spread {spread}%: buying costs half of it more, selling gets half of it less.",
+      "priceNote": "The order fills at the market price when it reaches the server, which may differ slightly from the price shown.",
+      "stopOutNote": "A position closes automatically when {percent}% of its margin is left, and it never loses more than its margin.",
+      "opened": "The position opened at {price}.",
+      "errors": {
+        "bad_input": "Check the values and try again.",
+        "price_unavailable": "The market price could not be read right now, so nothing was done. Try again shortly.",
+        "feature_closed": "Demo trading is not open right now.",
+        "instrument_closed": "This market is not open for demo trading right now.",
+        "bad_leverage": "Choose a leverage within the allowed range.",
+        "below_min": "The margin is below this market's minimum.",
+        "above_max": "The margin is above this market's maximum.",
+        "not_enough": "Your free demo balance is not enough for this margin.",
+        "too_many": "You have reached the most open positions and pending orders allowed. Close or cancel one first.",
+        "bad_levels": "The stop-loss and take-profit must be on their side of the price: for a buy the stop is below and the target above, for a sell the other way round.",
+        "bad_level": "This order price would fill right away. For a buy, a limit goes below the price and a stop above it; for a sell, the other way round. Or use a market order.",
+        "position_closed": "This position is already closed.",
+        "order_closed": "This order is no longer pending.",
+        "note_too_long": "A note is at most 500 characters.",
+        "part_too_small": "This part is too small. Close the whole position.",
+        "signed_out": "Your session ended. Sign in again.",
+        "failed": "The request could not be completed. Try again.",
+        "competition_closed": "Trading in this competition is not open now.",
+        "competition_not_joined": "Join the competition first, from its page."
+      }
+    },
+    "orders": {
+      "title": "Pending orders",
+      "kind": "Order type",
+      "kinds": {
+        "market": "Market",
+        "limit": "Limit",
+        "stop": "Stop"
+      },
+      "types": {
+        "limit": "Limit order",
+        "stop": "Stop order"
+      },
+      "level": "Order price",
+      "levelHint": {
+        "buy_limit": "Below the current price: it buys if the price falls to it.",
+        "buy_stop": "Above the current price: it buys if the price rises to it.",
+        "sell_limit": "Above the current price: it sells if the price rises to it.",
+        "sell_stop": "Below the current price: it sells if the price falls to it."
+      },
+      "heldDays": "The margin is held from now until the order fills or you cancel it. If it has not filled after {days, plural, one {# day} other {# days}}, it expires and the margin comes back.",
+      "heldUntilCancelled": "The margin is held from now until the order fills or you cancel it.",
+      "placed": "The order is placed. It fills when the price reaches it; the engine checks every minute.",
+      "leverage": "Leverage {leverage}×",
+      "margin": "Margin",
+      "stopLoss": "Stop-loss",
+      "takeProfit": "Take-profit",
+      "none": "None",
+      "expires": "Expires",
+      "untilCancelled": "Waits until you cancel it",
+      "cancel": "Cancel order",
+      "submitBuy": "Place pending buy order",
+      "submitSell": "Place pending sell order"
+    },
+    "notes": {
+      "add": "Add a note",
+      "edit": "Edit note",
+      "title": "Note on the {symbol} position",
+      "text": "Only you see it. Write why you entered, or what you learned. Leave it empty to remove it.",
+      "label": "Your note",
+      "count": "{count} of 500 characters"
+    },
+    "stats": {
+      "title": "Your performance",
+      "since": "Since",
+      "scope": "your own trades only, without the manager's trades",
+      "empty": "Your figures appear after your first closed position.",
+      "winRate": "Winning trades",
+      "winsOf": "{wins} of {count}",
+      "total": "Total result",
+      "drawdown": "Largest drop",
+      "best": "Best trade",
+      "worst": "Worst trade",
+      "closed": "Closed positions",
+      "curveTitle": "Balance after each closed position",
+      "curveLabel": "Demo balance after each closed position this period",
+      "curveStart": "Start of the period",
+      "curveAfter": "After close {count}",
+      "curveStartLine": "The grey line is the balance the period began with.",
+      "curveNow": "Now",
+      "asTable": "Show as a table",
+      "step": "Point",
+      "at": "Time",
+      "balance": "Balance (USDT)"
+    },
+    "competition": {
+      "overTitle": "Trading in this competition is over",
+      "overText": "No new positions open after its end, and open ones close automatically at the end. The results are on the competition page.",
+      "toCompetition": "Competition page"
+    }
+  },
+  "team": {
+    "title": "Team and referrals",
+    "error": "We couldn't load your team. Try again in a moment.",
+    "notOn": "Referral rewards start at the official launch. Your team is kept for you from now on.",
+    "demoNote": "This is your real team, and its rewards are real USDT.",
+    "rank": {
+      "label": "Your team rank",
+      "names": {
+        "member": "Member",
+        "ambassador": "Ambassador",
+        "gold_ambassador": "Gold Ambassador",
+        "partner": "Partner"
+      },
+      "next": "To reach {rank}",
+      "direct": "Active direct members",
+      "second": "Active second generation",
+      "count": "{value} / {max}",
+      "top": "You've reached the top rank.",
+      "activeNote": "An active member joined a real trade in the last {days} days. Your rank counts active members only, never anyone's money."
+    },
+    "invite": {
+      "title": "Your invitation",
+      "codeLabel": "Referral code",
+      "linkLabel": "Invitation link",
+      "copyCode": "Copy code",
+      "copyLink": "Copy link",
+      "copied": "Copied",
+      "share": "Share invitation",
+      "shared": "Message and link copied",
+      "qr": "Show QR code",
+      "qrAlt": "QR code of your invitation link",
+      "message": "Join me on King4Trade: learn and practise with a free demo account, then decide for yourself. Trading involves risk."
+    },
+    "rewards": {
+      "title": "Your team rewards",
+      "gen1": "From the first generation",
+      "gen2": "From the second generation",
+      "history": "See them in the wallet history",
+      "note": "A share of the platform's fee on your team's profits only, never of their deposits or money."
+    },
+    "members": {
+      "title": "Your team members",
+      "nav": "Team generations",
+      "gen1": "First generation",
+      "gen2": "Second generation",
+      "counts": "{total} · {active} active",
+      "noName": "Member without a username",
+      "joined": "Joined",
+      "active": "Active",
+      "inactive": "Inactive",
+      "earned": "Your reward",
+      "emptyTitle": "Nobody has joined yet",
+      "emptyFirst": "Share your invitation link; whoever signs up with it appears here.",
+      "emptySecond": "When your first generation invites friends, they appear here.",
+      "more": "Showing the newest {count} members.",
+      "privacy": "We never show your team members' full names or balances, to protect their privacy."
+    },
+    "ladder": {
+      "title": "Rank ladder",
+      "you": "Your rank",
+      "registered": "On sign-up",
+      "direct": "{count} active direct members",
+      "both": "{direct} active direct and {second} in the second generation",
+      "shares": "Your share of the platform's fee: {first}% from the first generation, {second}% from the second"
+    },
+    "rules": {
+      "title": "Promotion rules",
+      "r1": "Never promise anyone guaranteed profits or a fixed return.",
+      "r2": "No rewards on anyone's deposits or money, and two generations only.",
+      "r3": "Breaking these rules stops your rewards."
+    }
+  },
+  "challenges": {
+    "title": "Competitions and challenges",
+    "error": "The challenges could not be loaded. Reload the page.",
+    "demoNote": "Challenges are the same in both spaces, and their prizes are real USDT added to your real wallet.",
+    "emptyTitle": "No challenges right now",
+    "emptyText": "We'll let you know when a new challenge for you starts.",
+    "rules": "Only what you do inside a challenge's dates counts. One prize per challenge.",
+    "prize": "Prize",
+    "endsIn": "Ends in",
+    "startsIn": "Starts in",
+    "endedAt": "Ended",
+    "pausedNote": "This challenge is paused. Your progress counts again when it resumes.",
+    "allDone": "You finished every task.",
+    "go": "Go",
+    "left": {
+      "days": "{d}d{h, plural, =0 {} other { #h}}",
+      "hours": "{h}h{m, plural, =0 {} other { #m}}",
+      "minutes": "{m, plural, =0 {under a minute} other {# min}}"
+    },
+    "groups": {
+      "active": "Running",
+      "upcoming": "Coming up",
+      "paused": "Paused",
+      "ended": "Recently ended"
+    },
+    "states": {
+      "active": "Running",
+      "upcoming": "Coming",
+      "paused": "Paused",
+      "ended": "Ended",
+      "preview": "Preview"
+    },
+    "tasks": {
+      "kyc_approved": "Verify your identity",
+      "two_factor_on": "Turn on two-step verification",
+      "auto_participation_on": "Turn on auto-participation",
+      "invite_active": "{target, plural, one {Invite # member who joins a trade} other {Invite # members who join a trade}}",
+      "lessons_completed": "{target, plural, one {Finish # academy lesson} other {Finish # academy lessons}}",
+      "quizzes_passed": "{target, plural, one {Pass # academy quiz} other {Pass # academy quizzes}}",
+      "courses_completed": "{target, plural, one {Finish # academy course} other {Finish # academy courses}}",
+      "learning_streak": "{target, plural, one {Learn on # day} other {Learn on # days in a row}}",
+      "demo_positions_closed": "{target, plural, one {Close # demo position} other {Close # demo positions}}",
+      "demo_positions_closed_sl": "{target, plural, one {Close # demo position with a stop loss} other {Close # demo positions with a stop loss}}",
+      "demo_return_min": "Reach a return of at least {target}% in your demo trading",
+      "demo_trades_joined": "{target, plural, one {Join # of the manager's trades in the demo} other {Join # of the manager's trades in the demo}}",
+      "competition_joined": "Join the trading competition"
+    },
+    "allDoneSoon": "You finished every task. Your prize arrives within a minute.",
+    "prizeState": {
+      "won": "You won, added to your balance:",
+      "pending": "You won",
+      "pendingHint": "It is added to your balance once your identity is verified, before",
+      "verify": "Verify your identity",
+      "cancelled": "Your prize in this challenge was cancelled."
+    },
+    "competitionLink": "Demo trading competition: join and compete for real prizes",
+    "demoTag": "Demo",
+    "demoRule": "{minutes, plural, one {Demo tasks count your own demo account only, and a position counts only if it stayed open at least # minute. The competition account does not count, and the prize is real.} other {Demo tasks count your own demo account only, and a position counts only if it stayed open at least # minutes. The competition account does not count, and the prize is real.}}"
+  },
+  "academy": {
+    "title": "Academy",
+    "lead": "Learn trading step by step, from the basics to managing risk.",
+    "error": "The academy could not be loaded. Try again in a moment.",
+    "emptyTitle": "The first lessons are on their way",
+    "emptyText": "We will let you know when the first course is published.",
+    "back": "Back to the academy",
+    "pathProgress": "Your progress in this path",
+    "courseProgress": "Your progress in this course",
+    "lessonsDone": "{done} of {total}",
+    "courseMeta": "{done} of {total} lessons finished{minutes, plural, =0 {} other { · # min}}",
+    "minutes": "{minutes} min",
+    "done": "finished",
+    "levels": {
+      "silver": "Silver",
+      "gold": "Gold",
+      "platinum": "Platinum",
+      "diamond": "Diamond"
+    },
+    "locked": {
+      "title": "This path is closed for now",
+      "text": "{rule, select, both {It opens at {level}, or when you finish “{after}”.} level {It opens at {level}.} other {It opens when you finish “{after}”.}}",
+      "levels": "See the levels",
+      "lesson": "This lesson’s path is not open to you yet."
+    },
+    "lesson": {
+      "number": "Lesson {number} of {count}",
+      "summary": "Summary",
+      "links": "Files and links",
+      "newTab": "(opens in a new tab)",
+      "nav": "Lessons",
+      "previous": "Previous lesson",
+      "next": "Next lesson",
+      "backToCourse": "Back to the course",
+      "finish": "I finished this lesson",
+      "finished": "You finished this lesson",
+      "finishFailed": "It was not saved. Try again.",
+      "noVideo": "This lesson has no video. Read the summary below.",
+      "externalVideo": "This video plays on its host’s site.",
+      "openVideo": "Open the video"
+    },
+    "courseFinished": "You finished this course",
+    "quiz": {
+      "unitLabel": "Unit quiz",
+      "finalLabel": "Course final quiz",
+      "finalRow": "Final quiz",
+      "passedShort": "Passed",
+      "waitingForYou": "Check what you learned in this unit",
+      "finalHint": "Check what you learned in the whole course",
+      "metaTitle": "Quiz: {title}",
+      "meta": "{count, plural, one {# question} other {# questions}} · pass at {percent}%",
+      "intro": "{count, plural, one {# question is} other {# questions are}} drawn from a question bank. You pass with {percent}% right; if not, you can try again later with other questions. There is no timer, and if you leave before submitting, the same questions come back.",
+      "lastResult": "Your last result: {correct} of {total}",
+      "start": "Start the quiz",
+      "startAgain": "Try again",
+      "startFailed": "The quiz could not start. Try again.",
+      "true": "True",
+      "false": "False",
+      "answered": "{answered} of {total} answered",
+      "answerAll": "Answer every question before submitting.",
+      "submit": "Submit answers",
+      "submitFailed": "The answers were not submitted. Try again.",
+      "passed": "You passed: {correct} of {total} right",
+      "failed": "Not this time: {correct} of {total}",
+      "needed": "You need {percent}% to pass.",
+      "retryAt": "You can try again on",
+      "unavailable": "This quiz is not available right now. Try later.",
+      "review": "Your answers",
+      "reviewHidden": "The right answers and why show once you pass.",
+      "yourAnswerRight": "Your answer: {answer} (right)",
+      "yourAnswerWrong": "Your answer: {answer} (wrong)",
+      "rightAnswer": "The right answer: {answer}",
+      "backToCourse": "Back to the course"
+    },
+    "certificates": {
+      "title": "My certificates",
+      "lead": "Each path you finish earns a certificate with your name, at a link anyone can check.",
+      "get": "Get your certificate and share it",
+      "emptyTitle": "No certificates yet",
+      "emptyText": "Finish every lesson and quiz of a path to get its certificate.",
+      "toAcademy": "To the academy",
+      "nameQuestion": "Which name goes on the certificate?",
+      "kinds": {
+        "username": "Your username",
+        "verified": "The name your identity check verified"
+      },
+      "noUsername": "You have not chosen a username yet.",
+      "notVerified": "Shows once your identity check is approved.",
+      "nameNote": "Anyone who opens the certificate link sees this name, and it cannot change once issued.",
+      "claim": "Issue the certificate",
+      "claimFailed": "The certificate was not issued. Try again.",
+      "share": "Share the certificate",
+      "copied": "Link copied",
+      "open": "Open the certificate page",
+      "shareMessage": "I finished the “{path}” path at King4Trade Academy. Check my certificate:"
+    },
+    "pathFinished": "You finished this path",
+    "task": {
+      "title": "Practical task",
+      "demo": "Demo",
+      "templates": {
+        "risk_max": "Open a position whose stop loss risks at most {value}% of your demo balance.",
+        "sl_and_tp": "Open a position with both a stop loss and a take profit.",
+        "reward_risk_min": "Open a position whose take profit is at least {value} times as far as its stop loss.",
+        "leverage_max": "Open a position with a leverage of {value}x or less.",
+        "pending_order": "Place a pending order, limit or stop.",
+        "partial_close": "Close part of an open position.",
+        "positions_closed": "{value, plural, one {Close one position.} other {Close {value} positions.}}",
+        "positions_closed_sl": "{value, plural, one {Close one position that has a stop loss.} other {Close {value} positions that have a stop loss.}}",
+        "return_min": "Reach a return of at least {value}% of the starting balance in your own trading.",
+        "demo_trades_joined": "{value, plural, one {Join one of the manager’s trades in the demo.} other {Join {value} of the manager’s trades in the demo.}}",
+        "demo_auto_on": "Switch on auto-participation in the demo.",
+        "competition_joined": "Join the trading competition."
+      },
+      "count": "{progress} of {goal}",
+      "return": "Your return now: {progress}% of {goal}%",
+      "progressLabel": "Your progress in the task",
+      "notYet": "Not done yet.",
+      "done": "Well done, you completed this task.",
+      "rule": "It is checked by itself from your own demo account, counting what you do after you first opened this lesson. The competition account does not count, and you can finish the lesson without it.",
+      "go": {
+        "trading": "Open demo trading",
+        "trades": "Open the manager’s demo trades",
+        "competition": "Open the competition"
+      },
+      "failed": "The practical task could not be loaded. Refresh the page later."
+    }
+  },
+  "certificate": {
+    "academy": "<brand></brand> Academy",
+    "heading": "Certificate of completion",
+    "certifies": "King4Trade Academy certifies that",
+    "finished": "has completed the path",
+    "issued": "Issued",
+    "code": "Check code",
+    "verified": "A valid certificate issued by King4Trade",
+    "metaTitle": "Certificate: {path}",
+    "metaDescription": "Certificate of completion of the “{path}” path at King4Trade Academy.",
+    "notFound": "Certificate not found",
+    "notFoundText": "Check the link or the check code.",
+    "error": "The certificate cannot be checked right now. Try later.",
+    "learnTitle": "Learn to trade too",
+    "learnText": "Free lessons, paths and quizzes, and demo trading with virtual money before any real money.",
+    "learnAction": "Start free"
+  },
+  "demo": {
+    "wallet": {
+      "total": "Your demo balance",
+      "available": "Available",
+      "in_trades": "In trades",
+      "periodResult": "This period's result",
+      "periodStart": "Period started",
+      "virtualNote": "Virtual money for practice: it cannot be withdrawn or transferred, and never becomes real money.",
+      "toTrades": "Manager's trades",
+      "toTrading": "Trade yourself",
+      "toAcademy": "Academy",
+      "notAvailable": "The demo account is not open yet.",
+      "loadFailed": "The demo wallet could not be loaded. Refresh the page."
+    },
+    "reset": {
+      "title": "Start over",
+      "text": "Your available balance goes back to {amount} USDT. Running trades carry on and their result counts in the new period. Your past history is kept.",
+      "button": "Reset the balance",
+      "nextAt": "Available again on",
+      "confirmTitle": "Reset the demo balance",
+      "confirmText": "Your available balance goes back to {amount} USDT, and you cannot reset again before the period ends.",
+      "confirm": "Yes, reset",
+      "cancel": "Cancel",
+      "done": "A new period has started.",
+      "tooSoon": "It is not time to reset yet.",
+      "error": "Something went wrong. Try again."
+    },
+    "history": {
+      "title": "Recent movements",
+      "empty": "No movements yet.",
+      "kinds": {
+        "start": "Starting balance",
+        "reset": "Reset",
+        "join": "Joined a trade",
+        "refund": "Cancelled trade refunded",
+        "result": "Trade result",
+        "correction": "Trade result corrected",
+        "open": "Opened a position",
+        "close": "Closed a position",
+        "order": "Placed an order",
+        "order_cancel": "Order ended"
+      },
+      "inTrades": "To trades",
+      "toAvailable": "To available"
+    },
+    "summary": {
+      "title": "If it were real",
+      "progress": "You closed {closed} of {needed} trades. The summary shows once you reach it.",
+      "text": "Had you put {amount} real USDT in each of your closed demo trades, the result after fees would be:",
+      "count": "Closed trades: {closed} · Wins: {wins} · Losses: {losses}",
+      "toReal": "Go to the real account"
+    },
+    "trades": {
+      "intro": "The manager's own trades with virtual money: the same code, the same entry window, and the same real result after a {fee}% fee.",
+      "noLimit": "No weekly limit and no trade cap in demo.",
+      "week": "You joined {joined} demo trades this week. At your current level ({level}) you could have joined only {allowed} of them with real money.",
+      "weekLink": "See the levels",
+      "risk": "Virtual money: you lose nothing real, and you see the same result the manager gets.",
+      "final": "The amount stays in the trade until it closes.",
+      "confirm": "I have seen this trade's stop-loss and maximum loss.",
+      "done": "You joined the trade in demo.",
+      "autoRules": "A trade is skipped with a notice when your share is below its minimum. Demo has no weekly limit; when many join at once, whoever switched it on first goes first.",
+      "fromCode": "You came with a trade code. Check the trade and join it with your demo balance.",
+      "emptyText": "Every new trade the manager opens shows here on its own, to try with your demo balance."
+    },
+    "fromReal": {
+      "title": "Your real balance is zero",
+      "text": "You can join the same {instrument} trade now with your demo balance, or deposit to join it with real money.",
+      "toDemo": "Join it in demo",
+      "deposit": "Deposit"
+    }
+  },
+  "competition": {
+    "notAvailable": "Competitions are not available now.",
+    "loadFailed": "The competition could not be loaded. Reload the page.",
+    "emptyTitle": "No competition right now",
+    "emptyText": "When a new trading competition is announced it shows here. Until then, practise in your demo account.",
+    "toTrading": "Trade in demo",
+    "phase": {
+      "upcoming": "Coming up",
+      "running": "Running",
+      "review": "Results under review",
+      "final": "Final results"
+    },
+    "endsIn": "Ends in",
+    "startsIn": "Starts in",
+    "facts": {
+      "window": "Dates",
+      "joinUntil": "Join until",
+      "startBalance": "Starting balance for each competitor",
+      "virtual": "demo USDT",
+      "minTrades": "Fewest trades to be ranked",
+      "entries": "Competitors"
+    },
+    "prizes": {
+      "title": "Prizes",
+      "place": "Place {place}",
+      "note": "Prizes are real USDT from the marketing budget, paid once the results are reviewed. A winner who has not verified their identity has 14 days to do so."
+    },
+    "join": "Join the competition",
+    "joinClosed": "Joining this competition has closed.",
+    "errors": {
+      "join_closed": "Joining this competition has closed.",
+      "competition_closed": "This competition is not open now.",
+      "feature_closed": "Competitions are not available now.",
+      "failed": "Joining did not work. Try again."
+    },
+    "rules": "The competition balance is virtual, like the demo balance, and never touches your usual demo balance. Only your own trading in the competition account counts, ranked by return. On a tie, more trades come first, then whoever joined first.",
+    "board": {
+      "title": "Leaderboard",
+      "liveNote": "Updated every minute. Ranked once you have at least {min} trades.",
+      "reviewNote": "The competition ended; the ranking is being reviewed before prizes are paid.",
+      "finalNote": "Final results after the review.",
+      "empty": "Nobody has joined yet.",
+      "noName": "Competitor",
+      "you": "(you)",
+      "trades": "{count, plural, =0 {No trades} one {1 trade} other {# trades}}",
+      "notRanked": "{left} more to be ranked",
+      "prize": "Prize",
+      "won": "Won"
+    },
+    "mine": {
+      "title": "My competition account",
+      "value": "Current value",
+      "return": "Return",
+      "trades": "Trades",
+      "left": "{left} more to be ranked",
+      "place": "Place",
+      "placeInReview": "Under review",
+      "notRanked": "Not ranked yet",
+      "prize": {
+        "paid": "Your prize was added to your available balance",
+        "pending": "Your prize waits for identity verification",
+        "released": "Your prize was added after verification",
+        "cancelled": "Your prize was cancelled"
+      },
+      "trade": "Trade with the competition account"
+    },
+    "switch": {
+      "label": "The account you trade with",
+      "personal": "My demo account",
+      "competition": "Competition account: {title}",
+      "invite": "{title}: a trading competition open to join"
+    }
+  },
+  "boards": {
+    "referral": {
+      "title": "Referral champions",
+      "lead": "Ranked by the people you invited directly who qualified in the month: they verified their identity and closed a first real trade of at least the minimum.",
+      "score": "{count, plural, =0 {No qualified members} one {# qualified member} other {# qualified members}}",
+      "rules": "Each member counts once. Only usernames and counts show, never amounts or the names in anyone's team. Results are reviewed before any prize is paid.",
+      "unit": "qualified"
+    },
+    "academy": {
+      "title": "Academy champions",
+      "lead": "One point for each lesson you finish for the first time in the month, and one for each quiz you pass for the first time.",
+      "score": "{count, plural, =0 {No points} one {# point} other {# points}}",
+      "rules": "Repeating a lesson or a quiz adds nothing. On a tie, whoever reached the number first comes first. Results are reviewed before any prize is paid.",
+      "unit": "points"
+    },
+    "months": "Month",
+    "thisMonth": "This month",
+    "lastMonth": "Last month",
+    "endsIn": "The month ends in",
+    "reviewNote": "The month is over, and the results are under review.",
+    "finalNote": "Final results after the review.",
+    "prizes": "Prizes",
+    "place": "Place {place}",
+    "placeOf": "{place} of {of}",
+    "yourScore": "Your count",
+    "yourPlace": "Your place",
+    "left": "{left} more to be ranked",
+    "prizeStatus": {
+      "paid": "added to your balance",
+      "pending": "waiting for your identity",
+      "released": "added to your balance",
+      "cancelled": "cancelled"
+    },
+    "empty": "Nobody is ranked yet.",
+    "notOpen": "This board is not open yet.",
+    "loadFailed": "The board could not load. Try again.",
+    "noName": "Member",
+    "you": "(you)",
+    "prize": "Prize",
+    "won": "Won"
   }
 }

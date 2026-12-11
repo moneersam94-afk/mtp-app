@@ -11,6 +11,7 @@ export type JoinErrorKey =
   | 'above_allowed'
   | 'too_many_codes'
   | 'paused'
+  | 'suspended'
   | 'notAvailable'
   | 'amount'
   | 'generic';
@@ -24,6 +25,7 @@ const HINTS = new Set<JoinErrorKey>([
   'above_allowed',
   'too_many_codes',
   'paused',
+  'suspended',
 ]);
 
 /**

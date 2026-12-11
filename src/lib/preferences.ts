@@ -1,5 +1,5 @@
 import type { Locale } from '@/i18n/routing';
-import type { Space } from '@/lib/navigation';
+import { spaceHome, type Space } from '@/lib/navigation';
 
 /**
  * Preferences kept in the browser until accounts exist (task 1.1). They only choose which
@@ -19,15 +19,18 @@ export function parseSpace(value: string | undefined): Space {
   return value === 'real' ? 'real' : 'demo';
 }
 
-/** Where "/" and "/en" lead: the last space used, in the language asked for or chosen. */
+/**
+ * Where "/" and "/en" lead: the wallet of the last space used, in the language asked for or
+ * chosen.
+ */
 export function homePath(
   pathname: string,
   cookies: { locale: string | undefined; space: string | undefined },
-): '/demo' | '/real' | '/en/demo' | '/en/real' | null {
-  const space = parseSpace(cookies.space);
-  if (pathname === '/en') return `/en/${space}`;
+): string | null {
+  const wallet = spaceHome[parseSpace(cookies.space)];
+  if (pathname === '/en') return `/en${wallet}`;
   if (pathname !== '/') return null;
-  return parseLocale(cookies.locale) === 'en' ? `/en/${space}` : `/${space}`;
+  return parseLocale(cookies.locale) === 'en' ? `/en${wallet}` : wallet;
 }
 
 /** Browser only. */

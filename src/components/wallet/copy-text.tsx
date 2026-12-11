@@ -6,11 +6,22 @@ import { useState } from 'react';
 import { Button } from '@/components/ui/button';
 
 /** Copies a value exactly; the person never retypes an address. */
-export function CopyText({ value, label, done }: { value: string; label: string; done: string }) {
+export function CopyText({
+  value,
+  label,
+  done,
+  className,
+}: {
+  value: string;
+  label: string;
+  done: string;
+  className?: string;
+}) {
   const [copied, setCopied] = useState(false);
   return (
     <Button
       variant="secondary"
+      {...(className && { className })}
       onClick={async () => {
         await navigator.clipboard.writeText(value);
         setCopied(true);

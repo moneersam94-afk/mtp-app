@@ -22,6 +22,18 @@ const publishableKey = env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY!;
 export const googleClientId = env.GOOGLE_CLIENT_ID || undefined;
 const MAILPIT = 'http://127.0.0.1:54324';
 
+/**
+ * The password of every test account. A test value for the local stack only; it passes the
+ * app's rules (12 characters, not a common password).
+ */
+export const TEST_PASSWORD = 'violet harbor lantern 42';
+
+/**
+ * What Cloudflare's test site key answers. The local and CI Auth uses Cloudflare's test
+ * secret (supabase/config.toml), which accepts it.
+ */
+export const TURNSTILE_TEST_TOKEN = 'XXXX.DUMMY.TOKEN.XXXX';
+
 /** Every test account has its own address, so tests never wait for each other's codes. */
 export function newEmail(label: string): string {
   return `${label}-${Date.now()}-${Math.random().toString(36).slice(2, 8)}@example.com`;
@@ -29,7 +41,11 @@ export function newEmail(label: string): string {
 
 type MailpitMessage = { ID: string; Created: string };
 
-/** The six-digit code of the newest email sent to this address after `since`. */
+// Emails whose code was already read. An account made a moment ago leaves its confirmation
+// email inside the `since` margin, and its code must not be taken for the next one.
+const readEmails = new Set<string>();
+
+/** The six-digit code of the newest unread email sent to this address after `since`. */
 export async function readCode(email: string, since: Date): Promise<string> {
   const deadline = Date.now() + 15_000;
   while (Date.now() < deadline) {
@@ -37,13 +53,18 @@ export async function readCode(email: string, since: Date): Promise<string> {
       `${MAILPIT}/api/v1/search?query=${encodeURIComponent(`to:"${email}"`)}`,
     );
     const { messages: found } = (await search.json()) as { messages: MailpitMessage[] };
-    const latest = found.find((message) => new Date(message.Created) >= since);
+    const latest = found.find(
+      (message) => new Date(message.Created) >= since && !readEmails.has(message.ID),
+    );
     if (latest) {
       const message = (await (await fetch(`${MAILPIT}/api/v1/message/${latest.ID}`)).json()) as {
         Text: string;
       };
       const code = /\b(\d{6})\b/.exec(message.Text)?.[1];
-      if (code) return code;
+      if (code) {
+        readEmails.add(latest.ID);
+        return code;
+      }
     }
     await new Promise((resolve) => setTimeout(resolve, 250));
   }
@@ -60,7 +81,7 @@ export function sql(query: string): string {
   ).trim();
 }
 
-const quote = (value: string) => `'${value.replaceAll("'", "''")}'`;
+export const quote = (value: string) => `'${value.replaceAll("'", "''")}'`;
 
 export function profileOf(email: string): {
   code: string;
@@ -77,18 +98,35 @@ export function profileOf(email: string): {
   return { code, referrerCode, settled: settled === 't' };
 }
 
-/** Creates or signs in an account without a browser, as the API would. */
+/** Whether an account with this email exists. */
+export const accountExists = (email: string) =>
+  sql(`select count(*) from auth.users where email = ${quote(email)}`) === '1';
+
+/**
+ * Creates an account (a password, then the emailed code) or signs it in with its password,
+ * without a browser, as the API would.
+ */
 export async function apiSession(email: string): Promise<Session> {
   const supabase = createClient(supabaseUrl, publishableKey, {
     auth: { persistSession: false, autoRefreshToken: false },
   });
+  const options = { captchaToken: TURNSTILE_TEST_TOKEN };
+  if (accountExists(email)) {
+    const { data, error } = await supabase.auth.signInWithPassword({
+      email,
+      password: TEST_PASSWORD,
+      options,
+    });
+    if (error || !data.session) throw error ?? new Error('No session');
+    return data.session;
+  }
   const since = new Date(Date.now() - 1000);
-  const { error } = await supabase.auth.signInWithOtp({ email });
+  const { error } = await supabase.auth.signUp({ email, password: TEST_PASSWORD, options });
   if (error) throw error;
   const { data, error: verifyError } = await supabase.auth.verifyOtp({
     email,
     token: await readCode(email, since),
-    type: 'email',
+    type: 'signup',
   });
   if (verifyError || !data.session) throw verifyError ?? new Error('No session');
   return data.session;
@@ -115,7 +153,10 @@ export async function clientOfPage(context: BrowserContext) {
  * renders a button that hands the page a fake credential, and keeps the options the page
  * passed, so a test can check the nonce.
  */
-export async function standInForGoogle(context: BrowserContext) {
+export async function standInForGoogle(
+  context: BrowserContext,
+  credential = 'stand-in-credential',
+) {
   await context.route('https://accounts.google.com/**', (route) =>
     route.fulfill({
       contentType: 'text/javascript',
@@ -125,7 +166,9 @@ export async function standInForGoogle(context: BrowserContext) {
           const button = document.createElement('button');
           button.type = 'button';
           button.textContent = 'Google (stand-in)';
-          button.onclick = () => window.__googleOptions.callback({ credential: 'stand-in-credential' });
+          button.onclick = () => window.__googleOptions.callback({
+            credential: window.__googleCredential ?? ${JSON.stringify(credential)},
+          });
           parent.replaceChildren(button);
         },
       } } };`,
@@ -133,16 +176,62 @@ export async function standInForGoogle(context: BrowserContext) {
   );
 }
 
-const auth = (locale: Locale) => messages[locale].auth;
-
-/** Opens the sign-in page and waits until its form works (the send button submits). */
-export async function openSignIn(page: Page, locale: Locale, from?: string) {
-  await page.goto(from ?? localized(locale, '/sign-in'));
-  await expect(page.getByRole('button', { name: auth(locale).signIn.sendCode })).toHaveAttribute(
-    'type',
-    'submit',
+/**
+ * Cloudflare's Turnstile script, replaced on this page: the tests never reach Cloudflare.
+ * The stand-in answers every widget with the test token, again after each reset.
+ */
+const turnstilePages = new WeakSet<Page>();
+export async function standInForTurnstile(page: Page) {
+  if (turnstilePages.has(page)) return;
+  turnstilePages.add(page);
+  await page.route('https://challenges.cloudflare.com/**', (route) =>
+    route.fulfill({
+      contentType: 'text/javascript',
+      body: `(() => {
+        const widgets = new Map();
+        let last = 0;
+        const answer = (id) => setTimeout(() => widgets.get(id)?.callback(${JSON.stringify(TURNSTILE_TEST_TOKEN)}), 50);
+        window.turnstile = {
+          render(parent, options) {
+            const id = 'stand-in-' + ++last;
+            widgets.set(id, options);
+            answer(id);
+            return id;
+          },
+          reset(id) { answer(id); },
+          remove(id) { widgets.delete(id); },
+        };
+      })();`,
+    }),
   );
 }
+
+const auth = (locale: Locale) => messages[locale].auth;
+
+/** Waits until a send button submits: the page runs and Turnstile has answered. */
+export async function expectSendable(page: Page, name: string) {
+  const button = page.getByRole('button', { name, exact: true });
+  await expect(button).toHaveAttribute('type', 'submit');
+  await expect(button).not.toHaveAttribute('aria-disabled', 'true');
+}
+
+/** Opens the sign-in page and waits until its form works. */
+export async function openSignIn(page: Page, locale: Locale, from?: string) {
+  await standInForTurnstile(page);
+  await page.goto(from ?? localized(locale, '/sign-in'));
+  await expectSendable(page, auth(locale).signIn.submit);
+}
+
+/** Opens the sign-up page (or an invitation link, which leads there) and waits until it works. */
+export async function openSignUp(page: Page, locale: Locale, from?: string) {
+  await standInForTurnstile(page);
+  await page.goto(from ?? localized(locale, '/sign-up'));
+  await expect(page).toHaveURL(/\/sign-up(\?|$)/);
+  await expectSendable(page, auth(locale).signUp.submit);
+}
+
+/** The password field itself; "exact" leaves out the switch that shows it. */
+export const passwordField = (page: Page, label: string) => page.getByLabel(label, { exact: true });
 
 /** A username no other test account has (task 1.9c). */
 export function newUsername(label = 'user'): string {
@@ -160,6 +249,8 @@ export async function passWelcome(page: Page, locale: Locale, username = newUser
   if (!new URL(page.url()).pathname.endsWith('/welcome')) return;
   const t = messages[locale].profile;
   await expect(page.getByRole('heading', { name: t.welcome.title })).toBeVisible();
+  // Typed or pressed before the form runs, the name would be lost (seen in WebKit).
+  await expectSendable(page, t.welcome.submit);
   await page.getByLabel(t.username.label).fill(username);
   await page.getByRole('button', { name: t.welcome.submit }).click();
   await page.waitForURL((url) => !url.pathname.endsWith('/welcome'));
@@ -173,7 +264,7 @@ export async function passWelcome(page: Page, locale: Locale, username = newUser
 async function afterSignIn(page: Page, locale: Locale, stopAtWelcome: boolean) {
   const t = auth(locale);
   const left = page
-    .waitForURL((url) => !url.pathname.endsWith('/sign-in'))
+    .waitForURL((url) => !/\/sign-(in|up)$/.test(url.pathname))
     .then(() => true)
     .catch(() => false);
   const held = page
@@ -186,7 +277,10 @@ async function afterSignIn(page: Page, locale: Locale, stopAtWelcome: boolean) {
   if (!stopAtWelcome) await passWelcome(page, locale);
 }
 
-/** Signs in on the sign-in page with an email code, as a person would. */
+/**
+ * Signs in as a person would: a new address creates its account on the sign-up page (a
+ * password, then the emailed code); a known one signs in with its password.
+ */
 export async function signInWithEmail(
   page: Page,
   locale: Locale,
@@ -198,20 +292,28 @@ export async function signInWithEmail(
     stopAtWelcome?: boolean;
   } = {},
 ) {
-  await openSignIn(page, locale, options.from);
-  await page.getByLabel(auth(locale).signIn.email).fill(email);
-  const referral = page.getByLabel(auth(locale).signIn.referralCode);
+  const t = auth(locale);
+  if (accountExists(email)) {
+    await openSignIn(page, locale, options.from);
+    await page.getByLabel(t.signIn.email).fill(email);
+    await passwordField(page, t.password.label).fill(TEST_PASSWORD);
+    await page.getByRole('button', { name: t.signIn.submit, exact: true }).click();
+    await afterSignIn(page, locale, options.stopAtWelcome ?? false);
+    return;
+  }
+  await openSignUp(page, locale, options.from);
+  await page.getByLabel(t.signIn.email).fill(email);
+  await passwordField(page, t.password.label).fill(TEST_PASSWORD);
+  const referral = page.getByLabel(t.signIn.referralCode);
   if (options.expectedReferralCode !== undefined) {
     await expect(referral).toHaveValue(options.expectedReferralCode);
   }
   if (options.referralCode !== undefined) await referral.fill(options.referralCode);
   const since = new Date(Date.now() - 1000);
-  await page.getByRole('button', { name: auth(locale).signIn.sendCode }).click();
-  await expect(page.getByRole('heading', { name: auth(locale).signIn.codeTitle })).toBeVisible();
-  await page
-    .getByLabel(auth(locale).signIn.code, { exact: true })
-    .fill(await readCode(email, since));
-  await page.getByRole('button', { name: auth(locale).signIn.verify }).click();
+  await page.getByRole('button', { name: t.signUp.submit, exact: true }).click();
+  await expect(page.getByRole('heading', { name: t.codeTitles.signup })).toBeVisible();
+  await page.getByLabel(t.signIn.code, { exact: true }).fill(await readCode(email, since));
+  await page.getByRole('button', { name: t.signIn.verify }).click();
   await afterSignIn(page, locale, options.stopAtWelcome ?? false);
 }
 

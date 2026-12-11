@@ -2,7 +2,19 @@ import { describe, expect, it } from 'vitest';
 
 import ar from '../../messages/ar.json';
 
-import { accountScreens, demoScreens, isCurrent, realScreens, screens, tabs } from './navigation';
+import {
+  accountScreens,
+  counterpart,
+  currentTab,
+  demoScreens,
+  isCasino,
+  isCurrent,
+  realScreens,
+  screens,
+  sharedScreens,
+  tabNames,
+  tabScreens,
+} from './navigation';
 
 describe('screens', () => {
   it('have unique paths', () => {
@@ -11,8 +23,9 @@ describe('screens', () => {
   });
 
   it('live under the prefix of their area, so demo and real can never share a path', () => {
-    for (const path of Object.values(demoScreens)) expect(path).toMatch(/^\/demo(\/|$)/);
-    for (const path of Object.values(realScreens)) expect(path).toMatch(/^\/real(\/|$)/);
+    for (const path of Object.values(demoScreens)) expect(path).toMatch(/^\/demo\//);
+    for (const path of Object.values(realScreens)) expect(path).toMatch(/^\/real\//);
+    for (const path of Object.values(sharedScreens)) expect(path).not.toMatch(/^\/(demo|real)/);
     for (const path of Object.values(accountScreens)) expect(path).toMatch(/^\/account\//);
   });
 
@@ -22,34 +35,55 @@ describe('screens', () => {
 });
 
 describe('tabs', () => {
-  it.each(['demo', 'real'] as const)('%s has five different tabs', (space) => {
-    expect(tabs[space]).toHaveLength(5);
-    expect(new Set(tabs[space]).size).toBe(5);
+  it('are the same five in both spaces, each with a name', () => {
+    expect(Object.keys(tabScreens.demo)).toEqual([...tabNames]);
+    expect(Object.keys(tabScreens.real)).toEqual([...tabNames]);
+    expect(Object.keys(ar.tabs).sort()).toEqual([...tabNames].sort());
   });
 
-  it('only cross into the other space through the academy', () => {
-    expect(tabs.demo.filter((screen) => !screens[screen].startsWith('/demo'))).toEqual([]);
-    expect(tabs.real.filter((screen) => !screens[screen].startsWith('/real'))).toEqual(['academy']);
-  });
-
-  it.each(['demo', 'real'] as const)('%s has no two tabs with the same name', (space) => {
-    const names = tabs[space].map((screen) => ar.screens[screen].tab);
-    expect(new Set(names).size).toBe(names.length);
+  it('never lead into the other space', () => {
+    for (const tab of tabNames) {
+      for (const screen of tabScreens.demo[tab]) expect(screens[screen]).not.toMatch(/^\/real/);
+      for (const screen of tabScreens.real[tab]) expect(screens[screen]).not.toMatch(/^\/demo/);
+    }
   });
 });
 
 describe('isCurrent', () => {
   it.each([
-    ['demoHome', '/demo', true],
-    ['demoHome', '/demo/trading', false],
-    ['realHome', '/real', true],
-    ['realHome', '/real/wallet', false],
     ['wallet', '/real/wallet', true],
-    ['wallet', '/real/wallet/history', true],
+    ['wallet', '/real/wallet/withdraw', true],
     ['wallet', '/real/wallets', false],
-    ['academy', '/demo/academy', true],
+    ['academy', '/academy', true],
     ['demoTrades', '/real/trades', false],
   ] as const)('%s on %s is %s', (screen, pathname, expected) => {
     expect(isCurrent(screen, pathname)).toBe(expected);
+  });
+
+  it('marks the Trading tab on the results history', () => {
+    expect(currentTab('real', '/real/results')).toBe('trading');
+  });
+});
+
+describe('counterpart', () => {
+  it.each([
+    ['/real/wallet/withdraw', 'demo', '/demo/wallet'],
+    ['/real/trading', 'demo', '/demo/trading'],
+    ['/demo/trades', 'real', '/real/trades'],
+    ['/real/results', 'demo', '/demo/trades'],
+    ['/demo/casino', 'real', '/real/casino'],
+    ['/demo/competition', 'real', '/real/trades'],
+    ['/academy', 'real', '/academy'],
+    ['/account/team', 'demo', '/account/team'],
+  ] as const)('%s in %s is %s', (pathname, target, expected) => {
+    expect(counterpart(pathname, target)).toBe(expected);
+  });
+});
+
+describe('isCasino', () => {
+  it('covers both casinos only', () => {
+    expect(isCasino('/demo/casino')).toBe(true);
+    expect(isCasino('/real/casino')).toBe(true);
+    expect(isCasino('/real/wallet')).toBe(false);
   });
 });

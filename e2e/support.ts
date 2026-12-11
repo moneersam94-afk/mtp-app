@@ -6,6 +6,7 @@ import type { Page } from '@playwright/test';
 import type arMessages from '../messages/ar.json';
 import { routing, type Locale } from '../src/i18n/routing';
 import { ACCOUNT_PATH, screens, type Screen } from '../src/lib/navigation';
+import { priceFeedOrigin } from '../src/lib/prices/binance';
 
 const load = (locale: Locale) =>
   JSON.parse(readFileSync(`messages/${locale}.json`, 'utf8')) as typeof arMessages;
@@ -15,10 +16,23 @@ export const locales = routing.locales;
 
 export const localized = (locale: Locale, path: string) => (locale === 'ar' ? path : `/en${path}`);
 
-export const allPages = (locale: Locale) => [
+/**
+ * The Trading tab's screens share one heading, the tab's name, with their sections under it
+ * (redesign step 5); the browser tab still names the screen.
+ */
+const tradingHeaderScreens: readonly Screen[] = [
+  'demoTrades',
+  'demoTrading',
+  'demoCompetition',
+  'realTrades',
+  'realTrading',
+];
+
+export const allPages = (locale: Locale): { path: string; title: string; heading?: string }[] => [
   ...(Object.keys(screens) as Screen[]).map((screen) => ({
     path: localized(locale, screens[screen]),
     title: messages[locale].screens[screen].title,
+    ...(tradingHeaderScreens.includes(screen) && { heading: messages[locale].tabs.trading }),
   })),
   { path: localized(locale, ACCOUNT_PATH), title: messages[locale].shell.account },
   {
@@ -32,6 +46,14 @@ export const allPages = (locale: Locale) => [
   {
     path: localized(locale, '/account/settings/profile'),
     title: messages[locale].profile.page.title,
+  },
+  {
+    path: localized(locale, '/account/settings/security'),
+    title: messages[locale].auth.securityPage.title,
+  },
+  {
+    path: localized(locale, '/account/notifications/preferences'),
+    title: messages[locale].notifications.preferences.title,
   },
 ];
 
@@ -55,7 +77,9 @@ export function watchProblems(page: Page, baseURL: string): string[] {
   });
   page.on('request', (request) => {
     const { origin, protocol } = new URL(request.url());
-    if (protocol.startsWith('http') && origin !== baseURL && origin !== supabaseOrigin) {
+    // The charts read Binance's public market data in the browser (redesign step 5).
+    const declared = [baseURL, supabaseOrigin, priceFeedOrigin];
+    if (protocol.startsWith('http') && !declared.includes(origin)) {
       problems.push(`third party: ${request.url()}`);
     }
   });

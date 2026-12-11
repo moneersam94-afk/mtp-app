@@ -71,7 +71,7 @@ for (const locale of locales) {
       await standInForGoogle(context);
       const email = newEmail('closer');
       await signInWithEmail(page, locale, email);
-      await expect(page).toHaveURL(new RegExp(`${localized(locale, '/demo')}$`));
+      await expect(page).toHaveURL(new RegExp(`${localized(locale, '/demo/wallet')}$`));
       const me = userId(email);
       sql(`insert into public.user_roles (user_id, role_key) values ('${me}', 'owner')`);
       const totp = await addAuthenticator(page, locale);

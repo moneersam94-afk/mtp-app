@@ -2,9 +2,11 @@ import type { Metadata } from 'next';
 import { getTranslations } from 'next-intl/server';
 import { cookies } from 'next/headers';
 
+import { AuthSwitch } from '@/components/auth/auth-switch';
 import { SignInForm } from '@/components/auth/sign-in-form';
 import { AFTER_SIGN_IN_PATH, safeNextPath, withLocale } from '@/lib/auth/paths';
 import { parseReferralCode, REFERRAL_COOKIE } from '@/lib/auth/referral';
+import { turnstileSiteKey } from '@/lib/auth/turnstile';
 import { readLocale } from '@/lib/read-locale';
 import { supabaseServer } from '@/lib/supabase/server';
 
@@ -38,17 +40,23 @@ export default async function SignInPage({ params, searchParams }: Props) {
 
   return (
     <>
-      <div className="flex flex-col gap-2">
+      {/* Half signed in already (the authenticator code is next): no switching away. */}
+      {!needsSecondFactor && <AuthSwitch locale={locale} current="sign-in" next={next} />}
+      <div className="flex flex-col gap-1 text-center">
         <h1 className="text-2xl font-semibold">{t('title')}</h1>
         {!needsSecondFactor && <p className="text-muted-foreground">{t('intro')}</p>}
       </div>
-      <SignInForm
-        locale={locale}
-        next={next}
-        initialStep={needsSecondFactor ? 'second-factor' : 'email'}
-        initialReferralCode={referralCode}
-        {...(googleClientId && { googleClientId })}
-      />
+      <div className="rounded-2xl bg-card p-5">
+        <SignInForm
+          locale={locale}
+          mode="sign-in"
+          next={next}
+          initialStep={needsSecondFactor ? 'second-factor' : 'start'}
+          initialReferralCode={referralCode}
+          turnstileSiteKey={turnstileSiteKey()}
+          {...(googleClientId && { googleClientId })}
+        />
+      </div>
     </>
   );
 }

@@ -4,6 +4,8 @@ import { getMessages, getTranslations, setRequestLocale } from 'next-intl/server
 import localFont from 'next/font/local';
 import { notFound } from 'next/navigation';
 
+import { ThemeScript } from '@/components/brand/theme-script';
+import { DeviceFingerprint } from '@/components/shell/device-fingerprint';
 import { DirectionProvider } from '@/components/ui/overlay';
 import { themeColors } from '@/design/theme-colors';
 import { directions, routing } from '@/i18n/routing';
@@ -62,13 +64,23 @@ export default async function LocaleLayout({ children, params }: LayoutProps<'/[
   setRequestLocale(locale);
 
   // Only what interactive components read. The rest stays on the server.
-  const { language, money, auth } = await getMessages();
+  const { language, money, auth, theme } = await getMessages();
 
   return (
-    <html lang={locale} dir={directions[locale]} className={`${latin.variable} ${arabic.variable}`}>
+    // The theme script may set data-theme before React loads.
+    <html
+      lang={locale}
+      dir={directions[locale]}
+      className={`${latin.variable} ${arabic.variable}`}
+      suppressHydrationWarning
+    >
+      <head>
+        <ThemeScript />
+      </head>
       <body>
-        <NextIntlClientProvider messages={{ language, money, auth }}>
+        <NextIntlClientProvider messages={{ language, money, auth, theme }}>
           <DirectionProvider dir={directions[locale]}>{children}</DirectionProvider>
+          <DeviceFingerprint />
         </NextIntlClientProvider>
       </body>
     </html>

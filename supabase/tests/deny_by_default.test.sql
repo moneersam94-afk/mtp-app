@@ -125,7 +125,142 @@ select is_empty(
             'public.get_my_profile()',
             'public.avatar_can_upload(text)',
             'public.avatar_can_remove(text)',
-            'public.set_my_avatar(text)'
+            'public.set_my_avatar(text)',
+            -- Subscribers (task 1.9b). The admin's functions check subscribers.read or
+            -- subscribers.manage themselves; the storage check is called by a storage policy.
+            'public.get_my_suspension()',
+            'public.suspend_user(uuid, text, timestamptz, uuid)',
+            'public.lift_suspension(uuid, text, uuid)',
+            'public.admin_remove_avatar(uuid, text, uuid)',
+            'public.avatar_admin_can_remove(text)',
+            'public.admin_search_subscribers(text)',
+            'public.admin_open_subscriber(uuid)',
+            -- Shared devices (task 1.9d). Both check subscribers.read or subscribers.manage.
+            'public.admin_subscriber_devices(uuid)',
+            'public.review_device_flag(uuid, text, text, text, uuid)',
+            -- Any signed-in account, with a signature only the app's server can make.
+            'public.record_device_signal(text, text, text, text, bigint, text)',
+            -- The caller's own notifications, preferences and language (task 1.10a).
+            'public.set_my_language(text)',
+            'public.get_my_notifications(text, bigint, integer)',
+            'public.get_my_unread_count()',
+            'public.mark_my_notifications_read(bigint[])',
+            'public.get_my_notification_preferences()',
+            'public.set_my_notification_preference(text, text, boolean)',
+            -- Sign-in and security (task 1.9e): each reads or changes only the caller's
+            -- own account; the password checks count wrong tries.
+            'public.get_my_account_setup()',
+            'public.get_my_sign_in_methods()',
+            'public.check_my_password(text)',
+            'public.check_my_security_code(text)',
+            'public.unlink_my_google()',
+            'public.password_sign_in_open(text)',
+            'public.note_password_failure(text)',
+            -- The Team screen (redesign step 6): the caller's own code, team and the
+            -- rank ladder, read only.
+            'public.get_my_team()',
+            'public.get_my_team_members(integer, integer)',
+            'public.get_team_ranks()',
+            -- Challenges (redesign step 7a): the admin's functions check
+            -- challenges.manage themselves; the caller reads only their own progress.
+            'public.admin_save_challenge(bigint, jsonb, uuid)',
+            'public.admin_set_challenge_status(bigint, text, text, uuid)',
+            'public.admin_list_challenges(bigint)',
+            'public.get_my_challenges()',
+            -- Challenge prizes (redesign step 7b): the admin's functions check their
+            -- permission; the caller reads only their own prizes.
+            'public.admin_set_marketing_budget(text, uuid)',
+            'public.admin_marketing_budget()',
+            'public.admin_cancel_challenge_prize(bigint, text, uuid)',
+            'public.admin_list_challenge_prizes(bigint)',
+            'public.get_my_challenge_prizes()',
+            -- The academy (redesign step 8a): the admin's functions check their permission;
+            -- a subscriber reads published content and keeps their own progress.
+            'public.get_academy()',
+            'public.get_academy_course(bigint)',
+            'public.get_academy_lesson(bigint)',
+            'public.save_lesson_progress(bigint, integer, boolean)',
+            'public.admin_save_academy_item(text, bigint, bigint, jsonb, uuid)',
+            'public.admin_academy_action(text, bigint, text, timestamp with time zone, uuid)',
+            'public.admin_academy_tree()',
+            -- Quizzes (step 8b): grading happens in the database; the admin's functions check
+            -- their permission.
+            'public.get_academy_quiz(bigint)',
+            'public.start_academy_quiz(bigint)',
+            'public.submit_academy_quiz(bigint, jsonb)',
+            'public.admin_save_academy_quiz(bigint, bigint, bigint, integer, uuid)',
+            'public.admin_save_academy_question(bigint, bigint, jsonb, uuid)',
+            'public.admin_academy_quiz_action(text, bigint, text, timestamp with time zone, uuid)',
+            'public.admin_academy_quiz(bigint)',
+            -- Academy certificates (redesign step 8b-2).
+            'public.get_my_academy_certificates()',
+            'public.claim_academy_certificate(bigint, text)',
+            'public.get_academy_certificate(text)',
+            -- The demo space (redesign step 9a): virtual money only; each reads or changes
+            -- the caller's own demo account. The admin's texts check their permission.
+            'public.get_my_demo_wallet()',
+            'public.reset_my_demo(uuid)',
+            'public.get_my_demo_history(integer, bigint)',
+            'public.join_demo_trade(text, text, uuid)',
+            'public.get_demo_trade_cards()',
+            'public.get_my_demo_trades()',
+            'public.get_my_demo_auto_participation()',
+            'public.set_my_demo_auto_participation(boolean, text, text[])',
+            'public.get_my_demo_summary()',
+            'public.admin_site_texts()',
+            'public.admin_set_site_text(text, text, text, uuid)',
+            -- Personal demo trading (redesign step 9b-1).
+            'public.set_my_demo_position_levels(bigint, text, text)',
+            'public.get_demo_instruments()',
+            'public.get_my_demo_positions(bigint)',
+            'public.admin_demo_instruments()',
+            'public.admin_set_demo_instrument(text, boolean, text, text, text, text, uuid)',
+            -- Pending demo orders, figures and notes (redesign step 9b-2).
+            'public.cancel_my_demo_order(bigint)',
+            'public.get_demo_order_rules()',
+            'public.get_my_demo_orders(bigint)',
+            'public.set_my_demo_position_note(bigint, text)',
+            'public.get_my_demo_stats()',
+            -- Demo competitions and their prizes (redesign step 9c-1).
+            'public.admin_save_competition(bigint, jsonb, uuid)',
+            'public.admin_set_competition_status(bigint, text, text, uuid)',
+            'public.admin_list_competitions(bigint)',
+            'public.admin_competition_standings(bigint)',
+            'public.admin_set_competition_entry(bigint, boolean, text, uuid)',
+            'public.admin_pay_competition(bigint, uuid)',
+            'public.admin_cancel_leaderboard_prize(bigint, text, uuid)',
+            'public.get_competitions()',
+            'public.join_competition(bigint)',
+            'public.get_my_competition_account(bigint)',
+            'public.get_competition_board(bigint, integer)',
+            -- Monthly referral and academy boards and their prizes (redesign step 9c-2).
+            'public.admin_save_monthly_board(bigint, jsonb, uuid)',
+            'public.admin_set_monthly_board_status(bigint, text, text, uuid)',
+            'public.admin_list_monthly_boards(bigint)',
+            'public.admin_monthly_board_standings(bigint)',
+            'public.admin_set_monthly_board_entry(bigint, uuid, boolean, text, uuid)',
+            'public.admin_pay_monthly_board(bigint, uuid)',
+            'public.get_monthly_board_info(text, boolean)',
+            'public.get_monthly_board(text, boolean, integer)',
+            'public.get_lesson_task(bigint)',
+            'public.admin_set_lesson_task(bigint, text, text, uuid)',
+            'public.admin_lesson_task(bigint)',
+            'public.get_demo_challenge_rules()'
+          ]) as signature
+          where to_regprocedure(signature) is not null
+        )
+      )
+      -- Before signing in (task 1.9e): whether the password may still be tried for an
+      -- address, and counting a wrong one. Both know only a hash of the address.
+      and not (
+        api_role = 'anon'
+        and p.oid in (
+          select to_regprocedure(signature)
+          from unnest(array[
+            'public.password_sign_in_open(text)',
+            'public.note_password_failure(text)',
+            -- The public check of an academy certificate (redesign step 8b-2).
+            'public.get_academy_certificate(text)'
           ]) as signature
           where to_regprocedure(signature) is not null
         )
@@ -143,7 +278,13 @@ select is_empty(
             -- Checking the TxIDs of withdrawals (task 1.8b).
             'public.watcher_withdrawal_checks()',
             'public.watcher_withdrawal_senders()',
-            'public.record_withdrawal_check(bigint, text, text, text, text, text, text, text)'
+            'public.record_withdrawal_check(bigint, text, text, text, text, text, text, text)',
+            -- The demo trading Edge Functions, which bring the price (redesign step 9b-1).
+            'public.demo_apply_market(text, text, jsonb)',
+            'public.demo_market_symbols()',
+            'public.demo_open_position(uuid, text, text, text, integer, text, text, text, uuid, bigint)',
+            'public.demo_close_position(uuid, bigint, text, text, text, uuid)',
+            'public.demo_place_order(uuid, text, text, text, text, text, integer, text, text, text, uuid, bigint)'
           ]) as signature
           where to_regprocedure(signature) is not null
         )

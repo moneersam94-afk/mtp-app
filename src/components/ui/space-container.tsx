@@ -14,17 +14,20 @@ export const useSpaceContainer = () => useContext(Container);
 
 export function SpaceContainer({
   space,
+  surface,
   className,
   children,
 }: {
   space: Space;
+  /** The casino's night surface (src/app/tokens.css); dialogs inside it keep it too. */
+  surface?: 'casino';
   className?: string;
   children: ReactNode;
 }) {
   const [element, setElement] = useState<HTMLElement | null>(null);
 
   return (
-    <div data-space={space} className={className}>
+    <div data-space={space} data-surface={surface} className={className}>
       <Container value={element}>{children}</Container>
       <div ref={setElement} />
     </div>

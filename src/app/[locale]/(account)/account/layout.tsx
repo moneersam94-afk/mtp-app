@@ -1,23 +1,10 @@
-import { cookies } from 'next/headers';
-
-import { Shell } from '@/components/shell/shell';
-import { readMyProfile } from '@/lib/my-profile';
-import { parseSpace, SPACE_COOKIE } from '@/lib/preferences';
+import { RememberedSpaceShell } from '@/components/shell/remembered-space-shell';
 import { readLocale } from '@/lib/read-locale';
 
-// Shared by both spaces, so the badge and the tabs stay those of the space the person
-// came from.
 export default async function AccountLayout({
   children,
   params,
 }: LayoutProps<'/[locale]/account'>) {
   await readLocale(params);
-  const space = parseSpace((await cookies()).get(SPACE_COOKIE)?.value);
-  const profile = await readMyProfile();
-
-  return (
-    <Shell space={space} area="account" profile={profile}>
-      {children}
-    </Shell>
-  );
+  return <RememberedSpaceShell>{children}</RememberedSpaceShell>;
 }

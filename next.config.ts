@@ -12,6 +12,22 @@ const nextConfig: NextConfig = {
   typedRoutes: true,
   // Project instructions live in CLAUDE.md, so Next.js must not generate its own AGENTS.md.
   agentRules: false,
+  // Old addresses from before the redesign (step 2, the shell) keep working. Temporary
+  // redirects: the structure may still change while the redesign goes on.
+  redirects() {
+    const moved: [string, string][] = [
+      ['/demo', '/demo/wallet'],
+      ['/real', '/real/wallet'],
+      ['/demo/academy/:rest*', '/academy'],
+      ['/demo/challenges/:rest*', '/challenges'],
+    ];
+    return Promise.resolve(
+      moved.flatMap(([source, destination]) => [
+        { source, destination, permanent: false },
+        { source: `/en${source}`, destination: `/en${destination}`, permanent: false },
+      ]),
+    );
+  },
   headers() {
     // Only production may ever appear in search engines.
     return env.APP_ENV === 'production'

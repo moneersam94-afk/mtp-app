@@ -1,16 +1,18 @@
 import type { Locale } from '@/i18n/routing';
 
-/** The only page a visitor can open without an account. The landing page comes in 1.13. */
+/** The pages a visitor can open without an account. The landing page comes in 1.13. */
 export const SIGN_IN_PATH = '/sign-in';
+export const SIGN_UP_PATH = '/sign-up';
 
 /**
- * Where an account without a username chooses one (task 1.9c). Every other page sends it
- * here first; see src/proxy.ts.
+ * Where an account finishes setting up before anything else: a password for an email
+ * account made before passwords (task 1.9e), then a username (task 1.9c). Every other page
+ * sends it here first; see src/proxy.ts.
  */
 export const WELCOME_PATH = '/welcome';
 
 /** Where a signed-in account lands when no other page was asked for. */
-export const AFTER_SIGN_IN_PATH = '/demo';
+export const AFTER_SIGN_IN_PATH = '/demo/wallet';
 
 /** Splits "/en/real/wallet" into the language and the path inside it. */
 export function splitLocale(pathname: string): { locale: Locale; path: string } {
@@ -26,15 +28,19 @@ export function withLocale(locale: Locale, path: string): string {
 }
 
 export function isPublicPath(path: string): boolean {
-  return path === SIGN_IN_PATH;
+  return path === SIGN_IN_PATH || path === SIGN_UP_PATH;
 }
 
+/** A certificate's public check and its preview image (redesign step 8b-2). */
+const CERTIFICATE_PATH = /^\/certificate\/[A-Za-z0-9-]{1,20}(\/image)?$/;
+
 /**
- * Pages anyone can open: the sign-in page, and the design preview, which shows only sample
- * content and closes itself in production (see src/lib/design-page.ts).
+ * Pages anyone can open: the sign-in and sign-up pages, the design preview, which shows
+ * only sample content and closes itself in production (see src/lib/design-page.ts), and a
+ * certificate's check, which shows only what its holder chose to share.
  */
 export function isOpenPath(path: string): boolean {
-  return isPublicPath(path) || path === '/design';
+  return isPublicPath(path) || path === '/design' || CERTIFICATE_PATH.test(path);
 }
 
 /**

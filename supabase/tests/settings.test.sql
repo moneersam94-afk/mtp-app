@@ -67,13 +67,22 @@ select results_eq(
   $$,
   $$
     values
-      ('challenges.unverified_reward_window', '"P14D"'::jsonb),
+      ('academy.quiz_pass_percent', '"70"'::jsonb),
+      ('academy.quiz_retry_after', '"PT24H"'),
+      ('auth.password_attempts', '"5"'),
+      ('auth.password_window', '"PT15M"'),
+      ('challenges.unverified_reward_window', '"P14D"'),
       ('demo.performance_fee', '"15"'),
       ('demo.reset_period', '"P7D"'),
       ('demo.starting_balance', '"10000"'),
       -- 0.5 at first; zero since the self-custody wallet replaced NOWPayments (task 1.3).
       ('deposits.gateway_fee', '"0"'),
       ('deposits.min_amount', '"10"'),
+      ('devices.account_devices', '"5"'),
+      ('devices.ip_retention', '"P12M"'),
+      ('devices.network_accounts', '"5"'),
+      ('devices.shared_device_accounts', '"2"'),
+      ('devices.window', '"P30D"'),
       ('kyc.daily_submissions', '"3"'),
       ('levels.bronze.min_capital', '"0"'),
       ('levels.bronze.performance_fee', '"15"'),
@@ -97,6 +106,8 @@ select results_eq(
       ('levels.silver.performance_fee', '"14"'),
       ('levels.silver.trade_cap', '"2500"'),
       ('levels.silver.weekly_trades', '"8"'),
+      ('notifications.hourly_limit', '"30"'),
+      ('notifications.retention', '"P12M"'),
       ('platform.maintenance_mode', 'false'),
       ('profile.username_change_period', '"P30D"'),
       ('ranks.active_window', '"P30D"'),
@@ -146,7 +157,11 @@ select results_eq(
   $$ select key from public.settings where private.setting_value(key) is null order by key $$,
   $$
     values
-      ('aml.blocked_countries'), ('aml.review_threshold'), ('deposits.confirmations'),
+      ('aml.blocked_countries'), ('aml.review_threshold'),
+      -- The demo, its competitions and boards (step 9): every value is the admin's to set.
+      ('boards.academy_min'), ('boards.referral_min'), ('demo.challenge_min_hold_minutes'),
+      ('demo.max_open_positions'), ('demo.pending_order_days'), ('demo.stop_out_percent'),
+      ('demo.summary_after_trades'), ('demo.summary_amount'), ('deposits.confirmations'),
       ('fees.increase_notice'), ('legal.retention_period'), ('levels.downgrade_notice'),
       ('marketing.monthly_budget'), ('risk.max_open_exposure'), ('risk.max_trade_size'),
       ('security.login_attempts'), ('security.login_window'), ('security.otp_attempts'),

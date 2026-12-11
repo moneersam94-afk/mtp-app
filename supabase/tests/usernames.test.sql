@@ -110,7 +110,9 @@ select is(
 );
 select is(
   (select array_agg(cmd::text order by cmd::text) from pg_policies
-   where schemaname = 'storage' and tablename = 'objects' and policyname like 'avatars%'),
+   where schemaname = 'storage' and tablename = 'objects' and policyname like 'avatars%'
+     -- The admin's removal and the read it needs (task 1.9b) are checked with it.
+     and policyname not in ('avatars_admin_remove', 'avatars_admin_read')),
   array['DELETE', 'INSERT', 'SELECT'],
   'pictures: the user uploads, reads and removes in their own folder; nothing updates'
 );

@@ -23,12 +23,29 @@ const googleClientId = z
   .string()
   .regex(/^[0-9]+-[a-z0-9]+\.apps\.googleusercontent\.com$/, 'must be a Google OAuth client ID');
 
+// Cloudflare Turnstile's site key (task 1.9e). Public by design, like the Google client ID,
+// and read on each request. Locally and in CI, Cloudflare's always-passing test key is used
+// when it is not set (see TURNSTILE_TEST_SITE_KEY); outside local it is required, because
+// Supabase Auth refuses sign-ins without a Turnstile answer there.
+const turnstileSiteKey = z
+  .string()
+  .regex(/^[0-3]x[0-9A-Za-z_-]{20,}$/, 'must be a Cloudflare Turnstile site key');
+
+// The key the server signs device signals with (task 1.9d). A secret: never NEXT_PUBLIC_.
+// The same value is stored in the database's Vault as device_signing_key
+// (docs/DEVICE_SIGNALS_SETUP.md). Make one with: openssl rand -hex 32
+const deviceSigningSecret = z.string().regex(/^[0-9a-f]{64}$/, 'must be 64 lowercase hex digits');
+
 const schema = z.object({
   APP_ENV: appEnv,
   NEXT_PUBLIC_SUPABASE_URL: z.url('must be a URL'),
   NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: publishableKey,
   // Optional: without it the sign-in page offers email only.
   GOOGLE_CLIENT_ID: googleClientId.optional(),
+  // Optional locally: Cloudflare's test key stands in.
+  TURNSTILE_SITE_KEY: turnstileSiteKey.optional(),
+  // Optional locally: without it no device signal is recorded. Required on staging and production.
+  DEVICE_SIGNING_SECRET: deviceSigningSecret.optional(),
 });
 
 export type Env = z.infer<typeof schema>;
@@ -75,6 +92,12 @@ function environmentProblems(env: Env, raw: RawEnv): string[] {
 
   if (env.APP_ENV !== 'local' && (protocol !== 'https:' || isLoopback)) {
     problems.push('NEXT_PUBLIC_SUPABASE_URL: must be a remote https URL outside local');
+  }
+  if (env.APP_ENV !== 'local' && !env.TURNSTILE_SITE_KEY) {
+    problems.push('TURNSTILE_SITE_KEY: is required outside local');
+  }
+  if (env.APP_ENV !== 'local' && !env.DEVICE_SIGNING_SECRET) {
+    problems.push('DEVICE_SIGNING_SECRET: is required outside local');
   }
   // A hosted deployment must say which environment it is, never fall back to local.
   if (env.APP_ENV === 'local' && raw.VERCEL) {

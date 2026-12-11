@@ -9,17 +9,19 @@ import {
   freshCode,
   googleClientId,
   newEmail,
-  openSignIn,
+  openSignUp,
+  passwordField,
   profileOf,
   passWelcome,
   signInWithEmail,
   standInForGoogle,
+  standInForTurnstile,
+  TEST_PASSWORD,
 } from './auth-support';
 import { localized, locales, messages, watchProblems } from './support';
 
 const visitor = { storageState: { cookies: [], origins: [] } };
 const sha256 = (value: string) => createHash('sha256').update(value).digest('hex');
-const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
 async function inviter(): Promise<string> {
   const email = newEmail('inviter');
@@ -29,7 +31,7 @@ async function inviter(): Promise<string> {
 
 for (const locale of locales) {
   const t = messages[locale].auth;
-  const home = localized(locale, '/demo');
+  const home = localized(locale, '/demo/wallet');
 
   test.describe(locale, () => {
     test.use({ locale: locale === 'ar' ? 'ar-SA' : 'en-US' });
@@ -47,8 +49,12 @@ for (const locale of locales) {
         page,
         baseURL,
       }) => {
+        await standInForTurnstile(page);
+        // Google's and Cloudflare's scripts are the two third parties of this page.
         const problems = watchProblems(page, baseURL!).filter(
-          (problem) => !problem.startsWith('third party: https://accounts.google.com/'),
+          (problem) =>
+            !problem.startsWith('third party: https://accounts.google.com/') &&
+            !problem.startsWith('third party: https://challenges.cloudflare.com/'),
         );
         await page.goto(localized(locale, '/sign-in'));
         await expect(page.locator('html')).toHaveAttribute('lang', locale);
@@ -59,7 +65,7 @@ for (const locale of locales) {
       });
 
       test('every page needs an account', async ({ page, request }) => {
-        for (const path of ['/demo', '/real/wallet', '/account/settings', '/nothing-here']) {
+        for (const path of ['/demo/wallet', '/real/wallet', '/account/settings', '/nothing-here']) {
           const response = await request.get(localized(locale, path), { maxRedirects: 0 });
           expect(response.status(), path).toBe(307);
           const location = new URL(response.headers().location!, 'http://localhost');
@@ -98,9 +104,9 @@ for (const locale of locales) {
         expect(profileOf(email).referrerCode).toBe(code);
       });
 
-      test('a sign-in page opened from an invitation shows its code', async ({ page }) => {
+      test('a sign-up page opened from an invitation shows its code', async ({ page }) => {
         const code = await inviter();
-        await page.goto(localized(locale, `/sign-in?ref=${code}`));
+        await page.goto(localized(locale, `/sign-up?ref=${code}`));
         await expect(page.getByLabel(t.signIn.referralCode)).toHaveValue(code);
       });
 
@@ -110,15 +116,17 @@ for (const locale of locales) {
         await expect(page.getByText(t.referral.invalidTitle)).toBeVisible();
         expect(profileOf(email)).toMatchObject({ referrerCode: '', settled: true });
         await page.getByRole('button', { name: t.referral.continue }).click();
-        await page.waitForURL((url) => !url.pathname.endsWith('/sign-in'));
+        await page.waitForURL((url) => !/\/sign-(in|up)$/.test(url.pathname));
         await passWelcome(page, locale);
         await expect(page).toHaveURL(new RegExp(`${home}$`));
       });
 
-      test('a wrong email code is refused', async ({ page }) => {
-        await openSignIn(page, locale);
+      test('a wrong confirmation code is refused', async ({ page }) => {
+        await openSignUp(page, locale);
         await page.getByLabel(t.signIn.email).fill(newEmail('wrong-code'));
-        await page.getByRole('button', { name: t.signIn.sendCode }).click();
+        await passwordField(page, t.password.label).fill(TEST_PASSWORD);
+        await page.getByRole('button', { name: t.signUp.submit, exact: true }).click();
+        await expect(page.getByRole('heading', { name: t.codeTitles.signup })).toBeVisible();
         await page.getByLabel(t.signIn.code, { exact: true }).fill('000000');
         await page.getByRole('button', { name: t.signIn.verify }).click();
         await expect(page.getByText(t.errors.wrongCode)).toBeVisible();
@@ -138,6 +146,7 @@ for (const locale of locales) {
           await route.fulfill({ json: session });
         });
 
+        await standInForTurnstile(page);
         await page.goto(localized(locale, `/sign-in?ref=${code}`));
         const google = page.getByRole('button', { name: 'Google (stand-in)' });
         await expect(google).toBeVisible();
@@ -157,16 +166,13 @@ for (const locale of locales) {
       });
 
       test('two-factor: turn on, sign in with it, remove', async ({ page }, testInfo) => {
-        // Long: Supabase Auth sends a new code to the same address only after 60 seconds.
         test.skip(testInfo.project.name === 'mobile-chromium', 'covered by the other two projects');
-        test.setTimeout(240_000);
+        test.setTimeout(120_000);
         const email = newEmail('two-factor');
         await signInWithEmail(page, locale, email);
         await expect(page).toHaveURL(new RegExp(`${home}$`));
-        // The first code was sent before this point, so 61 seconds from here is enough.
-        const firstCodeAt = Date.now();
 
-        await page.goto(localized(locale, '/account/settings'));
+        await page.goto(localized(locale, '/account/settings/security'));
         await expect(page.getByTestId('two-factor-off')).toBeVisible();
         await page.getByRole('button', { name: t.security.add }).click();
         const secret = (await page.getByTestId('totp-secret').textContent())!.trim();
@@ -176,10 +182,10 @@ for (const locale of locales) {
         await expect(page.getByText(t.security.added)).toBeVisible();
         await expect(page.getByText(t.security.device.replace('{number}', '1'))).toBeVisible();
 
-        await page.getByRole('button', { name: t.signOut }).click();
+        await page.goto(localized(locale, '/account/settings'));
+        await page.getByRole('button', { name: t.signOut, exact: true }).click();
         await expect(page.getByRole('heading', { level: 1, name: t.signIn.title })).toBeVisible();
 
-        await wait(Math.max(0, firstCodeAt + 61_000 - Date.now()));
         await signInWithEmail(page, locale, email);
         await expect(page.getByRole('heading', { name: t.signIn.secondFactorTitle })).toBeVisible();
         // The app's pages stay closed until the second code.
@@ -188,7 +194,7 @@ for (const locale of locales) {
         await page.getByRole('button', { name: t.signIn.verify }).click();
         await expect(page).toHaveURL(new RegExp(`${home}$`));
 
-        await page.goto(localized(locale, '/account/settings'));
+        await page.goto(localized(locale, '/account/settings/security'));
         await page.getByRole('button', { name: t.security.remove }).click();
         await page.getByLabel(t.signIn.code, { exact: true }).fill(await freshCode(totp));
         await page.getByRole('button', { name: t.security.confirmRemove }).click();
@@ -200,7 +206,7 @@ for (const locale of locales) {
 }
 
 async function expectStillAtSignIn(page: Page, locale: (typeof locales)[number]) {
-  const response = await page.request.get(localized(locale, '/demo'), { maxRedirects: 0 });
+  const response = await page.request.get(localized(locale, '/demo/wallet'), { maxRedirects: 0 });
   expect(response.status()).toBe(307);
   const location = new URL(response.headers().location!, 'http://localhost');
   expect(location.pathname).toBe(localized(locale, '/sign-in'));

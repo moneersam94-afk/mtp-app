@@ -26,7 +26,7 @@ export function AdminShell({ children }: { children: ReactNode }) {
       </a>
 
       <header className="sticky top-0 z-10 border-b bg-card safe-top safe-x print:hidden">
-        <div aria-hidden="true" className="h-1 bg-primary" />
+        <div aria-hidden="true" className="h-1 bg-tint" />
         <div className="flex flex-wrap items-center gap-x-3 px-4 py-1">
           <SpaceBadge data-testid="admin-badge">{t('admin.badge')}</SpaceBadge>
           <nav aria-label={t('admin.navigation')}>
@@ -39,10 +39,28 @@ export function AdminShell({ children }: { children: ReactNode }) {
             <Link href="/admin/kyc" className={controlClass}>
               {t('admin.kyc.title')}
             </Link>
+            <Link href="/admin/subscribers" className={controlClass}>
+              {t('admin.subscribers.title')}
+            </Link>
+            <Link href="/admin/challenges" className={controlClass}>
+              {t('admin.challenges.title')}
+            </Link>
+            <Link href="/admin/competitions" className={controlClass}>
+              {t('admin.competitions.title')}
+            </Link>
+            <Link href="/admin/boards" className={controlClass}>
+              {t('admin.boards.title')}
+            </Link>
+            <Link href="/admin/academy" className={controlClass}>
+              {t('admin.academy.title')}
+            </Link>
+            <Link href="/admin/demo" className={controlClass}>
+              {t('admin.demo.title')}
+            </Link>
           </nav>
           <div className="ms-auto flex flex-wrap items-center justify-end gap-1">
             <LanguageSwitch className={controlClass} />
-            <Link href="/real" className={controlClass}>
+            <Link href="/real/wallet" className={controlClass}>
               {t('admin.backToApp')}
             </Link>
           </div>

@@ -42,7 +42,7 @@ for (const locale of locales) {
       await standInForGoogle(context);
       const email = newEmail('joiner');
       await signInWithEmail(page, locale, email);
-      await expect(page).toHaveURL(new RegExp(`${localized(locale, '/demo')}$`));
+      await expect(page).toHaveURL(new RegExp(`${localized(locale, '/demo/wallet')}$`));
 
       openTrades();
       const me = userId(email);

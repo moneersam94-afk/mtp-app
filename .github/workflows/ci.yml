@@ -50,7 +50,7 @@ jobs:
   e2e:
     name: End-to-end tests
     runs-on: ubuntu-24.04
-    timeout-minutes: 30
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -63,11 +63,12 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - run: pnpm exec playwright install --with-deps chromium webkit
       # Every page needs an account: the tests sign in against a local Supabase (Auth, the
-      # database, Storage for trade proofs, and Mailpit, which catches the code emails).
+      # database, Storage for trade proofs, Realtime for the live notification bell, and Mailpit,
+      # which catches the code emails).
       # Nothing here reaches staging.
       - run: >-
           pnpm exec supabase start
-          -x studio,imgproxy,edge-runtime,logflare,vector,supavisor,realtime,postgres-meta
+          -x studio,imgproxy,edge-runtime,logflare,vector,supavisor,postgres-meta
       - name: Point the app at the local Supabase
         run: |
           status=$(pnpm exec supabase status -o env)
@@ -84,6 +85,12 @@ jobs:
             # Not a real client: the tests replace Google's script with a stand-in.
             echo "GOOGLE_CLIENT_ID=000000000000-e2estandin.apps.googleusercontent.com"
           } > .env.local
+          # Device signals (task 1.9d): a throwaway key made for this run, given to the app
+          # and to the local database's Vault. Never printed.
+          device_key=$(openssl rand -hex 32)
+          echo "DEVICE_SIGNING_SECRET=$device_key" >> .env.local
+          PGPASSWORD=postgres psql -h 127.0.0.1 -p 54322 -U postgres -d postgres -Atq \
+            -c "select vault.create_secret('$device_key', 'device_signing_key')" > /dev/null
       - run: pnpm e2e
       # The production build is left over from the previous step.
       - run: pnpm audit:apple

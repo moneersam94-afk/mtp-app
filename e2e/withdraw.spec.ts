@@ -36,7 +36,7 @@ for (const locale of locales) {
       await standInForGoogle(context);
       const email = newEmail('withdrawer');
       await signInWithEmail(page, locale, email);
-      await expect(page).toHaveURL(new RegExp(`${localized(locale, '/demo')}$`));
+      await expect(page).toHaveURL(new RegExp(`${localized(locale, '/demo/wallet')}$`));
       const me = userId(email);
       const balance = (account: string) =>
         sql(`select balance from public.ledger_accounts

@@ -1,5 +1,6 @@
 import { notFound } from 'next/navigation';
 
+import { readDeviceReport, readProfile } from '@/lib/admin/subscribers';
 import { supabaseServer } from '@/lib/supabase/server';
 import type { Database } from '@/types/database';
 
@@ -120,4 +121,35 @@ export async function loadAdminKyc(status: string) {
   const list = await supabase.rpc('admin_list_kyc', { p_status: status });
   if (list.error?.code === '42501') notFound();
   return { submissions: list.data ?? [], failed: Boolean(list.error) };
+}
+
+export type AdminSubscriber =
+  Database['public']['Functions']['admin_search_subscribers']['Returns'][number];
+
+/** Subscribers matching a search, or the newest 50 without one (task 1.9b). */
+export async function loadSubscribers(query: string) {
+  const supabase = await supabaseServer();
+  const list = await supabase.rpc('admin_search_subscribers', query ? { p_query: query } : {});
+  if (list.error?.code === '42501') notFound();
+  return { subscribers: list.data ?? [], failed: Boolean(list.error) };
+}
+
+/**
+ * One subscriber's profile, as the database builds it. Opening it is recorded in the
+ * audit log by the same call. Unknown accounts are "not found", like a missing permission.
+ */
+export async function loadSubscriber(userId: string) {
+  const supabase = await supabaseServer();
+  const [opened, devices] = await Promise.all([
+    supabase.rpc('admin_open_subscriber', { p_user: userId }),
+    supabase.rpc('admin_subscriber_devices', { p_user: userId }),
+  ]);
+  if (opened.error?.code === '42501' || opened.error?.code === 'P0002') notFound();
+  const profile = readProfile(opened.data);
+  // The device section (task 1.9d) may fail on its own; the rest of the profile still shows.
+  return {
+    profile,
+    devices: readDeviceReport(devices.data),
+    failed: Boolean(opened.error) || !profile,
+  };
 }

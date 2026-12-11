@@ -34,8 +34,10 @@ const ORIGIN = `http://localhost:${PORT}`;
 // One screen of each kind, in both languages. Every screen shares the same frame. The
 // forms with money or documents, and the admin screens, are listed one by one.
 const ROUTES = [
-  '/demo',
-  '/en/real',
+  '/demo/wallet',
+  '/en/real/wallet',
+  '/real/casino',
+  '/en/academy',
   '/account',
   '/account/settings',
   '/en/demo/nothing-here',
@@ -43,12 +45,19 @@ const ROUTES = [
   '/en/design',
   '/sign-in',
   '/en/sign-in',
+  '/sign-up',
+  '/en/account/settings/security',
   '/real/wallet/withdraw',
+  '/en/real/wallet/deposit',
+  '/real/wallet/history',
   '/en/account/settings/identity',
   '/account/settings/profile',
+  '/en/account/notifications',
+  '/account/notifications/preferences',
   '/admin/trades',
   '/en/admin/withdrawals',
   '/admin/kyc',
+  '/en/admin/subscribers',
 ];
 const STORAGE_STATE = path.join('e2e', '.auth', 'user.json');
 const ADMIN_STORAGE_STATE = path.join('e2e', '.auth', 'admin.json');
@@ -99,12 +108,12 @@ function sessionCookie(file) {
     .join('; ');
 }
 
-/** Forwards every request to the app, signed in except on the sign-in page. */
+/** Forwards every request to the app, signed in except on the sign-in and sign-up pages. */
 function signedInProxy(cookie, adminCookie) {
   return http.createServer((request, response) => {
     const headers = { ...request.headers, host: `localhost:${APP_PORT}` };
     const url = request.url ?? '';
-    if (!/^\/(en\/)?sign-in(\?|$)/.test(url)) {
+    if (!/^\/(en\/)?sign-(in|up)(\?|$)/.test(url)) {
       const session = ADMIN_PATH.test(url) ? adminCookie : cookie;
       headers.cookie = [headers.cookie, session].filter(Boolean).join('; ');
     }

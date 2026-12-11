@@ -9,6 +9,7 @@ import {
   isPublicPath,
   safeNextPath,
   SIGN_IN_PATH,
+  SIGN_UP_PATH,
   splitLocale,
   WELCOME_PATH,
   withLocale,
@@ -18,6 +19,18 @@ import {
   REFERRAL_COOKIE,
   REFERRAL_COOKIE_MAX_AGE_SECONDS,
 } from '@/lib/auth/referral';
+import { readSigningKey, signDeviceSignal } from '@/lib/device-signal';
+import {
+  clientAddress,
+  clientCountry,
+  DEVICE_COOKIE,
+  DEVICE_COOKIE_MAX_AGE,
+  DEVICE_SEEN_COOKIE,
+  FINGERPRINT_COOKIE,
+  readDeviceId,
+  readFingerprint,
+  seenMark,
+} from '@/lib/devices';
 import { homePath, LOCALE_COOKIE, SPACE_COOKIE } from '@/lib/preferences';
 import { supabasePublishableKey, supabaseUrl } from '@/lib/supabase/env';
 import type { Database } from '@/types/database';
@@ -27,11 +40,12 @@ const handleLocale = createMiddleware(routing);
 type Cookie = { name: string; value: string; options?: CookieOptions };
 
 /**
- * Holds the id of the account this browser last saw with a username, so the database is
- * asked once per sign-in, not on every page. Only a convenience: an account that skipped
- * the choice has no name, and nothing else depends on it.
+ * Holds the id of the account this browser last saw fully set up (a password where one is
+ * needed, and a username), so the database is asked once per sign-in, not on every page.
+ * Only a convenience: Supabase Auth and the database check every request on their own.
+ * Renamed from "mtp-username" with task 1.9e, so every account is asked again once.
  */
-const USERNAME_COOKIE = 'mtp-username';
+const SETUP_COOKIE = 'mtp-setup';
 
 /**
  * Reads the session from the cookies and refreshes it when it is about to expire. The new
@@ -70,20 +84,67 @@ const isOpening = (request: NextRequest) =>
   request.method === 'GET' && !request.headers.has('next-action');
 
 /**
- * Whether the signed-in account still has to choose a username (task 1.9c): "choose" sends
- * it to the welcome page, "chosen" remembers the answer in this browser. When the database
- * cannot be asked, the page opens: the choice waits for the next page.
+ * Whether the signed-in account still has to set something up before the app opens: a
+ * password for an email account made before passwords (task 1.9e), or a username (task
+ * 1.9c). "choose" sends it to the welcome page, "chosen" remembers the answer in this
+ * browser. When the database cannot be asked, the page opens: the setup waits for the next.
  */
-async function usernameState(
+async function setupState(
   request: NextRequest,
   session: Session,
 ): Promise<'known' | 'choose' | 'chosen'> {
-  if (!session.userId || request.cookies.get(USERNAME_COOKIE)?.value === session.userId) {
+  if (!session.userId || request.cookies.get(SETUP_COOKIE)?.value === session.userId) {
     return 'known';
   }
-  const { data, error } = await session.supabase.rpc('get_my_profile');
-  if (error) return 'known';
-  return data?.[0]?.username ? 'chosen' : 'choose';
+  const { data, error } = await session.supabase.rpc('get_my_account_setup');
+  const setup = data?.[0];
+  if (error || !setup) return 'known';
+  return setup.username && !setup.needs_password ? 'chosen' : 'choose';
+}
+
+/**
+ * Records that the signed-in account was seen on this browser (task 1.9d): at sign-in, then
+ * at most once a UTC day. The server signs what it saw, so the database records the address
+ * and country only as the host gave them. Never in the way: a failure is logged and the page
+ * opens as usual. Without DEVICE_SIGNING_SECRET (local) nothing is recorded.
+ */
+async function recordDevice(
+  request: NextRequest,
+  response: NextResponse,
+  session: Session,
+  device: string,
+) {
+  const key = readSigningKey(process.env.DEVICE_SIGNING_SECRET);
+  if (!key || !session.userId) return;
+  const now = new Date();
+  const mark = seenMark(session.userId, now);
+  if (request.cookies.get(DEVICE_SEEN_COOKIE)?.value === mark) return;
+  const signal = {
+    userId: session.userId,
+    device,
+    fingerprint: readFingerprint(request.cookies.get(FINGERPRINT_COOKIE)?.value),
+    ip: clientAddress(request.headers),
+    country: clientCountry(request.headers),
+    issuedAt: Math.floor(now.getTime() / 1000),
+  };
+  const { error } = await session.supabase.rpc('record_device_signal', {
+    p_device: signal.device,
+    p_fingerprint: signal.fingerprint ?? '',
+    p_ip: signal.ip ?? '',
+    p_country: signal.country ?? '',
+    p_issued_at: signal.issuedAt,
+    p_signature: await signDeviceSignal(key, signal),
+  });
+  // Only the error's code and hint: never the values.
+  if (error) console.warn('Device signal not recorded:', error.code, error.hint);
+  // Asked once a day either way, so a fault cannot slow every page.
+  response.cookies.set(DEVICE_SEEN_COOKIE, mark, {
+    path: '/',
+    maxAge: 2 * 24 * 60 * 60,
+    sameSite: 'lax',
+    httpOnly: true,
+    secure: request.nextUrl.protocol === 'https:',
+  });
 }
 
 function redirect(request: NextRequest, pathname: string, search = '') {
@@ -103,6 +164,8 @@ export default async function proxy(request: NextRequest) {
   const referralCode = parseReferralCode(searchParams.get('ref'));
   const refreshed: Cookie[] = [];
   let response: NextResponse;
+  // The signed-in account a page is being opened for, if any.
+  let opener: Session | null = null;
 
   const home = homePath(pathname, {
     locale: request.cookies.get(LOCALE_COOKIE)?.value,
@@ -133,19 +196,20 @@ export default async function proxy(request: NextRequest) {
       forwarded.delete('ref');
       const query = forwarded.size > 0 ? `?${forwarded}` : '';
       const next = new URLSearchParams({ next: `${pathname}${query}` });
-      response = redirect(request, withLocale(locale, SIGN_IN_PATH), `?${next}`);
+      // An invitation is for someone new: it opens the sign-up page (task 1.9e).
+      const entry = referralCode && !session.signedIn ? SIGN_UP_PATH : SIGN_IN_PATH;
+      response = redirect(request, withLocale(locale, entry), `?${next}`);
     } else {
-      const username =
-        path === WELCOME_PATH || !isOpening(request)
-          ? 'known'
-          : await usernameState(request, session);
-      if (username === 'choose') {
+      const setup =
+        path === WELCOME_PATH || !isOpening(request) ? 'known' : await setupState(request, session);
+      if (setup === 'choose') {
         const next = new URLSearchParams({ next: `${pathname}${search}` });
         response = redirect(request, withLocale(locale, WELCOME_PATH), `?${next}`);
       } else {
         response = handleLocale(request);
-        if (username === 'chosen' && session.userId) {
-          response.cookies.set(USERNAME_COOKIE, session.userId, {
+        if (isOpening(request)) opener = session;
+        if (setup === 'chosen' && session.userId) {
+          response.cookies.set(SETUP_COOKIE, session.userId, {
             path: '/',
             sameSite: 'lax',
             httpOnly: true,
@@ -167,6 +231,19 @@ export default async function proxy(request: NextRequest) {
       secure: request.nextUrl.protocol === 'https:',
     });
   }
+  // A random id for this browser (task 1.9d), kept 2 years. httpOnly: no script reads it.
+  const knownDevice = readDeviceId(request.cookies.get(DEVICE_COOKIE)?.value);
+  const deviceId = knownDevice ?? crypto.randomUUID();
+  if (!knownDevice) {
+    response.cookies.set(DEVICE_COOKIE, deviceId, {
+      path: '/',
+      maxAge: DEVICE_COOKIE_MAX_AGE,
+      sameSite: 'lax',
+      httpOnly: true,
+      secure: request.nextUrl.protocol === 'https:',
+    });
+  }
+  if (opener) await recordDevice(request, response, opener, deviceId);
   // Every answer here depends on who is asking, so no cache may reuse it for someone else.
   response.headers.set('Cache-Control', 'private, no-store');
   return response;

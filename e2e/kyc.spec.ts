@@ -61,7 +61,7 @@ for (const locale of locales) {
       await standInForGoogle(context);
       const email = newEmail('kyc');
       await signInWithEmail(page, locale, email);
-      await expect(page).toHaveURL(new RegExp(`${localized(locale, '/demo')}$`));
+      await expect(page).toHaveURL(new RegExp(`${localized(locale, '/demo/wallet')}$`));
       const user = userId(email);
       await page.goto(localized(locale, '/real/wallet/withdraw'));
       await page.getByTestId('kyc-link').click();
@@ -108,7 +108,7 @@ for (const locale of locales) {
       const admin = await adminContext.newPage();
       const adminEmail = newEmail('kyc-admin');
       await signInWithEmail(admin, locale, adminEmail);
-      await expect(admin).toHaveURL(new RegExp(`${localized(locale, '/demo')}$`));
+      await expect(admin).toHaveURL(new RegExp(`${localized(locale, '/demo/wallet')}$`));
       const closed = await admin.goto(localized(locale, '/admin/kyc'));
       expect(closed?.status()).toBe(404);
       sql(
@@ -170,8 +170,13 @@ for (const locale of locales) {
       const revoke = admin
         .locator(`[data-testid="admin-kyc"][data-id="${second}"]`)
         .getByTestId('kyc-revoke');
-      await revoke.getByLabel(k.reason, { exact: true }).fill('The document is forged');
-      await revoke.getByLabel(appCode, { exact: true }).fill(await freshCode(totp));
+      // The code first: by the time it is ready the screen has long taken over the fields, so
+      // the reason typed next is not lost.
+      const revokeCode = await freshCode(totp);
+      const reason = revoke.getByLabel(k.reason, { exact: true });
+      await reason.fill('The document is forged');
+      await revoke.getByLabel(appCode, { exact: true }).fill(revokeCode);
+      await expect(reason).toHaveValue('The document is forged');
       await revoke.getByRole('button', { name: k.revoke.button }).click();
       await expect(admin.locator(`[data-testid="admin-kyc"][data-id="${second}"]`)).toHaveCount(0, {
         timeout: 15_000,

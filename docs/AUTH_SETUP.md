@@ -15,12 +15,16 @@ Supabase لا ينقل إعدادات تسجيل الدخول من `supabase/con
 
 **Authentication → Emails → Templates**
 
-في القالبين **Confirm signup** و**Magic Link**:
+أربعة قوالب (المهمة 1.9e)، كلها تحمل الرمز `{{ .Token }}` ولا تحمل رابطاً. انسخ محتوى كل ملف كما هو:
 
-- Subject: `رمز الدخول | Sign-in code`
-- Body: محتوى الملف `supabase/templates/sign-in-code.html` كما هو.
+| القالب في اللوحة | Subject | الملف |
+|---|---|---|
+| **Confirm signup** | `رمز تأكيد البريد \| Email confirmation code` | `supabase/templates/sign-up-code.html` |
+| **Magic Link** | `رمز الدخول \| Sign-in code` | `supabase/templates/sign-in-code.html` |
+| **Reset Password** | `رمز إعادة تعيين كلمة المرور \| Password reset code` | `supabase/templates/reset-code.html` |
+| **Reauthentication** | `رمز التأكيد \| Confirmation code` | `supabase/templates/security-code.html` |
 
-القالبان يحملان الرمز `{{ .Token }}` ولا يحملان رابطاً. الحساب الجديد يستلم الأول، والقديم يستلم الثاني.
+الأول يصل عند إنشاء حساب، والثاني عند الدخول برمز بدل كلمة المرور، والثالث عند نسيانها، والرابع عند تغييرها من صفحة «الدخول والأمان».
 
 **Authentication → Rate Limits**
 
@@ -77,7 +81,7 @@ pnpm start --hostname localhost --port 3000
 ## 4. تعيينك مالكاً (مرة واحدة)
 
 1. ادخل ببريدك من `http://localhost:3000`.
-2. من **الحساب ← الإعدادات** فعّل التحقق الثنائي بتطبيق المصادقة. يُفضّل إضافة جهاز احتياطي.
+2. من **الحساب ← الإعدادات ← الدخول والأمان** فعّل التحقق الثنائي بتطبيق المصادقة. يُفضّل إضافة جهاز احتياطي.
 3. في Supabase افتح **SQL Editor** ونفّذ، بعد وضع بريدك مكان `YOUR_EMAIL`:
 
 ```sql
@@ -94,3 +98,30 @@ select user_id, role_key, granted_at from public.user_roles;
 ```
 
 الأمر يرفض التنفيذ مرة ثانية. أي مالك آخر يُضاف لاحقاً من لوحة الأدمن. التعيين يُكتب في سجل التدقيق.
+
+## 5. كلمات المرور وTurnstile (المهمة 1.9e)
+
+نفّذها قبل دمج المهمة 1.9e في `main`، لأن النشر إلى staging يتم بعد الدمج مباشرة.
+
+**Authentication → Sign In / Providers → Email**
+
+- Minimum password length: `12`.
+- Password requirements: بلا شروط إضافية (التطبيق يرفض كلمات المرور الشائعة بنفسه).
+- Secure password change: مفعّل.
+- Confirm email: مفعّل.
+- Prevent use of leaked passwords: يبقى مطفأً، فهو يحتاج خطة Pro (مؤجل بقرارك).
+
+**Cloudflare Turnstile (مجاني)**
+
+1. ادخل إلى لوحة Cloudflare بحسابك، وافتح **Turnstile → Add widget**.
+2. الاسم: `mtp-staging`. Hostnames: `localhost` الآن، ونطاق staging عند وجوده.
+3. Widget mode: **Managed**. Pre-clearance: لا.
+4. تحصل على **Site Key** (عام) و**Secret Key** (سري، لا تشاركه ولا تكتبه في أي ملف).
+5. في Supabase: **Authentication → Attack Protection → Enable Captcha protection**، اختر **Turnstile by Cloudflare** والصق Secret Key بنفسك.
+6. ضع Site Key في المتغير `TURNSTILE_SITE_KEY`: في `.env.local` على حاسوبك، وفي Vercel لبيئة staging عند ربطها.
+
+بعد تفعيل Captcha في Supabase يرفض الدخول وإنشاء الحسابات وإرسال الرموز أي طلب بلا إجابة Turnstile صحيحة. لذلك يُفعَّل في نفس وقت نشر التطبيق الذي يرسلها، لا قبله.
+
+**الحسابات القديمة**
+
+الحسابات التي أُنشئت بالرمز وحده قبل هذه المهمة تُطلب منها كلمة مرور عند دخولها التالي (بالرمز)، قبل أي صفحة أخرى. حسابات Google لا تُلزم بكلمة مرور، ويظهر لها تذكير في صفحة «الدخول والأمان».

@@ -28,7 +28,7 @@ for (const locale of locales) {
       await standInForGoogle(context);
       const email = newEmail('admin');
       await signInWithEmail(page, locale, email);
-      await expect(page).toHaveURL(new RegExp(`${localized(locale, '/demo')}$`));
+      await expect(page).toHaveURL(new RegExp(`${localized(locale, '/demo/wallet')}$`));
 
       // Without the permission the admin area does not exist.
       const closed = await page.goto(localized(locale, '/admin/trades'));
