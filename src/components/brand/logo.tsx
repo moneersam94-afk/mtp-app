@@ -62,11 +62,19 @@ export function Wordmark({ className, onHero = false }: { className?: string; on
 }
 
 /** Mark and name together, for the top bar and the sign-in screen. */
-export function Logo({ className, markClassName }: { className?: string; markClassName?: string }) {
+export function Logo({
+  className,
+  markClassName,
+  wordmarkClassName,
+}: {
+  className?: string;
+  markClassName?: string;
+  wordmarkClassName?: string;
+}) {
   return (
     <span className={cn('inline-flex items-center gap-2 text-primary', className)}>
       <LogoMark className={markClassName} />
-      <Wordmark className="text-foreground" />
+      <Wordmark className={cn('text-foreground', wordmarkClassName)} />
     </span>
   );
 }

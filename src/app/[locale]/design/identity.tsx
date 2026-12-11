@@ -35,6 +35,9 @@ function Swatch({ swatch, name, use }: { swatch: string; name: string; use: stri
   );
 }
 
+// At 320 px with text at 200% even the name alone is wider than the card: there it may break.
+const fitsNarrow = 'whitespace-normal wrap-anywhere';
+
 const levels = [
   ['bronze', 'bg-level-bronze'],
   ['silver', 'bg-level-silver'],
@@ -51,12 +54,16 @@ export async function IdentityPreview({ locale }: { locale: Locale }) {
   return (
     <div className="flex rise-stagger flex-col gap-6">
       <header className="flex flex-col gap-4">
-        <Logo markClassName="size-12" className="text-xl" />
+        <Logo
+          markClassName="size-12"
+          className="flex-wrap text-xl"
+          wordmarkClassName={fitsNarrow}
+        />
         <div className="flex max-w-2xl flex-col gap-2">
           <h1 className="text-2xl font-semibold">{t('title')}</h1>
           <p className="text-muted-foreground">{t('intro')}</p>
         </div>
-        <ThemeSwitch className="self-start" />
+        <ThemeSwitch className="flex-wrap self-start" />
       </header>
 
       <Block title={t('logo')} note={t('logoNote')}>
@@ -65,13 +72,13 @@ export async function IdentityPreview({ locale }: { locale: Locale }) {
           <LogoTile />
           <LogoMark className="size-16 text-primary" title="King4Trade" />
           <LogoMark className="size-16 text-foreground" />
-          <Wordmark className="text-2xl" />
+          <Wordmark className={cn('text-2xl', fitsNarrow)} />
         </div>
       </Block>
 
       <Block title={t('wallet')}>
         <div className="hero-card flex max-w-md flex-col gap-5 rounded-2xl p-6 shadow-floating">
-          <div className="flex items-center justify-between gap-4">
+          <div className="flex flex-wrap items-center justify-between gap-4">
             <span className="text-sm text-on-hero-secondary">{t('walletBalance')}</span>
             <span className="inline-flex items-center gap-1 rounded-full bg-on-hero/15 px-3 py-1 text-xs font-semibold">
               <Crown aria-hidden="true" className="size-4 text-gold-shine" />
@@ -124,11 +131,11 @@ export async function IdentityPreview({ locale }: { locale: Locale }) {
           <Swatch swatch="bg-background" name={t('neutral')} use={t('neutralUse')} />
         </div>
         <div className="flex flex-wrap items-center gap-6">
-          <span className="flex items-center gap-2">
+          <span className="flex flex-wrap items-center gap-2">
             <span className="text-sm text-muted-foreground">{t('profit')}</span>
             <ProfitLoss value={parseUsdt('42.5')} />
           </span>
-          <span className="flex items-center gap-2">
+          <span className="flex flex-wrap items-center gap-2">
             <span className="text-sm text-muted-foreground">{t('loss')}</span>
             <ProfitLoss value={parseUsdt('-30')} />
           </span>
@@ -144,7 +151,7 @@ export async function IdentityPreview({ locale }: { locale: Locale }) {
           {levels.map(([name, swatch]) => (
             <span
               key={name}
-              className="inline-flex min-h-11 items-center gap-2 rounded-full bg-muted px-4 font-semibold"
+              className="inline-flex min-h-11 items-center gap-2 rounded-full bg-muted px-3 font-semibold"
             >
               <span aria-hidden="true" className={cn('size-3 rounded-full', swatch)} />
               {t(name)}
