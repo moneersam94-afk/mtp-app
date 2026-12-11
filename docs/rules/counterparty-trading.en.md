@@ -1,7 +1,9 @@
 # Personal trading with real money, the house as counterparty (step 5b): rules
 
 > **Status:** draft 1, 2026-12-11. The owner approved the outline and the twenty decisions on
-> 2026-12-11. The numeric values are still open. Legal review has not started.
+> 2026-12-11, then settled the engineering details D1–D4 the same day, and chose to add no other
+> fee or limit that raises the house income for now. The numeric values are still open. Legal
+> review has not started.
 >
 > **Audience:** the owner, to make decisions, and the lawyer, to review. This is the spec the engine
 > will later be built from. It is not the terms of use and not marketing copy. Nothing here goes to
@@ -19,7 +21,7 @@
 **No value, limit, fee or legal text is invented here.** Markers:
 - **[Owner: Vn]**: a value the owner has not given yet.
 - **[Lawyer: Ln]**: a legal point.
-- **[Proposed detail: Dn]**: an engineering detail I proposed that the owner has not approved yet.
+- **[Owner decision: Dn]**: an engineering detail the owner settled on 2026-12-11.
 
 All of them are listed in the final table.
 
@@ -157,9 +159,9 @@ When a price is stale, or the two prices differ by more than the tolerance, or o
   watching a faster feed elsewhere.
 - The minute engine counts only candles that opened after the position opened or after its levels
   last changed, as in 9b. A level can never be met by a past price.
-- Proposed rule: a level counts as reached in a minute **only when both sources reached it in that
+- Rule: a level counts as reached in a minute **only when both sources reached it in that
   minute**. The rule is symmetric: it applies to stop-loss, take-profit, stop-out and pending
-  orders alike. **[Proposed detail: D1]**
+  orders alike. **[Owner decision: D1]**
 - Linked accounts are watched (13.2) with the device and identity signals of step 1.9d.
 
 ---
@@ -212,7 +214,7 @@ The same engine as 9b runs every minute, on the two sources:
 - A level fills **at the level itself**.
 - When one candle reaches both stop-loss and take-profit, the stop-loss counts first.
 - When the price jumps past a stop (a gap), it fills at the candle's opening price, the worse one.
-  The opening price is the mean of the two sources' opens. **[Proposed detail: D1]**
+  The opening price is the mean of the two sources' opens. **[Owner decision: D1]**
 - A limit fills at its level, or at the opening price when that is better. A stop fills at its
   level, or at the opening price when that is worse. This is the 9b-2 rule.
 
@@ -313,10 +315,16 @@ email confirmation, withdrawal fee and limits.
   - If the worst-case loss exceeds the free reserve, the new position is refused.
   - Free reserve = reserve − users' net unrealised profit.
 - **Taking out a surplus:** the owner moves a surplus to `owner_capital` by a recorded transaction,
-  only if the solvency check still passes afterwards. **[Proposed detail: D4]**
-- **Where the reserve sits on chain:** either a separate wallet, or the same vault with separation
-  in the ledger only. **[Proposed detail: D3, depends on L9]**. My recommendation: a separate
-  wallet, because physical separation is clearer for the lawyer and for reconciliation.
+  only if the solvency check still passes afterwards. **[Owner decision: D4]**
+- **Where the reserve sits on chain:** in the same vault (`custody:self`), with house money and
+  user money separated in the ledger only. **[Owner decision: D3]**
+  - I had recommended a separate wallet, because physical separation is clearer. The owner chose
+    the same vault because it is simpler to run: no on-chain transfers and no network fees to fund
+    the reserve.
+  - The cost: the funds are physically mixed, and protection rests on the ledger separation and the
+    daily segregation check (8.4).
+  - **This decision depends on the lawyer (L9).** If client money must be segregated, the reserve
+    moves to a separate wallet before launch.
 
 ### 7.4 Near and at a limit (decision 16, option a)
 | State | What happens |
@@ -355,8 +363,8 @@ transaction (`CLAUDE.md` §3.1). Amounts in USDT, 6 decimals.
 | `in_positions` | liability (user balance) | each user | Margin of open positions and pending orders. Separate from `in_trades`, which holds managed trades. |
 | `house_reserve` | earmarked equity | platform | The house reserve: users' profits are paid from it, users' losses go to it. |
 
-Existing accounts involved: `available`, `owner_capital`, `custody:self` (or the reserve wallet,
-see D3), `rounding`.
+Existing accounts involved: `available`, `owner_capital`, `custody:self` (the same vault, see D3),
+`rounding`.
 
 `in_positions` counts toward level capital at opening value, not at floating profit or loss
 (section 11).
@@ -376,15 +384,17 @@ The 5b code will add them to the category list.
 | Close in loss L (L at most the margin) | (margin − L) moves from `in_positions` to `available`, and L moves from `in_positions` to `house_reserve`. |
 | Stop-out | As a loss close, with L capped at the margin. Nothing is booked for what lies beyond the margin: the house simply does not receive it. |
 | Partial close | The same, for the closed share of the margin and its result. |
-| Fund the reserve | From `owner_capital` to `house_reserve`. When the money comes from outside, the capital deposit is booked first into the asset account (`custody:self` or the reserve wallet). |
+| Fund the reserve | From `owner_capital` to `house_reserve`. When the money comes from outside, the capital deposit is booked first into the asset account `custody:self`. |
 | Take out a reserve surplus | From `house_reserve` to `owner_capital`, subject to the solvency check. |
 | Fees | None at launch. The spread is inside the fill price, so it is part of P or L, not a separate entry. |
 | Correction | A `correction` transaction that points to the original, with its reason (section 9). |
 
-**Rounding:** in 9b, profit and loss are rounded down to 6 decimals and never in the user's
-favour. The house pays the same rounded amount, so no remainder is left. That is a small systematic
-edge for the house. Should real money use the same direction, or round to nearest?
-**[Proposed detail: D2]**
+**Rounding:** as in 9b, profit and loss are rounded **down** to 6 decimals and never in the
+user's favour: a profit rounds to less, a loss to more. The house pays or receives the same rounded
+amount, so no remainder is left in the ledger. **[Owner decision: D2]**
+- This is a small systematic edge for the house, under 0.000001 USDT per close. I had recommended
+  rounding to nearest because it is neutral. The rule is disclosed in the terms (section 10).
+- It gets a test, per `CLAUDE.md` §3.4.
 
 **Invariants tested after every money test** (`CLAUDE.md` §7):
 - every transaction sums to zero;
@@ -394,8 +404,7 @@ edge for the house. Should real money use the same direction, or round to neares
 
 ### 8.4 Effect on daily reconciliation
 - The reconciliation equation keeps its form: the ledger balances of the asset accounts
-  (`custody:self`, `trading_account`, `payout_wallet`, and the reserve wallet if separate) must
-  equal the real on-chain balances the admin enters.
+  (`custody:self`, which holds the reserve, `trading_account` and `payout_wallet`) must equal the real on-chain balances the admin enters.
 - **A new line in the report: unrealised exposure.**
   - The users' net unrealised profit at the agreed price, which is what the house would pay if
     everything closed now.
@@ -478,6 +487,9 @@ All texts: **[Lawyer: L5]**. Below is **what** must be disclosed, not the wordin
 6. **Insolvency risk:** users' profits are paid from a limited house reserve, with the limits and
    stops explained (section 7).
 7. **Correction rules** (9.1) and how to dispute (9.4).
+8. **Rounding direction:** a profit rounds down and a loss rounds up at the sixth decimal (D2).
+9. **Where house money sits:** the reserve is in the same vault as user balances, separated in the
+   ledger only (D3), unless the lawyer requires otherwise.
 
 ---
 
@@ -562,7 +574,7 @@ personal trading with the real balance", and the compliance section.
 | Leverage loses the margin fast; most retail traders usually lose | Appropriateness test, acknowledgement, disclosure, published share of losing accounts, isolated margin | The losses themselves are real and expected for many |
 | Conflict of interest: the house earns from their losses | Disclosure, two-source prices, symmetric slippage, no last look, symmetric corrections, stored evidence | The incentive is built into the model |
 | House insolvency: the reserve cannot pay profits | Solvency check, caps, reduce-only, kill switch, daily reconciliation | If the owner does not top up the reserve, booked profits are not covered |
-| House money and user money in one vault | Ledger separation, daily segregation check, a separate wallet if D3 is approved | Depends on D3 and L9 |
+| House money and user money in one vault | Ledger separation, daily segregation check | The owner chose the same vault (D3), so the funds stay physically mixed until the lawyer answers L9 |
 | No close possible during a source outage | Disclosure, fill at the first agreed price, alerts | Price moves against the user during the outage |
 | Everything rests on the owner alone (one key, one reserve) | Emergency role in `CLAUDE.md` §4b, `RUNBOOK` procedures | Key-person risk |
 | Sudden regulatory shutdown freezes funds | Legal review before launch | Depends on L1 and L2 |
@@ -642,12 +654,12 @@ personal trading with the real balance", and the compliance section.
 | V20 | Default slippage deviation limit, or none | 4.5 |
 | V21 | How often the share of losing accounts is published | 10 |
 
-### 15.2 Proposed engineering details for the owner to confirm
-| Code | Proposal | Section |
+### 15.2 Engineering details the owner settled on 2026-12-11
+| Code | Decision | Section |
 | --- | --- | --- |
 | D1 | A level counts as reached only when both sources reached it in the same minute; the gap price is the mean of the two opens | 3.5, 4.6 |
-| D2 | Rounding direction for real money: down against the user as in 9b, or to nearest | 8.3 |
-| D3 | The reserve in a separate on-chain wallet (recommended) or in the same vault | 7.3 |
+| D2 | Round down against the user at the sixth decimal, as in 9b, and disclose it | 8.3, 10 |
+| D3 | The reserve in the same vault, separated in the ledger only, subject to the lawyer (L9) | 7.3 |
 | D4 | The house result is read from transaction categories in one account, `house_reserve`; a surplus moves to `owner_capital` by a recorded transaction only if the solvency check passes | 7.3, 8 |
 
 ### 15.3 Lawyer
@@ -688,3 +700,6 @@ personal trading with the real balance", and the compliance section.
 18. Symmetric, time-limited corrections with evidence.
 19. Disputes through support tickets, with price evidence.
 20. A conflict-of-interest statement and a published share of losing accounts.
+
+The same day: no extra fee or limit that raises the house income for now (no overnight fee, no
+commission, no minimum holding time, no hedging). D1–D4 as in table 15.2.
