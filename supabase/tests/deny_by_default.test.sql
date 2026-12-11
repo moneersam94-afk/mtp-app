@@ -293,7 +293,10 @@ select is_empty(
             'public.demo_market_symbols()',
             'public.demo_open_position(uuid, text, text, text, integer, text, text, text, uuid, bigint)',
             'public.demo_close_position(uuid, bigint, text, text, text, uuid)',
-            'public.demo_place_order(uuid, text, text, text, text, text, integer, text, text, text, uuid, bigint)'
+            'public.demo_place_order(uuid, text, text, text, text, text, integer, text, text, text, uuid, bigint)',
+            -- The house-market Edge Function, which brings both prices (step 5b-2).
+            'public.house_market_symbols()',
+            'public.house_record_prices(text, jsonb)'
           ]) as signature
           where to_regprocedure(signature) is not null
         )

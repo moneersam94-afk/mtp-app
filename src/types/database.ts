@@ -2122,6 +2122,144 @@ export type Database = {
         };
         Relationships: [];
       };
+      house_markets: {
+        Row: {
+          agreed_at: string | null;
+          agreed_price: number | null;
+          checked_at: string;
+          primary_at: string | null;
+          primary_price: number | null;
+          problem: string | null;
+          second_at: string | null;
+          second_price: number | null;
+          second_source: string | null;
+          symbol: string;
+        };
+        Insert: {
+          agreed_at?: string | null;
+          agreed_price?: number | null;
+          checked_at: string;
+          primary_at?: string | null;
+          primary_price?: number | null;
+          problem?: string | null;
+          second_at?: string | null;
+          second_price?: number | null;
+          second_source?: string | null;
+          symbol: string;
+        };
+        Update: {
+          agreed_at?: string | null;
+          agreed_price?: number | null;
+          checked_at?: string;
+          primary_at?: string | null;
+          primary_price?: number | null;
+          problem?: string | null;
+          second_at?: string | null;
+          second_price?: number | null;
+          second_source?: string | null;
+          symbol?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'house_markets_symbol_fkey';
+            columns: ['symbol'];
+            isOneToOne: true;
+            referencedRelation: 'house_instruments';
+            referencedColumns: ['symbol'];
+          },
+        ];
+      };
+      house_outages: {
+        Row: {
+          alerted_at: string | null;
+          ended_at: string | null;
+          id: number;
+          problem: string;
+          started_at: string;
+          symbol: string;
+        };
+        Insert: {
+          alerted_at?: string | null;
+          ended_at?: string | null;
+          id?: never;
+          problem: string;
+          started_at?: string;
+          symbol: string;
+        };
+        Update: {
+          alerted_at?: string | null;
+          ended_at?: string | null;
+          id?: never;
+          problem?: string;
+          started_at?: string;
+          symbol?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'house_outages_symbol_fkey';
+            columns: ['symbol'];
+            isOneToOne: false;
+            referencedRelation: 'house_instruments';
+            referencedColumns: ['symbol'];
+          },
+        ];
+      };
+      house_price_checks: {
+        Row: {
+          agreed_price: number | null;
+          checked_at: string;
+          id: number;
+          max_age_seconds: number | null;
+          primary_at: string | null;
+          primary_price: number | null;
+          problem: string | null;
+          purpose: string;
+          second_at: string | null;
+          second_price: number | null;
+          second_source: string | null;
+          symbol: string;
+          tolerance_percent: number | null;
+        };
+        Insert: {
+          agreed_price?: number | null;
+          checked_at?: string;
+          id?: never;
+          max_age_seconds?: number | null;
+          primary_at?: string | null;
+          primary_price?: number | null;
+          problem?: string | null;
+          purpose: string;
+          second_at?: string | null;
+          second_price?: number | null;
+          second_source?: string | null;
+          symbol: string;
+          tolerance_percent?: number | null;
+        };
+        Update: {
+          agreed_price?: number | null;
+          checked_at?: string;
+          id?: never;
+          max_age_seconds?: number | null;
+          primary_at?: string | null;
+          primary_price?: number | null;
+          problem?: string | null;
+          purpose?: string;
+          second_at?: string | null;
+          second_price?: number | null;
+          second_source?: string | null;
+          symbol?: string;
+          tolerance_percent?: number | null;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'house_price_checks_symbol_fkey';
+            columns: ['symbol'];
+            isOneToOne: false;
+            referencedRelation: 'house_instruments';
+            referencedColumns: ['symbol'];
+          },
+        ];
+      };
       house_state: {
         Row: {
           id: boolean;
@@ -4083,7 +4221,12 @@ export type Database = {
       };
       admin_academy_tree: { Args: never; Returns: Json };
       admin_add_house_maintenance: {
-        Args: { p_ends_at: string; p_reason: string; p_request_id: string; p_starts_at: string };
+        Args: {
+          p_ends_at: string;
+          p_reason: string;
+          p_request_id: string;
+          p_starts_at: string;
+        };
         Returns: number;
       };
       admin_cancel_challenge_prize: {
@@ -5301,6 +5444,17 @@ export type Database = {
           remaining: string;
           stop_loss_level: string;
         }[];
+      };
+      house_market_symbols: {
+        Args: never;
+        Returns: {
+          second_source: string;
+          symbol: string;
+        }[];
+      };
+      house_record_prices: {
+        Args: { p_prices: Json; p_symbol: string };
+        Returns: string;
       };
       i_have_permission: { Args: { p_permission: string }; Returns: boolean };
       join_competition: { Args: { p_competition: number }; Returns: number };

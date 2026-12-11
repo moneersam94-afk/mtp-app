@@ -166,7 +166,7 @@ select results_eq(
       -- Personal trading with real money (step 5b): every value is the owner's to set.
       ('house.allowed_countries'), ('house.correction_window'), ('house.losing_share_period'),
       ('house.margin_call_percent'), ('house.max_deviation_percent'), ('house.max_open_items'),
-      ('house.max_user_margin'), ('house.min_age'), ('house.pending_order_days'),
+      ('house.max_user_margin'), ('house.min_age'), ('house.outage_alert_minutes'), ('house.pending_order_days'),
       ('house.price_max_age_seconds'), ('house.price_tolerance_percent'), ('house.stop_out_percent'),
       ('house.stress_move_percent'), ('house.total_exposure_cap'), ('house.warning_percent'),
       ('legal.retention_period'), ('levels.downgrade_notice'),

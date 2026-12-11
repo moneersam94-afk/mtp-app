@@ -23,6 +23,7 @@ const migration = [
   '20261229100000_competitions.sql',
   '20261230100000_monthly_boards.sql',
   '20261231100000_lesson_tasks.sql',
+  '20270111100000_house_prices.sql',
 ]
   .map((name) =>
     readFileSync(new URL(`../../supabase/migrations/${name}`, import.meta.url), 'utf8'),

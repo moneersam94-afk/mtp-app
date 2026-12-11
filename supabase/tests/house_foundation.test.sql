@@ -117,13 +117,13 @@ select is(
   (select array_agg(key order by key) from public.settings where category = 'house' and private.setting_value(key) is null),
   array['house.allowed_countries', 'house.correction_window', 'house.losing_share_period',
     'house.margin_call_percent', 'house.max_deviation_percent', 'house.max_open_items',
-    'house.max_user_margin', 'house.min_age', 'house.pending_order_days', 'house.price_max_age_seconds',
+    'house.max_user_margin', 'house.min_age', 'house.outage_alert_minutes', 'house.pending_order_days', 'house.price_max_age_seconds',
     'house.price_tolerance_percent', 'house.stop_out_percent', 'house.stress_move_percent',
     'house.total_exposure_cap', 'house.warning_percent'],
   'every house value starts empty: nothing is invented'
 );
 select is(
-  (select count(*)::integer from private.missing_settings('house_trading')), 15,
+  (select count(*)::integer from private.missing_settings('house_trading')), 16,
   'personal trading needs every one of them'
 );
 select is(
@@ -131,7 +131,7 @@ select is(
   array['appropriateness_quiz', 'instrument', 'second_source', 'setting:house.allowed_countries',
     'setting:house.correction_window', 'setting:house.losing_share_period', 'setting:house.margin_call_percent',
     'setting:house.max_deviation_percent', 'setting:house.max_open_items', 'setting:house.max_user_margin',
-    'setting:house.min_age', 'setting:house.pending_order_days', 'setting:house.price_max_age_seconds',
+    'setting:house.min_age', 'setting:house.outage_alert_minutes', 'setting:house.pending_order_days', 'setting:house.price_max_age_seconds',
     'setting:house.price_tolerance_percent', 'setting:house.stop_out_percent', 'setting:house.stress_move_percent',
     'setting:house.total_exposure_cap', 'setting:house.warning_percent'],
   'what is missing before real money can be switched on is listed'
@@ -304,7 +304,8 @@ select public.set_settings('[
   {"key": "house.max_deviation_percent", "value": "unlimited"},
   {"key": "house.losing_share_period", "value": "P1M"},
   {"key": "house.allowed_countries", "value": ["XX"]},
-  {"key": "house.min_age", "value": "18"}
+  {"key": "house.min_age", "value": "18"},
+  {"key": "house.outage_alert_minutes", "value": "5"}
 ]', 'Test values', gen_random_uuid());
 select is_empty($$ select private.house_missing() $$, 'with every value, nothing is missing');
 

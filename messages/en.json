@@ -2414,6 +2414,10 @@
         "board_repeated": {
           "title": "Next month's prizes are ready as a draft",
           "body": "{board, select, referral {A draft of the referral champions' prizes for {month} was made.} other {A draft of the academy champions' prizes for {month} was made.}} Review it and publish it."
+        },
+        "house_outage": {
+          "title": "Personal trading prices unavailable",
+          "body": "Since <when></when>, the two price sources for {instrument} {problem, select, disagree {disagree beyond the tolerance} stale {are too old} source_missing {are not both answering} no_second_source {cannot be compared: no second source is picked} other {cannot be used}}. Opening and pending orders on it are stopped until they agree again."
         }
       },
       "unknown": {

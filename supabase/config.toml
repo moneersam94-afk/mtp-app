@@ -464,3 +464,7 @@ verify_jwt = true
 [functions.demo-market]
 enabled = true
 verify_jwt = false
+
+[functions.house-market]
+enabled = true
+verify_jwt = false

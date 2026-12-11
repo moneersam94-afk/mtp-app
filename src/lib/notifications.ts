@@ -63,6 +63,7 @@ export const notificationEvents = [
   'board.prize_cancelled',
   'admin.board_review',
   'admin.board_repeated',
+  'admin.house_outage',
   'academy.task_done',
 ] as const;
 export type NotificationEvent = (typeof notificationEvents)[number];
@@ -200,17 +201,19 @@ export function notificationParts(event: string, raw: unknown): NotificationPart
         ? '/admin/competitions'
         : event === 'admin.board_review' || event === 'admin.board_repeated'
           ? '/admin/boards'
-          : event === 'academy.task_done'
-            ? lessonLink(payload.lesson_id)
-            : event.startsWith('board.')
-              ? boardOf(payload.board) === 'referral'
-                ? '/account/team'
-                : '/academy'
-              : event === 'demo.position_closed' ||
-                  event === 'demo.order_filled' ||
-                  event === 'demo.order_expired'
-                ? '/demo/trading'
-                : (links[event.split('.')[0] ?? ''] ?? null);
+          : event === 'admin.house_outage'
+            ? '/admin/house'
+            : event === 'academy.task_done'
+              ? lessonLink(payload.lesson_id)
+              : event.startsWith('board.')
+                ? boardOf(payload.board) === 'referral'
+                  ? '/account/team'
+                  : '/academy'
+                : event === 'demo.position_closed' ||
+                    event === 'demo.order_filled' ||
+                    event === 'demo.order_expired'
+                  ? '/demo/trading'
+                  : (links[event.split('.')[0] ?? ''] ?? null);
   const parts = (values: NotificationParts['values'], when: unknown = null): NotificationParts => ({
     values,
     when: moment(when),
@@ -375,6 +378,11 @@ export function notificationParts(event: string, raw: unknown): NotificationPart
       });
     case 'admin.withdrawal_problem':
       return parts({ problem: text(payload, 'problem') });
+    case 'admin.house_outage':
+      return parts(
+        { instrument: text(payload, 'instrument') || '—', problem: text(payload, 'problem') },
+        payload.started_at,
+      );
     default:
       return parts({});
   }
