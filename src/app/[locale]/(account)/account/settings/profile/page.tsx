@@ -4,11 +4,9 @@ import { getMessages, getTranslations } from 'next-intl/server';
 
 import { AvatarEditor } from '@/components/account/avatar-editor';
 import { UsernameForm } from '@/components/account/username-form';
-import { buttonStyles } from '@/components/ui/button-styles';
+import { SettingsSubHeader } from '@/components/account/settings-frame';
 import { Notice } from '@/components/ui/display';
-import { Group, Row } from '@/components/ui/list';
 import { LocalTime } from '@/components/wallet/local-time';
-import { Link } from '@/i18n/navigation';
 import { readMyProfile } from '@/lib/my-profile';
 import { readLocale } from '@/lib/read-locale';
 import { supabaseServer } from '@/lib/supabase/server';
@@ -25,6 +23,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 export default async function ProfilePage({ params }: Props) {
   const locale = await readLocale(params);
   const t = await getTranslations({ locale, namespace: 'profile' });
+  const back = await getTranslations({ locale, namespace: 'accountHub' });
   const supabase = await supabaseServer();
   const [profile, claims] = await Promise.all([readMyProfile(), supabase.auth.getClaims()]);
   const userId = claims.data?.claims.sub;
@@ -33,7 +32,7 @@ export default async function ProfilePage({ params }: Props) {
 
   return (
     <>
-      <h1 className="text-xl font-semibold">{t('page.title')}</h1>
+      <SettingsSubHeader back={back('back')} title={t('page.title')} />
       {!profile || !userId ? (
         <Notice kind="error" title={t('page.loadFailed')} />
       ) : (
@@ -49,31 +48,36 @@ export default async function ProfilePage({ params }: Props) {
               />
             </div>
           </section>
-          <Group title={t('page.usernameTitle')}>
-            <Row label={t('page.current')}>
-              <span dir="ltr" data-testid="profile-username">
-                {profile.username ?? '—'}
-              </span>
-            </Row>
-            {!canChange && profile.nextChangeAt && (
-              <Row label={t('page.nextChange')}>
-                <span data-testid="profile-next-change">
-                  <LocalTime iso={profile.nextChangeAt} locale={locale} />
-                </span>
-              </Row>
-            )}
-          </Group>
-          {canChange && <p className="text-muted-foreground">{t('page.canChange')}</p>}
-          <div className="rounded-xl bg-card p-4">
-            <UsernameForm mode="change" submitLabel={t('page.change')} />
-          </div>
+          <section aria-labelledby="username-title" className="flex flex-col gap-2">
+            <h2 id="username-title" className="text-lg font-semibold">
+              {t('page.usernameTitle')}
+            </h2>
+            <div className="flex flex-col gap-4 rounded-xl bg-card p-4">
+              <div className="flex flex-col gap-1">
+                <p className="flex flex-wrap items-baseline justify-between gap-x-4">
+                  <span>{t('page.current')}</span>
+                  <bdi dir="ltr" className="font-semibold" data-testid="profile-username">
+                    {profile.username ?? '—'}
+                  </bdi>
+                </p>
+                {canChange ? (
+                  <p className="text-sm text-muted-foreground">{t('page.canChange')}</p>
+                ) : (
+                  profile.nextChangeAt && (
+                    <p className="text-sm text-muted-foreground">
+                      {t('page.nextChange')}{' '}
+                      <span data-testid="profile-next-change">
+                        <LocalTime iso={profile.nextChangeAt} locale={locale} />
+                      </span>
+                    </p>
+                  )
+                )}
+              </div>
+              <UsernameForm mode="change" submitLabel={t('page.change')} />
+            </div>
+          </section>
         </NextIntlClientProvider>
       )}
-      <div>
-        <Link href="/account/settings" className={buttonStyles({ variant: 'secondary' })}>
-          {t('page.back')}
-        </Link>
-      </div>
     </>
   );
 }

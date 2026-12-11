@@ -102,7 +102,7 @@ for (const locale of locales) {
 
       // The list's last refresh may still be landing; WebKit counts it as a navigation.
       await expect(async () => {
-        await page.goto(localized(locale, '/account/notifications/preferences'));
+        await page.goto(localized(locale, '/account/settings/notifications'));
       }).toPass({ timeout: 15_000 });
       await expect(page.getByRole('heading', { level: 1 })).toHaveText(t.preferences.title);
 

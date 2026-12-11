@@ -166,10 +166,10 @@ export function TwoFactorSettings() {
       )}
 
       {devices && devices.length > 0 && (
-        <ul className="flex flex-col divide-y divide-border rounded-xl bg-card">
+        <ul className="flex flex-col divide-y divide-border">
           {devices.map((device, index) => (
-            <li key={device.id} className="flex flex-col gap-3 p-4">
-              <div className="flex min-h-11 items-center justify-between gap-4">
+            <li key={device.id} className="flex flex-col gap-3 py-3">
+              <div className="flex min-h-11 flex-wrap items-center justify-between gap-x-4 gap-y-2">
                 <span>{t('security.device', { number: index + 1 })}</span>
                 {removing !== device.id && (
                   <Button

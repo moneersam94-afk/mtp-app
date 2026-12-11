@@ -98,7 +98,7 @@
     },
     "settings": {
       "tab": "Settings",
-      "title": "Account, security and language"
+      "title": "Account and settings"
     },
     "support": {
       "tab": "Support",
@@ -385,7 +385,18 @@
       "title": "Sign-in and security",
       "intro": "How you sign in, and what protects your account.",
       "link": "Password, Google, two-factor authentication and devices",
-      "loadFailed": "This page could not be loaded. Try again."
+      "loadFailed": "This page could not be loaded. Try again.",
+      "summary": {
+        "title": "What protects your account",
+        "password": "Password",
+        "passwordSet": "Set",
+        "passwordNotSet": "Not set",
+        "twoFactor": "Two-factor authentication",
+        "on": "On",
+        "off": "Off",
+        "google": "Google account",
+        "notLinked": "Not linked"
+      }
     }
   },
   "wallet": {
@@ -2103,7 +2114,6 @@
     "rejected": "Your documents were not accepted. Send them again, with the reason in mind:",
     "revoked": "Your verification was withdrawn, so withdrawals are stopped. Send your documents again. The reason:",
     "dailyLimit": "You have sent {limit} submissions today, the most for one day. Try again tomorrow (days in UTC).",
-    "back": "Back to settings",
     "form": {
       "documentType": "Document",
       "documentTypes": {
@@ -2153,6 +2163,18 @@
         "upload": "A file could not be uploaded. Check your connection and try again.",
         "generic": "Something went wrong. Try again."
       }
+    },
+    "steps": {
+      "send": "Send documents",
+      "review": "Review",
+      "verified": "Verified",
+      "states": {
+        "done": "Done",
+        "current": "Now",
+        "failed": "Not accepted",
+        "next": "Later"
+      },
+      "unlocks": "Verification opens withdrawals from your wallet."
     }
   },
   "profile": {
@@ -2191,8 +2213,7 @@
       "canChange": "You can change your name now.",
       "change": "Save the new name",
       "saved": "Your name is saved.",
-      "loadFailed": "The profile could not be loaded.",
-      "back": "Back to settings"
+      "loadFailed": "The profile could not be loaded."
     },
     "picture": {
       "title": "Profile picture",
@@ -2252,7 +2273,6 @@
       "locked": "Always on. These protect your account and your balance.",
       "soon": "Coming soon",
       "saveFailed": "Not saved. Try again.",
-      "back": "Back to notifications",
       "loadFailed": "Settings could not be loaded. Try again in a moment."
     },
     "events": {
@@ -3218,5 +3238,32 @@
     "you": "(you)",
     "prize": "Prize",
     "won": "Won"
+  },
+  "accountHub": {
+    "nav": "Account sections",
+    "back": "Account and settings",
+    "groups": {
+      "account": "Account",
+      "preferences": "Preferences",
+      "standing": "Your level and rank"
+    },
+    "editProfile": "Edit",
+    "level": "Level",
+    "rank": "Team rank",
+    "twoFactorOn": "Two-factor on",
+    "twoFactorOff": "Two-factor off",
+    "closeAccount": {
+      "title": "Close account",
+      "intro": "You can ask to close your account at any time. Here is what it takes, and what happens after.",
+      "before": "Before closing",
+      "withdraw": "Withdraw your whole balance.",
+      "noTrades": "Wait until all your open trades have closed.",
+      "after": "After closing",
+      "personal": "We delete your personal data, or remove everything in it that points to you.",
+      "records": "We keep financial records for as long as the law requires.",
+      "team": "Your place in your referrer's team stays, without your name.",
+      "how": "Asking to close your account will be available from Support soon.",
+      "support": "Go to Support"
+    }
   }
 }

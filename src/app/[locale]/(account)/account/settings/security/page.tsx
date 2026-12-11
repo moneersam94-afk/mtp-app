@@ -1,15 +1,21 @@
 import type { Metadata } from 'next';
 import { getTranslations } from 'next-intl/server';
 
+import { SecuritySummary } from '@/components/account/security-summary';
+import { SettingsSubHeader } from '@/components/account/settings-frame';
 import { GoogleSettings } from '@/components/auth/google-settings';
 import { OtherDevices } from '@/components/auth/other-devices';
 import { PasswordSettings } from '@/components/auth/password-settings';
 import { TwoFactorSettings } from '@/components/auth/two-factor-settings';
 import { Notice } from '@/components/ui/display';
+import { readAccountSummary } from '@/lib/account-summary';
 import { readLocale } from '@/lib/read-locale';
 import { supabaseServer } from '@/lib/supabase/server';
 
 type Props = PageProps<'/[locale]/account/settings/security'>;
+
+/** Each section on its own surface; the summary's links land on it below the top bar. */
+const card = 'scroll-mt-24 rounded-2xl bg-card p-5';
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const t = await getTranslations({
@@ -27,10 +33,12 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 export default async function SecurityPage({ params }: Props) {
   const locale = await readLocale(params);
   const t = await getTranslations({ locale, namespace: 'auth.securityPage' });
+  const back = await getTranslations({ locale, namespace: 'accountHub' });
   const supabase = await supabaseServer();
-  const [{ data: claims }, { data, error }] = await Promise.all([
+  const [{ data: claims }, { data, error }, { twoFactor }] = await Promise.all([
     supabase.auth.getClaims(),
     supabase.rpc('get_my_sign_in_methods'),
+    readAccountSummary(),
   ]);
   const methods = data?.[0];
   const email = typeof claims?.claims.email === 'string' ? claims.claims.email : '';
@@ -40,15 +48,27 @@ export default async function SecurityPage({ params }: Props) {
 
   return (
     <>
-      <div className="flex flex-col gap-1">
-        <h1 className="text-xl font-semibold">{t('title')}</h1>
-        <p className="text-muted-foreground">{t('intro')}</p>
-      </div>
+      <SettingsSubHeader back={back('back')} title={t('title')} intro={t('intro')} />
       {error || !methods ? (
         <Notice kind="error" title={t('loadFailed')} />
       ) : (
         <>
-          <PasswordSettings email={email} hasPassword={methods.has_password} />
+          <SecuritySummary
+            locale={locale}
+            hasPassword={methods.has_password}
+            googleEmail={methods.google_email ?? null}
+            twoFactor={twoFactor}
+          />
+          <div id="password" className={card}>
+            <PasswordSettings email={email} hasPassword={methods.has_password} />
+          </div>
+        </>
+      )}
+      <div id="two-factor" className={card}>
+        <TwoFactorSettings />
+      </div>
+      {methods && !error && (
+        <div id="google" className={card}>
           <GoogleSettings
             email={email}
             userId={userId}
@@ -56,10 +76,11 @@ export default async function SecurityPage({ params }: Props) {
             canUnlink={methods.has_password || methods.has_email}
             {...(googleClientId && { googleClientId })}
           />
-        </>
+        </div>
       )}
-      <TwoFactorSettings />
-      <OtherDevices />
+      <div className={card}>
+        <OtherDevices />
+      </div>
     </>
   );
 }

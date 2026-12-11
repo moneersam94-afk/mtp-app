@@ -2,17 +2,16 @@ import type { Metadata } from 'next';
 import { NextIntlClientProvider } from 'next-intl';
 import { getMessages, getTranslations } from 'next-intl/server';
 
+import { SettingsSubHeader } from '@/components/account/settings-frame';
 import { PreferenceSwitch } from '@/components/notifications/preference-switch';
-import { buttonStyles } from '@/components/ui/button-styles';
 import { Notice } from '@/components/ui/display';
 import { Switch } from '@/components/ui/field';
 import { Group } from '@/components/ui/list';
-import { Link } from '@/i18n/navigation';
 import { comingChannels, notificationChannels, preferenceCategories } from '@/lib/notifications';
 import { readLocale } from '@/lib/read-locale';
 import { supabaseServer } from '@/lib/supabase/server';
 
-type Props = PageProps<'/[locale]/account/notifications/preferences'>;
+type Props = PageProps<'/[locale]/account/settings/notifications'>;
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const t = await getTranslations({
@@ -23,10 +22,12 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 }
 
 // Which notifications reach this account, and where (task 1.10a). Security and money are
-// always on; email and push arrive with tasks 1.10b and 1.10c.
+// always on; email and push arrive with tasks 1.10b and 1.10c. A section of the account
+// and its settings since redesign step 10; the old address leads here.
 export default async function NotificationPreferencesPage({ params }: Props) {
   const locale = await readLocale(params);
   const t = await getTranslations({ locale, namespace: 'notifications' });
+  const back = await getTranslations({ locale, namespace: 'accountHub' });
   const supabase = await supabaseServer();
   const { data, error } = await supabase.rpc('get_my_notification_preferences');
   const { notifications: messages } = await getMessages();
@@ -35,8 +36,11 @@ export default async function NotificationPreferencesPage({ params }: Props) {
 
   return (
     <>
-      <h1 className="text-xl font-semibold">{t('preferences.title')}</h1>
-      <p className="text-muted-foreground">{t('preferences.intro')}</p>
+      <SettingsSubHeader
+        back={back('back')}
+        title={t('preferences.title')}
+        intro={t('preferences.intro')}
+      />
       {error || !data ? (
         <Notice kind="error" title={t('preferences.loadFailed')} />
       ) : (
@@ -86,11 +90,6 @@ export default async function NotificationPreferencesPage({ params }: Props) {
           })}
         </NextIntlClientProvider>
       )}
-      <div>
-        <Link href="/account/notifications" className={buttonStyles({ variant: 'secondary' })}>
-          {t('preferences.back')}
-        </Link>
-      </div>
     </>
   );
 }

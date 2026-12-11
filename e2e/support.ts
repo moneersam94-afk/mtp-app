@@ -5,7 +5,7 @@ import type { Page } from '@playwright/test';
 
 import type arMessages from '../messages/ar.json';
 import { routing, type Locale } from '../src/i18n/routing';
-import { ACCOUNT_PATH, screens, type Screen } from '../src/lib/navigation';
+import { screens, type Screen } from '../src/lib/navigation';
 import { priceFeedOrigin } from '../src/lib/prices/binance';
 
 const load = (locale: Locale) =>
@@ -34,7 +34,10 @@ export const allPages = (locale: Locale): { path: string; title: string; heading
     title: messages[locale].screens[screen].title,
     ...(tradingHeaderScreens.includes(screen) && { heading: messages[locale].tabs.trading }),
   })),
-  { path: localized(locale, ACCOUNT_PATH), title: messages[locale].shell.account },
+  {
+    path: localized(locale, '/account/settings/close-account'),
+    title: messages[locale].accountHub.closeAccount.title,
+  },
   {
     path: localized(locale, '/real/wallet/withdraw'),
     title: messages[locale].wallet.withdraw.title,
@@ -52,7 +55,7 @@ export const allPages = (locale: Locale): { path: string; title: string; heading
     title: messages[locale].auth.securityPage.title,
   },
   {
-    path: localized(locale, '/account/notifications/preferences'),
+    path: localized(locale, '/account/settings/notifications'),
     title: messages[locale].notifications.preferences.title,
   },
 ];

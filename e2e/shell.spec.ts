@@ -118,6 +118,22 @@ for (const locale of locales) {
       await expect(page).toHaveURL(localized(locale, '/account/settings'));
     });
 
+    test('the account screen gathers the account, and old addresses lead to it', async ({
+      page,
+    }) => {
+      await page.goto(localized(locale, '/real/wallet'));
+      await page.getByTestId('account-menu').click();
+      await page.getByTestId('account-menu-card').click();
+      await expect(page).toHaveURL(localized(locale, '/account/settings'));
+      await expect(page.getByTestId('account-card')).toBeVisible();
+      await expect(page.getByTestId('account-level')).toBeVisible();
+
+      await page.goto(localized(locale, '/account'));
+      await expect(page).toHaveURL(localized(locale, '/account/settings'));
+      await page.goto(localized(locale, '/account/notifications/preferences'));
+      await expect(page).toHaveURL(localized(locale, '/account/settings/notifications'));
+    });
+
     test('merely showing the link to a space does not record it as used', async ({
       page,
       context,
