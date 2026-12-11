@@ -254,7 +254,13 @@ select is_empty(
             'public.admin_set_house_config(text, bigint, text, uuid)',
             'public.admin_fund_house_reserve(text, text, uuid)',
             'public.admin_add_house_maintenance(timestamp with time zone, timestamp with time zone, text, uuid)',
-            'public.admin_cancel_house_maintenance(bigint, text, uuid)'
+            'public.admin_cancel_house_maintenance(bigint, text, uuid)',
+            -- Step 5b-3: the risk texts, who may trade, and a person's own levels.
+            'public.admin_publish_house_disclosure(text, text, text, uuid)',
+            'public.get_house_disclosure()',
+            'public.accept_house_disclosure(integer)',
+            'public.get_my_house_eligibility()',
+            'public.set_my_house_position_levels(bigint, text, text)'
           ]) as signature
           where to_regprocedure(signature) is not null
         )
@@ -296,7 +302,11 @@ select is_empty(
             'public.demo_place_order(uuid, text, text, text, text, text, integer, text, text, text, uuid, bigint)',
             -- The house-market Edge Function, which brings both prices (step 5b-2).
             'public.house_market_symbols()',
-            'public.house_record_prices(text, jsonb)'
+            'public.house_record_prices(text, jsonb)',
+            -- The house-trading Edge Function, which brings both prices (step 5b-3).
+            'public.house_open_position(uuid, text, text, text, integer, text, text, text, text, jsonb, uuid)',
+            'public.house_close_position(uuid, bigint, text, jsonb, uuid)',
+            'public.house_second_source()'
           ]) as signature
           where to_regprocedure(signature) is not null
         )

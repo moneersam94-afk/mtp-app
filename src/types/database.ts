@@ -1969,6 +1969,39 @@ export type Database = {
           },
         ];
       };
+      house_acknowledgements: {
+        Row: {
+          accepted_at: string;
+          user_id: string;
+          version: number;
+        };
+        Insert: {
+          accepted_at?: string;
+          user_id: string;
+          version: number;
+        };
+        Update: {
+          accepted_at?: string;
+          user_id?: string;
+          version?: number;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'house_acknowledgements_user_id_fkey';
+            columns: ['user_id'];
+            isOneToOne: false;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'house_acknowledgements_version_fkey';
+            columns: ['version'];
+            isOneToOne: false;
+            referencedRelation: 'house_disclosures';
+            referencedColumns: ['version'];
+          },
+        ];
+      };
       house_actions: {
         Row: {
           action: string;
@@ -2041,6 +2074,33 @@ export type Database = {
             referencedColumns: ['id'];
           },
         ];
+      };
+      house_disclosures: {
+        Row: {
+          body_ar: string;
+          body_en: string;
+          published_at: string;
+          published_by: string;
+          request_id: string;
+          version: number;
+        };
+        Insert: {
+          body_ar: string;
+          body_en: string;
+          published_at?: string;
+          published_by: string;
+          request_id: string;
+          version: number;
+        };
+        Update: {
+          body_ar?: string;
+          body_en?: string;
+          published_at?: string;
+          published_by?: string;
+          request_id?: string;
+          version?: number;
+        };
+        Relationships: [];
       };
       house_instruments: {
         Row: {
@@ -2201,6 +2261,170 @@ export type Database = {
             isOneToOne: false;
             referencedRelation: 'house_instruments';
             referencedColumns: ['symbol'];
+          },
+        ];
+      };
+      house_position_closes: {
+        Row: {
+          created_at: string;
+          id: number;
+          margin: number;
+          pnl: number;
+          position_id: number;
+          price: number;
+          price_check_id: number | null;
+          reason: string;
+          request_id: string | null;
+          size: number;
+          transaction_id: number | null;
+        };
+        Insert: {
+          created_at?: string;
+          id?: never;
+          margin: number;
+          pnl: number;
+          position_id: number;
+          price: number;
+          price_check_id?: number | null;
+          reason: string;
+          request_id?: string | null;
+          size: number;
+          transaction_id?: number | null;
+        };
+        Update: {
+          created_at?: string;
+          id?: never;
+          margin?: number;
+          pnl?: number;
+          position_id?: number;
+          price?: number;
+          price_check_id?: number | null;
+          reason?: string;
+          request_id?: string | null;
+          size?: number;
+          transaction_id?: number | null;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'house_position_closes_position_id_fkey';
+            columns: ['position_id'];
+            isOneToOne: false;
+            referencedRelation: 'house_positions';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'house_position_closes_price_check_id_fkey';
+            columns: ['price_check_id'];
+            isOneToOne: false;
+            referencedRelation: 'house_price_checks';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'house_position_closes_transaction_id_fkey';
+            columns: ['transaction_id'];
+            isOneToOne: false;
+            referencedRelation: 'ledger_transactions';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+      house_positions: {
+        Row: {
+          close_reason: string | null;
+          closed_at: string | null;
+          entry_price: number;
+          id: number;
+          initial_margin: number;
+          levels_at: string;
+          leverage: number;
+          margin: number;
+          max_deviation_percent: number | null;
+          open_check_id: number;
+          opened_at: string;
+          request_id: string;
+          shown_price: number | null;
+          side: string;
+          size: number;
+          spread_percent: number;
+          status: string;
+          stop_loss: number | null;
+          stop_out_percent: number;
+          stop_out_price: number;
+          symbol: string;
+          take_profit: number | null;
+          user_id: string;
+        };
+        Insert: {
+          close_reason?: string | null;
+          closed_at?: string | null;
+          entry_price: number;
+          id?: never;
+          initial_margin: number;
+          levels_at?: string;
+          leverage: number;
+          margin: number;
+          max_deviation_percent?: number | null;
+          open_check_id: number;
+          opened_at?: string;
+          request_id: string;
+          shown_price?: number | null;
+          side: string;
+          size: number;
+          spread_percent: number;
+          status?: string;
+          stop_loss?: number | null;
+          stop_out_percent: number;
+          stop_out_price: number;
+          symbol: string;
+          take_profit?: number | null;
+          user_id: string;
+        };
+        Update: {
+          close_reason?: string | null;
+          closed_at?: string | null;
+          entry_price?: number;
+          id?: never;
+          initial_margin?: number;
+          levels_at?: string;
+          leverage?: number;
+          margin?: number;
+          max_deviation_percent?: number | null;
+          open_check_id?: number;
+          opened_at?: string;
+          request_id?: string;
+          shown_price?: number | null;
+          side?: string;
+          size?: number;
+          spread_percent?: number;
+          status?: string;
+          stop_loss?: number | null;
+          stop_out_percent?: number;
+          stop_out_price?: number;
+          symbol?: string;
+          take_profit?: number | null;
+          user_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'house_positions_open_check_id_fkey';
+            columns: ['open_check_id'];
+            isOneToOne: false;
+            referencedRelation: 'house_price_checks';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'house_positions_symbol_fkey';
+            columns: ['symbol'];
+            isOneToOne: false;
+            referencedRelation: 'house_instruments';
+            referencedColumns: ['symbol'];
+          },
+          {
+            foreignKeyName: 'house_positions_user_id_fkey';
+            columns: ['user_id'];
+            isOneToOne: false;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
           },
         ];
       };
@@ -4194,6 +4418,10 @@ export type Database = {
       [_ in never]: never;
     };
     Functions: {
+      accept_house_disclosure: {
+        Args: { p_version: number };
+        Returns: string;
+      };
       add_withdrawal_sender: {
         Args: { p_address: string; p_label: string };
         Returns: undefined;
@@ -4488,6 +4716,15 @@ export type Database = {
       };
       admin_pay_monthly_board: {
         Args: { p_id: number; p_request_id: string };
+        Returns: number;
+      };
+      admin_publish_house_disclosure: {
+        Args: {
+          p_body_ar: string;
+          p_body_en: string;
+          p_reason: string;
+          p_request_id: string;
+        };
         Returns: number;
       };
       admin_remove_avatar: {
@@ -4941,6 +5178,16 @@ export type Database = {
           stop_loss_level: string;
         }[];
       };
+      get_house_disclosure: {
+        Args: never;
+        Returns: {
+          accepted_at: string;
+          body_ar: string;
+          body_en: string;
+          published_at: string;
+          version: number;
+        }[];
+      };
       get_instruments: {
         Args: never;
         Returns: {
@@ -5194,6 +5441,10 @@ export type Database = {
           currency: string;
         }[];
       };
+      get_my_house_eligibility: {
+        Args: never;
+        Returns: string[];
+      };
       get_my_kyc: {
         Args: never;
         Returns: {
@@ -5445,6 +5696,16 @@ export type Database = {
           stop_loss_level: string;
         }[];
       };
+      house_close_position: {
+        Args: {
+          p_percent: string;
+          p_position: number;
+          p_prices: Json;
+          p_request_id: string;
+          p_user: string;
+        };
+        Returns: number;
+      };
       house_market_symbols: {
         Args: never;
         Returns: {
@@ -5452,8 +5713,28 @@ export type Database = {
           symbol: string;
         }[];
       };
+      house_open_position: {
+        Args: {
+          p_leverage: number;
+          p_margin: string;
+          p_max_deviation: string;
+          p_prices: Json;
+          p_request_id: string;
+          p_shown_price: string;
+          p_side: string;
+          p_stop_loss: string;
+          p_symbol: string;
+          p_take_profit: string;
+          p_user: string;
+        };
+        Returns: number;
+      };
       house_record_prices: {
         Args: { p_prices: Json; p_symbol: string };
+        Returns: string;
+      };
+      house_second_source: {
+        Args: never;
         Returns: string;
       };
       i_have_permission: { Args: { p_permission: string }; Returns: boolean };
@@ -5652,6 +5933,10 @@ export type Database = {
       };
       set_my_demo_position_note: {
         Args: { p_note: string; p_position: number };
+        Returns: undefined;
+      };
+      set_my_house_position_levels: {
+        Args: { p_position: number; p_stop_loss: string; p_take_profit: string };
         Returns: undefined;
       };
       set_my_language: { Args: { p_language: string }; Returns: undefined };

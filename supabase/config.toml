@@ -468,3 +468,7 @@ verify_jwt = false
 [functions.house-market]
 enabled = true
 verify_jwt = false
+
+[functions.house-trading]
+enabled = true
+verify_jwt = true

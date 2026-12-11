@@ -128,7 +128,7 @@ select is(
 );
 select is(
   (select array_agg(m order by m) from private.house_missing() m),
-  array['appropriateness_quiz', 'instrument', 'second_source', 'setting:house.allowed_countries',
+  array['appropriateness_quiz', 'disclosure', 'instrument', 'second_source', 'setting:house.allowed_countries',
     'setting:house.correction_window', 'setting:house.losing_share_period', 'setting:house.margin_call_percent',
     'setting:house.max_deviation_percent', 'setting:house.max_open_items', 'setting:house.max_user_margin',
     'setting:house.min_age', 'setting:house.outage_alert_minutes', 'setting:house.pending_order_days', 'setting:house.price_max_age_seconds',
@@ -307,6 +307,9 @@ select public.set_settings('[
   {"key": "house.min_age", "value": "18"},
   {"key": "house.outage_alert_minutes", "value": "5"}
 ]', 'Test values', gen_random_uuid());
+-- The risk text (5b-3) is published here directly; its own tests are in house_positions.
+insert into public.house_disclosures (version, body_ar, body_en, published_by, request_id)
+values (1, repeat('نص المخاطر ', 5), repeat('Risk text ', 5), pg_temp.u('f0'), gen_random_uuid());
 select is_empty($$ select private.house_missing() $$, 'with every value, nothing is missing');
 
 select pg_temp.staff();

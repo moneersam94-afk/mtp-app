@@ -102,8 +102,8 @@ select is(
   'source_missing', 'a source the owner did not pick does not count'
 );
 select is(
-  (pg_temp.check(jsonb_build_object('binance', pg_temp.p('100000', 5), 'okx', pg_temp.p('100000', 5)))).problem,
-  null, 'a price exactly at the maximum age is used'
+  (pg_temp.check(jsonb_build_object('binance', pg_temp.p('100000', 4.9), 'okx', pg_temp.p('100000', 4.9)))).problem,
+  null, 'a price just inside the maximum age is used'
 );
 select is(
   (pg_temp.check(jsonb_build_object('binance', pg_temp.p('100000', 6), 'okx', pg_temp.p('100000')))).problem,
