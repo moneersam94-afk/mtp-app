@@ -20,6 +20,11 @@
    empty setting; the feature stays closed until all are set and the owner switches it on.
 3. ✅ The owner approved this document.
 
+**Switching on real money** (owner's decision, 2026-12-11): by the owner's switch alone, not
+conditional on the lawyer's answers. I had recommended keeping it locked until the lawyer answers
+L1, L2 and L9. Switching on before that means operating without knowing the licence needed, the
+banned countries or the client-money segregation rule (13.1).
+
 **No value, limit, fee or legal text is invented here.** Markers:
 - **[Owner: Vn]**: a value the owner has not given yet.
 - **[Lawyer: Ln]**: a legal point.
