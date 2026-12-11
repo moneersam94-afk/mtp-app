@@ -1292,7 +1292,12 @@
         "lessons_completed": "Finish academy lessons",
         "quizzes_passed": "Pass academy quizzes",
         "courses_completed": "Finish academy courses",
-        "learning_streak": "Learn on days in a row"
+        "learning_streak": "Learn on days in a row",
+        "demo_positions_closed": "Close demo positions",
+        "demo_positions_closed_sl": "Close demo positions with a stop loss",
+        "demo_return_min": "A minimum demo return (%)",
+        "demo_trades_joined": "Join the manager's trades in the demo",
+        "competition_joined": "Join the trading competition"
       },
       "segments": {
         "everyone": "Everyone",
@@ -1343,7 +1348,13 @@
         "repeat": "Repeat",
         "repeatHint": "Saved now; it runs once prizes are paid.",
         "saveDraft": "Save as draft",
-        "saveChanges": "Save changes"
+        "saveChanges": "Save changes",
+        "demoTasks": "Tasks in the demo",
+        "demoHint": "{minutes, plural, one {Counted from the personal demo account only, a position if it stayed open at least # minute. The prize is real, from the marketing budget.} other {Counted from the personal demo account only, a position if it stayed open at least # minutes. The prize is real, from the marketing budget.}}",
+        "demoLocked": "Demo tasks stay locked until you set how long a position must stay open.",
+        "demoSettings": "Open the demo settings",
+        "percent": "Percent (%)",
+        "demoTag": "Demo"
       },
       "actions": {
         "publishTitle": "Publish",
@@ -1632,7 +1643,9 @@
         "maxPositions": "Most open positions per person",
         "orderDays": "Days a pending order waits",
         "orderDaysHint": "After these days an order that has not filled expires and its margin goes back.",
-        "orderUnlimited": "Pending orders wait until cancelled"
+        "orderUnlimited": "Pending orders wait until cancelled",
+        "challengeHold": "Least time a position stays open for challenges (minutes)",
+        "challengeHoldHint": "A demo position closed sooner does not count in challenge tasks. Demo challenge tasks stay locked until you set it."
       },
       "note": {
         "title": "The \"If it were real\" note",
@@ -2856,7 +2869,12 @@
       "lessons_completed": "{target, plural, one {Finish # academy lesson} other {Finish # academy lessons}}",
       "quizzes_passed": "{target, plural, one {Pass # academy quiz} other {Pass # academy quizzes}}",
       "courses_completed": "{target, plural, one {Finish # academy course} other {Finish # academy courses}}",
-      "learning_streak": "{target, plural, one {Learn on # day} other {Learn on # days in a row}}"
+      "learning_streak": "{target, plural, one {Learn on # day} other {Learn on # days in a row}}",
+      "demo_positions_closed": "{target, plural, one {Close # demo position} other {Close # demo positions}}",
+      "demo_positions_closed_sl": "{target, plural, one {Close # demo position with a stop loss} other {Close # demo positions with a stop loss}}",
+      "demo_return_min": "Reach a return of at least {target}% in your demo trading",
+      "demo_trades_joined": "{target, plural, one {Join # of the manager's trades in the demo} other {Join # of the manager's trades in the demo}}",
+      "competition_joined": "Join the trading competition"
     },
     "allDoneSoon": "You finished every task. Your prize arrives within a minute.",
     "prizeState": {
@@ -2866,7 +2884,9 @@
       "verify": "Verify your identity",
       "cancelled": "Your prize in this challenge was cancelled."
     },
-    "competitionLink": "Demo trading competition: join and compete for real prizes"
+    "competitionLink": "Demo trading competition: join and compete for real prizes",
+    "demoTag": "Demo",
+    "demoRule": "{minutes, plural, one {Demo tasks count your own demo account only, and a position counts only if it stayed open at least # minute. The competition account does not count, and the prize is real.} other {Demo tasks count your own demo account only, and a position counts only if it stayed open at least # minutes. The competition account does not count, and the prize is real.}}"
   },
   "academy": {
     "title": "Academy",

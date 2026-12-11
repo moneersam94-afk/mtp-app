@@ -30,7 +30,8 @@ type Field =
   | 'summaryAmount'
   | 'stopOut'
   | 'maxPositions'
-  | 'orderDays';
+  | 'orderDays'
+  | 'challengeHold';
 
 // How long a pending demo order waits: a number of days, or until it is cancelled.
 const UNLIMITED = 'unlimited';
@@ -64,6 +65,7 @@ const fields: { field: Field; key: DemoSettingKey; valid: (value: string) => boo
     key: 'demo.pending_order_days',
     valid: (v) => v === UNLIMITED || COUNT.test(v),
   },
+  { field: 'challengeHold', key: 'demo.challenge_min_hold_minutes', valid: (v) => COUNT.test(v) },
 ];
 
 /** A stored value as the field shows it: durations in days, decimals without trailing zeros. */
@@ -155,7 +157,8 @@ export function DemoSettingsForm({
                 field === 'resetDays' ||
                 field === 'summaryAfter' ||
                 field === 'maxPositions' ||
-                field === 'orderDays'
+                field === 'orderDays' ||
+                field === 'challengeHold'
                   ? 'numeric'
                   : 'decimal'
               }
@@ -167,7 +170,8 @@ export function DemoSettingsForm({
                 field === 'resetDays' ||
                 field === 'fee' ||
                 field === 'stopOut' ||
-                field === 'orderDays') && {
+                field === 'orderDays' ||
+                field === 'challengeHold') && {
                 hint:
                   field === 'resetDays' && resetRaw && periodDays(resetRaw) === null
                     ? `${t('resetDaysHint')} (${resetRaw})`

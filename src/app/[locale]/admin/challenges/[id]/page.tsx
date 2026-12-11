@@ -11,7 +11,12 @@ import { Amount } from '@/components/ui/amount';
 import { DataTable, Notice, Tag } from '@/components/ui/display';
 import { LocalTime } from '@/components/wallet/local-time';
 import { Link } from '@/i18n/navigation';
-import { loadAdminChallenges, loadChallengePrizes, previewOf } from '@/lib/admin/challenges';
+import {
+  loadAdminChallenges,
+  loadChallengePrizes,
+  loadDemoChallengeHold,
+  previewOf,
+} from '@/lib/admin/challenges';
 import { localized } from '@/lib/challenges';
 import { parseUsdt } from '@/lib/money';
 import { readLocale } from '@/lib/read-locale';
@@ -29,9 +34,10 @@ export default async function Page({ params }: PageProps<'/[locale]/admin/challe
   const t = await getTranslations({ locale, namespace: 'admin' });
   const id = Number((await params).id);
   if (!Number.isInteger(id) || id <= 0) notFound();
-  const [{ challenges, failed }, { prizes }] = await Promise.all([
+  const [{ challenges, failed }, { prizes }, demoHold] = await Promise.all([
     loadAdminChallenges(id),
     loadChallengePrizes(id),
+    loadDemoChallengeHold(),
   ]);
   const challenge = challenges[0];
   if (!failed && !challenge) notFound();
@@ -65,7 +71,7 @@ export default async function Page({ params }: PageProps<'/[locale]/admin/challe
               {t('challenges.preview')}
             </h2>
             <div className="max-w-md">
-              <ChallengeCard locale={locale} challenge={previewOf(challenge)} />
+              <ChallengeCard locale={locale} challenge={previewOf(challenge)} demoHold={demoHold} />
             </div>
           </section>
           {challenge.status !== 'draft' && (
@@ -115,7 +121,7 @@ export default async function Page({ params }: PageProps<'/[locale]/admin/challe
               <h2 id="edit-title" className="font-semibold">
                 {t('challenges.edit')}
               </h2>
-              <ChallengeForm challenge={challenge} editId={challenge.id} />
+              <ChallengeForm challenge={challenge} editId={challenge.id} demoHold={demoHold} />
             </section>
           )}
         </>

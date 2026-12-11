@@ -157,7 +157,11 @@ select results_eq(
   $$ select key from public.settings where private.setting_value(key) is null order by key $$,
   $$
     values
-      ('aml.blocked_countries'), ('aml.review_threshold'), ('deposits.confirmations'),
+      ('aml.blocked_countries'), ('aml.review_threshold'),
+      -- The demo, its competitions and boards (step 9): every value is the admin's to set.
+      ('boards.academy_min'), ('boards.referral_min'), ('demo.challenge_min_hold_minutes'),
+      ('demo.max_open_positions'), ('demo.pending_order_days'), ('demo.stop_out_percent'),
+      ('demo.summary_after_trades'), ('demo.summary_amount'), ('deposits.confirmations'),
       ('fees.increase_notice'), ('legal.retention_period'), ('levels.downgrade_notice'),
       ('marketing.monthly_budget'), ('risk.max_open_exposure'), ('risk.max_trade_size'),
       ('security.login_attempts'), ('security.login_window'), ('security.otp_attempts'),

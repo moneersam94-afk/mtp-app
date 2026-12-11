@@ -10,8 +10,29 @@ export const challengeTemplates = [
   'quizzes_passed',
   'courses_completed',
   'learning_streak',
+  'demo_positions_closed',
+  'demo_positions_closed_sl',
+  'demo_return_min',
+  'demo_trades_joined',
+  'competition_joined',
 ] as const;
 export type ChallengeTemplate = (typeof challengeTemplates)[number];
+
+/**
+ * Tasks done in the demo (step 9d-2): the prize is real, the activity is not. They count
+ * only the personal demo account, and a closed position only after the admin's holding time.
+ */
+export const demoTemplates: readonly ChallengeTemplate[] = [
+  'demo_positions_closed',
+  'demo_positions_closed_sl',
+  'demo_return_min',
+  'demo_trades_joined',
+  'competition_joined',
+];
+
+export function isDemoTemplate(template: ChallengeTemplate): boolean {
+  return demoTemplates.includes(template);
+}
 
 /** These count to more than one; the others are switches, done once. */
 export const countedTemplates: readonly ChallengeTemplate[] = [
@@ -20,7 +41,21 @@ export const countedTemplates: readonly ChallengeTemplate[] = [
   'quizzes_passed',
   'courses_completed',
   'learning_streak',
+  'demo_positions_closed',
+  'demo_positions_closed_sl',
+  'demo_return_min',
+  'demo_trades_joined',
 ];
+
+/** Its target is a whole percent, not a count. */
+export const percentTemplates: readonly ChallengeTemplate[] = ['demo_return_min'];
+
+/** The holding time in get_demo_challenge_rules' answer; null when it is not set. */
+export function readDemoHold(data: unknown): number | null {
+  if (typeof data !== 'object' || data === null) return null;
+  const minutes = (data as { hold_minutes?: unknown }).hold_minutes;
+  return typeof minutes === 'number' && Number.isInteger(minutes) && minutes > 0 ? minutes : null;
+}
 
 /** Where each task is done. */
 export const templatePlace: Record<ChallengeTemplate, string> = {
@@ -32,6 +67,11 @@ export const templatePlace: Record<ChallengeTemplate, string> = {
   quizzes_passed: '/academy',
   courses_completed: '/academy',
   learning_streak: '/academy',
+  demo_positions_closed: '/demo/trading',
+  demo_positions_closed_sl: '/demo/trading',
+  demo_return_min: '/demo/trading',
+  demo_trades_joined: '/demo/trades',
+  competition_joined: '/demo/competition',
 };
 
 export const challengeIcons = [

@@ -4,7 +4,7 @@ import { useTranslations } from 'next-intl';
 import { useState, type FormEvent } from 'react';
 
 import { Button } from '@/components/ui/button';
-import { Notice } from '@/components/ui/display';
+import { Notice, Tag } from '@/components/ui/display';
 import {
   Checkbox,
   ChoiceGroup,
@@ -13,7 +13,7 @@ import {
   TextAreaField,
   TextField,
 } from '@/components/ui/field';
-import { useRouter } from '@/i18n/navigation';
+import { Link, useRouter } from '@/i18n/navigation';
 import {
   adminErrorKey,
   isPositiveDecimal,
@@ -26,7 +26,9 @@ import {
   challengeSegments,
   challengeTemplates,
   countedTemplates,
+  isDemoTemplate,
   isoToLocalInput,
+  percentTemplates,
   segmentLevels,
   segmentRanks,
   type AdminChallenge,
@@ -54,9 +56,12 @@ type Problem = Text | 'tasks' | 'cap' | 'segmentValue';
 export function ChallengeForm({
   challenge,
   editId,
+  demoHold,
 }: {
   challenge?: AdminChallenge;
   editId?: number;
+  /** Minutes a demo position must stay open to count; null keeps demo tasks locked. */
+  demoHold: number | null;
 }) {
   const t = useTranslations('admin.challenges');
   const errorsT = useTranslations('admin.errors');
@@ -108,6 +113,44 @@ export function ChallengeForm({
     if (chosen.some(([, target]) => !/^[1-9][0-9]{0,2}$/.test(target ?? ''))) found.tasks = true;
     if ((segment === 'level' || segment === 'rank') && !segmentValue) found.segmentValue = true;
     return found;
+  }
+
+  // One template: a box to choose it and, when it counts to more than one, its target. Demo
+  // tasks stay locked until the admin sets the holding time (demo.challenge_min_hold_minutes).
+  function taskRow(template: ChallengeTemplate) {
+    const chosen = tasks[template] !== undefined;
+    const locked = demoHold === null && isDemoTemplate(template) && !chosen;
+    return (
+      <div key={template} className="flex flex-wrap items-center gap-x-4">
+        <Checkbox
+          label={t(`templates.${template}`)}
+          checked={chosen}
+          disabled={locked}
+          onChange={(event) =>
+            setTasks((current) => {
+              const next = { ...current };
+              if (event.target.checked) next[template] = '1';
+              else delete next[template];
+              return next;
+            })
+          }
+        />
+        {chosen && countedTemplates.includes(template) && (
+          <TextField
+            label={percentTemplates.includes(template) ? t('form.percent') : t('form.target')}
+            inputMode="numeric"
+            className="w-28"
+            value={tasks[template] ?? ''}
+            onChange={(event) =>
+              setTasks((current) => ({
+                ...current,
+                [template]: event.target.value.replace(/\D/g, ''),
+              }))
+            }
+          />
+        )}
+      </div>
+    );
   }
 
   async function submit(event: FormEvent) {
@@ -230,39 +273,32 @@ export function ChallengeForm({
 
       <ChoiceGroup legend={t('form.tasks')}>
         <p className="text-sm text-muted-foreground">{t('form.tasksHint')}</p>
-        {challengeTemplates.map((template) => {
-          const chosen = tasks[template] !== undefined;
-          return (
-            <div key={template} className="flex flex-wrap items-center gap-x-4">
-              <Checkbox
-                label={t(`templates.${template}`)}
-                checked={chosen}
-                onChange={(event) =>
-                  setTasks((current) => {
-                    const next = { ...current };
-                    if (event.target.checked) next[template] = '1';
-                    else delete next[template];
-                    return next;
-                  })
-                }
-              />
-              {chosen && countedTemplates.includes(template) && (
-                <TextField
-                  label={t('form.target')}
-                  inputMode="numeric"
-                  className="w-28"
-                  value={tasks[template] ?? ''}
-                  onChange={(event) =>
-                    setTasks((current) => ({
-                      ...current,
-                      [template]: event.target.value.replace(/\D/g, ''),
-                    }))
-                  }
-                />
-              )}
-            </div>
-          );
-        })}
+        {challengeTemplates.filter((template) => !isDemoTemplate(template)).map(taskRow)}
+        <div
+          className="mt-2 flex flex-col gap-2 rounded-xl bg-muted/50 p-4"
+          data-testid="demo-tasks"
+        >
+          <p className="flex flex-wrap items-center gap-2 font-semibold">
+            {t('form.demoTasks')}
+            <Tag>{t('form.demoTag')}</Tag>
+          </p>
+          {demoHold === null ? (
+            <p className="text-sm text-muted-foreground">
+              {t('form.demoLocked')}{' '}
+              <Link
+                href="/admin/demo"
+                className="font-semibold text-primary underline underline-offset-4"
+              >
+                {t('form.demoSettings')}
+              </Link>
+            </p>
+          ) : (
+            <p className="text-sm text-muted-foreground">
+              {t('form.demoHint', { minutes: demoHold })}
+            </p>
+          )}
+          {challengeTemplates.filter(isDemoTemplate).map(taskRow)}
+        </div>
         {problems.tasks && <p className="text-sm text-destructive">{t('form.tasksError')}</p>}
       </ChoiceGroup>
 

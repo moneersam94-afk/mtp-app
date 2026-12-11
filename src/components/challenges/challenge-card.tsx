@@ -20,7 +20,9 @@ import { LocalTime } from '@/components/wallet/local-time';
 import { Link } from '@/i18n/navigation';
 import type { Locale } from '@/i18n/routing';
 import {
+  isDemoTemplate,
   localized,
+  percentTemplates,
   templatePlace,
   type ChallengePrizeView,
   type ChallengeView,
@@ -49,11 +51,14 @@ export async function ChallengeCard({
   locale,
   challenge,
   prize,
+  demoHold = null,
 }: {
   locale: Locale;
   challenge: ChallengeView;
   /** The caller's prize in this challenge, when they won one. */
   prize?: ChallengePrizeView | undefined;
+  /** Minutes a demo position must stay open to count (get_demo_challenge_rules). */
+  demoHold?: number | null;
 }) {
   const t = await getTranslations({ locale, namespace: 'challenges' });
   const money = await getTranslations({ locale, namespace: 'money' });
@@ -64,6 +69,7 @@ export async function ChallengeCard({
   // The countdown runs in the browser: it gets only its own texts.
   const countdown = { challenges: { left: (await getMessages({ locale })).challenges.left } };
   const titleId = `challenge-${challenge.id}`;
+  const hasDemo = challenge.tasks.some((task) => isDemoTemplate(task.template));
 
   return (
     <article
@@ -130,6 +136,9 @@ export async function ChallengeCard({
         {challenge.tasks.map((task) => {
           const complete = task.progress >= task.target;
           const label = t(`tasks.${task.template}`, { target: task.target });
+          const demo = isDemoTemplate(task.template);
+          // A return target is a whole percent: "1% / 5%".
+          const unit = percentTemplates.includes(task.template) ? '%' : '';
           return (
             <li key={task.template} className="flex flex-col gap-2 py-3">
               <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
@@ -138,9 +147,10 @@ export async function ChallengeCard({
                     <CircleCheck aria-hidden="true" className="size-5 shrink-0 text-profit" />
                   )}
                   <span className="wrap-anywhere">{label}</span>
+                  {demo && <Tag>{t('demoTag')}</Tag>}
                 </span>
                 <bdi dir="ltr" className="text-sm text-muted-foreground tabular-nums">
-                  {`${Math.min(task.progress, task.target)} / ${task.target}`}
+                  {`${Math.min(task.progress, task.target)}${unit} / ${task.target}${unit}`}
                 </bdi>
               </div>
               <progress
@@ -165,6 +175,11 @@ export async function ChallengeCard({
           );
         })}
       </ol>
+      {hasDemo && demoHold !== null && (
+        <p className="text-sm text-muted-foreground" data-testid="demo-rule">
+          {t('demoRule', { minutes: demoHold })}
+        </p>
+      )}
 
       {prize ? (
         <div

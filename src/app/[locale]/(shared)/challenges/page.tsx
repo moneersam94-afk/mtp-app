@@ -6,7 +6,7 @@ import { ChallengeCard } from '@/components/challenges/challenge-card';
 import { screenMetadata } from '@/components/shell/placeholder-screen';
 import { EmptyState, Notice } from '@/components/ui/display';
 import { Link } from '@/i18n/navigation';
-import type { ChallengePrizeView, ChallengeView } from '@/lib/challenges';
+import { readDemoHold, type ChallengePrizeView, type ChallengeView } from '@/lib/challenges';
 import { screens } from '@/lib/navigation';
 import { parseSpace, SPACE_COOKIE } from '@/lib/preferences';
 import { readLocale } from '@/lib/read-locale';
@@ -23,10 +23,12 @@ export default async function Page({ params }: PageProps<'/[locale]/challenges'>
   const t = await getTranslations({ locale, namespace: 'challenges' });
   const space = parseSpace((await cookies()).get(SPACE_COOKIE)?.value);
   const supabase = await supabaseServer();
-  const [{ data, error }, { data: prizeRows }] = await Promise.all([
+  const [{ data, error }, { data: prizeRows }, { data: rules }] = await Promise.all([
     supabase.rpc('get_my_challenges'),
     supabase.rpc('get_my_challenge_prizes'),
+    supabase.rpc('get_demo_challenge_rules'),
   ]);
+  const demoHold = readDemoHold(rules);
   const challenges = (data ?? []) as unknown as ChallengeView[];
   const prizes = new Map(
     ((prizeRows ?? []) as ChallengePrizeView[]).map((prize) => [prize.challenge_id, prize]),
@@ -73,6 +75,7 @@ export default async function Page({ params }: PageProps<'/[locale]/challenges'>
                       locale={locale}
                       challenge={challenge}
                       prize={prizes.get(challenge.id)}
+                      demoHold={demoHold}
                     />
                   ))}
                 </section>

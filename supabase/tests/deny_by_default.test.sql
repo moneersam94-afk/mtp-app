@@ -244,7 +244,8 @@ select is_empty(
             'public.get_monthly_board(text, boolean, integer)',
             'public.get_lesson_task(bigint)',
             'public.admin_set_lesson_task(bigint, text, text, uuid)',
-            'public.admin_lesson_task(bigint)'
+            'public.admin_lesson_task(bigint)',
+            'public.get_demo_challenge_rules()'
           ]) as signature
           where to_regprocedure(signature) is not null
         )

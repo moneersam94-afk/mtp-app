@@ -4,7 +4,7 @@ import { getTranslations } from 'next-intl/server';
 import { ChallengeForm } from '@/components/admin/challenge-form';
 import { Notice } from '@/components/ui/display';
 import { Link } from '@/i18n/navigation';
-import { loadAdminChallenges } from '@/lib/admin/challenges';
+import { loadAdminChallenges, loadDemoChallengeHold } from '@/lib/admin/challenges';
 import { readLocale } from '@/lib/read-locale';
 
 export async function generateMetadata({
@@ -22,9 +22,10 @@ export default async function Page({
   const t = await getTranslations({ locale: await readLocale(params), namespace: 'admin' });
   const copy = Number((await searchParams).copy);
   // Reading one challenge, or none, still checks the permission.
-  const { challenges, failed } = await loadAdminChallenges(
-    Number.isInteger(copy) && copy > 0 ? copy : 0,
-  );
+  const [{ challenges, failed }, demoHold] = await Promise.all([
+    loadAdminChallenges(Number.isInteger(copy) && copy > 0 ? copy : 0),
+    loadDemoChallengeHold(),
+  ]);
   const source = challenges[0];
 
   return (
@@ -41,7 +42,7 @@ export default async function Page({
       {failed ? (
         <Notice kind="error" title={t('challenges.loadFailed')} />
       ) : (
-        <ChallengeForm {...(source && { challenge: source })} />
+        <ChallengeForm demoHold={demoHold} {...(source && { challenge: source })} />
       )}
     </>
   );

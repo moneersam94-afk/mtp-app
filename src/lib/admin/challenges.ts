@@ -1,6 +1,6 @@
 import { notFound } from 'next/navigation';
 
-import type { AdminChallenge, ChallengeView } from '@/lib/challenges';
+import { readDemoHold, type AdminChallenge, type ChallengeView } from '@/lib/challenges';
 import { supabaseServer } from '@/lib/supabase/server';
 
 /**
@@ -18,6 +18,16 @@ export async function loadAdminChallenges(id?: number) {
     challenges: (data ?? []).map((row) => row.challenge as unknown as AdminChallenge),
     failed: Boolean(error),
   };
+}
+
+/**
+ * Minutes a demo position must stay open to count in a challenge task; null while the admin
+ * has not set it, which keeps demo tasks locked (step 9d-2).
+ */
+export async function loadDemoChallengeHold(): Promise<number | null> {
+  const supabase = await supabaseServer();
+  const { data } = await supabase.rpc('get_demo_challenge_rules');
+  return readDemoHold(data);
 }
 
 /** The user's card for a challenge the admin is building: nothing counted yet. */

@@ -4511,6 +4511,10 @@ export type Database = {
           title_en: string;
         }[];
       };
+      get_demo_challenge_rules: {
+        Args: never;
+        Returns: Json;
+      };
       get_demo_instruments: {
         Args: never;
         Returns: {

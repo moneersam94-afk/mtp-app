@@ -10,6 +10,7 @@ export const demoSettingKeys = [
   'demo.stop_out_percent',
   'demo.max_open_positions',
   'demo.pending_order_days',
+  'demo.challenge_min_hold_minutes',
 ] as const;
 export type DemoSettingKey = (typeof demoSettingKeys)[number];
 
