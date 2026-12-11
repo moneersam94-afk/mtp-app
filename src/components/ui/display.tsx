@@ -3,6 +3,8 @@ import type { ComponentProps, ReactNode } from 'react';
 
 import { cn } from '@/lib/utils';
 
+import { ScrollRegion } from './scroll-region';
+
 /** Filled with the space color. Use it for the space itself, not as decoration. */
 export function SpaceBadge({ className, ...props }: ComponentProps<'span'>) {
   return (
@@ -122,7 +124,7 @@ export function Skeleton({ className }: { className?: string }) {
   return <div aria-hidden="true" className={cn('h-5 rounded-sm bg-muted', className)} />;
 }
 
-/** Wide data scrolls inside its own box, which the keyboard can reach. */
+/** Wide data scrolls inside its own box, which the keyboard can reach while it scrolls. */
 export function DataTable({
   caption,
   columns,
@@ -133,10 +135,8 @@ export function DataTable({
   rows: readonly { id: string; cells: Readonly<Record<string, ReactNode>> }[];
 }) {
   return (
-    <div
-      role="region"
-      aria-label={caption}
-      tabIndex={0}
+    <ScrollRegion
+      label={caption}
       // "relative" keeps hidden screen-reader text inside the scrolling box.
       className="relative overflow-x-auto rounded-xl bg-card px-4"
     >
@@ -177,6 +177,6 @@ export function DataTable({
           ))}
         </tbody>
       </table>
-    </div>
+    </ScrollRegion>
   );
 }
