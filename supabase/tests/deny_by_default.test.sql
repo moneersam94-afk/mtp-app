@@ -262,7 +262,9 @@ select is_empty(
             'public.get_my_house_eligibility()',
             'public.set_my_house_position_levels(bigint, text, text)',
             -- Step 5b-4: a person cancels their own pending order.
-            'public.cancel_my_house_order(bigint)'
+            'public.cancel_my_house_order(bigint)',
+            -- Step 5b-5: the owner takes a surplus out of the reserve (house.manage, checked inside).
+            'public.admin_take_house_surplus(text, text, uuid)'
           ]) as signature
           where to_regprocedure(signature) is not null
         )

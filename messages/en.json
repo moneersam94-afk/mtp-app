@@ -2428,6 +2428,10 @@
         "house_outage": {
           "title": "Personal trading prices unavailable",
           "body": "Since <when></when>, the two price sources for {instrument} {problem, select, disagree {disagree beyond the tolerance} stale {are too old} source_missing {are not both answering} no_second_source {cannot be compared: no second source is picked} other {cannot be used}}. Opening and pending orders on it are stopped until they agree again."
+        },
+        "house_limit": {
+          "title": "Personal trading limit",
+          "body": "{level, select, warning {Warning: {kind, select, exposure {the net exposure on {instrument}} total_exposure {the total net exposure} solvency {the stress loss against the reserve} other {the house reserve}} reached the warning level. Trading continues.} limit {Limit: {kind, select, exposure {the net exposure on {instrument}} total_exposure {the total net exposure} solvency {the stress loss against the reserve} other {the house reserve}} reached its limit. Only positions that lower the exposure are taken until it is back inside.} other {Kill switch: {kind, select, exposure {the net exposure on {instrument}} total_exposure {the total net exposure} solvency {the stress loss against the reserve} other {the house reserve}} went past its limit, so personal trading stopped by itself. Top up the reserve or lower the exposure, then turn the switch off.}}"
         }
       },
       "unknown": {

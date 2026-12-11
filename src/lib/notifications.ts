@@ -64,6 +64,7 @@ export const notificationEvents = [
   'admin.board_review',
   'admin.board_repeated',
   'admin.house_outage',
+  'admin.house_limit',
   'house.position_closed',
   'house.margin_call',
   'house.order_filled',
@@ -207,7 +208,7 @@ export function notificationParts(event: string, raw: unknown): NotificationPart
         ? '/admin/competitions'
         : event === 'admin.board_review' || event === 'admin.board_repeated'
           ? '/admin/boards'
-          : event === 'admin.house_outage'
+          : event === 'admin.house_outage' || event === 'admin.house_limit'
             ? '/admin/house'
             : event === 'academy.task_done'
               ? lessonLink(payload.lesson_id)
@@ -382,6 +383,15 @@ export function notificationParts(event: string, raw: unknown): NotificationPart
         instrument: text(payload, 'instrument') || '—',
         amount: amountText(payload.amount),
       });
+    case 'admin.house_limit': {
+      const kind = text(payload, 'kind');
+      const level = text(payload, 'level');
+      return parts({
+        kind: ['exposure', 'total_exposure', 'solvency'].includes(kind) ? kind : 'reserve',
+        level: level === 'warning' || level === 'limit' ? level : 'kill',
+        instrument: text(payload, 'instrument') || '—',
+      });
+    }
     case 'house.position_closed': {
       const why = text(payload, 'reason');
       return parts({

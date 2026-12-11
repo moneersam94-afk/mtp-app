@@ -199,6 +199,8 @@ select lives_ok(
   $$ select public.admin_set_house_master(true, 'Owner switches real money on', gen_random_uuid()) $$,
   'the owner switches real money on'
 );
+-- The reserve covers the solvency test before any opening (step 5b-5).
+select public.admin_fund_house_reserve('10000', 'Starting reserve', gen_random_uuid());
 
 select pg_temp.as_user(pg_temp.u('a1'));
 select results_eq(
@@ -443,8 +445,6 @@ select throws_ok(
 select pg_temp.owner();
 select public.admin_set_house_kill(true, 'Kill before closing', gen_random_uuid());
 select public.admin_set_house_master(false, 'Real money off', gen_random_uuid());
-select pg_temp.owner();
-select public.admin_fund_house_reserve('10000', 'Starting reserve', gen_random_uuid());
 select pg_temp.nobody();
 
 select throws_ok(

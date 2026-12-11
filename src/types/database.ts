@@ -2043,6 +2043,41 @@ export type Database = {
           },
         ];
       };
+      house_alerts: {
+        Row: {
+          ended_at: string | null;
+          id: number;
+          kind: string;
+          level: string;
+          started_at: string;
+          symbol: string | null;
+        };
+        Insert: {
+          ended_at?: string | null;
+          id?: never;
+          kind: string;
+          level: string;
+          started_at?: string;
+          symbol?: string | null;
+        };
+        Update: {
+          ended_at?: string | null;
+          id?: never;
+          kind?: string;
+          level?: string;
+          started_at?: string;
+          symbol?: string | null;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'house_alerts_symbol_fkey';
+            columns: ['symbol'];
+            isOneToOne: false;
+            referencedRelation: 'house_instruments';
+            referencedColumns: ['symbol'];
+          },
+        ];
+      };
       house_candles: {
         Row: {
           binance_close: number;
@@ -2669,6 +2704,8 @@ export type Database = {
       };
       house_state: {
         Row: {
+          auto_reduce_only: boolean;
+          auto_reduce_only_symbols: string[];
           id: boolean;
           kill_on: boolean;
           master_on: boolean;
@@ -2677,6 +2714,8 @@ export type Database = {
           updated_at: string;
         };
         Insert: {
+          auto_reduce_only?: boolean;
+          auto_reduce_only_symbols?: string[];
           id?: boolean;
           kill_on?: boolean;
           master_on?: boolean;
@@ -2685,6 +2724,8 @@ export type Database = {
           updated_at?: string;
         };
         Update: {
+          auto_reduce_only?: boolean;
+          auto_reduce_only_symbols?: string[];
           id?: boolean;
           kill_on?: boolean;
           master_on?: boolean;
@@ -5087,6 +5128,10 @@ export type Database = {
         }[];
       };
       admin_subscriber_devices: { Args: { p_user: string }; Returns: Json };
+      admin_take_house_surplus: {
+        Args: { p_amount: string; p_reason: string; p_request_id: string };
+        Returns: number;
+      };
       admin_trade_corrections: {
         Args: { p_trade_id: number };
         Returns: {
