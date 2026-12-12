@@ -121,7 +121,7 @@ as $$
 declare
   today date := (pg_catalog.now() at time zone 'UTC')::date;
   done public.house_daily_checks;
-  found_problems text[] := '{}';
+  found_problems text[] := '{}'::text[];
   unrealised numeric := private.house_unrealised();
   reserve numeric;
   assets numeric;
@@ -345,7 +345,7 @@ as $$
 declare
   state public.house_state;
   ready boolean;
-  book jsonb := '[]';
+  book jsonb := '[]'::jsonb;
   reserve numeric;
 begin
   perform private.require_permission('house.manage');

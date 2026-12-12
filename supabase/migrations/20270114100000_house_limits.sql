@@ -323,7 +323,7 @@ declare
   item record;
   total numeric := 0;
   worst numeric := 0;
-  at_cap text[] := '{}';
+  at_cap text[] := '{}'::text[];
   overall boolean;
 begin
   if exists (select private.house_missing()) then
