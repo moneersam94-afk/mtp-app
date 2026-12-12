@@ -66,6 +66,8 @@ $$;
 create function pg_temp.k(p_ago integer, o text, h text, l text, c text) returns jsonb language sql as $$
   select jsonb_build_object('t', pg_temp.minute(p_ago), 'o', o, 'h', h, 'l', l, 'c', c)
 $$;
+-- house_apply_market answers "ok": a bare "ok" line would read as a TAP result.
+create function pg_temp.quiet(text) returns void language sql as $$ select $$;
 create function pg_temp.run(p_binance jsonb, p_okx jsonb, p_prices jsonb default null) returns text language sql as $$
   select public.house_apply_market('BTC/USDT', coalesce(p_prices, pg_temp.at('100000')),
     jsonb_build_object('binance', p_binance, 'okx', p_okx))
@@ -232,8 +234,8 @@ select results_eq(
              98900.0000000000::numeric, 'okx', 99500.0000000000::numeric) $$,
   'the minute keeps both candles: the mean open, the lower high, the higher low'
 );
-select pg_temp.run(jsonb_build_array(pg_temp.k(50, '100000', '100100', '98000', '100000')),
-                   jsonb_build_array(pg_temp.k(50, '100000', '100100', '98000', '100000')));
+select pg_temp.quiet(pg_temp.run(jsonb_build_array(pg_temp.k(50, '100000', '100100', '98000', '100000')),
+                   jsonb_build_array(pg_temp.k(50, '100000', '100100', '98000', '100000'))));
 select is(
   (select count(*)::integer from public.house_candles where opened_at = to_timestamp(pg_temp.minute(50) / 1000.0)), 1,
   'a minute is checked once: a repeat of the run is harmless'
@@ -244,7 +246,7 @@ select is(
   to_timestamp(pg_temp.minute(50) / 1000.0), 'the engine notes the last minute it checked'
 );
 
-select pg_temp.both(49, '100000', '102500', '99900', '102000');
+select pg_temp.quiet(pg_temp.both(49, '100000', '102500', '99900', '102000'));
 select results_eq(
   $$ select status, close_reason from public.house_positions where request_id = pg_temp.r(1) $$,
   $$ values ('closed', 'take_profit') $$, 'both sources reached the take-profit: it fills'
@@ -266,7 +268,7 @@ select is(
 );
 
 select pg_temp.open(2, '99000', '102000');
-select pg_temp.both(48, '100000', '102500', '98500', '100000');
+select pg_temp.quiet(pg_temp.both(48, '100000', '102500', '98500', '100000'));
 select results_eq(
   $$ select close_reason, (select price from public.house_position_closes c where c.position_id = q.id)
      from public.house_positions q where request_id = pg_temp.r(2) $$,
@@ -275,15 +277,15 @@ select results_eq(
 );
 
 select pg_temp.open(3, '99000');
-select pg_temp.run(jsonb_build_array(pg_temp.k(47, '98000', '98300', '97900', '98100')),
-                   jsonb_build_array(pg_temp.k(47, '98200', '98300', '97950', '98100')));
+select pg_temp.quiet(pg_temp.run(jsonb_build_array(pg_temp.k(47, '98000', '98300', '97900', '98100')),
+                   jsonb_build_array(pg_temp.k(47, '98200', '98300', '97950', '98100'))));
 select is(
   (pg_temp.close_of(3)).price, 98050.9500000000::numeric,
   'a stop jumped past fills at the opening price: the mean of both opens, less half the spread'
 );
 
 select pg_temp.open(4);
-select pg_temp.both(46, '95000', '95100', '90000', '91000');
+select pg_temp.quiet(pg_temp.both(46, '95000', '95100', '90000', '91000'));
 select is((pg_temp.pos(4)).close_reason, 'stop_out', 'with no stop-loss, the stop-out closes the position');
 select is((pg_temp.close_of(4)).price, (pg_temp.pos(4)).stop_out_price, 'at the stop-out price fixed at opening');
 select is(round((pg_temp.close_of(4)).pnl, 2), -80.00::numeric, 'what is left is 20% of the margin');
@@ -291,7 +293,7 @@ select is(round((pg_temp.close_of(4)).pnl, 2), -80.00::numeric, 'what is left is
 select pg_temp.open(5);
 create temporary table reserve_before as select pg_temp.bal('house_reserve') as amount;
 create temporary table available_before as select pg_temp.bal('available', pg_temp.u('a1')) as amount;
-select pg_temp.both(45, '50000', '50100', '49000', '50000');
+select pg_temp.quiet(pg_temp.both(45, '50000', '50100', '49000', '50000'));
 select is((pg_temp.close_of(5)).pnl, -100.000000::numeric, 'a gap beyond the margin loses the margin, no more');
 select is(
   pg_temp.bal('available', pg_temp.u('a1')), (select amount from available_before),
@@ -305,14 +307,14 @@ select is(
 -- The margin call ---------------------------------------------------------------------------
 
 select pg_temp.open(6);
-select pg_temp.both(44, '99000', '99500', '95000', '99000');
+select pg_temp.quiet(pg_temp.both(44, '99000', '99500', '95000', '99000'));
 select ok((pg_temp.pos(6)).margin_called_at is not null, 'a loss past half the margin warns the person');
 select is((pg_temp.pos(6)).status, 'open', 'the position stays open above the stop-out');
 select is(
   (select payload ->> 'percent' from public.notification_outbox where event = 'house.margin_call'), '50',
   'the warning says the level'
 );
-select pg_temp.both(43, '95000', '95500', '94900', '95000');
+select pg_temp.quiet(pg_temp.both(43, '95000', '95500', '94900', '95000'));
 select is(pg_temp.notes('house.margin_call'), 1, 'once per position');
 select public.house_close_position(pg_temp.u('a1'), (pg_temp.pos(6)).id, '100', pg_temp.at('100000'), gen_random_uuid());
 
@@ -348,9 +350,9 @@ select pg_temp.resume(42);
 
 select public.house_open_position(pg_temp.u('a1'), 'BTC/USDT', 'buy', '100', 10, '99000', null, null, null,
   pg_temp.at('100000'), pg_temp.r(8));
-select pg_temp.both(0, '98000', '98100', '97900', '98000');
+select pg_temp.quiet(pg_temp.both(0, '98000', '98100', '97900', '98000'));
 select is((pg_temp.pos(8)).status, 'open', 'a minute still running is not a candle');
-select pg_temp.both(41, '98000', '98100', '97900', '98000');
+select pg_temp.quiet(pg_temp.both(41, '98000', '98100', '97900', '98000'));
 select is((pg_temp.pos(8)).status, 'open', 'a minute before the levels were set never fills them');
 select public.house_close_position(pg_temp.u('a1'), (pg_temp.pos(8)).id, '100', pg_temp.at('100000'), gen_random_uuid());
 
@@ -403,11 +405,11 @@ select pg_temp.change('house.max_open_items', '"10"');
 select pg_temp.nobody();
 
 select pg_temp.backdate(101);
-select pg_temp.run(jsonb_build_array(pg_temp.k(39, '99500', '99600', '98800', '99400')),
-                   jsonb_build_array(pg_temp.k(39, '99500', '99600', '99100', '99400')));
+select pg_temp.quiet(pg_temp.run(jsonb_build_array(pg_temp.k(39, '99500', '99600', '98800', '99400')),
+                   jsonb_build_array(pg_temp.k(39, '99500', '99600', '99100', '99400'))));
 select is((pg_temp.ord(101)).status, 'pending', 'an order only one source reached does not fill (D1)');
 create temporary table held_before_fill as select pg_temp.bal('in_positions', pg_temp.u('a1')) as amount;
-select pg_temp.both(38, '99500', '99600', '98800', '99400');
+select pg_temp.quiet(pg_temp.both(38, '99500', '99600', '98800', '99400'));
 select is((pg_temp.ord(101)).status, 'filled', 'both sources reached the order: it fills');
 select results_eq(
   $$ select entry_price, initial_margin, levels_at, open_check_id is null, open_candle_id is not null
@@ -423,7 +425,7 @@ select is(pg_temp.notes('house.order_filled'), 1, 'the person is told the order 
 
 select isnt(pg_temp.place(102, 'stop', '101000'), null, 'a buy stop above the ask is placed');
 select pg_temp.backdate(102);
-select pg_temp.both(37, '101500', '101600', '101400', '101500');
+select pg_temp.quiet(pg_temp.both(37, '101500', '101600', '101400', '101500'));
 select is(
   (select entry_price from public.house_positions where order_id = (pg_temp.ord(102)).id), 101550.7500000000::numeric,
   'a stop jumped past fills at the opening ask, the worse price'
@@ -450,7 +452,7 @@ select pg_temp.nobody();
 
 select pg_temp.place(104, 'limit', '99000');
 select pg_temp.backdate(104);
-select pg_temp.both(36, '99500', '99600', '98000', '99400', pg_temp.binance_only('99500'));
+select pg_temp.quiet(pg_temp.both(36, '99500', '99600', '98000', '99400', pg_temp.binance_only('99500')));
 select is((pg_temp.ord(104)).status, 'pending', 'an order does not fill while the sources do not agree');
 select pg_temp.resume(36);
 
@@ -458,7 +460,7 @@ alter table public.house_orders disable trigger guard;
 update public.house_orders set expires_at = now() - interval '1 second' where request_id = pg_temp.r(104);
 alter table public.house_orders enable trigger guard;
 create temporary table before_expiry as select pg_temp.bal('available', pg_temp.u('a1')) as amount;
-select pg_temp.run('[]', '[]');
+select pg_temp.quiet(pg_temp.run('[]', '[]'));
 select is((pg_temp.ord(104)).status, 'expired', 'an order whose time ran out expires');
 select is(
   pg_temp.bal('available', pg_temp.u('a1')), (select amount from before_expiry) + 100,
@@ -478,7 +480,7 @@ select throws_ok(
   $$ select pg_temp.place(111, 'limit', '98000') $$,
   'PT503', 'Personal trading is not taking new positions now', 'no order is placed while the kill switch is on'
 );
-select pg_temp.both(35, '99500', '99600', '98500', '99400');
+select pg_temp.quiet(pg_temp.both(35, '99500', '99600', '98500', '99400'));
 select is((pg_temp.ord(105)).status, 'cancelled', 'the kill switch cancels pending orders instead of filling them');
 select is(pg_temp.notes('house.order_cancelled'), 1, 'and tells their owner');
 select is((pg_temp.pos(9)).close_reason, 'stop_loss', 'stops still fill while the kill switch is on');

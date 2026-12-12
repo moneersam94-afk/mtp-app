@@ -66,6 +66,8 @@ $$;
 create function pg_temp.k(p_ago integer, o text, h text, l text, c text) returns jsonb language sql as $$
   select jsonb_build_object('t', pg_temp.minute(p_ago), 'o', o, 'h', h, 'l', l, 'c', c)
 $$;
+-- house_apply_market answers "ok": a bare "ok" line would read as a TAP result.
+create function pg_temp.quiet(text) returns void language sql as $$ select $$;
 create function pg_temp.run(p_binance jsonb, p_okx jsonb, p_prices jsonb default null) returns text language sql as $$
   select public.house_apply_market('BTC/USDT', coalesce(p_prices, pg_temp.at('100000')),
     jsonb_build_object('binance', p_binance, 'okx', p_okx))
@@ -238,7 +240,7 @@ select is(
 );
 select ok(not (pg_temp.state()).auto_reduce_only, 'and trading continues');
 
-select pg_temp.run('[]', '[]', pg_temp.at('108000'));
+select pg_temp.quiet(pg_temp.run('[]', '[]', pg_temp.at('108000')));
 select ok((pg_temp.state()).auto_reduce_only, 'past the reserve, everything turns reduce-only by itself');
 select ok(pg_temp.alert_open('solvency', 'limit'), 'with its own alert');
 select is(
@@ -259,7 +261,7 @@ select is(
   pg_temp.why('select pg_temp.open(6, ''sell'', ''108000'')'), null,
   'a sell that lowers the exposure is taken under reduce-only'
 );
-select pg_temp.run('[]', '[]', pg_temp.at('108000'));
+select pg_temp.quiet(pg_temp.run('[]', '[]', pg_temp.at('108000')));
 select ok(not (pg_temp.state()).auto_reduce_only, 'once the book is back inside, reduce-only lifts by itself');
 select ok(not pg_temp.alert_open('solvency', 'limit'), 'and the limit alert ends');
 select is(
@@ -333,7 +335,7 @@ select pg_temp.instrument_cap('3500');
 select pg_temp.nobody();
 select pg_temp.place(202, 'limit', '99000');
 select pg_temp.backdate(202);
-select pg_temp.both(30, '99500', '99600', '98800', '99400');
+select pg_temp.quiet(pg_temp.both(30, '99500', '99600', '98800', '99400'));
 select is((pg_temp.ord(202)).status, 'pending', 'an order that would pass the cap stays pending at its price');
 select ok(
   exists (select 1 from public.house_alerts where kind = 'exposure' and symbol = 'BTC/USDT' and level = 'warning' and ended_at is null),
@@ -342,7 +344,7 @@ select ok(
 select pg_temp.owner();
 select pg_temp.instrument_cap('100000');
 select pg_temp.nobody();
-select pg_temp.both(29, '99500', '99600', '98800', '99400');
+select pg_temp.quiet(pg_temp.both(29, '99500', '99600', '98800', '99400'));
 select is((pg_temp.ord(202)).status, 'filled', 'with room again, it fills');
 
 -- Past a cap, the kill switch turns on by itself -------------------------------------------------
@@ -350,7 +352,7 @@ select is((pg_temp.ord(202)).status, 'filled', 'with room again, it fills');
 select pg_temp.owner();
 select pg_temp.instrument_cap('3500');
 select pg_temp.nobody();
-select pg_temp.run('[]', '[]');
+select pg_temp.quiet(pg_temp.run('[]', '[]'));
 select ok((pg_temp.state()).kill_on, 'exposure past the cap turns the 5b kill switch on');
 select results_eq(
   $$ select actor is null, detail ->> 'kind' from public.house_actions where action = 'kill_on' order by id desc limit 1 $$,
