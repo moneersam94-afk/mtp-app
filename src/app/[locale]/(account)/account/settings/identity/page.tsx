@@ -3,11 +3,10 @@ import { NextIntlClientProvider } from 'next-intl';
 import { getMessages, getTranslations } from 'next-intl/server';
 
 import { IdentityForm } from '@/components/account/identity-form';
-import { buttonStyles } from '@/components/ui/button-styles';
+import { IdentitySteps } from '@/components/account/identity-steps';
+import { SettingsSubHeader } from '@/components/account/settings-frame';
 import { Notice } from '@/components/ui/display';
-import { Group, Row } from '@/components/ui/list';
 import { LocalTime } from '@/components/wallet/local-time';
-import { Link } from '@/i18n/navigation';
 import { countryOptions, type KycStatus } from '@/lib/kyc';
 import { readLocale } from '@/lib/read-locale';
 import { supabaseServer } from '@/lib/supabase/server';
@@ -24,6 +23,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 export default async function IdentityPage({ params }: Props) {
   const locale = await readLocale(params);
   const t = await getTranslations({ locale, namespace: 'identity' });
+  const back = await getTranslations({ locale, namespace: 'accountHub' });
   const supabase = await supabaseServer();
   const { language, identity } = await getMessages();
 
@@ -34,28 +34,19 @@ export default async function IdentityPage({ params }: Props) {
 
   return (
     <>
-      <div className="flex flex-col gap-1">
-        <h1 className="text-xl font-semibold">{t('title')}</h1>
-        <p className="text-muted-foreground">{t('intro')}</p>
-      </div>
+      <SettingsSubHeader back={back('back')} title={t('title')} intro={t('intro')} />
       {kyc.error || !current || !userId ? (
         <Notice kind="error" title={t('loadFailed')} />
       ) : current.daily_limit === null ? (
         <Notice title={t('closed')} />
       ) : (
         <>
-          <Group>
-            <Row label={t('statusLabel')}>
-              <span data-testid="identity-status" data-status={status}>
-                {t(`status.${status}`)}
-              </span>
-            </Row>
-            {current.submitted_at && status !== 'unverified' && (
-              <Row label={t('submittedAt')}>
-                <LocalTime iso={current.submitted_at} locale={locale} />
-              </Row>
-            )}
-          </Group>
+          <IdentitySteps locale={locale} status={status} />
+          {current.submitted_at && status !== 'unverified' && (
+            <p className="px-1 text-sm text-muted-foreground">
+              {t('submittedAt')}: <LocalTime iso={current.submitted_at} locale={locale} />
+            </p>
+          )}
           {status === 'in_review' && <Notice title={t('inReview')} />}
           {status === 'approved' && <Notice title={t('approved')} />}
           {(status === 'rejected' || status === 'revoked') && (
@@ -79,11 +70,6 @@ export default async function IdentityPage({ params }: Props) {
           )}
         </>
       )}
-      <div>
-        <Link href="/account/settings" className={buttonStyles({ variant: 'secondary' })}>
-          {t('back')}
-        </Link>
-      </div>
     </>
   );
 }

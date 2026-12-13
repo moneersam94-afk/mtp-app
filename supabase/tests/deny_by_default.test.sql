@@ -246,6 +246,30 @@ select is_empty(
             'public.admin_set_lesson_task(bigint, text, text, uuid)',
             'public.admin_lesson_task(bigint)',
             'public.get_demo_challenge_rules()',
+            -- The levels screen (redesign step 10b): the level table and its rules from
+            -- the settings, read only.
+            'public.get_level_table()',
+            'public.get_level_rules()',
+            -- Support tickets (redesign step 10c-1): each reads or changes only the caller's
+            -- own tickets; the storage checks let the owner and support staff open files.
+            'public.support_can_upload(text)',
+            'public.support_can_open(text)',
+            'public.open_support_ticket(text, text, text, bigint, uuid, uuid)',
+            'public.reply_my_support_ticket(bigint, text, uuid, uuid)',
+            'public.close_my_support_ticket(bigint)',
+            'public.get_my_support_tickets()',
+            'public.get_my_support_ticket(bigint)',
+            'public.get_support_info()',
+            -- The support team's side (redesign step 10c-2): each checks support.read or
+            -- support.reply itself.
+            'public.admin_list_support_tickets(text)',
+            'public.admin_support_counts()',
+            'public.admin_get_support_ticket(bigint)',
+            'public.admin_reply_support_ticket(bigint, text, uuid, boolean, uuid)',
+            'public.admin_close_support_ticket(bigint)',
+            'public.admin_list_support_replies()',
+            'public.admin_save_support_reply(bigint, text, text, text, text)',
+            'public.admin_delete_support_reply(bigint)',
             -- Personal trading with real money (step 5b-1): the admin's functions check
             -- house.manage with a fresh code; the master switch also needs the owner role.
             'public.admin_set_house_master(boolean, text, uuid)',

@@ -298,12 +298,12 @@ select throws_ok(
 );
 
 -- Preferences and language.
-select is((select count(*)::integer from public.get_my_notification_preferences()), 24,
-  'eight categories by three channels');
+select is((select count(*)::integer from public.get_my_notification_preferences()), 27,
+  'nine categories by three channels');
 select is(
   (select string_agg(category, ',' order by category) from public.get_my_notification_preferences()
    where channel = 'in_app' and locked),
-  'money,security', 'security and money are locked'
+  'money,security,support', 'security, money and support are locked'
 );
 select is(pg_temp.hint('select public.set_my_notification_preference(''money'', ''in_app'', false)'),
   'PT409:locked', 'and cannot be switched off');

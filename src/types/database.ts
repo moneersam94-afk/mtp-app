@@ -4821,6 +4821,10 @@ export type Database = {
         Args: { p_prize_id: number; p_reason: string; p_request_id: string };
         Returns: undefined;
       };
+      admin_close_support_ticket: {
+        Args: { p_ticket_id: number };
+        Returns: undefined;
+      };
       admin_competition_standings: {
         Args: { p_id: number };
         Returns: {
@@ -4853,6 +4857,7 @@ export type Database = {
         };
         Returns: number;
       };
+      admin_delete_support_reply: { Args: { p_id: number }; Returns: undefined };
       admin_demo_instruments: {
         Args: never;
         Returns: {
@@ -4871,6 +4876,7 @@ export type Database = {
         Returns: number;
       };
       admin_get_house_position: { Args: { p_position: number }; Returns: Json };
+      admin_get_support_ticket: { Args: { p_ticket_id: number }; Returns: Json };
       admin_house_overview: { Args: never; Returns: Json };
       admin_house_setup: { Args: never; Returns: Json };
       admin_lesson_task: { Args: { p_lesson_id: number }; Returns: Json };
@@ -4987,6 +4993,35 @@ export type Database = {
           repeats_monthly: boolean;
           results: number;
           status: string;
+        }[];
+      };
+      admin_list_support_replies: {
+        Args: never;
+        Returns: {
+          body_ar: string | null;
+          body_en: string | null;
+          id: number;
+          title_ar: string | null;
+          title_en: string | null;
+          updated_at: string;
+        }[];
+      };
+      admin_list_support_tickets: {
+        Args: { p_status?: string };
+        Returns: {
+          category: string;
+          created_at: string;
+          email: string;
+          files: number;
+          id: number;
+          messages: number;
+          overdue: boolean;
+          status: string;
+          subject: string;
+          trade_id: number | null;
+          updated_at: string;
+          user_id: string;
+          username: string | null;
         }[];
       };
       admin_list_trades: {
@@ -5131,6 +5166,16 @@ export type Database = {
         Args: { p_reason: string; p_request_id: string; p_user: string };
         Returns: string;
       };
+      admin_reply_support_ticket: {
+        Args: {
+          p_body: string;
+          p_close: boolean;
+          p_folder: string;
+          p_request_id: string;
+          p_ticket_id: number;
+        };
+        Returns: number;
+      };
       admin_save_academy_item: {
         Args: {
           p_id: number;
@@ -5170,6 +5215,16 @@ export type Database = {
       };
       admin_save_monthly_board: {
         Args: { p_board: Json; p_id: number; p_request_id: string };
+        Returns: number;
+      };
+      admin_save_support_reply: {
+        Args: {
+          p_body_ar: string;
+          p_body_en: string;
+          p_id: number;
+          p_title_ar: string;
+          p_title_en: string;
+        };
         Returns: number;
       };
       admin_search_subscribers: {
@@ -5257,7 +5312,12 @@ export type Database = {
         Returns: undefined;
       };
       admin_set_house_reduce_only: {
-        Args: { p_on: boolean; p_reason: string; p_request_id: string; p_symbol: string };
+        Args: {
+          p_on: boolean;
+          p_reason: string;
+          p_request_id: string;
+          p_symbol: string;
+        };
         Returns: undefined;
       };
       admin_set_lesson_task: {
@@ -5311,6 +5371,15 @@ export type Database = {
         }[];
       };
       admin_subscriber_devices: { Args: { p_user: string }; Returns: Json };
+      admin_support_counts: {
+        Args: never;
+        Returns: {
+          closed: number;
+          overdue: number;
+          waiting_us: number;
+          waiting_you: number;
+        }[];
+      };
       admin_take_house_surplus: {
         Args: { p_amount: string; p_reason: string; p_request_id: string };
         Returns: number;
@@ -5391,6 +5460,10 @@ export type Database = {
       claim_academy_certificate: {
         Args: { p_name_kind: string; p_path_id: number };
         Returns: string;
+      };
+      close_my_support_ticket: {
+        Args: { p_ticket_id: number };
+        Returns: undefined;
       };
       close_trade: {
         Args: {
@@ -5606,6 +5679,24 @@ export type Database = {
         }[];
       };
       get_lesson_task: { Args: { p_lesson_id: number }; Returns: Json };
+      get_level_rules: {
+        Args: never;
+        Returns: {
+          average_days: number;
+          downgrade_days: number;
+          notice_days: number;
+        }[];
+      };
+      get_level_table: {
+        Args: never;
+        Returns: {
+          level: string;
+          min_capital: string;
+          performance_fee: string;
+          trade_cap: string;
+          weekly_trades: string;
+        }[];
+      };
       get_monthly_board: {
         Args: { p_kind: string; p_limit?: number; p_previous?: boolean };
         Returns: {
@@ -5900,6 +5991,19 @@ export type Database = {
           has_password: boolean;
         }[];
       };
+      get_my_support_ticket: { Args: { p_ticket_id: number }; Returns: Json };
+      get_my_support_tickets: {
+        Args: never;
+        Returns: {
+          category: string;
+          created_at: string;
+          id: number;
+          messages: number;
+          status: string;
+          subject: string;
+          updated_at: string;
+        }[];
+      };
       get_my_suspension: {
         Args: never;
         Returns: {
@@ -6069,6 +6173,20 @@ export type Database = {
           version_id: number;
         }[];
       };
+      get_support_info: {
+        Args: never;
+        Returns: {
+          accepting: boolean;
+          daily_messages: number;
+          daily_tickets: number;
+          files_per_message: number;
+          messages_today: number;
+          open_now: number;
+          open_tickets: number;
+          response_hours: number;
+          tickets_today: number;
+        }[];
+      };
       get_team_ranks: {
         Args: never;
         Returns: {
@@ -6185,6 +6303,17 @@ export type Database = {
         Returns: undefined;
       };
       note_password_failure: { Args: { p_email: string }; Returns: boolean };
+      open_support_ticket: {
+        Args: {
+          p_body: string;
+          p_category: string;
+          p_folder: string;
+          p_request_id: string;
+          p_subject: string;
+          p_trade_id: number;
+        };
+        Returns: number;
+      };
       password_sign_in_open: { Args: { p_email: string }; Returns: boolean };
       preview_trade_result: {
         Args: { p_result_percent: string; p_trade_id: number };
@@ -6266,6 +6395,15 @@ export type Database = {
       remove_withdrawal_sender: {
         Args: { p_address: string };
         Returns: undefined;
+      };
+      reply_my_support_ticket: {
+        Args: {
+          p_body: string;
+          p_folder: string;
+          p_request_id: string;
+          p_ticket_id: number;
+        };
+        Returns: number;
       };
       request_withdrawal: {
         Args: { p_amount: string; p_request_id: string };
@@ -6409,6 +6547,8 @@ export type Database = {
         };
         Returns: number;
       };
+      support_can_open: { Args: { p_name: string }; Returns: boolean };
+      support_can_upload: { Args: { p_name: string }; Returns: boolean };
       suspend_user: {
         Args: {
           p_ends_at: string;

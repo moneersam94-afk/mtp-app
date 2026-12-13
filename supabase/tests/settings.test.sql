@@ -140,6 +140,11 @@ select results_eq(
       ('security.code_entry_window', '"PT15M"'),
       ('security.withdrawal_request_attempts', '"5"'),
       ('security.withdrawal_request_window', '"PT1H"'),
+      ('support.daily_messages', '"30"'),
+      ('support.daily_tickets', '"5"'),
+      ('support.files_per_message', '"3"'),
+      ('support.open_tickets', '"3"'),
+      ('support.response_target', '"PT24H"'),
       ('withdrawals.address_change_freeze', '"PT48H"'),
       ('withdrawals.daily_amount_limit', '"10000"'),
       ('withdrawals.daily_count_limit', '"3"'),
@@ -172,7 +177,7 @@ select results_eq(
       ('legal.retention_period'), ('levels.downgrade_notice'),
       ('marketing.monthly_budget'), ('risk.max_open_exposure'), ('risk.max_trade_size'),
       ('security.login_attempts'), ('security.login_window'), ('security.otp_attempts'),
-      ('security.otp_window'), ('support.response_target')
+      ('security.otp_window')
   $$,
   'every value nobody gave is still empty'
 );

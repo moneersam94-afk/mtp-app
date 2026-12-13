@@ -51,7 +51,7 @@ for (const locale of locales) {
       await expect(page).toHaveURL(new RegExp(`${localized(locale, '/welcome')}\\?next=`));
       await expect(page.getByRole('heading', { name: t.welcome.title })).toBeVisible();
 
-      const field = page.getByLabel(t.username.label);
+      const field = page.getByRole('textbox', { name: t.username.label, exact: true });
       const status = page.getByTestId('username-status');
       await field.fill('ab-c');
       await expect(status).toHaveAttribute('data-status', 'invalid');

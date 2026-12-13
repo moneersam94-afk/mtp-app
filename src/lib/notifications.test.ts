@@ -23,6 +23,7 @@ const migration = [
   '20261229100000_competitions.sql',
   '20261230100000_monthly_boards.sql',
   '20261231100000_lesson_tasks.sql',
+  '20270102100000_support_tickets.sql',
   '20270111100000_house_prices.sql',
   '20270113100000_house_engine.sql',
   '20270114100000_house_limits.sql',
@@ -125,6 +126,14 @@ describe('notificationParts', () => {
     );
     expect(notificationParts('trade.new', {}).href).toBe('/real/trades');
     expect(notificationParts('kyc.approved', {}).href).toBe('/account/settings/identity');
+    expect(notificationParts('support.replied', { ticket_id: 7 }).href).toBe('/account/support/7');
+    expect(notificationParts('support.closed', {}).href).toBe('/account/support');
+    expect(notificationParts('admin.support_ticket', { ticket_id: 7 }).href).toBe(
+      '/admin/support/7',
+    );
+    expect(notificationParts('admin.support_reply', { ticket_id: '7' }).href).toBe(
+      '/admin/support',
+    );
     expect(notificationParts('security.password_changed', {}).href).toBe(
       '/account/settings/security',
     );
