@@ -56,7 +56,11 @@ export default async function ProfilePage({ params }: Props) {
               <div className="flex flex-col gap-1">
                 <p className="flex flex-wrap items-baseline justify-between gap-x-4">
                   <span>{t('page.current')}</span>
-                  <bdi dir="ltr" className="font-semibold" data-testid="profile-username">
+                  <bdi
+                    dir="ltr"
+                    className="min-w-0 font-semibold wrap-anywhere"
+                    data-testid="profile-username"
+                  >
                     {profile.username ?? '—'}
                   </bdi>
                 </p>
