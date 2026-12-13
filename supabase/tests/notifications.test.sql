@@ -83,7 +83,7 @@ select is(
   (select string_agg(event, ',' order by event) from public.notification_events where not locked),
   'academy.task_done,'
     || 'competition.ended,demo.auto_joined,demo.auto_skipped,demo.order_expired,demo.order_filled,demo.position_closed,'
-    || 'demo.trade_cancelled,demo.trade_closed,'
+    || 'demo.trade_cancelled,demo.trade_closed,house.order_cancelled,house.order_expired,house.order_filled,'
     || 'referral.share,trade.auto_joined,trade.auto_skipped,trade.new', 'what may be muted'
 );
 select throws_ok(

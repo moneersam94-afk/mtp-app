@@ -63,6 +63,15 @@ export const notificationEvents = [
   'board.prize_cancelled',
   'admin.board_review',
   'admin.board_repeated',
+  'admin.house_outage',
+  'admin.house_limit',
+  'admin.house_check',
+  'house.position_closed',
+  'house.margin_call',
+  'house.order_filled',
+  'house.order_expired',
+  'house.order_cancelled',
+  'house.correction',
   'academy.task_done',
 ] as const;
 export type NotificationEvent = (typeof notificationEvents)[number];
@@ -180,6 +189,7 @@ const links: Partial<Record<string, string>> = {
   demo: '/demo/trades',
   competition: '/demo/competition',
   admin: '/admin/withdrawals',
+  house: '/real/trading',
 };
 
 /**
@@ -200,17 +210,21 @@ export function notificationParts(event: string, raw: unknown): NotificationPart
         ? '/admin/competitions'
         : event === 'admin.board_review' || event === 'admin.board_repeated'
           ? '/admin/boards'
-          : event === 'academy.task_done'
-            ? lessonLink(payload.lesson_id)
-            : event.startsWith('board.')
-              ? boardOf(payload.board) === 'referral'
-                ? '/account/team'
-                : '/academy'
-              : event === 'demo.position_closed' ||
-                  event === 'demo.order_filled' ||
-                  event === 'demo.order_expired'
-                ? '/demo/trading'
-                : (links[event.split('.')[0] ?? ''] ?? null);
+          : event === 'admin.house_outage' ||
+              event === 'admin.house_limit' ||
+              event === 'admin.house_check'
+            ? '/admin/house'
+            : event === 'academy.task_done'
+              ? lessonLink(payload.lesson_id)
+              : event.startsWith('board.')
+                ? boardOf(payload.board) === 'referral'
+                  ? '/account/team'
+                  : '/academy'
+                : event === 'demo.position_closed' ||
+                    event === 'demo.order_filled' ||
+                    event === 'demo.order_expired'
+                  ? '/demo/trading'
+                  : (links[event.split('.')[0] ?? ''] ?? null);
   const parts = (values: NotificationParts['values'], when: unknown = null): NotificationParts => ({
     values,
     when: moment(when),
@@ -373,8 +387,65 @@ export function notificationParts(event: string, raw: unknown): NotificationPart
         instrument: text(payload, 'instrument') || '—',
         amount: amountText(payload.amount),
       });
+    case 'admin.house_limit': {
+      const kind = text(payload, 'kind');
+      const level = text(payload, 'level');
+      return parts({
+        kind: ['exposure', 'total_exposure', 'solvency'].includes(kind) ? kind : 'reserve',
+        level: level === 'warning' || level === 'limit' ? level : 'kill',
+        instrument: text(payload, 'instrument') || '—',
+      });
+    }
+    case 'admin.house_check': {
+      const problem = text(payload, 'problem');
+      return parts({
+        problem: ['unrealised', 'reserve_negative'].includes(problem) ? problem : 'segregation',
+        day: text(payload, 'day') || '—',
+      });
+    }
+    case 'house.correction': {
+      const difference = text(payload, 'difference');
+      const moved = text(payload, 'moved');
+      const none = !/[1-9]/.test(moved);
+      return parts({
+        direction: none ? 'none' : difference.startsWith('-') ? 'debit' : 'credit',
+        amount: amountText(payload.moved),
+        instrument: text(payload, 'instrument') || '—',
+        reason: text(payload, 'reason') || '—',
+      });
+    }
+    case 'house.position_closed': {
+      const why = text(payload, 'reason');
+      return parts({
+        reason: why === 'stop_loss' || why === 'take_profit' ? why : 'stop_out',
+        pnl: amountText(payload.pnl, true),
+        instrument: text(payload, 'instrument') || '—',
+      });
+    }
+    case 'house.margin_call':
+      return parts({
+        instrument: text(payload, 'instrument') || '—',
+        percent: /^\d+(\.\d+)?$/.test(text(payload, 'percent')) ? text(payload, 'percent') : '—',
+        price: priceText(payload.stop_out_price),
+      });
+    case 'house.order_filled':
+      return parts({
+        instrument: text(payload, 'instrument') || '—',
+        price: priceText(payload.price),
+      });
+    case 'house.order_expired':
+    case 'house.order_cancelled':
+      return parts({
+        instrument: text(payload, 'instrument') || '—',
+        amount: amountText(payload.amount),
+      });
     case 'admin.withdrawal_problem':
       return parts({ problem: text(payload, 'problem') });
+    case 'admin.house_outage':
+      return parts(
+        { instrument: text(payload, 'instrument') || '—', problem: text(payload, 'problem') },
+        payload.started_at,
+      );
     default:
       return parts({});
   }

@@ -9,7 +9,11 @@ export type AdminErrorKey =
   | 'freshCode'
   | 'codeTaken'
   | 'overLimit'
-  | 'sameResult';
+  | 'sameResult'
+  | 'tooLate'
+  | 'alreadyCorrected'
+  | 'noDifference'
+  | 'solvency';
 
 /**
  * The database's error codes for trade actions (supabase/migrations/..._trades.sql):
@@ -26,7 +30,22 @@ export function adminErrorKey(
     case 'PT503':
       return 'notAvailable';
     case 'PT409':
-      return error.hint === 'same_result' ? 'sameResult' : 'conflict';
+      switch (error.hint) {
+        case 'same_result':
+          return 'sameResult';
+        // Personal trading (step 5b): a correction too late, twice or to the same result, and
+        // a reserve surplus that would leave the stress test uncovered.
+        case 'too_late':
+          return 'tooLate';
+        case 'already_corrected':
+          return 'alreadyCorrected';
+        case 'no_difference':
+          return 'noDifference';
+        case 'solvency':
+          return 'solvency';
+        default:
+          return 'conflict';
+      }
     case '23505':
       return 'codeTaken';
     case '22023':
