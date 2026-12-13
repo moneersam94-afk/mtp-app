@@ -3870,6 +3870,165 @@ export type Database = {
         };
         Relationships: [];
       };
+      support_attachments: {
+        Row: {
+          content_type: string;
+          created_at: string;
+          id: number;
+          message_id: number;
+          object_path: string;
+          size_bytes: number;
+        };
+        Insert: {
+          content_type: string;
+          created_at?: string;
+          id?: never;
+          message_id: number;
+          object_path: string;
+          size_bytes: number;
+        };
+        Update: {
+          content_type?: string;
+          created_at?: string;
+          id?: never;
+          message_id?: number;
+          object_path?: string;
+          size_bytes?: number;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'support_attachments_message_id_fkey';
+            columns: ['message_id'];
+            isOneToOne: false;
+            referencedRelation: 'support_messages';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+      support_canned_replies: {
+        Row: {
+          body_ar: string | null;
+          body_en: string | null;
+          created_at: string;
+          id: number;
+          title_ar: string | null;
+          title_en: string | null;
+          updated_at: string;
+          updated_by: string;
+        };
+        Insert: {
+          body_ar?: string | null;
+          body_en?: string | null;
+          created_at?: string;
+          id?: never;
+          title_ar?: string | null;
+          title_en?: string | null;
+          updated_at?: string;
+          updated_by: string;
+        };
+        Update: {
+          body_ar?: string | null;
+          body_en?: string | null;
+          created_at?: string;
+          id?: never;
+          title_ar?: string | null;
+          title_en?: string | null;
+          updated_at?: string;
+          updated_by?: string;
+        };
+        Relationships: [];
+      };
+      support_messages: {
+        Row: {
+          author_id: string;
+          body: string;
+          created_at: string;
+          folder: string | null;
+          from_staff: boolean;
+          id: number;
+          request_id: string;
+          ticket_id: number;
+        };
+        Insert: {
+          author_id: string;
+          body: string;
+          created_at?: string;
+          folder?: string | null;
+          from_staff: boolean;
+          id?: never;
+          request_id: string;
+          ticket_id: number;
+        };
+        Update: {
+          author_id?: string;
+          body?: string;
+          created_at?: string;
+          folder?: string | null;
+          from_staff?: boolean;
+          id?: never;
+          request_id?: string;
+          ticket_id?: number;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'support_messages_ticket_id_fkey';
+            columns: ['ticket_id'];
+            isOneToOne: false;
+            referencedRelation: 'support_tickets';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+      support_tickets: {
+        Row: {
+          category: string;
+          closed_at: string | null;
+          closed_by: string | null;
+          created_at: string;
+          id: number;
+          request_id: string;
+          status: string;
+          subject: string;
+          trade_id: number | null;
+          updated_at: string;
+          user_id: string;
+        };
+        Insert: {
+          category: string;
+          closed_at?: string | null;
+          closed_by?: string | null;
+          created_at?: string;
+          id?: never;
+          request_id: string;
+          status?: string;
+          subject: string;
+          trade_id?: number | null;
+          updated_at?: string;
+          user_id: string;
+        };
+        Update: {
+          category?: string;
+          closed_at?: string | null;
+          closed_by?: string | null;
+          created_at?: string;
+          id?: never;
+          request_id?: string;
+          status?: string;
+          subject?: string;
+          trade_id?: number | null;
+          updated_at?: string;
+          user_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'support_tickets_trade_id_fkey';
+            columns: ['trade_id'];
+            isOneToOne: false;
+            referencedRelation: 'trades';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
       trade_actions: {
         Row: {
           action: string;
@@ -4998,11 +5157,11 @@ export type Database = {
       admin_list_support_replies: {
         Args: never;
         Returns: {
-          body_ar: string | null;
-          body_en: string | null;
+          body_ar: string;
+          body_en: string;
           id: number;
-          title_ar: string | null;
-          title_en: string | null;
+          title_ar: string;
+          title_en: string;
           updated_at: string;
         }[];
       };
@@ -5018,10 +5177,10 @@ export type Database = {
           overdue: boolean;
           status: string;
           subject: string;
-          trade_id: number | null;
+          trade_id: number;
           updated_at: string;
           user_id: string;
-          username: string | null;
+          username: string;
         }[];
       };
       admin_list_trades: {
