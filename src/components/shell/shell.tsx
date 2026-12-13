@@ -28,6 +28,7 @@ type Props = {
 };
 
 const KYC_STATUSES: KycStatus[] = ['unverified', 'in_review', 'approved', 'rejected', 'revoked'];
+const LEVELS = ['bronze', 'silver', 'gold', 'platinum', 'diamond'] as const;
 
 const controlClass =
   'pressable inline-flex min-h-touch min-w-touch items-center justify-center rounded-full hover:bg-muted';
@@ -80,6 +81,10 @@ export function Shell({ space, profile, notifications, children }: Props) {
                   kyc: Object.fromEntries(
                     KYC_STATUSES.map((status) => [status, t(`identity.status.${status}`)]),
                   ) as Record<KycStatus, string>,
+                  level: t('accountHub.level'),
+                  levelNames: Object.fromEntries(
+                    LEVELS.map((level) => [level, t(`trades.limits.levels.${level}`)]),
+                  ),
                   levels: t('screens.levels.title'),
                   settings: t('shell.menu.settings'),
                   support: t('screens.support.title'),
@@ -130,7 +135,7 @@ export function Shell({ space, profile, notifications, children }: Props) {
           <main
             id="content"
             tabIndex={-1}
-            className="mx-auto flex w-full max-w-3xl flex-1 flex-col gap-4 p-4 lg:p-8"
+            className="mx-auto flex w-full max-w-3xl flex-1 flex-col gap-4 p-4 lg:p-8 lg:has-data-wide:max-w-5xl"
           >
             {children}
           </main>

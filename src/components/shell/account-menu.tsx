@@ -35,15 +35,16 @@ const ADMIN_PERMISSIONS = [
   'academy.manage',
 ] as const;
 
-type Details = { kyc: KycStatus | null; admin: boolean };
+type Details = { kyc: KycStatus | null; level: string | null; admin: boolean };
 
 // Asked once per page load and shared by every layout after.
 let details: Promise<Details> | null = null;
 
 async function readDetails(): Promise<Details> {
   const supabase = supabaseBrowser();
-  const [kyc, ...admin] = await Promise.all([
+  const [kyc, limits, ...admin] = await Promise.all([
     supabase.rpc('get_my_kyc'),
+    supabase.rpc('get_my_trading_limits'),
     // The database answers; without the second factor it always says no, as the admin
     // pages do.
     ...ADMIN_PERMISSIONS.map((permission) =>
@@ -52,6 +53,7 @@ async function readDetails(): Promise<Details> {
   ]);
   return {
     kyc: (kyc.data?.[0]?.status as KycStatus | undefined) ?? null,
+    level: limits.data?.[0]?.level ?? null,
     admin: admin.some(({ data }) => data === true),
   };
 }
@@ -60,6 +62,9 @@ export type AccountMenuLabels = {
   open: string;
   verification: string;
   kyc: Record<KycStatus, string>;
+  /** "Level", and each level's name. */
+  level: string;
+  levelNames: Record<string, string>;
   levels: string;
   settings: string;
   support: string;
@@ -95,9 +100,9 @@ function MenuLink({
 }
 
 /**
- * The account behind the avatar, at the start of the top bar: who is signed in and whether
- * the identity is verified, then levels, settings, support, the admin panel for admins, and
- * signing out.
+ * The account behind the avatar, at the start of the top bar: who is signed in, whether the
+ * identity is verified and the level, leading to the account screen; then levels, settings,
+ * support, the admin panel for admins, and signing out.
  */
 export function AccountMenu({
   profile,
@@ -112,7 +117,7 @@ export function AccountMenu({
 
   // Asked when the menu first opens, not on every page: most visits never open it.
   function load() {
-    details ??= readDetails().catch(() => ({ kyc: null, admin: false }));
+    details ??= readDetails().catch(() => ({ kyc: null, level: null, admin: false }));
     void details.then(setState);
   }
 
@@ -123,6 +128,7 @@ export function AccountMenu({
   }
 
   const verified = state?.kyc === 'approved';
+  const level = state?.level ? labels.levelNames[state.level] : undefined;
 
   return (
     <DropdownMenu.Root onOpenChange={(open) => open && load()}>
@@ -153,7 +159,7 @@ export function AccountMenu({
           className="z-50 flex w-72 max-w-screen flex-col gap-0.5 rounded-xl bg-popover p-1.5 text-foreground shadow-floating data-[state=closed]:animate-fade-out data-[state=open]:animate-menu-in"
         >
           <DropdownMenu.Item asChild className={cn(itemClass, 'min-h-16 py-2')}>
-            <Link href="/account/settings/identity">
+            <Link href="/account/settings" data-testid="account-menu-card">
               <Avatar
                 username={profile?.username ?? null}
                 url={profile?.avatarUrl ?? null}
@@ -177,6 +183,13 @@ export function AccountMenu({
                     {labels.verification}
                     {': '}
                     {state?.kyc ? labels.kyc[state.kyc] : '…'}
+                  </span>
+                )}
+                {level && (
+                  <span className="text-sm text-muted-foreground" data-testid="account-level-line">
+                    {labels.level}
+                    {': '}
+                    {level}
                   </span>
                 )}
               </span>

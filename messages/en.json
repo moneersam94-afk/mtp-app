@@ -98,7 +98,7 @@
     },
     "settings": {
       "tab": "Settings",
-      "title": "Account, security and language"
+      "title": "Account and settings"
     },
     "support": {
       "tab": "Support",
@@ -385,7 +385,18 @@
       "title": "Sign-in and security",
       "intro": "How you sign in, and what protects your account.",
       "link": "Password, Google, two-factor authentication and devices",
-      "loadFailed": "This page could not be loaded. Try again."
+      "loadFailed": "This page could not be loaded. Try again.",
+      "summary": {
+        "title": "What protects your account",
+        "password": "Password",
+        "passwordSet": "Set",
+        "passwordNotSet": "Not set",
+        "twoFactor": "Two-factor authentication",
+        "on": "On",
+        "off": "Off",
+        "google": "Google account",
+        "notLinked": "Not linked"
+      }
     }
   },
   "wallet": {
@@ -793,7 +804,11 @@
       "codeTaken": "Another open trade uses this code.",
       "loadFailed": "The trades could not be loaded. Reload the page.",
       "overLimit": "This loss is above the declared max-loss: give the reason.",
-      "sameResult": "The trade already has this result."
+      "sameResult": "The trade already has this result.",
+      "tooLate": "The time for correcting this close has passed.",
+      "alreadyCorrected": "This close was already corrected.",
+      "noDifference": "These prices give the same result: there is nothing to correct.",
+      "solvency": "The reserve would no longer cover the stress test after this."
     },
     "withdrawals": {
       "title": "Withdrawals",
@@ -1952,6 +1967,350 @@
         "exclude": "Exclude",
         "confirmExclude": "Confirm the exclusion"
       }
+    },
+    "house": {
+      "title": "Personal trading",
+      "intro": "Real-money personal trading with the platform as counterparty: the switches, the reserve, the book, the values and every position. Every change needs a reason and a fresh code, and is recorded.",
+      "loadFailed": "Personal trading could not be loaded. Reload the page.",
+      "missing": "Values still empty (personal trading stays closed until they are set):",
+      "alertsTitle": "Open limit alerts",
+      "alertLevel": {
+        "warning": "Warning",
+        "limit": "Limit",
+        "kill": "Kill switch"
+      },
+      "alertKind": {
+        "exposure": "net exposure on {instrument}",
+        "total_exposure": "total net exposure",
+        "solvency": "stress loss against the reserve",
+        "reserve": "the house reserve"
+      },
+      "on": "On",
+      "off": "Off",
+      "side": {
+        "buy": "Buy",
+        "sell": "Sell"
+      },
+      "margin": "Margin",
+      "entry": "Entry",
+      "result": "Result",
+      "closeReason": {
+        "manual": "Closed by the user",
+        "stop_loss": "Stop-loss",
+        "take_profit": "Take-profit",
+        "stop_out": "Stop-out"
+      },
+      "checkProblem": {
+        "unrealised": "unrealised profit above the reserve",
+        "reserve_negative": "reserve below zero",
+        "segregation": "assets below users' balances"
+      },
+      "state": {
+        "title": "State",
+        "master": "Real money switch",
+        "kill": "Kill switch",
+        "globalKill": "The platform-wide kill switch is on",
+        "reduceOnly": "Reduce-only (by hand)",
+        "autoReduceOnly": "Reduce-only (automatic)",
+        "autoReduceOnlyNote": "Set by the engine at a limit, and lifted by it when back inside.",
+        "maintenance": "Maintenance window now",
+        "counts": "Open",
+        "countsValue": "{positions} positions, {orders} pending orders",
+        "disclosure": "Risk text",
+        "none": "None yet"
+      },
+      "money": {
+        "title": "Money",
+        "reserve": "House reserve",
+        "reserveNote": "Users' profits are paid only from it; their losses go to it.",
+        "ownerCapital": "Owner capital",
+        "unrealised": "Users' unrealised result",
+        "unrealisedNote": "At the latest agreed prices: what the house would pay if everything closed now.",
+        "stress": "Stress-test loss",
+        "stressNote": "What the reserve must cover if every instrument moves against the house by the stress move.",
+        "totalExposure": "Total net exposure",
+        "lastCheck": "Last daily check",
+        "checkClean": "Clean"
+      },
+      "book": {
+        "title": "The book",
+        "empty": "No open positions.",
+        "note": "Price {price} · cap {cap}",
+        "net": "Net",
+        "exposure": "Exposure",
+        "stressed": "Stress loss"
+      },
+      "markets": {
+        "title": "Prices",
+        "problem": "Problem: {problem}",
+        "outage": "Outage on {instrument}"
+      },
+      "positions": {
+        "open": "Open positions",
+        "closed": "Closed positions",
+        "closedIntro": "The latest 50. Open one to see its record and correct a wrong price.",
+        "none": "Nothing yet."
+      },
+      "switches": {
+        "title": "Switches",
+        "intro": "The kill switch stops new positions and orders at once; closing always works. Reduce-only takes only positions that lower the house's exposure.",
+        "which": "Switch",
+        "kill": "Kill switch",
+        "reduceOnly": "Reduce-only",
+        "master": "Real money switch",
+        "instrument": "Instrument",
+        "allInstruments": "All instruments",
+        "state": "Turn it",
+        "on": "On",
+        "off": "Off",
+        "masterHint": "Turning real money on works only when every value is set and the reserve is funded.",
+        "submit": "Apply",
+        "done": "Done."
+      },
+      "reserve": {
+        "title": "Reserve",
+        "intro": "Funding moves owner capital into the reserve. Taking a surplus moves it back, only if the reserve still covers the stress test afterwards.",
+        "direction": "Action",
+        "fund": "Fund the reserve",
+        "take": "Take a surplus out",
+        "fundHint": "Owner capital may go below zero (your decision): the money is then owed to the vault.",
+        "takeHint": "Refused if the reserve would no longer cover the stress-test loss.",
+        "amount": "Amount (USDT)",
+        "amountError": "Enter an amount above zero with at most 6 decimals.",
+        "submit": "Confirm",
+        "funded": "The reserve was funded.",
+        "taken": "The surplus was taken out."
+      },
+      "settings": {
+        "title": "Values",
+        "intro": "The values in the rules (V1 to V21). Change only what you need; each change is versioned and recorded.",
+        "types": {
+          "decimal": "A number from {min} to {max}. Unlimited allowed: {unlimited}.",
+          "integer": "A whole number from {min} to {max}. Unlimited allowed: {unlimited}.",
+          "boolean": "true or false.",
+          "duration": "A duration in ISO 8601, like P7D (7 days) or PT15M (15 minutes).",
+          "country_list": "Two-letter country codes, separated by commas."
+        },
+        "invalid": "This value is not accepted.",
+        "nothing": "Nothing changed.",
+        "submit": "Save the values",
+        "saved": "The values were saved."
+      },
+      "instruments": {
+        "title": "Instruments",
+        "intro": "Each instrument's limits. An instrument opens only with its leverage, spread, margins and exposure cap set.",
+        "enabled": "Open for trading",
+        "leverage": "Max leverage",
+        "spread": "Spread (%)",
+        "minMargin": "Min margin (USDT)",
+        "maxMargin": "Max margin (USDT)",
+        "exposureCap": "Net exposure cap (USDT)",
+        "invalid": "This value is not accepted.",
+        "submit": "Save",
+        "saved": "Saved."
+      },
+      "config": {
+        "title": "Price source and test",
+        "intro": "The second independent price source, and the appropriateness test users pass first.",
+        "secondSource": "Second source",
+        "notSet": "Not set",
+        "quiz": "Appropriateness test (academy quiz id)",
+        "quizHint": "The number of the academy quiz.",
+        "invalid": "Enter a quiz number.",
+        "submit": "Save",
+        "saved": "Saved."
+      },
+      "maintenance": {
+        "title": "Maintenance windows",
+        "intro": "No new positions during a window. Closing always works.",
+        "starts": "Starts (your time)",
+        "ends": "Ends (your time)",
+        "invalid": "Enter a valid time; the end comes after the start.",
+        "submit": "Add the window",
+        "added": "The window was added.",
+        "cancel": "Cancel this window",
+        "cancelled": "The window was cancelled."
+      },
+      "disclosure": {
+        "title": "Risk text",
+        "intro": "Publishing a new version makes every user accept it again before their next opening.",
+        "ar": "Arabic text",
+        "en": "English text",
+        "tooShort": "At least 20 characters.",
+        "submit": "Publish",
+        "published": "Published."
+      },
+      "actions": {
+        "title": "Recent actions",
+        "intro": "What the owner and the engine did, newest first.",
+        "engine": "automatic"
+      },
+      "position": {
+        "title": "Personal trading position",
+        "back": "Back to personal trading",
+        "opening": "Opening",
+        "user": "User",
+        "spread": "Spread {spread}%",
+        "opened": "Opened",
+        "status": "Status",
+        "openCheck": "Price check at opening (both sources)",
+        "openCandle": "Candle that filled the order",
+        "order": "The order",
+        "raw": "The position as stored",
+        "noCloses": "Not closed yet.",
+        "close": "Close #{id}",
+        "closeLine": "Price {price} · result {pnl} USDT · margin {margin} USDT",
+        "closeCheck": "Price check at closing (both sources)",
+        "closeCandle": "Candle the engine closed on",
+        "corrected": "Corrected: difference {difference} USDT, moved {moved} USDT, borne by the house {bears} USDT.",
+        "correctionRecord": "The correction as stored",
+        "correctableUntil": "Can be corrected until",
+        "notCorrectable": "The correction window has passed, or it is not set."
+      },
+      "correction": {
+        "hint": "Only when both sources are proven wrong by independent sources for the same moment. Enter the true market price (without spread); the position's spread is applied. Leave a side empty if it was right. The difference is booked whichever side it favours.",
+        "entry": "True price at opening",
+        "exit": "True price at closing",
+        "priceError": "Enter a price above zero; at least one of the two.",
+        "evidence": "Evidence",
+        "evidenceHint": "Where the true prices come from: exchanges, times, links.",
+        "evidenceError": "At least 10 characters.",
+        "submit": "Book the correction",
+        "done": "The correction was booked and the user was notified."
+      }
+    },
+    "support": {
+      "title": "Support",
+      "intro": "Subscribers’ tickets. Those waiting for us show the oldest first.",
+      "lists": {
+        "waiting_us": "Waiting for us",
+        "waiting_you": "Waiting for the subscriber",
+        "closed": "Closed"
+      },
+      "overdue": "Overdue",
+      "overdueCount": "{count, plural, one {One ticket is} other {# tickets are}} past the response target.",
+      "empty": "No tickets here.",
+      "loadFailed": "Tickets could not be loaded. Try again in a moment.",
+      "repliesLink": "Canned replies",
+      "messages": "{count, plural, one {1 message} other {# messages}}",
+      "files": "{count, plural, one {one file} other {# files}}",
+      "updated": "Last update",
+      "categories": {
+        "deposit": "Deposit",
+        "withdrawal": "Withdrawal",
+        "trade_dispute": "Trade result dispute",
+        "account": "Account",
+        "other": "Something else"
+      },
+      "statuses": {
+        "waiting_us": "Waiting for us",
+        "waiting_you": "Waiting for the subscriber",
+        "closed": "Closed"
+      },
+      "ticket": {
+        "back": "Support inbox",
+        "subscriber": "Subscriber",
+        "email": "Email",
+        "username": "Username",
+        "noUsername": "No username yet",
+        "language": "Language",
+        "languages": {
+          "ar": "Arabic",
+          "en": "English"
+        },
+        "kyc": "Identity",
+        "kycStatuses": {
+          "unverified": "Not verified",
+          "in_review": "In review",
+          "approved": "Verified",
+          "rejected": "Rejected",
+          "revoked": "Verification withdrawn"
+        },
+        "openSubscriber": "Open the subscriber",
+        "trade": "Disputed trade",
+        "instrument": "Trade",
+        "closedOn": "Closed",
+        "result": "Trade result",
+        "amount": "Subscriber’s amount",
+        "profit": "Profit",
+        "loss": "Loss",
+        "fee": "Fee",
+        "net": "Net",
+        "corrected": "Result corrected",
+        "notSettled": "No result is recorded for this subscriber in the trade.",
+        "proofs": "Trade proofs",
+        "proof": "Proof {number}",
+        "noProofs": "No proof is attached to the trade yet.",
+        "proofsElsewhere": "The trade’s proofs open from its page.",
+        "openTrade": "Open the trade",
+        "disputeHint": "If the result proves wrong, fix it from the trade’s page with a recorded correction. A reply here changes no balance.",
+        "thread": "Conversation",
+        "fromSubscriber": "Subscriber",
+        "fromTeam": "Team",
+        "file": "Attachment {number}",
+        "opened": "Opened",
+        "closedAt": "Closed",
+        "notFound": "We could not find this ticket.",
+        "loadFailed": "The ticket could not be loaded. Try again in a moment."
+      },
+      "reply": {
+        "title": "Team reply",
+        "canned": "Canned reply",
+        "cannedPick": "Choose a canned reply",
+        "cannedHint": "The text goes in in the subscriber’s language ({language}); you can edit it before sending.",
+        "cannedMissing": "This reply has no text in the subscriber’s language, so the other language went in.",
+        "noCanned": "No canned replies yet.",
+        "message": "Reply",
+        "messageHint": "The subscriber sees the reply as coming from the support team, without your name.",
+        "send": "Send",
+        "sendClose": "Send and close",
+        "close": "Close without a reply",
+        "closeHint": "The subscriber is told it closed, and can write in it to open it again.",
+        "sent": "Reply sent.",
+        "closed": "Ticket closed."
+      },
+      "filesField": {
+        "label": "Attachments (optional)",
+        "hint": "Pictures or PDFs, up to {count, plural, one {one file} other {{countText} files}} per reply and 10 MB per file.",
+        "problems": {
+          "type": "Only JPG, PNG, WebP and PDF files are accepted.",
+          "size": "Each file can be up to 10 MB.",
+          "count": "Send up to {count, plural, one {one file} other {# files}} per reply."
+        }
+      },
+      "errors": {
+        "body": "Write a reply of up to 4000 characters.",
+        "files": "Upload the files again.",
+        "upload": "The files were not uploaded. Check their type and size, then try again.",
+        "ticket": "We could not find this ticket.",
+        "title": "Write a title in at least one language, up to 80 characters.",
+        "text": "Write the text in at least one language, up to 4000 characters.",
+        "reply": "We could not find this canned reply.",
+        "generic": "That did not work. Try again."
+      },
+      "canned": {
+        "title": "Canned replies",
+        "intro": "Texts you write once and put into your replies. Write each in Arabic and English; a missing one goes in in the other language.",
+        "back": "Support inbox",
+        "new": "New canned reply",
+        "titleAr": "Title in Arabic",
+        "titleEn": "Title in English",
+        "bodyAr": "Text in Arabic",
+        "bodyEn": "Text in English",
+        "save": "Save",
+        "saved": "Saved.",
+        "edit": "Edit",
+        "cancel": "Cancel",
+        "delete": "Delete",
+        "confirmDelete": "Confirm delete",
+        "deleteHint": "This canned reply is deleted. Replies already sent with it do not change.",
+        "deleted": "Deleted.",
+        "missingAr": "Arabic text missing",
+        "missingEn": "English text missing",
+        "empty": "No canned replies yet. Add the first one with the form below.",
+        "updated": "Last edited",
+        "loadFailed": "Canned replies could not be loaded. Try again in a moment."
+      }
     }
   },
   "trades": {
@@ -2113,7 +2472,6 @@
     "rejected": "Your documents were not accepted. Send them again, with the reason in mind:",
     "revoked": "Your verification was withdrawn, so withdrawals are stopped. Send your documents again. The reason:",
     "dailyLimit": "You have sent {limit} submissions today, the most for one day. Try again tomorrow (days in UTC).",
-    "back": "Back to settings",
     "form": {
       "documentType": "Document",
       "documentTypes": {
@@ -2163,6 +2521,18 @@
         "upload": "A file could not be uploaded. Check your connection and try again.",
         "generic": "Something went wrong. Try again."
       }
+    },
+    "steps": {
+      "send": "Send documents",
+      "review": "Review",
+      "verified": "Verified",
+      "states": {
+        "done": "Done",
+        "current": "Now",
+        "failed": "Not accepted",
+        "next": "Later"
+      },
+      "unlocks": "Verification opens withdrawals from your wallet."
     }
   },
   "profile": {
@@ -2201,8 +2571,7 @@
       "canChange": "You can change your name now.",
       "change": "Save the new name",
       "saved": "Your name is saved.",
-      "loadFailed": "The profile could not be loaded.",
-      "back": "Back to settings"
+      "loadFailed": "The profile could not be loaded."
     },
     "picture": {
       "title": "Profile picture",
@@ -2243,6 +2612,7 @@
     "categories": {
       "security": "Security",
       "money": "Money",
+      "support": "Support",
       "trades": "Trades",
       "team": "Team",
       "levels": "Levels",
@@ -2260,9 +2630,9 @@
       "title": "Notification settings",
       "intro": "Choose which notifications reach you, and where.",
       "locked": "Always on. These protect your account and your balance.",
+      "lockedSupport": "Always on, so the team’s replies to your tickets reach you.",
       "soon": "Coming soon",
       "saveFailed": "Not saved. Try again.",
-      "back": "Back to notifications",
       "loadFailed": "Settings could not be loaded. Try again in a moment."
     },
     "events": {
@@ -2294,6 +2664,16 @@
         "two_factor_off": {
           "title": "Authenticator app removed",
           "body": "An authenticator app was removed from your account. If this was not you, contact support."
+        }
+      },
+      "support": {
+        "replied": {
+          "title": "Support replied",
+          "body": "There is a reply on “{subject}”. Open the ticket to read it."
+        },
+        "closed": {
+          "title": "Ticket closed",
+          "body": "The ticket “{subject}” was closed. If you need anything else, write in it to open it again."
         }
       },
       "account": {
@@ -2424,6 +2804,26 @@
         "board_repeated": {
           "title": "Next month's prizes are ready as a draft",
           "body": "{board, select, referral {A draft of the referral champions' prizes for {month} was made.} other {A draft of the academy champions' prizes for {month} was made.}} Review it and publish it."
+        },
+        "house_outage": {
+          "title": "Personal trading prices unavailable",
+          "body": "Since <when></when>, the two price sources for {instrument} {problem, select, disagree {disagree beyond the tolerance} stale {are too old} source_missing {are not both answering} no_second_source {cannot be compared: no second source is picked} other {cannot be used}}. Opening and pending orders on it are stopped until they agree again."
+        },
+        "house_limit": {
+          "title": "Personal trading limit",
+          "body": "{level, select, warning {Warning: {kind, select, exposure {the net exposure on {instrument}} total_exposure {the total net exposure} solvency {the stress loss against the reserve} other {the house reserve}} reached the warning level. Trading continues.} limit {Limit: {kind, select, exposure {the net exposure on {instrument}} total_exposure {the total net exposure} solvency {the stress loss against the reserve} other {the house reserve}} reached its limit. Only positions that lower the exposure are taken until it is back inside.} other {Kill switch: {kind, select, exposure {the net exposure on {instrument}} total_exposure {the total net exposure} solvency {the stress loss against the reserve} other {the house reserve}} went past its limit, so personal trading stopped by itself. Top up the reserve or lower the exposure, then turn the switch off.}}"
+        },
+        "house_check": {
+          "title": "Personal trading daily check",
+          "body": "{problem, select, unrealised {The users' unrealised profit is above the house reserve} reserve_negative {The house reserve is below zero} other {The asset accounts are below the users' balances: users' money is covering the house}} (check of {day})."
+        },
+        "support_ticket": {
+          "title": "New support ticket",
+          "body": "“{subject}” is waiting for a reply."
+        },
+        "support_reply": {
+          "title": "New reply on a ticket",
+          "body": "The subscriber wrote in “{subject}”."
         }
       },
       "unknown": {
@@ -2476,6 +2876,32 @@
         "order_expired": {
           "title": "A demo order expired",
           "body": "Your {instrument} order did not fill in time. <n>{amount}</n> USDT went back to your demo balance."
+        }
+      },
+      "house": {
+        "position_closed": {
+          "title": "A position closed automatically",
+          "body": "{reason, select, stop_loss {Your {instrument} position reached its stop-loss} take_profit {Your {instrument} position reached its take-profit} other {Your {instrument} position closed automatically as what was left of its margin reached the stop-out level}}, with a result of <n>{pnl}</n> USDT."
+        },
+        "margin_call": {
+          "title": "A position is near its stop-out",
+          "body": "Your {instrument} position has lost <n>{percent}%</n> of its margin or more. It closes automatically at {price} unless the price recovers."
+        },
+        "order_filled": {
+          "title": "Your order filled",
+          "body": "Your {instrument} order filled at {price} and is now an open position."
+        },
+        "order_expired": {
+          "title": "Your order expired",
+          "body": "Your {instrument} order did not fill in time. <n>{amount}</n> USDT went back to your available balance."
+        },
+        "order_cancelled": {
+          "title": "Your order was cancelled",
+          "body": "Personal trading was paused, so your {instrument} order was cancelled. <n>{amount}</n> USDT went back to your available balance."
+        },
+        "correction": {
+          "title": "A correction to your position",
+          "body": "Both price sources were wrong for your {instrument} position at that moment ({reason}). {direction, select, credit {<n>{amount}</n> USDT was added to your available balance.} debit {<n>{amount}</n> USDT was taken from your available balance.} other {Nothing was taken from your balance; the platform bears the difference.}} You can contest it through support."
         }
       },
       "competition": {
@@ -3228,5 +3654,146 @@
     "you": "(you)",
     "prize": "Prize",
     "won": "Won"
+  },
+  "accountHub": {
+    "nav": "Account sections",
+    "back": "Account and settings",
+    "groups": {
+      "account": "Account",
+      "preferences": "Preferences",
+      "standing": "Your level and rank"
+    },
+    "editProfile": "Edit",
+    "level": "Level",
+    "rank": "Team rank",
+    "twoFactorOn": "Two-factor on",
+    "twoFactorOff": "Two-factor off",
+    "closeAccount": {
+      "title": "Close account",
+      "intro": "You can ask to close your account at any time. Here is what it takes, and what happens after.",
+      "before": "Before closing",
+      "withdraw": "Withdraw your whole balance.",
+      "noTrades": "Wait until all your open trades have closed.",
+      "after": "After closing",
+      "personal": "We delete your personal data, or remove everything in it that points to you.",
+      "records": "We keep financial records for as long as the law requires.",
+      "team": "Your place in your referrer's team stays, without your name.",
+      "how": "Ask to close your account with a support ticket. We check your balance and trades, then tell you what is left.",
+      "support": "Request account closure"
+    }
+  },
+  "levelsPage": {
+    "lead": "Your level sets your trades per week, your performance fee and your limit per trade.",
+    "current": "Your level",
+    "usedCaption": "trades used from this week’s quota",
+    "engineNote": "Levels will soon be worked out automatically. Until then, every account is at Bronze.",
+    "error": "We couldn’t load the levels. Try again in a moment.",
+    "ladder": {
+      "title": "The levels",
+      "you": "You are here",
+      "startsAt": "Starts at",
+      "fromStart": "From the start",
+      "startsLater": "Where it starts is set later",
+      "trades": "Trades per week",
+      "fee": "Fee",
+      "cap": "Per trade",
+      "unlimited": "No limit",
+      "later": "Set later"
+    },
+    "rules": {
+      "title": "How levels work",
+      "capital": "Your level comes from your average capital (available and in trades) over the last {days, plural, one {# day} other {# days}}, in UTC.",
+      "capitalPlain": "Your level comes from your average capital (available and in trades).",
+      "up": "Moving up is immediate.",
+      "down": "Moving down happens after {days, plural, one {# day} other {# days}} in a row below your level, with notice first.",
+      "downNotice": "Moving down happens after {days, plural, one {# day} other {# days}} in a row below your level; we tell you {notice, plural, one {# day} other {# days}} before.",
+      "downPlain": "Moving down happens after a period in a row below your level, with notice first."
+    },
+    "rank": {
+      "title": "Team",
+      "note": "Your rank depends on how many members of your team are active, never on capital."
+    }
+  },
+  "support": {
+    "categories": {
+      "deposit": "Deposit",
+      "withdrawal": "Withdrawal",
+      "trade_dispute": "Trade result dispute",
+      "account": "Account",
+      "other": "Something else"
+    },
+    "statuses": {
+      "waiting_us": "Waiting for us",
+      "waiting_you": "Waiting for you",
+      "closed": "Closed"
+    },
+    "page": {
+      "intro": "Write to us in a ticket, and follow the reply here.",
+      "response": "We usually reply within {hours, plural, one {one hour} other {# hours}}.",
+      "new": "New ticket",
+      "list": "Your tickets",
+      "messages": "{count, plural, one {1 message} other {# messages}}",
+      "updated": "Last update",
+      "emptyTitle": "No tickets yet",
+      "emptyText": "If you need help with a deposit, a withdrawal or a trade, open a ticket and we will reply here.",
+      "openLimit": "You have {count} open tickets, which is the limit. Close one or wait for our reply.",
+      "dailyLimit": "You have used all of today’s tickets. You can open a new one tomorrow.",
+      "closed": "Support is not available right now. Try again later.",
+      "loadFailed": "Tickets could not be loaded. Try again in a moment."
+    },
+    "new": {
+      "title": "New ticket",
+      "intro": "Tell us what happened, in detail. We reply here, and you get a notification.",
+      "category": "What is the ticket about?",
+      "trade": "Trade",
+      "tradeHint": "Choose the trade whose result you dispute. The team sees its result and proof next to your ticket.",
+      "tradePick": "Choose a trade",
+      "noTrades": "You have no closed trades yet. A dispute is about the result of a closed trade.",
+      "subject": "Subject",
+      "body": "Your message",
+      "bodyHint": "Include the amount, the date and the transaction ID if there is one. Never write your password or verification codes.",
+      "privacy": "Only the support team sees your message and its files.",
+      "send": "Send ticket",
+      "closeSubject": "Request to close my account"
+    },
+    "ticket": {
+      "back": "Support",
+      "you": "You",
+      "team": "Support team",
+      "opened": "Opened",
+      "closedAt": "Closed",
+      "trade": "Trade",
+      "reply": "Your reply",
+      "message": "Your message",
+      "send": "Send",
+      "close": "Close ticket",
+      "reopens": "This ticket is closed. Writing a reply opens it again.",
+      "file": "Attachment",
+      "notFound": "We could not find this ticket.",
+      "loadFailed": "The ticket could not be loaded. Try again in a moment."
+    },
+    "files": {
+      "label": "Attachments (optional)",
+      "hint": "Pictures or PDFs, up to {count, plural, one {one file} other {{countText} files}} per message and 10 MB per file.",
+      "problems": {
+        "type": "Only JPG, PNG, WebP and PDF files are accepted.",
+        "size": "Each file can be up to 10 MB.",
+        "count": "Send up to {count, plural, one {one file} other {# files}} per message."
+      }
+    },
+    "errors": {
+      "category": "Choose what the ticket is about.",
+      "subject": "Write a subject of 3 to 120 characters.",
+      "body": "Write a message of up to 4000 characters.",
+      "trade": "Choose a closed trade you joined.",
+      "files": "Upload the files again.",
+      "upload": "The files were not uploaded. Check their type and size, then try again.",
+      "daily_tickets": "You have used all of today’s tickets. Try again tomorrow.",
+      "open_tickets": "You have reached the limit of open tickets. Close one or wait for our reply.",
+      "daily_messages": "You have used all of today’s messages. Try again tomorrow.",
+      "ticket": "We could not find this ticket.",
+      "closed": "Support is not available right now. Try again later.",
+      "unknown": "Not sent. Try again."
+    }
   }
 }

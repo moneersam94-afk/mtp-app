@@ -67,9 +67,9 @@ for (const locale of locales) {
         expect
           .poll(
             async () => {
-              const badge = bell.getByTestId('unread-count');
-              const shown = (await badge.count()) > 0 ? Number(await badge.textContent()) : 0;
-              return shown === unread();
+              const [shown] = await bell.getByTestId('unread-count').allTextContents();
+              const expected = unread();
+              return (shown ?? '0') === (expected > 99 ? '99+' : String(expected));
             },
             { timeout: 15_000 },
           )
@@ -102,7 +102,7 @@ for (const locale of locales) {
 
       // The list's last refresh may still be landing; WebKit counts it as a navigation.
       await expect(async () => {
-        await page.goto(localized(locale, '/account/notifications/preferences'));
+        await page.goto(localized(locale, '/account/settings/notifications'));
       }).toPass({ timeout: 15_000 });
       await expect(page.getByRole('heading', { level: 1 })).toHaveText(t.preferences.title);
 

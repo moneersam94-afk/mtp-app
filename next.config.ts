@@ -20,6 +20,8 @@ const nextConfig: NextConfig = {
       ['/real', '/real/wallet'],
       ['/demo/academy/:rest*', '/academy'],
       ['/demo/challenges/:rest*', '/challenges'],
+      // Redesign step 10: notification settings are a section of the account.
+      ['/account/notifications/preferences', '/account/settings/notifications'],
     ];
     return Promise.resolve(
       moved.flatMap(([source, destination]) => [

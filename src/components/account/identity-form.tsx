@@ -25,6 +25,7 @@ import {
   type KycErrorKey,
 } from '@/lib/kyc';
 import { supabaseBrowser } from '@/lib/supabase/browser';
+import { useReady } from '@/lib/use-ready';
 
 type Files = Partial<Record<FileKind, File>>;
 type Problems = Partial<
@@ -53,6 +54,7 @@ export function IdentityForm({
 }) {
   const t = useTranslations('identity.form');
   const router = useRouter();
+  const ready = useReady();
   const [type, setType] = useState<DocumentType>('national_id');
   const [name, setName] = useState('');
   const [birth, setBirth] = useState({ day: '', month: '', year: '' });
@@ -138,96 +140,98 @@ export function IdentityForm({
   };
 
   return (
-    <form className="flex flex-col gap-6" onSubmit={submit} noValidate data-testid="identity-form">
-      <section className="flex flex-col gap-3 rounded-xl bg-card p-4">
-        <ChoiceGroup legend={t('documentType')}>
-          {DOCUMENT_TYPES.map((value) => (
-            <Radio
-              key={value}
-              name="document-type"
-              value={value}
-              label={t(`documentTypes.${value}`)}
-              checked={type === value}
-              onChange={() => setType(value)}
+    <form onSubmit={submit} noValidate data-testid="identity-form">
+      <fieldset className="flex min-w-0 flex-col gap-6" disabled={!ready}>
+        <section className="flex flex-col gap-3 rounded-xl bg-card p-4">
+          <ChoiceGroup legend={t('documentType')}>
+            {DOCUMENT_TYPES.map((value) => (
+              <Radio
+                key={value}
+                name="document-type"
+                value={value}
+                label={t(`documentTypes.${value}`)}
+                checked={type === value}
+                onChange={() => setType(value)}
+              />
+            ))}
+          </ChoiceGroup>
+        </section>
+
+        <section className="flex flex-col gap-4 rounded-xl bg-card p-4">
+          <h2 className="text-lg font-semibold">{t('details')}</h2>
+          <TextField
+            label={t('fullName')}
+            hint={t('fullNameHint')}
+            autoComplete="name"
+            maxLength={100}
+            value={name}
+            onChange={(event) => setName(event.target.value)}
+            {...(problems.name && { error: t('errors.full_name') })}
+          />
+          <BirthDateFields
+            value={birth}
+            onChange={setBirth}
+            error={problems.birthDate ? t('errors.birth_date') : null}
+          />
+          <SelectField
+            label={t('country')}
+            autoComplete="country"
+            value={country}
+            onChange={(event) => setCountry(event.target.value)}
+            {...(problems.country && { error: t('errors.country') })}
+          >
+            <option value="">{t('countryPick')}</option>
+            {countries.map((option) => (
+              <option key={option.code} value={option.code}>
+                {option.name}
+              </option>
+            ))}
+          </SelectField>
+          <CodeField
+            label={t('idNumber')}
+            hint={t('idNumberHint')}
+            maxLength={40}
+            value={idNumber}
+            onChange={(event) => setIdNumber(event.target.value)}
+            {...(problems.idNumber && { error: t('errors.id_number') })}
+          />
+        </section>
+
+        <section className="flex flex-col gap-4 rounded-xl bg-card p-4">
+          <div className="flex flex-col gap-1">
+            <h2 className="text-lg font-semibold">{t('files')}</h2>
+            <p className="text-sm text-muted-foreground">{t('filesHint')}</p>
+          </div>
+          {kinds.map((kind) => (
+            <TextField
+              key={kind}
+              type="file"
+              accept={acceptedTypes(kind)}
+              label={t(`fileKinds.${kind}`)}
+              hint={t(kind === 'selfie' ? 'selfieHint' : 'documentFileHint')}
+              data-testid={`identity-file-${kind}`}
+              onChange={(event) => {
+                const file = event.target.files?.[0];
+                setFiles((current) => {
+                  const next = { ...current };
+                  if (file) next[kind] = file;
+                  else delete next[kind];
+                  return next;
+                });
+              }}
+              {...fileError(kind)}
             />
           ))}
-        </ChoiceGroup>
-      </section>
+        </section>
 
-      <section className="flex flex-col gap-4 rounded-xl bg-card p-4">
-        <h2 className="text-lg font-semibold">{t('details')}</h2>
-        <TextField
-          label={t('fullName')}
-          hint={t('fullNameHint')}
-          autoComplete="name"
-          maxLength={100}
-          value={name}
-          onChange={(event) => setName(event.target.value)}
-          {...(problems.name && { error: t('errors.full_name') })}
-        />
-        <BirthDateFields
-          value={birth}
-          onChange={setBirth}
-          error={problems.birthDate ? t('errors.birth_date') : null}
-        />
-        <SelectField
-          label={t('country')}
-          autoComplete="country"
-          value={country}
-          onChange={(event) => setCountry(event.target.value)}
-          {...(problems.country && { error: t('errors.country') })}
-        >
-          <option value="">{t('countryPick')}</option>
-          {countries.map((option) => (
-            <option key={option.code} value={option.code}>
-              {option.name}
-            </option>
-          ))}
-        </SelectField>
-        <CodeField
-          label={t('idNumber')}
-          hint={t('idNumberHint')}
-          maxLength={40}
-          value={idNumber}
-          onChange={(event) => setIdNumber(event.target.value)}
-          {...(problems.idNumber && { error: t('errors.id_number') })}
-        />
-      </section>
-
-      <section className="flex flex-col gap-4 rounded-xl bg-card p-4">
-        <div className="flex flex-col gap-1">
-          <h2 className="text-lg font-semibold">{t('files')}</h2>
-          <p className="text-sm text-muted-foreground">{t('filesHint')}</p>
+        <p className="text-sm text-muted-foreground">{t('privacy')}</p>
+        {refused && <Notice kind="error" title={t(`errors.${refused}`)} />}
+        <div>
+          <Button type="submit" busy={busy} data-testid="identity-submit">
+            {t('submit')}
+          </Button>
         </div>
-        {kinds.map((kind) => (
-          <TextField
-            key={kind}
-            type="file"
-            accept={acceptedTypes(kind)}
-            label={t(`fileKinds.${kind}`)}
-            hint={t(kind === 'selfie' ? 'selfieHint' : 'documentFileHint')}
-            data-testid={`identity-file-${kind}`}
-            onChange={(event) => {
-              const file = event.target.files?.[0];
-              setFiles((current) => {
-                const next = { ...current };
-                if (file) next[kind] = file;
-                else delete next[kind];
-                return next;
-              });
-            }}
-            {...fileError(kind)}
-          />
-        ))}
-      </section>
-
-      <p className="text-sm text-muted-foreground">{t('privacy')}</p>
-      {refused && <Notice kind="error" title={t(`errors.${refused}`)} />}
-      <div>
-        <Button type="submit" busy={busy} data-testid="identity-submit">
-          {t('submit')}
-        </Button>
-      </div>
+      </fieldset>
     </form>
   );
 }

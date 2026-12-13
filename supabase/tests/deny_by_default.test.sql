@@ -245,7 +245,58 @@ select is_empty(
             'public.get_lesson_task(bigint)',
             'public.admin_set_lesson_task(bigint, text, text, uuid)',
             'public.admin_lesson_task(bigint)',
-            'public.get_demo_challenge_rules()'
+            'public.get_demo_challenge_rules()',
+            -- The levels screen (redesign step 10b): the level table and its rules from
+            -- the settings, read only.
+            'public.get_level_table()',
+            'public.get_level_rules()',
+            -- Support tickets (redesign step 10c-1): each reads or changes only the caller's
+            -- own tickets; the storage checks let the owner and support staff open files.
+            'public.support_can_upload(text)',
+            'public.support_can_open(text)',
+            'public.open_support_ticket(text, text, text, bigint, uuid, uuid)',
+            'public.reply_my_support_ticket(bigint, text, uuid, uuid)',
+            'public.close_my_support_ticket(bigint)',
+            'public.get_my_support_tickets()',
+            'public.get_my_support_ticket(bigint)',
+            'public.get_support_info()',
+            -- The support team's side (redesign step 10c-2): each checks support.read or
+            -- support.reply itself.
+            'public.admin_list_support_tickets(text)',
+            'public.admin_support_counts()',
+            'public.admin_get_support_ticket(bigint)',
+            'public.admin_reply_support_ticket(bigint, text, uuid, boolean, uuid)',
+            'public.admin_close_support_ticket(bigint)',
+            'public.admin_list_support_replies()',
+            'public.admin_save_support_reply(bigint, text, text, text, text)',
+            'public.admin_delete_support_reply(bigint)',
+            -- Personal trading with real money (step 5b-1): the admin's functions check
+            -- house.manage with a fresh code; the master switch also needs the owner role.
+            'public.admin_set_house_master(boolean, text, uuid)',
+            'public.admin_set_house_kill(boolean, text, uuid)',
+            'public.admin_set_house_instrument(text, boolean, text, text, text, text, text, text, uuid)',
+            'public.admin_set_house_config(text, bigint, text, uuid)',
+            'public.admin_fund_house_reserve(text, text, uuid)',
+            'public.admin_add_house_maintenance(timestamp with time zone, timestamp with time zone, text, uuid)',
+            'public.admin_cancel_house_maintenance(bigint, text, uuid)',
+            -- Step 5b-3: the risk texts, who may trade, and a person's own levels.
+            'public.admin_publish_house_disclosure(text, text, text, uuid)',
+            'public.get_house_disclosure()',
+            'public.accept_house_disclosure(integer)',
+            'public.get_my_house_eligibility()',
+            'public.set_my_house_position_levels(bigint, text, text)',
+            -- Step 5b-4: a person cancels their own pending order.
+            'public.cancel_my_house_order(bigint)',
+            -- Step 5b-5: the owner takes a surplus out of the reserve (house.manage, checked inside).
+            'public.admin_take_house_surplus(text, text, uuid)',
+            -- Step 5b-6: the personal trading panel (house.manage, checked inside).
+            'public.admin_set_house_reduce_only(boolean, text, text, uuid)',
+            'public.admin_correct_house_close(bigint, text, text, text, text, uuid)',
+            'public.admin_house_overview()',
+            'public.admin_house_setup()',
+            'public.admin_list_house_positions(boolean, integer)',
+            'public.admin_get_house_position(bigint)',
+            'public.admin_list_house_actions(integer)'
           ]) as signature
           where to_regprocedure(signature) is not null
         )
@@ -284,7 +335,17 @@ select is_empty(
             'public.demo_market_symbols()',
             'public.demo_open_position(uuid, text, text, text, integer, text, text, text, uuid, bigint)',
             'public.demo_close_position(uuid, bigint, text, text, text, uuid)',
-            'public.demo_place_order(uuid, text, text, text, text, text, integer, text, text, text, uuid, bigint)'
+            'public.demo_place_order(uuid, text, text, text, text, text, integer, text, text, text, uuid, bigint)',
+            -- The house-market Edge Function, which brings both prices (step 5b-2).
+            'public.house_market_symbols()',
+            'public.house_record_prices(text, jsonb)',
+            -- The house-trading Edge Function, which brings both prices (step 5b-3).
+            'public.house_open_position(uuid, text, text, text, integer, text, text, text, text, jsonb, uuid)',
+            'public.house_close_position(uuid, bigint, text, jsonb, uuid)',
+            'public.house_second_source()',
+            -- Step 5b-4: the engine's minute, and placing an order, with the prices read on the server.
+            'public.house_apply_market(text, jsonb, jsonb)',
+            'public.house_place_order(uuid, text, text, text, text, text, integer, text, text, jsonb, uuid)'
           ]) as signature
           where to_regprocedure(signature) is not null
         )

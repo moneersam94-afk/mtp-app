@@ -83,7 +83,7 @@ select is(
   (select string_agg(event, ',' order by event) from public.notification_events where not locked),
   'academy.task_done,'
     || 'competition.ended,demo.auto_joined,demo.auto_skipped,demo.order_expired,demo.order_filled,demo.position_closed,'
-    || 'demo.trade_cancelled,demo.trade_closed,'
+    || 'demo.trade_cancelled,demo.trade_closed,house.order_cancelled,house.order_expired,house.order_filled,'
     || 'referral.share,trade.auto_joined,trade.auto_skipped,trade.new', 'what may be muted'
 );
 select throws_ok(
@@ -298,12 +298,12 @@ select throws_ok(
 );
 
 -- Preferences and language.
-select is((select count(*)::integer from public.get_my_notification_preferences()), 24,
-  'eight categories by three channels');
+select is((select count(*)::integer from public.get_my_notification_preferences()), 27,
+  'nine categories by three channels');
 select is(
   (select string_agg(category, ',' order by category) from public.get_my_notification_preferences()
    where channel = 'in_app' and locked),
-  'money,security', 'security and money are locked'
+  'money,security,support', 'security, money and support are locked'
 );
 select is(pg_temp.hint('select public.set_my_notification_preference(''money'', ''in_app'', false)'),
   'PT409:locked', 'and cannot be switched off');
