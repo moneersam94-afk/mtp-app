@@ -154,7 +154,7 @@ export function NewTicketForm({
           onChange={setFiles}
           limit={filesLimit}
           label={tf('label')}
-          hint={tf('hint', { count: filesLimit })}
+          hint={tf('hint', { count: filesLimit, countText: String(filesLimit) })}
           error={problems.files ? tf(`problems.${problems.files}`, { count: filesLimit }) : null}
           inputKey={0}
         />

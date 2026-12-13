@@ -110,7 +110,7 @@ export async function SettingsNav({
 
       <Section id="settings-preferences" title={t('accountHub.groups.preferences')}>
         <div className="flex flex-col gap-3 py-3">
-          <span className="flex items-center gap-3">
+          <span className="flex min-w-0 items-center gap-3 wrap-anywhere">
             <RowIcon icon={Palette} />
             {t('theme.label')}
           </span>

@@ -6,6 +6,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 
 import { Link, usePathname } from '@/i18n/navigation';
 import { supabaseBrowser } from '@/lib/supabase/browser';
+import { cn } from '@/lib/utils';
 
 import {
   NOTIFICATIONS_CHANGED,
@@ -47,18 +48,18 @@ export function NotificationBell({
   return (
     <Link
       href="/account/notifications"
-      className={className}
+      className={cn('relative', className)}
       aria-current={current ? 'page' : undefined}
       aria-label={`${t('label')}, ${t('unread', { count: unread })}`}
       data-testid="notification-bell"
     >
-      <span className="relative inline-flex">
+      <span className="inline-flex">
         <Bell aria-hidden="true" className="size-5" />
         {unread > 0 && (
           <span
             aria-hidden="true"
             data-testid="unread-count"
-            className="absolute -end-2.5 -top-2 inline-flex min-h-5 min-w-5 items-center justify-center rounded-full bg-destructive px-1 text-xs font-semibold text-destructive-foreground tabular-nums"
+            className="absolute end-0 top-0 inline-flex min-h-5 min-w-5 items-center justify-center rounded-full bg-destructive px-1 text-xs font-semibold text-destructive-foreground tabular-nums"
           >
             {unread > 99 ? '99+' : unread}
           </span>

@@ -2271,7 +2271,7 @@
       },
       "filesField": {
         "label": "مرفقات (اختياري)",
-        "hint": "صور أو ملفات PDF، حتى {count, plural, one {ملف واحد} two {ملفين} few {# ملفات} many {# ملفًا} other {# ملف}} في الرد، و10 ميغابايت للملف.",
+        "hint": "صور أو ملفات PDF، حتى {count, plural, one {ملف واحد} two {ملفين} few {{countText} ملفات} many {{countText} ملفًا} other {{countText} ملف}} في الرد، و10 ميغابايت للملف.",
         "problems": {
           "type": "يُقبل JPG وPNG وWebP وPDF فقط.",
           "size": "حجم كل ملف حتى 10 ميغابايت.",
@@ -3774,7 +3774,7 @@
     },
     "files": {
       "label": "مرفقات (اختياري)",
-      "hint": "صور أو ملفات PDF، حتى {count, plural, one {ملف واحد} two {ملفين} few {# ملفات} many {# ملفًا} other {# ملف}} في الرسالة، و10 ميغابايت للملف.",
+      "hint": "صور أو ملفات PDF، حتى {count, plural, one {ملف واحد} two {ملفين} few {{countText} ملفات} many {{countText} ملفًا} other {{countText} ملف}} في الرسالة، و10 ميغابايت للملف.",
       "problems": {
         "type": "يُقبل JPG وPNG وWebP وPDF فقط.",
         "size": "حجم كل ملف حتى 10 ميغابايت.",

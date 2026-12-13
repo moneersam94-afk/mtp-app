@@ -119,7 +119,7 @@ export function ReplyForm({
         onChange={setFiles}
         limit={filesLimit}
         label={tf('label')}
-        hint={tf('hint', { count: filesLimit })}
+        hint={tf('hint', { count: filesLimit, countText: String(filesLimit) })}
         error={fileProblem ? tf(`problems.${fileProblem}`, { count: filesLimit }) : null}
         inputKey={inputKey}
       />

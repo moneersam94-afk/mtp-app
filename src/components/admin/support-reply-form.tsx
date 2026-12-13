@@ -166,7 +166,7 @@ export function AdminReplyForm({
         onChange={setFiles}
         limit={filesLimit}
         label={t('filesField.label')}
-        hint={t('filesField.hint', { count: filesLimit })}
+        hint={t('filesField.hint', { count: filesLimit, countText: String(filesLimit) })}
         error={fileProblem ? t(`filesField.problems.${fileProblem}`, { count: filesLimit }) : null}
         inputKey={inputKey}
       />

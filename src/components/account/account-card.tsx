@@ -50,7 +50,7 @@ export async function AccountCard({
             {profile?.username ? <bdi dir="ltr">@{profile.username}</bdi> : t('shell.account')}
           </h2>
           {kyc && (
-            <p className="flex items-center gap-1.5 text-on-hero-secondary">
+            <p className="flex min-w-0 items-center gap-1.5 wrap-anywhere text-on-hero-secondary">
               {kyc === 'approved' ? (
                 <BadgeCheck aria-hidden="true" className="size-5 shrink-0 text-gold-shine" />
               ) : null}

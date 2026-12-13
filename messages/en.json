@@ -2271,7 +2271,7 @@
       },
       "filesField": {
         "label": "Attachments (optional)",
-        "hint": "Pictures or PDFs, up to {count, plural, one {one file} other {# files}} per reply and 10 MB per file.",
+        "hint": "Pictures or PDFs, up to {count, plural, one {one file} other {{countText} files}} per reply and 10 MB per file.",
         "problems": {
           "type": "Only JPG, PNG, WebP and PDF files are accepted.",
           "size": "Each file can be up to 10 MB.",
@@ -3774,7 +3774,7 @@
     },
     "files": {
       "label": "Attachments (optional)",
-      "hint": "Pictures or PDFs, up to {count, plural, one {one file} other {# files}} per message and 10 MB per file.",
+      "hint": "Pictures or PDFs, up to {count, plural, one {one file} other {{countText} files}} per message and 10 MB per file.",
       "problems": {
         "type": "Only JPG, PNG, WebP and PDF files are accepted.",
         "size": "Each file can be up to 10 MB.",
