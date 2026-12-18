@@ -54,7 +54,8 @@ for (const locale of locales) {
       await addAuthenticator(page, locale);
 
       // A canned reply in both languages.
-      const title = `E2E ${Date.now().toString(36)}`;
+      const unique = email.split('@')[0];
+      const title = `E2E ${unique}`;
       await page.goto(localized(locale, '/admin/support/replies'));
       const form = page.getByTestId('admin-canned-form').last();
       await form.getByTestId('canned-title-ar').fill(title);
@@ -69,7 +70,7 @@ for (const locale of locales) {
       ).toBe('1');
 
       // The subscriber's ticket in the inbox.
-      const subject = `Deposit ${Date.now().toString(36)}`;
+      const subject = `Deposit ${unique}`;
       const { user, id } = await subscriberTicket(subject);
       await page.goto(localized(locale, '/admin/support'));
       await page.getByTestId('admin-support-row').filter({ hasText: subject }).click();

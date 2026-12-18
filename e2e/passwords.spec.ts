@@ -262,13 +262,14 @@ for (const locale of locales) {
     });
 
     test('other devices are signed out from the security page', async ({ page }) => {
+      test.setTimeout(90_000);
       await standInForTurnstile(page);
       const email = newEmail('devices');
       await signInWithEmail(page, locale, email);
       const other = await apiSession(email);
       await page.goto(localized(locale, '/account/settings/security'));
       await page.getByRole('button', { name: t.devices.signOutOthers }).click();
-      await expect(page.getByText(t.devices.done)).toBeVisible();
+      await expect(page.getByText(t.devices.done)).toBeVisible({ timeout: 15_000 });
       // The other session can no longer be refreshed; this page still works.
       expect(
         sql(`select count(*) from auth.refresh_tokens

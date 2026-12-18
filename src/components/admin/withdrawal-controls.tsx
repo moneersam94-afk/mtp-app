@@ -12,6 +12,7 @@ import type { Locale } from '@/i18n/routing';
 import type { AdminAddressRequest, WithdrawalControls } from '@/lib/admin/load';
 import { isPositiveDecimal } from '@/lib/admin/trades';
 import { supabaseBrowser } from '@/lib/supabase/browser';
+import { useReady } from '@/lib/use-ready';
 import { checkAddress } from '@/lib/wallet/withdraw';
 
 import { AppCodeField, Section } from './trade-actions';
@@ -184,6 +185,7 @@ function AddressList({
   const [text, setText] = useState('');
   const [removing, setRemoving] = useState<string | null>(null);
   const [problems, setProblems] = useState({ address: false, text: false });
+  const ready = useReady();
 
   async function add(event: FormEvent) {
     event.preventDefault();
@@ -253,6 +255,7 @@ function AddressList({
               <Button
                 variant="secondary"
                 busy={action.busy && removing === entry.address}
+                disabled={!ready}
                 onClick={() => void remove(entry.address)}
               >
                 {kind === 'senders'
@@ -264,24 +267,26 @@ function AddressList({
         </ul>
       )}
       <form className="flex flex-col gap-3" noValidate onSubmit={add}>
-        <CodeField
-          label={t('address')}
-          value={address}
-          onChange={(event) => setAddress(event.target.value)}
-          {...(problems.address && { error: errorsT('address') })}
-        />
-        <TextField
-          label={kind === 'senders' ? t('label') : t('reason')}
-          value={text}
-          onChange={(event) => setText(event.target.value)}
-          {...(problems.text && { error: errorsT(kind === 'senders' ? 'label' : 'reason') })}
-        />
-        <AppCodeField value={form.code} onChange={form.setCode} error={form.problems.code} />
-        <div>
-          <Button type="submit" busy={action.busy && removing === null}>
-            {t('add')}
-          </Button>
-        </div>
+        <fieldset className="flex min-w-0 flex-col gap-3" disabled={!ready}>
+          <CodeField
+            label={t('address')}
+            value={address}
+            onChange={(event) => setAddress(event.target.value)}
+            {...(problems.address && { error: errorsT('address') })}
+          />
+          <TextField
+            label={kind === 'senders' ? t('label') : t('reason')}
+            value={text}
+            onChange={(event) => setText(event.target.value)}
+            {...(problems.text && { error: errorsT(kind === 'senders' ? 'label' : 'reason') })}
+          />
+          <AppCodeField value={form.code} onChange={form.setCode} error={form.problems.code} />
+          <div>
+            <Button type="submit" busy={action.busy && removing === null}>
+              {t('add')}
+            </Button>
+          </div>
+        </fieldset>
       </form>
     </Section>
   );
