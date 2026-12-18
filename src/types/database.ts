@@ -5732,7 +5732,12 @@ export type Database = {
         }[];
       };
       finish_notification_email: {
-        Args: { p_id: string; p_provider_id?: string; p_result: string; p_token: string };
+        Args: {
+          p_id: string;
+          p_provider_id?: string;
+          p_result: string;
+          p_token: string;
+        };
         Returns: boolean;
       };
       get_academy: { Args: never; Returns: Json };
