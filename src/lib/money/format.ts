@@ -1,4 +1,4 @@
-import { serializeUsdt, type Usdt } from '.';
+import { serializeUsdt, type Usdt } from './index.ts';
 
 export type FormattedAmount = {
   /** Digits with separators and no sign, for example "1,042.50". */

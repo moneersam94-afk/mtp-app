@@ -5620,6 +5620,7 @@ export type Database = {
         Args: { p_name_kind: string; p_path_id: number };
         Returns: string;
       };
+      claim_notification_email: { Args: { p_limit?: number }; Returns: Json };
       close_my_support_ticket: {
         Args: { p_ticket_id: number };
         Returns: undefined;
@@ -5729,6 +5730,10 @@ export type Database = {
         Returns: {
           id: number;
         }[];
+      };
+      finish_notification_email: {
+        Args: { p_id: string; p_provider_id?: string; p_result: string; p_token: string };
+        Returns: boolean;
       };
       get_academy: { Args: never; Returns: Json };
       get_academy_certificate: { Args: { p_code: string }; Returns: Json };
