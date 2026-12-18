@@ -472,3 +472,7 @@ verify_jwt = false
 [functions.house-trading]
 enabled = true
 verify_jwt = true
+
+[functions.notification-email]
+enabled = true
+verify_jwt = false

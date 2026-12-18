@@ -316,7 +316,7 @@ select is_empty(
           where to_regprocedure(signature) is not null
         )
       )
-      -- The chain watcher only (task 1.3).
+      -- Server-only functions used by the scheduled workers and trading engines.
       and not (
         api_role = 'service_role'
         and p.oid in (
@@ -345,7 +345,10 @@ select is_empty(
             'public.house_second_source()',
             -- Step 5b-4: the engine's minute, and placing an order, with the prices read on the server.
             'public.house_apply_market(text, jsonb, jsonb)',
-            'public.house_place_order(uuid, text, text, text, text, text, integer, text, text, jsonb, uuid)'
+            'public.house_place_order(uuid, text, text, text, text, text, integer, text, text, jsonb, uuid)',
+            -- The notification email worker (task 1.10b).
+            'public.claim_notification_email(integer)',
+            'public.finish_notification_email(text, uuid, text, text)'
           ]) as signature
           where to_regprocedure(signature) is not null
         )

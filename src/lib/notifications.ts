@@ -1,5 +1,5 @@
-import { InvalidAmountError, parseUsdt } from '@/lib/money';
-import { formatUsdt } from '@/lib/money/format';
+import { InvalidAmountError, parseUsdt } from './money/index.ts';
+import { formatUsdt } from './money/format.ts';
 
 /**
  * The notification catalog as the app knows it (task 1.10a). The database's
@@ -100,8 +100,8 @@ export const preferenceCategories = notificationCategories.filter((c) => c !== '
 export const notificationChannels = ['in_app', 'email', 'push'] as const;
 export type NotificationChannel = (typeof notificationChannels)[number];
 
-/** Channels not built yet (tasks 1.10b and 1.10c): shown, switched off, marked "soon". */
-export const comingChannels: readonly NotificationChannel[] = ['email', 'push'];
+/** Web push is task 1.10c; email and in-app preferences are available now. */
+export const comingChannels: readonly NotificationChannel[] = ['push'];
 
 /** The page size of the center; the database allows up to 100. */
 export const NOTIFICATION_PAGE_SIZE = 30;

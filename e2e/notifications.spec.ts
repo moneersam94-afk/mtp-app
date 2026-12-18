@@ -115,9 +115,21 @@ for (const locale of locales) {
       );
       await expect(security).toBeChecked();
       await expect(security).toBeDisabled();
+      const tradeEmail = page.locator(
+        '[data-testid="preference-switch"][data-category="trades"][data-channel="email"]',
+      );
+      await expect(tradeEmail).toBeEnabled();
+      await expect(tradeEmail).not.toBeChecked();
+      await tradeEmail.check();
+      await expect
+        .poll(() =>
+          sql(`select enabled from public.notification_preferences
+        where user_id = '${me}' and category = 'trades' and channel = 'email'`),
+        )
+        .toBe('t');
       await expect(
         page.locator(
-          '[data-testid="preference-switch"][data-category="trades"][data-channel="email"]',
+          '[data-testid="preference-switch"][data-category="trades"][data-channel="push"]',
         ),
       ).toBeDisabled();
       const trades = page.locator(
