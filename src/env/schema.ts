@@ -42,6 +42,11 @@ const schema = z.object({
   NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: publishableKey,
   // Optional: without it the sign-in page offers email only.
   GOOGLE_CLIENT_ID: googleClientId.optional(),
+  // VAPID public key is passed only to the push settings page. The private key lives in Supabase.
+  VAPID_PUBLIC_KEY: z
+    .string()
+    .regex(/^B[A-Za-z0-9_-]{86}$/, 'must be a VAPID P-256 public key')
+    .optional(),
   // Optional locally: Cloudflare's test key stands in.
   TURNSTILE_SITE_KEY: turnstileSiteKey.optional(),
   // Optional locally: without it no device signal is recorded. Required on staging and production.

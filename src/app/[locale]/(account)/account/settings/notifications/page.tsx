@@ -4,10 +4,15 @@ import { getMessages, getTranslations } from 'next-intl/server';
 
 import { SettingsSubHeader } from '@/components/account/settings-frame';
 import { PreferenceSwitch } from '@/components/notifications/preference-switch';
+import { PushDevice } from '@/components/notifications/push-device';
+import {
+  DeliverySchedule,
+  type DeliveryScheduleValue,
+} from '@/components/notifications/delivery-schedule';
 import { Notice } from '@/components/ui/display';
 import { Switch } from '@/components/ui/field';
 import { Group } from '@/components/ui/list';
-import { comingChannels, notificationChannels, preferenceCategories } from '@/lib/notifications';
+import { notificationChannels, preferenceCategories } from '@/lib/notifications';
 import { readLocale } from '@/lib/read-locale';
 import { supabaseServer } from '@/lib/supabase/server';
 
@@ -21,15 +26,16 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return { title: t('title') };
 }
 
-// Which notifications reach this account, and where (task 1.10a). Security and money are
-// always on; email and push arrive with tasks 1.10b and 1.10c. A section of the account
-// and its settings since redesign step 10; the old address leads here.
+// Which notifications reach this account and device, and when. Locked categories remain on.
 export default async function NotificationPreferencesPage({ params }: Props) {
   const locale = await readLocale(params);
   const t = await getTranslations({ locale, namespace: 'notifications' });
   const back = await getTranslations({ locale, namespace: 'accountHub' });
   const supabase = await supabaseServer();
-  const { data, error } = await supabase.rpc('get_my_notification_preferences');
+  const [{ data, error }, schedule] = await Promise.all([
+    supabase.rpc('get_my_notification_preferences'),
+    supabase.rpc('get_my_delivery_schedule'),
+  ]);
   const { notifications: messages } = await getMessages();
   const find = (category: string, channel: string) =>
     data?.find((row) => row.category === category && row.channel === channel);
@@ -45,6 +51,12 @@ export default async function NotificationPreferencesPage({ params }: Props) {
         <Notice kind="error" title={t('preferences.loadFailed')} />
       ) : (
         <NextIntlClientProvider messages={{ notifications: { preferences: messages.preferences } }}>
+          <PushDevice publicKey={process.env.VAPID_PUBLIC_KEY ?? ''} />
+          {schedule.error ? (
+            <Notice kind="error" title={t('preferences.loadFailed')} />
+          ) : (
+            <DeliverySchedule initial={(schedule.data ?? {}) as DeliveryScheduleValue} />
+          )}
           {preferenceCategories.map((category) => {
             const locked = find(category, 'in_app')?.locked ?? false;
             return (
@@ -61,15 +73,12 @@ export default async function NotificationPreferencesPage({ params }: Props) {
                     </p>
                   )}
                   {notificationChannels.map((channel) => {
-                    const coming = comingChannels.includes(channel);
-                    const label = coming
-                      ? `${t(`channels.${channel}`)} (${t('preferences.soon')})`
-                      : t(`channels.${channel}`);
-                    return locked || coming ? (
+                    const label = t(`channels.${channel}`);
+                    return locked ? (
                       <Switch
                         key={channel}
                         label={label}
-                        checked={locked && !coming}
+                        checked
                         disabled
                         readOnly
                         data-testid="preference-switch"

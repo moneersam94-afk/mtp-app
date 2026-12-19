@@ -2633,7 +2633,34 @@
       "lockedSupport": "Always on, so the team’s replies to your tickets reach you.",
       "soon": "Coming soon",
       "saveFailed": "Not saved. Try again.",
-      "loadFailed": "Settings could not be loaded. Try again in a moment."
+      "loadFailed": "Settings could not be loaded. Try again in a moment.",
+      "pushDevice": "Notifications on this device",
+      "pushState": {
+        "loading": "Checking this device…",
+        "install": "On iPhone or iPad, add King4Trade to your Home Screen to receive push notifications. Email continues according to your preferences.",
+        "unsupported": "This browser does not support push notifications. Email continues according to your preferences.",
+        "unavailable": "Push notifications are currently unavailable.",
+        "denied": "Notifications are blocked in your browser or device settings. Allow them there, then reopen this page.",
+        "off": "Push is off on this device. Turn it on to receive notifications here.",
+        "on": "Push notifications are enabled on this device.",
+        "error": "Could not check push notifications. Reopen the page."
+      },
+      "installShare": "Open the site in Safari and tap Share.",
+      "installHome": "Choose Add to Home Screen and enable Open as Web App if offered.",
+      "installOpen": "Open King4Trade from your Home Screen, then return to Notification settings and enable push.",
+      "enablePush": "Enable notifications on this device",
+      "disablePush": "Disable notifications on this device",
+      "deliverySchedule": "Notification schedule",
+      "localTime": "Times use this device’s local timezone when you save them.",
+      "quietHours": "Quiet hours",
+      "quietStart": "From",
+      "quietEnd": "Until",
+      "quietHint": "Non-urgent push notifications wait. Security, money and trades you participate in arrive immediately.",
+      "dailyDigest": "Daily email digest",
+      "digestTime": "Digest delivery time",
+      "digestHint": "Combines the non-urgent email notifications you enabled into one daily message. Urgent emails still arrive immediately.",
+      "saveSchedule": "Save schedule",
+      "saved": "Schedule saved."
     },
     "events": {
       "security": {

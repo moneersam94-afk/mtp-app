@@ -147,6 +147,12 @@ select is_empty(
             'public.mark_my_notifications_read(bigint[])',
             'public.get_my_notification_preferences()',
             'public.set_my_notification_preference(text, text, boolean)',
+            -- Device push subscriptions and personal delivery schedule (task 1.10c).
+            'public.register_my_push_subscription(text, text, text)',
+            'public.has_my_push_subscription(text)',
+            'public.remove_my_push_subscription(text)',
+            'public.get_my_delivery_schedule()',
+            'public.set_my_delivery_schedule(text, text, text, text)',
             -- Sign-in and security (task 1.9e): each reads or changes only the caller's
             -- own account; the password checks count wrong tries.
             'public.get_my_account_setup()',
@@ -348,7 +354,11 @@ select is_empty(
             'public.house_place_order(uuid, text, text, text, text, text, integer, text, text, jsonb, uuid)',
             -- The notification email worker (task 1.10b).
             'public.claim_notification_email(integer)',
-            'public.finish_notification_email(text, uuid, text, text)'
+            'public.finish_notification_email(text, uuid, text, text)',
+            'public.claim_notification_push(integer)',
+            'public.finish_notification_push(text, uuid, text)',
+            'public.claim_notification_digest(integer)',
+            'public.finish_notification_digest(text, uuid, text, text)'
           ]) as signature
           where to_regprocedure(signature) is not null
         )

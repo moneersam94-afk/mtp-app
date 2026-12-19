@@ -23,6 +23,7 @@ import { SIGN_IN_PATH, withLocale } from '@/lib/auth/paths';
 import type { KycStatus } from '@/lib/kyc';
 import { ADMIN_PATH, screens } from '@/lib/navigation';
 import { supabaseBrowser } from '@/lib/supabase/browser';
+import { disconnectLocalPush } from '@/lib/push-subscription';
 import { cn } from '@/lib/utils';
 
 /** The admin areas; holding any one of them opens the admin panel. */
@@ -123,6 +124,7 @@ export function AccountMenu({
 
   async function signOut() {
     // Ends this session only; other devices stay signed in.
+    await disconnectLocalPush();
     await supabaseBrowser().auth.signOut({ scope: 'local' });
     window.location.assign(withLocale(locale, SIGN_IN_PATH));
   }

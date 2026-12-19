@@ -5620,7 +5620,9 @@ export type Database = {
         Args: { p_name_kind: string; p_path_id: number };
         Returns: string;
       };
+      claim_notification_digest: { Args: { p_limit?: number }; Returns: Json };
       claim_notification_email: { Args: { p_limit?: number }; Returns: Json };
+      claim_notification_push: { Args: { p_limit?: number }; Returns: Json };
       close_my_support_ticket: {
         Args: { p_ticket_id: number };
         Returns: undefined;
@@ -5731,6 +5733,10 @@ export type Database = {
           id: number;
         }[];
       };
+      finish_notification_digest: {
+        Args: { p_id: string; p_provider_id?: string; p_result: string; p_token: string };
+        Returns: boolean;
+      };
       finish_notification_email: {
         Args: {
           p_id: string;
@@ -5738,6 +5744,10 @@ export type Database = {
           p_result: string;
           p_token: string;
         };
+        Returns: boolean;
+      };
+      finish_notification_push: {
+        Args: { p_id: string; p_result: string; p_token: string };
         Returns: boolean;
       };
       get_academy: { Args: never; Returns: Json };
@@ -6103,6 +6113,7 @@ export type Database = {
           total: string;
         }[];
       };
+      get_my_delivery_schedule: { Args: never; Returns: Json };
       get_my_deposit_address: {
         Args: never;
         Returns: {
@@ -6389,6 +6400,7 @@ export type Database = {
           stop_loss_level: string;
         }[];
       };
+      has_my_push_subscription: { Args: { p_endpoint: string }; Returns: boolean };
       house_apply_market: {
         Args: { p_candles: Json; p_prices: Json; p_symbol: string };
         Returns: string;
@@ -6551,6 +6563,10 @@ export type Database = {
         Args: { p_items: Json; p_request_id: string };
         Returns: number;
       };
+      register_my_push_subscription: {
+        Args: { p_auth: string; p_endpoint: string; p_p256dh: string };
+        Returns: boolean;
+      };
       release_held_deposit: {
         Args: {
           p_amount?: string;
@@ -6561,6 +6577,7 @@ export type Database = {
         };
         Returns: number;
       };
+      remove_my_push_subscription: { Args: { p_endpoint: string }; Returns: undefined };
       remove_withdrawal_sender: {
         Args: { p_address: string };
         Returns: undefined;
@@ -6655,6 +6672,15 @@ export type Database = {
       set_my_avatar: { Args: { p_path: string }; Returns: undefined };
       set_my_demo_auto_participation: {
         Args: { p_enabled: boolean; p_instruments: string[]; p_percent: string };
+        Returns: undefined;
+      };
+      set_my_delivery_schedule: {
+        Args: {
+          p_digest_time?: string;
+          p_quiet_end?: string;
+          p_quiet_start?: string;
+          p_timezone: string;
+        };
         Returns: undefined;
       };
       set_my_demo_position_levels: {
