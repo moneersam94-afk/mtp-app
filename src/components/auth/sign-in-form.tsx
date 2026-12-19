@@ -11,6 +11,12 @@ import { Notice } from '@/components/ui/display';
 import { CodeField, TextField } from '@/components/ui/field';
 import type { Locale } from '@/i18n/routing';
 import { passwordProblem, type PasswordProblem } from '@/lib/auth/password';
+import {
+  isPasskeyOrigin,
+  passkeyError,
+  signInWithPasskey,
+  supportsPasskeys,
+} from '@/lib/auth/passkeys';
 import type { ReferralOutcome } from '@/lib/auth/referral';
 import { supabaseBrowser } from '@/lib/supabase/browser';
 import { useReady } from '@/lib/use-ready';
@@ -63,6 +69,8 @@ type ErrorKey =
   | 'emailNotSent'
   | 'human'
   | 'google'
+  | 'passkey'
+  | 'passkeyCancelled'
   | 'generic';
 
 const isTooMany = (error: AuthError) => error.status === 429 || /rate_limit/.test(error.code ?? '');
@@ -76,6 +84,7 @@ export function SignInForm({
   initialReferralCode,
   googleClientId,
   turnstileSiteKey,
+  passkeyOrigins = [],
 }: {
   locale: Locale;
   mode: 'sign-in' | 'sign-up';
@@ -84,6 +93,7 @@ export function SignInForm({
   initialReferralCode: string;
   googleClientId?: string;
   turnstileSiteKey: string;
+  passkeyOrigins?: string[];
 }) {
   const t = useTranslations('auth');
   const [step, setStep] = useState<Step>(
@@ -139,7 +149,7 @@ export function SignInForm({
     return false;
   }
 
-  /** After the password, an email code or Google: settle the referrer, then the app code. */
+  /** After a first factor: settle the referrer, then the app code. */
   async function afterFirstFactor() {
     const settled = await settleReferral(referralCode);
     const supabase = supabaseBrowser();
@@ -161,6 +171,7 @@ export function SignInForm({
 
   async function signInWithPassword(event: FormEvent) {
     event.preventDefault();
+    if (busy) return;
     setError(null);
     if (!checkEmail()) return;
     if (!password) {
@@ -204,6 +215,7 @@ export function SignInForm({
 
   async function signUp(event: FormEvent) {
     event.preventDefault();
+    if (busy) return;
     setError(null);
     if (!checkEmail()) return;
     setFieldError(null);
@@ -336,6 +348,7 @@ export function SignInForm({
   }
 
   async function signInWithGoogle(credential: string, nonce: string) {
+    if (busy) return;
     setError(null);
     setBusy(true);
     const { error: googleError } = await supabaseBrowser().auth.signInWithIdToken({
@@ -350,6 +363,35 @@ export function SignInForm({
     }
     await afterFirstFactor().catch(() => setError('generic'));
     setBusy(false);
+  }
+
+  async function signInWithDevice() {
+    if (busy || !sendable) return;
+    setError(null);
+    setBusy(true);
+    const token = takeCaptcha();
+    try {
+      const { data, error } = await signInWithPasskey(supabaseBrowser(), token);
+      if (error || !data?.session) {
+        const problem = error && passkeyError(error);
+        setError(
+          problem === 'cancelled'
+            ? 'passkeyCancelled'
+            : problem === 'tooMany'
+              ? 'tooMany'
+              : problem === 'human'
+                ? 'human'
+                : 'passkey',
+        );
+        return;
+      }
+      setPassword('');
+      await afterFirstFactor();
+    } catch {
+      setError('passkey');
+    } finally {
+      setBusy(false);
+    }
   }
 
   const errorNotice = error && <Notice kind="error" title={t(`errors.${error}`)} />;
@@ -582,11 +624,21 @@ export function SignInForm({
         )}
         {human('password')}
         {sendButton(t('signIn.submit'))}
+        {ready && isPasskeyOrigin(passkeyOrigins) && supportsPasskeys() && (
+          <Button
+            variant="secondary"
+            busy={busy || !sendable}
+            onClick={() => void signInWithDevice()}
+          >
+            <KeyRound aria-hidden="true" className="size-5" />
+            {t('passkeys.signIn')}
+          </Button>
+        )}
         <div className="flex flex-col items-center">
-          <Button variant="plain" onClick={() => go('forgot')}>
+          <Button variant="plain" disabled={busy} onClick={() => go('forgot')}>
             {t('signIn.forgot')}
           </Button>
-          <Button variant="plain" onClick={() => go('email-code')}>
+          <Button variant="plain" disabled={busy} onClick={() => go('email-code')}>
             {t('signIn.useCode')}
           </Button>
         </div>

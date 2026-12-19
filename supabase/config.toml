@@ -351,6 +351,16 @@ max_frequency = "5s"
 # enroll_enabled = true
 # verify_enabled = true
 
+# Passkeys are a first-factor sign-in method, distinct from WebAuthn MFA.
+# Local development and Playwright only. Hosted settings are configured separately.
+[auth.passkey]
+enabled = true
+
+[auth.webauthn]
+rp_display_name = "King4Trade Local"
+rp_id = "localhost"
+rp_origins = ["http://localhost:3000", "http://localhost:3100"]
+
 # Use an external OAuth provider. The full list of providers are: `apple`, `azure`, `bitbucket`,
 # `discord`, `facebook`, `github`, `gitlab`, `google`, `keycloak`, `linkedin_oidc`, `notion`, `twitch`,
 # `twitter`, `x`, `slack`, `spotify`, `workos`, `zoom`.

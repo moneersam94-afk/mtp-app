@@ -201,8 +201,8 @@ select ok(
     where e.event in ('security.password_set', 'security.password_changed', 'security.google_linked',
       'security.google_unlinked', 'security.two_factor_on', 'security.two_factor_off')),
   'locked: never muted, never limited');
-select is((select count(*)::integer from public.notification_events e where e.event like 'security.%'), 7,
-  'the catalog has the six new security events');
+select is((select count(*)::integer from public.notification_events e where e.event like 'security.%'), 10,
+  'the catalog has the existing security events and the three passkey events');
 
 -- Unlinking Google --------------------------------------------------------------------------------
 

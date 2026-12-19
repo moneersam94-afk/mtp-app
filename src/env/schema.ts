@@ -42,6 +42,8 @@ const schema = z.object({
   NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: publishableKey,
   // Optional: without it the sign-in page offers email only.
   GOOGLE_CLIENT_ID: googleClientId.optional(),
+  // Hosted passkeys are disabled until Supabase has the approved RP ID and origin.
+  PASSKEYS_ENABLED: z.enum(['true', 'false']).optional(),
   // Optional locally: Cloudflare's test key stands in.
   TURNSTILE_SITE_KEY: turnstileSiteKey.optional(),
   // Optional locally: without it no device signal is recorded. Required on staging and production.
