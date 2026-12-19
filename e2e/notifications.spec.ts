@@ -105,6 +105,9 @@ for (const locale of locales) {
         await page.goto(localized(locale, '/account/settings/notifications'));
       }).toPass({ timeout: 15_000 });
       await expect(page.getByRole('heading', { level: 1 })).toHaveText(t.preferences.title);
+      if (testInfo.project.name === 'mobile-webkit') {
+        await expect(page.getByText(t.preferences.installShare)).toBeVisible();
+      }
 
       // A new trade reaches everyone, until trades are muted in the app. It is made on this
       // screen: on the center it refreshes the list, and that can cut a navigation short.
@@ -131,7 +134,7 @@ for (const locale of locales) {
         page.locator(
           '[data-testid="preference-switch"][data-category="trades"][data-channel="push"]',
         ),
-      ).toBeDisabled();
+      ).toBeEnabled();
       const trades = page.locator(
         '[data-testid="preference-switch"][data-category="trades"][data-channel="in_app"]',
       );
@@ -143,8 +146,19 @@ for (const locale of locales) {
             where user_id = '${me}' and category = 'trades' and channel = 'in_app'`),
         )
         .toBe('f');
-      // The choice is kept.
+      const quiet = page.getByLabel(t.preferences.quietHours);
+      await quiet.check();
+      await page.getByLabel(t.preferences.quietStart).fill('22:00');
+      await page.getByLabel(t.preferences.quietEnd).fill('07:00');
+      await page.getByLabel(t.preferences.dailyDigest).check();
+      await page.getByLabel(t.preferences.digestTime).fill('12:00');
+      await page.getByRole('button', { name: t.preferences.saveSchedule }).click();
+      await expect(page.getByRole('status').filter({ hasText: t.preferences.saved })).toBeVisible();
+      // The choices are kept.
       await page.reload();
+      await expect(page.getByLabel(t.preferences.quietHours)).toBeChecked();
+      await expect(page.getByLabel(t.preferences.quietStart)).toHaveValue('22:00');
+      await expect(page.getByLabel(t.preferences.digestTime)).toHaveValue('12:00');
       await expect(trades).not.toBeChecked();
 
       const second = newTrade(me, 'M');

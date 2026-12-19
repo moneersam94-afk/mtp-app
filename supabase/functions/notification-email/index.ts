@@ -1,5 +1,7 @@
 import {
   runNotificationEmail,
+  runNotificationDigest,
+  type DigestJob,
   sendNotificationEmail,
   type EmailJob,
   type EmailResult,
@@ -60,7 +62,31 @@ Deno.serve(async (request) => {
     });
     if (summary.failed || summary.unresolved)
       console.error('Notification email delivery needs attention', summary);
-    return Response.json(summary);
+    // The same scheduled worker and Resend sender deliver daily summaries, after urgent emails.
+    // Deployments can update the function before the migration; a missing RPC is surfaced separately.
+    const digest = await runNotificationDigest({
+      siteUrl,
+      claim: () => call<DigestJob[]>('claim_notification_digest', { p_limit: 3 }),
+      finish: (job, result) =>
+        call<boolean>('finish_notification_digest', {
+          p_id: job.id,
+          p_token: job.token,
+          p_result: result.status,
+          ...(result.status === 'sent' ? { p_provider_id: result.providerId } : {}),
+        }),
+      send: (job, message) =>
+        sendNotificationEmail({
+          job,
+          message,
+          apiKey,
+          from,
+          project,
+          keyPrefix: 'notification-digest',
+        }),
+    });
+    if (digest.failed || digest.unresolved)
+      console.error('Notification digest delivery needs attention', digest);
+    return Response.json({ ...summary, digest });
   } catch {
     console.error('Notification email worker failed');
     return Response.json({ error: 'Notification worker failed' }, { status: 500 });

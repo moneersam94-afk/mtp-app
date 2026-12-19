@@ -119,21 +119,30 @@ export function renderNotificationEmail(job: EmailJob, siteUrl: string): EmailMe
 
 /** Retries use exactly one idempotency key per project/event, including on an ambiguous timeout. */
 export async function sendNotificationEmail(options: {
-  job: EmailJob;
+  job: Pick<EmailJob, 'id' | 'recipient'>;
   message: EmailMessage;
+  keyPrefix?: 'notification-email' | 'notification-digest';
   apiKey: string;
   from: string;
   project: string;
   fetcher?: typeof fetch;
 }): Promise<EmailResult> {
-  const { job, message, apiKey, from, project, fetcher = fetch } = options;
+  const {
+    job,
+    message,
+    apiKey,
+    from,
+    project,
+    fetcher = fetch,
+    keyPrefix = 'notification-email',
+  } = options;
   try {
     const response = await fetcher('https://api.resend.com/emails', {
       method: 'POST',
       headers: {
         authorization: `Bearer ${apiKey}`,
         'content-type': 'application/json',
-        'idempotency-key': `notification-email/${project}/${job.id}`,
+        'idempotency-key': `${keyPrefix}/${project}/${job.id}`,
       },
       body: JSON.stringify({ from, to: [job.recipient], ...message }),
       signal: AbortSignal.timeout(4500),
@@ -154,6 +163,65 @@ export async function sendNotificationEmail(options: {
   } catch {
     return { status: 'retry' };
   }
+}
+
+export type DigestJob = {
+  id: string;
+  token: string;
+  recipient: string;
+  language: 'ar' | 'en';
+  counts: Record<string, number>;
+  localDay: string;
+};
+
+export function renderNotificationDigest(job: DigestJob, siteUrl: string): EmailMessage {
+  const words = job.language === 'ar' ? ar.notifications.categories : en.notifications.categories;
+  const subject =
+    job.language === 'ar' ? 'ملخص الإشعارات اليومي' : 'Your daily notification digest';
+  const lines = Object.entries(job.counts).flatMap(([category, count]) => {
+    if (!Object.hasOwn(words, category) || !Number.isSafeInteger(count) || count < 1) return [];
+    return [`${words[category as keyof typeof words]} — ${count}`];
+  });
+  if (!lines.length) throw new Error('Empty notification digest');
+  const base = new URL(siteUrl);
+  if (base.protocol !== 'https:') throw new Error('Email links require HTTPS');
+  const path = `${job.language === 'en' ? '/en' : ''}/account/notifications`;
+  return layout(job.language, subject, lines.join('\n'), new URL(path, base).href);
+}
+
+export async function runNotificationDigest(options: {
+  claim: () => Promise<DigestJob[]>;
+  finish: (job: DigestJob, result: EmailResult) => Promise<boolean>;
+  send: (job: DigestJob, message: EmailMessage) => Promise<EmailResult>;
+  siteUrl: string;
+  wait?: () => Promise<void>;
+}) {
+  const jobs = await options.claim();
+  const summary = { claimed: jobs.length, sent: 0, retry: 0, failed: 0, unresolved: 0 };
+  for (const job of jobs) {
+    await (options.wait ?? (() => new Promise<void>((resolve) => setTimeout(resolve, 550))))();
+    let result: EmailResult = { status: 'failed' };
+    let message: EmailMessage | undefined;
+    try {
+      message = renderNotificationDigest(job, options.siteUrl);
+    } catch {
+      // A malformed or empty digest cannot be meaningfully delivered.
+    }
+    if (message) {
+      try {
+        result = await options.send(job, message);
+      } catch {
+        result = { status: 'retry' };
+      }
+    }
+    try {
+      if (await options.finish(job, result)) summary[result.status] += 1;
+      else summary.unresolved += 1;
+    } catch {
+      summary.unresolved += 1;
+    }
+  }
+  return summary;
 }
 
 export async function runNotificationEmail(options: {

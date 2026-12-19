@@ -100,9 +100,6 @@ export const preferenceCategories = notificationCategories.filter((c) => c !== '
 export const notificationChannels = ['in_app', 'email', 'push'] as const;
 export type NotificationChannel = (typeof notificationChannels)[number];
 
-/** Web push is task 1.10c; email and in-app preferences are available now. */
-export const comingChannels: readonly NotificationChannel[] = ['push'];
-
 /** The page size of the center; the database allows up to 100. */
 export const NOTIFICATION_PAGE_SIZE = 30;
 
