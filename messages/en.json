@@ -269,7 +269,9 @@
       "passwordLocked": "Too many wrong passwords. Sign in with a code sent to your email, or reset your password.",
       "notConfirmed": "This email is not confirmed yet. Enter the code we sent, or ask for a new one.",
       "weakPassword": "This password is too easy to guess. Choose another one.",
-      "human": "We could not check that you are a person. Wait a moment, then try again."
+      "human": "We could not check that you are a person. Wait a moment, then try again.",
+      "passkey": "Passkey sign-in could not be completed. Try again or use another sign-in method.",
+      "passkeyCancelled": "The passkey request was cancelled or expired. Try again."
     },
     "referral": {
       "invalidTitle": "We did not find that referral code",
@@ -397,6 +399,36 @@
         "google": "Google account",
         "notLinked": "Not linked"
       }
+    },
+    "passkeys": {
+      "signIn": "Sign in with a passkey",
+      "title": "Passkeys",
+      "intro": "Use Face ID, Touch ID, a screen lock or a security key to sign in. Keep your other sign-in methods for recovery.",
+      "register": "Add a passkey",
+      "rename": "Rename",
+      "delete": "Remove",
+      "deleteConfirm": "Remove passkey",
+      "confirmDelete": "This passkey will no longer sign in to your account. You can still use your other sign-in methods.",
+      "name": "Passkey name",
+      "save": "Save name",
+      "cancel": "Cancel",
+      "unnamed": "Unnamed passkey",
+      "created": "Added {date}",
+      "lastUsed": "Last used {date}",
+      "empty": "You have no passkeys yet.",
+      "loading": "Loading passkeys…",
+      "loadFailed": "Passkeys could not be loaded.",
+      "retry": "Try again",
+      "unsupported": "This browser cannot create a passkey. You can still manage existing passkeys.",
+      "registered": "Your passkey was added.",
+      "renamed": "Your passkey was renamed.",
+      "deleted": "Your passkey was removed.",
+      "cancelled": "The passkey request was cancelled or expired. Try again.",
+      "tooMany": "Too many attempts. Wait a little and try again.",
+      "unavailable": "Passkeys are temporarily unavailable.",
+      "secondFactor": "Sign in again and complete your authenticator app verification.",
+      "human": "Complete the security check and try again.",
+      "failed": "The passkey request could not be completed. Try again."
     }
   },
   "wallet": {
@@ -2691,6 +2723,18 @@
         "two_factor_off": {
           "title": "Authenticator app removed",
           "body": "An authenticator app was removed from your account. If this was not you, contact support."
+        },
+        "passkey_registered": {
+          "title": "Passkey added",
+          "body": "A passkey was added to your account. If this was not you, review your sign-in and security settings."
+        },
+        "passkey_renamed": {
+          "title": "Passkey renamed",
+          "body": "A passkey on your account was renamed. If this was not you, review your sign-in and security settings."
+        },
+        "passkey_deleted": {
+          "title": "Passkey removed",
+          "body": "A passkey was removed from your account. If this was not you, review your sign-in and security settings."
         }
       },
       "support": {

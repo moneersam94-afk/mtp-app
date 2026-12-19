@@ -5,6 +5,7 @@ import { cookies } from 'next/headers';
 import { AuthSwitch } from '@/components/auth/auth-switch';
 import { SignInForm } from '@/components/auth/sign-in-form';
 import { AFTER_SIGN_IN_PATH, safeNextPath, withLocale } from '@/lib/auth/paths';
+import { passkeyOrigins } from '@/lib/auth/passkeys';
 import { parseReferralCode, REFERRAL_COOKIE } from '@/lib/auth/referral';
 import { turnstileSiteKey } from '@/lib/auth/turnstile';
 import { readLocale } from '@/lib/read-locale';
@@ -54,6 +55,7 @@ export default async function SignInPage({ params, searchParams }: Props) {
           initialStep={needsSecondFactor ? 'second-factor' : 'start'}
           initialReferralCode={referralCode}
           turnstileSiteKey={turnstileSiteKey()}
+          passkeyOrigins={passkeyOrigins()}
           {...(googleClientId && { googleClientId })}
         />
       </div>

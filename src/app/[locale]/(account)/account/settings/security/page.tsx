@@ -5,9 +5,11 @@ import { SecuritySummary } from '@/components/account/security-summary';
 import { SettingsSubHeader } from '@/components/account/settings-frame';
 import { GoogleSettings } from '@/components/auth/google-settings';
 import { OtherDevices } from '@/components/auth/other-devices';
+import { PasskeySettings } from '@/components/auth/passkey-settings';
 import { PasswordSettings } from '@/components/auth/password-settings';
 import { TwoFactorSettings } from '@/components/auth/two-factor-settings';
 import { Notice } from '@/components/ui/display';
+import { passkeyOrigins } from '@/lib/auth/passkeys';
 import { readAccountSummary } from '@/lib/account-summary';
 import { readLocale } from '@/lib/read-locale';
 import { supabaseServer } from '@/lib/supabase/server';
@@ -64,6 +66,7 @@ export default async function SecurityPage({ params }: Props) {
           </div>
         </>
       )}
+      <PasskeySettings origins={passkeyOrigins()} />
       <div id="two-factor" className={card}>
         <TwoFactorSettings />
       </div>
