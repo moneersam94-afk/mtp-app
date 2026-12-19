@@ -486,3 +486,7 @@ verify_jwt = true
 [functions.notification-email]
 enabled = true
 verify_jwt = false
+
+[functions.notification-push]
+enabled = true
+verify_jwt = false

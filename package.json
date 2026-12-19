@@ -51,6 +51,7 @@
     "@types/qrcode": "1.5.6",
     "@types/react": "19.3.3",
     "@types/react-dom": "19.3.0",
+    "@types/web-push": "3.6.4",
     "eslint": "10.16.0",
     "eslint-config-next": "16.4.6",
     "eslint-config-prettier": "10.1.9",
@@ -64,6 +65,7 @@
     "typescript": "6.0.3",
     "viem": "2.58.8",
     "vite": "8.4.0",
-    "vitest": "5.1.2"
+    "vitest": "5.1.2",
+    "web-push": "3.6.7"
   }
 }
