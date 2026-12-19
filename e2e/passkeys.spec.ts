@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test';
 import { Secret, TOTP } from 'otpauth';
 
-import { apiSession, freshCode, newEmail, openSignIn, signInWithEmail, sql } from './auth-support';
+import { apiSession, freshCode, newEmail, signInWithEmail, sql } from './auth-support';
 import { localized, locales, messages } from './support';
 import { userId } from './trade-support';
 
@@ -65,7 +65,7 @@ for (const locale of locales) {
 
       await page.goto(localized(locale, '/account/settings'));
       await page.getByRole('button', { name: t.signOut, exact: true }).click();
-      await openSignIn(page, locale);
+      await expect(page.getByRole('heading', { level: 1, name: t.signIn.title })).toBeVisible();
       await expect(page.getByRole('button', { name: t.passkeys.signIn })).not.toHaveAttribute(
         'aria-disabled',
         'true',
@@ -86,7 +86,7 @@ for (const locale of locales) {
       // The authenticator still has the private key, but Supabase has revoked it.
       await page.goto(localized(locale, '/account/settings'));
       await page.getByRole('button', { name: t.signOut, exact: true }).click();
-      await openSignIn(page, locale);
+      await expect(page.getByRole('heading', { level: 1, name: t.signIn.title })).toBeVisible();
       await expect(page.getByRole('button', { name: t.passkeys.signIn })).not.toHaveAttribute(
         'aria-disabled',
         'true',
