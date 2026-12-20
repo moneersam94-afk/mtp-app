@@ -440,11 +440,11 @@ as $$
 declare
   me uuid := private.require_fresh_code();
   target text;
-  seen public.withdrawals;
 begin
   perform 1 from public.profiles where id = me for update;
-  select * into seen from public.withdrawals w where w.request_id = p_request_id;
-  if found then return public.request_withdrawal(p_amount,p_request_id); end if;
+  if exists (select 1 from public.withdrawals w where w.request_id = p_request_id) then
+    return public.request_withdrawal(p_amount,p_request_id);
+  end if;
   select a.address into target from public.withdrawal_addresses a where a.user_id = me and a.status = 'approved';
   if target is distinct from p_address or private.effective_withdrawal_fee(me,target) is distinct from p_fee_percent::numeric then
     raise exception 'The destination or fee changed; review again' using errcode = 'PT409', hint = 'review_changed';
