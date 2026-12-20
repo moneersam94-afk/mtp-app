@@ -18,7 +18,7 @@
 
 ## ترتيب الإعداد والتفعيل
 
-1. تأكد أن النطاقين مرتبطان بمشروع Vercel وأن شهادتي TLS المقدمتين من الأصل صالحـتان باستخدام اسم النطاق في Host وSNI. لا تغيّر عناوين الأصل أو الربط.
+1. تأكد أن النطاقين مرتبطان بمشروع Vercel وأن شهادتي TLS المقدمتين من الأصل صالحتان باستخدام اسم النطاق في Host وSNI. لا تغيّر عناوين الأصل أو الربط.
 2. اضبط المتغير الخاص بـ Vercel، وانشر الكود من خلال CI ثم فرع `staging`. تحقق من حالة READY للمراجعة التي تتضمن التحقق من الإثبات.
 3. في Cloudflare اضبط SSL/TLS على **Full (strict)** وتأكد من صلاحية Universal SSL. اترك Always Use HTTPS غير مفعّل بحيث تبقى طلبات `http://<domain>/.well-known/acme-challenge/*` قابلة للتمرير إلى Vercel؛ لا تضف تحويلات أو تحديات على مسارات التحقق أو التخزين المؤقت لـ `https://<domain>/.well-known/vercel/*`.
 4. أضف القواعد الثلاث في المنطقة `king4trade.com` باستخدام التعبير `http.host in {"king4trade.com" "www.king4trade.com"}`. قيد قاعدة الطلب أيضًا بـ `ssl` حتى لا يُرسل الإثبات في طلب HTTP إلى الأصل. عملية الترويسات هي `set` (تستبدل القيمة بالكامل).
@@ -27,7 +27,7 @@
    | --- | --- |
    | `http_request_cache_settings` | `set_cache_settings` مع `cache: false` لجميع المسارات، بما فيها الملفات الثابتة |
    | `http_request_late_transform` | `rewrite` مع الترويسات الثلاث المبيّنة أعلاه |
-   | `http_response_headers_transform` | `rewrite` مع `remove` لـ `x-vercel-id`, `x-vercel-cache`, `x-vercel-deployment-url`, `x-vercel-error`, `x-powered-by` والترويسات الخاصة الثلاث |
+   | `http_response_headers_transform` | `rewrite` مع `remove` لـ `x-vercel-id`, `x-vercel-cache`, `x-vercel-deployment-url`, `x-vercel-error`, `x-vercel-acme-ips`, `x-powered-by` والترويسات الخاصة الثلاث |
 
    Cloudflare يحدد `Server` بنفسه؛ لا تضف تغييرًا لهذه الترويسة. حافظ على ترويسات الأمان و`Cache-Control` و`Location` و`Set-Cookie`.
 
