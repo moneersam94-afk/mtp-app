@@ -6649,7 +6649,12 @@ export type Database = {
         Returns: number;
       };
       request_reviewed_withdrawal: {
-        Args: { p_address: string; p_amount: string; p_fee_percent: string; p_request_id: string };
+        Args: {
+          p_address: string;
+          p_amount: string;
+          p_fee_percent: string;
+          p_request_id: string;
+        };
         Returns: number;
       };
       request_withdrawal: {
