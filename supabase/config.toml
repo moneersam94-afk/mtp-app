@@ -431,10 +431,8 @@ inspector_port = 8083
 # The Deno major version to use.
 deno_version = 2
 
-# Only the local stack uses these public Turnstile test values. Hosted secrets are set separately.
-[edge_runtime.secrets]
-WEB3_ALLOWED_ORIGINS = "http://localhost:3100,http://localhost:3000"
-WEB3_TURNSTILE_SECRET = "1x0000000000000000000000000000000AA"
+# Local Edge secrets go in the ignored supabase/functions/.env file.
+# Do not declare test credentials in this project-wide configuration.
 
 [analytics]
 enabled = true

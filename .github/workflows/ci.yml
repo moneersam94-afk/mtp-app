@@ -66,6 +66,12 @@ jobs:
       # database, Storage for trade proofs, Realtime for the live notification bell, and Mailpit,
       # which catches the code emails).
       # Nothing here reaches staging.
+      - name: Configure the local Web3 Edge runtime
+        run: |
+          {
+            echo 'WEB3_ALLOWED_ORIGINS=http://localhost:3100,http://localhost:3000'
+            echo 'WEB3_TURNSTILE_SECRET=1x0000000000000000000000000000000AA'
+          } > supabase/functions/.env
       - run: >-
           pnpm exec supabase start
           -x studio,imgproxy,logflare,vector,supavisor,postgres-meta
