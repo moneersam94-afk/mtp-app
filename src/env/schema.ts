@@ -44,6 +44,12 @@ const schema = z.object({
   GOOGLE_CLIENT_ID: googleClientId.optional(),
   // Hosted passkeys are disabled until Supabase has the approved RP ID and origin.
   PASSKEYS_ENABLED: z.enum(['true', 'false']).optional(),
+  WEB3_ENABLED: z.enum(['true', 'false']).optional(),
+  WEB3_DIRECT_DEPOSIT_ENABLED: z.enum(['true', 'false']).optional(),
+  WALLETCONNECT_PROJECT_ID: z
+    .string()
+    .regex(/^[a-fA-F0-9]{32}$/)
+    .optional(),
   // VAPID public key is passed only to the push settings page. The private key lives in Supabase.
   VAPID_PUBLIC_KEY: z
     .string()

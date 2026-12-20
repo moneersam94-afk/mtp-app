@@ -24,6 +24,7 @@ export type WithdrawErrorKey =
   | 'balance'
   | 'not_cancellable'
   | 'not_open'
+  | 'review_changed'
   | 'notAvailable'
   | 'amount'
   | 'generic';
@@ -48,6 +49,7 @@ const HINTS = new Set<WithdrawErrorKey>([
   'balance',
   'not_cancellable',
   'not_open',
+  'review_changed',
 ]);
 
 /**

@@ -5,6 +5,9 @@ import { SecuritySummary } from '@/components/account/security-summary';
 import { SettingsSubHeader } from '@/components/account/settings-frame';
 import { GoogleSettings } from '@/components/auth/google-settings';
 import { OtherDevices } from '@/components/auth/other-devices';
+import { Web3Settings } from '@/components/auth/web3-settings';
+import { walletConnectProject, web3Enabled } from '@/lib/auth/web3-settings';
+import { withLocale } from '@/lib/auth/paths';
 import { PasskeySettings } from '@/components/auth/passkey-settings';
 import { PasswordSettings } from '@/components/auth/password-settings';
 import { TwoFactorSettings } from '@/components/auth/two-factor-settings';
@@ -43,6 +46,7 @@ export default async function SecurityPage({ params }: Props) {
     readAccountSummary(),
   ]);
   const methods = data?.[0];
+  const wallet = web3Enabled() ? await supabase.rpc('get_my_web3_wallet') : null;
   const email = typeof claims?.claims.email === 'string' ? claims.claims.email : '';
   const userId = claims?.claims.sub ?? '';
   // Read on every request, not built in: see GOOGLE_CLIENT_ID in src/env/schema.ts.
@@ -67,6 +71,18 @@ export default async function SecurityPage({ params }: Props) {
         </>
       )}
       <PasskeySettings origins={passkeyOrigins()} />
+      {wallet && !wallet.error && (
+        <Web3Settings
+          address={wallet.data?.[0]?.address ?? null}
+          projectId={walletConnectProject()}
+          hasTotp={twoFactor === true}
+          signInPath={
+            withLocale(locale, '/sign-in') +
+            '?next=' +
+            encodeURIComponent(withLocale(locale, '/account/settings/security'))
+          }
+        />
+      )}
       <div id="two-factor" className={card}>
         <TwoFactorSettings />
       </div>

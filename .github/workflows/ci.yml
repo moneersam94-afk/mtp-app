@@ -68,7 +68,7 @@ jobs:
       # Nothing here reaches staging.
       - run: >-
           pnpm exec supabase start
-          -x studio,imgproxy,edge-runtime,logflare,vector,supavisor,postgres-meta
+          -x studio,imgproxy,logflare,vector,supavisor,postgres-meta
       - name: Point the app at the local Supabase
         run: |
           status=$(pnpm exec supabase status -o env)
@@ -92,6 +92,9 @@ jobs:
           PGPASSWORD=postgres psql -h 127.0.0.1 -p 54322 -U postgres -d postgres -Atq \
             -c "select vault.create_secret('$device_key', 'device_signing_key')" > /dev/null
       - run: pnpm e2e
+        env:
+          WEB3_ENABLED: 'true'
+          WEB3_LIVE_TESTS: 'true'
       # The production build is left over from the previous step.
       - run: pnpm audit:apple
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2

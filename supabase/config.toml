@@ -384,6 +384,10 @@ email_optional = false
 [auth.web3.solana]
 enabled = false
 
+# Native Web3 stays disabled because the SIWE gateway consumes server-issued nonces.
+[auth.web3.ethereum]
+enabled = false
+
 # Use Firebase Auth as a third-party provider alongside Supabase Auth.
 [auth.third_party.firebase]
 enabled = false
@@ -427,8 +431,10 @@ inspector_port = 8083
 # The Deno major version to use.
 deno_version = 2
 
-# [edge_runtime.secrets]
-# secret_key = "env(SECRET_VALUE)"
+# Only the local stack uses these public Turnstile test values. Hosted secrets are set separately.
+[edge_runtime.secrets]
+WEB3_ALLOWED_ORIGINS = "http://localhost:3100,http://localhost:3000"
+WEB3_TURNSTILE_SECRET = "1x0000000000000000000000000000000AA"
 
 [analytics]
 enabled = true
@@ -488,5 +494,10 @@ enabled = true
 verify_jwt = false
 
 [functions.notification-push]
+enabled = true
+verify_jwt = false
+
+# SIWE gateway validates its own Turnstile proof or authenticated change request.
+[functions.web3-auth]
 enabled = true
 verify_jwt = false

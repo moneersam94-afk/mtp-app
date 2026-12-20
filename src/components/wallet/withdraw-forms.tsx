@@ -26,7 +26,7 @@ import {
 
 import { LocalTime } from './local-time';
 
-type Preview = Database['public']['Functions']['preview_withdrawal']['Returns'][number];
+type Preview = Database['public']['Functions']['preview_reviewed_withdrawal']['Returns'][number];
 
 // What the database returns, with the columns that can be null marked so (the generated
 // types cannot tell).
@@ -411,7 +411,7 @@ export function WithdrawForm({
     if (invalid) return;
     action.setBusy(true);
     action.setProblem(null);
-    const { data, error } = await supabaseBrowser().rpc('preview_withdrawal', {
+    const { data, error } = await supabaseBrowser().rpc('preview_reviewed_withdrawal', {
       p_amount: amount.trim(),
     });
     action.setBusy(false);
@@ -430,9 +430,11 @@ export function WithdrawForm({
     if (invalid) return;
     if (!(await action.verifyCode(code))) return;
     const ok = await action.run((requestId) =>
-      supabaseBrowser().rpc('request_withdrawal', {
+      supabaseBrowser().rpc('request_reviewed_withdrawal', {
         p_amount: preview.amount,
         p_request_id: requestId,
+        p_address: preview.address,
+        p_fee_percent: preview.fee_percent,
       }),
     );
     setCode('');
@@ -516,7 +518,7 @@ export function WithdrawForm({
             </Row>
             <Row label={t('to')}>
               <bdi dir="ltr" className="font-mono text-sm break-all">
-                {address}
+                {preview.address}
               </bdi>
             </Row>
           </div>

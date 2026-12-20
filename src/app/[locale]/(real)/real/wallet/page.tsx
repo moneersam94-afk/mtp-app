@@ -1,6 +1,8 @@
 import { getTranslations } from 'next-intl/server';
 
 import { screenMetadata } from '@/components/shell/placeholder-screen';
+import { ExternalWallet } from '@/components/wallet/external-wallet';
+import { web3Enabled, walletConnectProject } from '@/lib/auth/web3-settings';
 import { Notice } from '@/components/ui/display';
 import {
   WalletActions,
@@ -35,6 +37,7 @@ export default async function Page({ params }: PageProps<'/[locale]/real/wallet'
       ),
     ),
   ]);
+  const external = web3Enabled() ? await supabase.rpc('get_my_web3_wallet') : null;
   const failed = balances.error || stats.error || history.error;
 
   return (
@@ -46,6 +49,12 @@ export default async function Page({ params }: PageProps<'/[locale]/real/wallet'
         <>
           <WalletSummary locale={locale} balances={balances.data[0] as Balances} />
           <WalletActions locale={locale} />
+          {external && !external.error && (
+            <ExternalWallet
+              address={external.data?.[0]?.address ?? null}
+              projectId={walletConnectProject()}
+            />
+          )}
           <WalletRecent locale={locale} rows={(history.data ?? []) as HistoryRow[]} />
           <WalletStats locale={locale} stats={stats.data[0] as Stats} />
         </>
