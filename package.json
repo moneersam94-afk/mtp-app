@@ -28,6 +28,7 @@
     "@noble/hashes": "2.4.0",
     "@supabase/ssr": "0.12.7",
     "@supabase/supabase-js": "2.119.1",
+    "@walletconnect/universal-provider": "2.26.2",
     "class-variance-authority": "0.7.1",
     "cn": "0.5.2",
     "decimal.js": "10.6.0",

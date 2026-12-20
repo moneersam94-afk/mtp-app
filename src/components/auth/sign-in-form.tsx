@@ -21,6 +21,7 @@ import type { ReferralOutcome } from '@/lib/auth/referral';
 import { supabaseBrowser } from '@/lib/supabase/browser';
 import { useReady } from '@/lib/use-ready';
 
+import { Web3SignIn } from './web3-sign-in';
 import { GoogleButton } from './google-button';
 import { PasswordField } from './password-field';
 import { Turnstile } from './turnstile';
@@ -85,6 +86,8 @@ export function SignInForm({
   googleClientId,
   turnstileSiteKey,
   passkeyOrigins = [],
+  web3 = false,
+  projectId = '',
 }: {
   locale: Locale;
   mode: 'sign-in' | 'sign-up';
@@ -94,8 +97,12 @@ export function SignInForm({
   googleClientId?: string;
   turnstileSiteKey: string;
   passkeyOrigins?: string[];
+  web3?: boolean;
+  projectId?: string;
 }) {
   const t = useTranslations('auth');
+  const w = useTranslations('web3');
+  const [showWallet, setShowWallet] = useState(false);
   const [step, setStep] = useState<Step>(
     initialStep === 'second-factor' ? 'second-factor' : mode === 'sign-up' ? 'sign-up' : 'password',
   );
@@ -453,6 +460,11 @@ export function SignInForm({
       {text && <p className="text-muted-foreground">{text}</p>}
     </div>
   );
+  const walletButton = web3 && (
+    <Button variant="secondary" disabled={busy} onClick={() => setShowWallet(true)}>
+      {w('signIn')}
+    </Button>
+  );
   const google = googleClientId && (
     <>
       <p className="flex items-center gap-3 text-muted-foreground before:h-px before:flex-1 before:bg-border after:h-px after:flex-1 after:bg-border">
@@ -467,6 +479,21 @@ export function SignInForm({
     </>
   );
 
+  if (showWallet && (step === 'sign-up' || step === 'password')) {
+    return (
+      <Web3SignIn
+        locale={locale}
+        projectId={projectId}
+        siteKey={turnstileSiteKey}
+        mode={mode}
+        onDone={async () => {
+          setShowWallet(false);
+          await afterFirstFactor();
+        }}
+        onBack={() => setShowWallet(false)}
+      />
+    );
+  }
   if (step === 'referral-notice') {
     return (
       <div className="flex flex-col gap-4">
@@ -594,6 +621,7 @@ export function SignInForm({
           {human('sign-up')}
           {sendButton(t('signUp.submit'))}
         </form>
+        {walletButton}
         {google}
       </div>
     );
@@ -643,6 +671,7 @@ export function SignInForm({
           </Button>
         </div>
       </form>
+      {walletButton}
       {google}
     </div>
   );

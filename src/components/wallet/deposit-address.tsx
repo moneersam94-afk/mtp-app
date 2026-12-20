@@ -5,6 +5,8 @@ import { Notice } from '@/components/ui/display';
 import type { Locale } from '@/i18n/routing';
 import { supabaseServer } from '@/lib/supabase/server';
 
+import { walletConnectProject, web3DirectDepositEnabled } from '@/lib/auth/web3-settings';
+import { DirectDeposit } from './direct-deposit';
 import { CopyText } from './copy-text';
 
 /**
@@ -16,6 +18,13 @@ export async function DepositAddress({ locale }: { locale: Locale }) {
   const supabase = await supabaseServer();
   const { data, error } = await supabase.rpc('get_my_deposit_address');
   const address = data?.[0]?.address;
+  const [wallet, minimum] =
+    address && web3DirectDepositEnabled()
+      ? await Promise.all([
+          supabase.rpc('get_my_web3_wallet'),
+          supabase.rpc('get_my_web3_deposit_minimum'),
+        ])
+      : [null, null];
 
   let body;
   if (address) {
@@ -56,6 +65,14 @@ export async function DepositAddress({ locale }: { locale: Locale }) {
         <Notice kind="error" title={t('warningTitle')}>
           {t('warning')}
         </Notice>
+        {wallet?.data?.[0]?.address && minimum?.data && (
+          <DirectDeposit
+            linked={wallet.data[0].address}
+            destination={address}
+            projectId={walletConnectProject()}
+            minimum={minimum.data}
+          />
+        )}
       </>
     );
   } else if (error?.code === 'PT503') {

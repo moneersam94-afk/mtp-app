@@ -2,7 +2,7 @@ begin;
 
 create extension if not exists pgtap with schema extensions;
 
-select plan(102);
+select plan(108);
 
 create function pg_temp.sign_in(user_id uuid, aal text, code_seconds_ago integer)
 returns void
@@ -628,6 +628,34 @@ select throws_ok(
   format('update public.withdrawals set status = %L where id = %s', 'sent', pg_temp.id('we')),
   '23001', 'A withdrawal cannot go from pending to sent', 'a withdrawal never skips a step'
 );
+
+-- A verified matching Web3 address receives the full amount through the same
+-- email confirmation, admin approval, on-chain match and ledger path.
+insert into auth.users(id,email,email_confirmed_at) values (pg_temp.u('f1'),'web3-fee-free@example.test',now());
+select pg_temp.fund(pg_temp.u('f1'),'100');
+select pg_temp.ready(pg_temp.u('f1'),'f1');
+insert into private.web3_wallets(user_id,address) values (pg_temp.u('f1'),pg_temp.addr('f1'));
+select pg_temp.pending('web3free',pg_temp.u('f1'),'10');
+select results_eq(
+  $$ select fee_percent,fee,net from public.withdrawals where id=pg_temp.id('web3free') $$,
+  $$ values (0::numeric,0::numeric,10::numeric) $$,
+  'the email-confirmed request snapshots zero fee and the full amount');
+select is(pg_temp.review(array['web3free'],true),1,'the free request still requires admin approval');
+select pg_temp.owner();
+select public.add_withdrawal_sender(pg_temp.addr('5e'),'Payout account');
+select is(pg_temp.txids(pg_temp.pair('web3free',pg_temp.tx('f1'))),1,'the free request still needs its transaction hash');
+create temporary table before_web3_sent as
+  select pg_temp.bal('custody:self') as custody, pg_temp.bal('platform_revenue') as revenue;
+select is(pg_temp.check('web3free','sent',pg_temp.addr('5e')),'sent','the matching finalized transfer settles the free request');
+select results_eq(
+  $$ select pg_temp.bal('custody:self') - (select custody from before_web3_sent),
+    pg_temp.bal('platform_revenue') - (select revenue from before_web3_sent),
+    pg_temp.bal('pending_withdrawal',pg_temp.u('f1')) $$,
+  $$ values (-10::numeric,0::numeric,0::numeric) $$,
+  'the full amount leaves custody, with zero revenue and no outstanding hold');
+select ok((select fee_transaction_id is null from public.withdrawals where id=pg_temp.id('web3free')),
+  'no fee ledger transaction is created for a fee-free withdrawal');
+
 select is_empty($$ select * from private.ledger_problems() $$, 'the ledger is balanced and every balance matches its entries');
 
 select * from finish();

@@ -199,10 +199,11 @@ select is(
 select ok(
   (select bool_and(e.locked and e.in_app) from public.notification_events e
     where e.event in ('security.password_set', 'security.password_changed', 'security.google_linked',
-      'security.google_unlinked', 'security.two_factor_on', 'security.two_factor_off')),
+      'security.google_unlinked', 'security.two_factor_on', 'security.two_factor_off',
+      'security.wallet_linked', 'security.wallet_changed', 'security.wallet_unlinked')),
   'locked: never muted, never limited');
-select is((select count(*)::integer from public.notification_events e where e.event like 'security.%'), 10,
-  'the catalog has the existing security events and the three passkey events');
+select is((select count(*)::integer from public.notification_events e where e.event like 'security.%'), 13,
+  'the catalog has the existing security events, passkey events and wallet events');
 
 -- Unlinking Google --------------------------------------------------------------------------------
 

@@ -640,7 +640,8 @@
         "generic": "Something went wrong. Try again.",
         "wrongAppCode": "That code is not right. Enter the code your authenticator app shows now.",
         "tooMany": "Too many tries. Wait a minute and try again.",
-        "sixDigits": "Enter the six digits."
+        "sixDigits": "Enter the six digits.",
+        "review_changed": "The amount or destination changed. Go back and review again."
       }
     },
     "withdrawLink": "Withdraw",
@@ -2735,6 +2736,18 @@
         "passkey_deleted": {
           "title": "Passkey removed",
           "body": "A passkey was removed from your account. If this was not you, review your sign-in and security settings."
+        },
+        "wallet_linked": {
+          "title": "Wallet linked",
+          "body": "A Web3 wallet was linked to your account. If this was not you, review your security settings."
+        },
+        "wallet_changed": {
+          "title": "Wallet changed",
+          "body": "The Web3 wallet linked to your account changed. If this was not you, review your security settings."
+        },
+        "wallet_unlinked": {
+          "title": "Wallet unlinked",
+          "body": "Your Web3 wallet was unlinked. If this was not you, review your security settings."
         }
       },
       "support": {
@@ -3866,5 +3879,63 @@
       "closed": "Support is not available right now. Try again later.",
       "unknown": "Not sent. Try again."
     }
+  },
+  "web3": {
+    "signIn": "Sign in with a wallet",
+    "browserWallet": "Browser wallet (MetaMask or Trust Wallet)",
+    "walletConnectUnavailable": "WalletConnect is currently unavailable. Use an installed browser wallet.",
+    "signMessage": "Sign the one-time message to prove ownership of your wallet. The signature cannot move funds.",
+    "authError": "Wallet verification failed. Please try again.",
+    "back": "Back",
+    "verifyEmail": "Confirm your email address to finish connecting this wallet to your King4Trade account.",
+    "email": "Email address",
+    "sendCode": "Send email code",
+    "emailCode": "Email code",
+    "appCode": "Authenticator code",
+    "verify": "Verify",
+    "confirmLink": "Confirm the connection to your account by signing a new message.",
+    "link": "Link wallet",
+    "continueEmail": "Continue with email",
+    "linkedWallet": "Verified wallet",
+    "settingsInfo": "One verified wallet can sign in and qualifies for zero platform withdrawal fees when it matches your approved withdrawal address.",
+    "reauth": "Verify a fresh authenticator code or sign in again using email to make this change.",
+    "collision": "This wallet is already associated with an account.",
+    "reauthButton": "Sign in again with email",
+    "change": "Change wallet",
+    "unlink": "Unlink wallet",
+    "changeInfo": "Existing withdrawals keep their saved destination and fees. You must keep access to your verified email.",
+    "confirmUnlink": "Confirm unlink",
+    "network": "Network",
+    "loading": "Loading wallet balances…",
+    "rpcError": "The network could not be reached. Try again.",
+    "refresh": "Refresh balances",
+    "connected": "Connected",
+    "disconnected": "Wallet disconnected",
+    "wrongWalletOrNetwork": "Connect your verified wallet and switch to BNB Smart Chain.",
+    "directDeposit": "Deposit from your wallet",
+    "depositInfo": "You will authorize one USDT transfer to your own deposit address. Gas is paid in BNB. King4Trade credits deposits after the existing network verification.",
+    "amount": "Amount (USDT)",
+    "max": "Max",
+    "review": "Review transfer",
+    "amountError": "Enter a valid USDT amount.",
+    "minimum": "The amount is below the current minimum deposit.",
+    "insufficientUsdt": "Insufficient USDT in your wallet.",
+    "insufficientBnb": "Insufficient BNB to pay network gas.",
+    "destination": "Deposit address",
+    "estimatedGas": "Estimated network fee",
+    "confirmTransfer": "Confirm in wallet",
+    "rejected": "You cancelled the transfer in your wallet.",
+    "history": "Deposit and withdrawal history",
+    "newDeposit": "Start another deposit",
+    "checkedWallet": "I checked my wallet activity. Start a new deposit",
+    "unknown": "Submission is uncertain. Check your wallet activity before starting another deposit.",
+    "pending": "Waiting for network confirmation.",
+    "confirmed": "Transaction confirmed on-chain. Waiting for the platform deposit verification.",
+    "failed": "The transaction failed on-chain.",
+    "held": "The deposit is held for review.",
+    "credited": "The deposit has been credited.",
+    "pairingQr": "WalletConnect pairing QR code",
+    "pairingHelp": "Scan this code with your wallet, or open your wallet app on this phone.",
+    "copyPairing": "Copy WalletConnect link"
   }
 }

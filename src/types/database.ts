@@ -5588,6 +5588,7 @@ export type Database = {
         };
         Returns: undefined;
       };
+      authorize_web3_change: { Args: never; Returns: string };
       avatar_admin_can_remove: { Args: { p_name: string }; Returns: boolean };
       avatar_can_remove: { Args: { p_name: string }; Returns: boolean };
       avatar_can_upload: { Args: { p_name: string }; Returns: boolean };
@@ -5646,6 +5647,10 @@ export type Database = {
       confirm_email_code: {
         Args: { p_code: string; p_purpose: string; p_target_id: number };
         Returns: string;
+      };
+      consume_web3_challenge: {
+        Args: { p_nonce: string; p_secret_hash: string; p_user: string };
+        Returns: Json;
       };
       correct_trade_result: {
         Args: {
@@ -6291,6 +6296,15 @@ export type Database = {
           withdrawals: string;
         }[];
       };
+      get_my_web3_deposit_minimum: { Args: never; Returns: string };
+      get_my_web3_deposit_status: { Args: { p_hash: string }; Returns: string };
+      get_my_web3_wallet: {
+        Args: never;
+        Returns: {
+          address: string;
+          verified_at: string;
+        }[];
+      };
       get_my_withdrawal_addresses: {
         Args: never;
         Returns: {
@@ -6468,6 +6482,16 @@ export type Database = {
       };
       house_second_source: { Args: never; Returns: string };
       i_have_permission: { Args: { p_permission: string }; Returns: boolean };
+      issue_web3_challenge: {
+        Args: {
+          p_address: string;
+          p_message: string;
+          p_nonce: string;
+          p_secret_hash: string;
+          p_user: string;
+        };
+        Returns: undefined;
+      };
       join_competition: { Args: { p_competition: number }; Returns: number };
       join_demo_trade: {
         Args: { p_amount: string; p_code: string; p_request_id: string };
@@ -6504,6 +6528,16 @@ export type Database = {
         Returns: number;
       };
       password_sign_in_open: { Args: { p_email: string }; Returns: boolean };
+      preview_reviewed_withdrawal: {
+        Args: { p_amount: string };
+        Returns: {
+          address: string;
+          amount: string;
+          fee: string;
+          fee_percent: string;
+          net: string;
+        }[];
+      };
       preview_trade_result: {
         Args: { p_result_percent: string; p_trade_id: number };
         Returns: {
@@ -6530,6 +6564,13 @@ export type Database = {
           net: string;
         }[];
       };
+      read_web3_challenge: {
+        Args: { p_nonce: string; p_secret_hash: string; p_user: string };
+        Returns: {
+          address: string;
+          message: string;
+        }[];
+      };
       record_deposit: {
         Args: {
           p_address: string;
@@ -6553,6 +6594,10 @@ export type Database = {
           p_signature: string;
         };
         Returns: number;
+      };
+      record_web3_session: {
+        Args: { p_address: string; p_session: string; p_user: string };
+        Returns: boolean;
       };
       record_withdrawal_check: {
         Args: {
@@ -6589,6 +6634,7 @@ export type Database = {
         Args: { p_endpoint: string };
         Returns: undefined;
       };
+      remove_web3_wallet: { Args: never; Returns: undefined };
       remove_withdrawal_sender: {
         Args: { p_address: string };
         Returns: undefined;
@@ -6599,6 +6645,15 @@ export type Database = {
           p_folder: string;
           p_request_id: string;
           p_ticket_id: number;
+        };
+        Returns: number;
+      };
+      request_reviewed_withdrawal: {
+        Args: {
+          p_address: string;
+          p_amount: string;
+          p_fee_percent: string;
+          p_request_id: string;
         };
         Returns: number;
       };

@@ -27,6 +27,7 @@ const SUBSCRIBERS = 'supabase/migrations/20261216100000_subscribers.sql';
 const DEVICES = 'supabase/migrations/20261217100000_devices.sql';
 const NOTIFICATIONS = 'supabase/migrations/20261218100000_notifications.sql';
 const PASSWORDS = 'supabase/migrations/20261219100000_passwords.sql';
+const WEB3 = 'supabase/migrations/20270119100000_web3_wallets.sql';
 
 const mutations = [
   [
@@ -1035,7 +1036,7 @@ const mutations = [
   ],
   [
     'withdrawals need no approved identity',
-    WITHDRAW,
+    WEB3,
     '  if not private.kyc_approved(me) then',
     '  if false then',
   ],
@@ -1047,7 +1048,7 @@ const mutations = [
   ],
   [
     'a withdrawal needs no fresh code',
-    WITHDRAW,
+    WEB3,
     '  me uuid := private.require_fresh_code();\n  seen public.withdrawals;',
     '  me uuid := private.require_user();\n  seen public.withdrawals;',
   ],
@@ -1193,20 +1194,20 @@ const mutations = [
   ],
   [
     'below the minimum is accepted',
-    WITHDRAW,
+    WEB3,
     "  if value < private.setting_numeric('withdrawals.min_amount') then",
     '  if false then',
   ],
-  ['more than the balance is accepted', WITHDRAW, '  if value > available then', '  if false then'],
+  ['more than the balance is accepted', WEB3, '  if value > available then', '  if false then'],
   [
     'no daily count',
-    WITHDRAW,
+    WEB3,
     '  if limits.count_limit is not null and today.requests + 1 > limits.count_limit then',
     '  if false then',
   ],
   [
     'no daily amount',
-    WITHDRAW,
+    WEB3,
     '  if limits.amount_limit is not null and today.amount + value > limits.amount_limit then',
     '  if false then',
   ],
@@ -1224,25 +1225,25 @@ const mutations = [
   ],
   [
     'the global pause is ignored',
-    WITHDRAW,
+    WEB3,
     "  if private.setting_boolean('withdrawals.paused') then",
     '  if false then',
   ],
   [
     'a paused user can withdraw',
-    WITHDRAW,
+    WEB3,
     'c.user_id = me and c.paused) then',
     'c.user_id = me and false) then',
   ],
   [
     'a frozen address can be used',
-    WITHDRAW,
+    WEB3,
     '  if target.frozen_until > pg_catalog.now() then',
     '  if false then',
   ],
   [
     'an address blocked later still receives',
-    WITHDRAW,
+    WEB3,
     '  perform private.check_address_allowed(target.address);\n',
     '',
   ],
@@ -1254,9 +1255,15 @@ const mutations = [
   ],
   [
     'a withdrawal request id is not idempotent',
-    WITHDRAW,
+    WEB3,
     '  select * into seen from public.withdrawals w where w.request_id = p_request_id;\n  if found then',
     '  select * into seen from public.withdrawals w where w.request_id = p_request_id;\n  if false then',
+  ],
+  [
+    'another user receives the verified wallet fee exemption',
+    WEB3,
+    'where w.user_id = p_user and w.address = lower(p_address)',
+    'where w.address = lower(p_address)',
   ],
   [
     'a wrong code is not counted',
@@ -3247,21 +3254,21 @@ const mutations = [
   ],
   [
     'Google accounts must choose a password',
-    PASSWORDS,
+    WEB3,
     "coalesce(u.encrypted_password, '') = ''\n      and exists",
     "coalesce(u.encrypted_password, '') = ''\n      or exists",
   ],
   [
     'accounts with a password must choose one',
-    PASSWORDS,
+    WEB3,
     "    coalesce(u.encrypted_password, '') = ''\n      and exists",
     '    true\n      and exists',
   ],
   [
     'anyone reads the account setup',
-    PASSWORDS,
-    "returns table (username text, needs_password boolean)\nlanguage plpgsql\nstable\nsecurity definer\nset search_path = ''\nas $$\ndeclare\n  me uuid := auth.uid();\nbegin\n  if me is null then",
-    "returns table (username text, needs_password boolean)\nlanguage plpgsql\nstable\nsecurity definer\nset search_path = ''\nas $$\ndeclare\n  me uuid := auth.uid();\nbegin\n  if false then",
+    WEB3,
+    'declare me uuid := private.require_user();\nbegin\n  return query select p.username,',
+    'declare me uuid := auth.uid();\nbegin\n  return query select p.username,',
   ],
   [
     'the limit is never reached',

@@ -64,7 +64,7 @@ export default async function LocaleLayout({ children, params }: LayoutProps<'/[
   setRequestLocale(locale);
 
   // Only what interactive components read. The rest stays on the server.
-  const { language, money, auth, theme } = await getMessages();
+  const { language, money, auth, theme, web3 } = await getMessages();
 
   return (
     // The theme script may set data-theme before React loads.
@@ -78,7 +78,7 @@ export default async function LocaleLayout({ children, params }: LayoutProps<'/[
         <ThemeScript />
       </head>
       <body>
-        <NextIntlClientProvider messages={{ language, money, auth, theme }}>
+        <NextIntlClientProvider messages={{ language, money, auth, theme, web3 }}>
           <DirectionProvider dir={directions[locale]}>{children}</DirectionProvider>
           <DeviceFingerprint />
         </NextIntlClientProvider>

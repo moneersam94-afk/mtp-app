@@ -1,0 +1,7 @@
+{
+  "imports": {
+    "@supabase/supabase-js": "npm:@supabase/supabase-js@2.119.1",
+    "viem": "npm:viem@2.58.8",
+    "viem/siwe": "npm:viem@2.58.8/siwe"
+  }
+}

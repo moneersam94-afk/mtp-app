@@ -86,6 +86,13 @@ select is_empty(
             'public.cancel_withdrawal_address_request(bigint)',
             'public.review_withdrawal_address(bigint, boolean, text, uuid)',
             'public.preview_withdrawal(text)',
+            'public.preview_reviewed_withdrawal(text)',
+            'public.request_reviewed_withdrawal(text,uuid,text,text)',
+            'public.get_my_web3_wallet()',
+            'public.get_my_web3_deposit_minimum()',
+            'public.get_my_web3_deposit_status(text)',
+            'public.authorize_web3_change()',
+            'public.remove_web3_wallet()',
             'public.request_withdrawal(text, uuid)',
             'public.confirm_email_code(text, bigint, text)',
             'public.cancel_withdrawal(bigint)',
@@ -358,7 +365,11 @@ select is_empty(
             'public.claim_notification_push(integer)',
             'public.finish_notification_push(text, uuid, text)',
             'public.claim_notification_digest(integer)',
-            'public.finish_notification_digest(text, uuid, text, text)'
+            'public.finish_notification_digest(text, uuid, text, text)',
+            'public.issue_web3_challenge(text,text,text,text,uuid)',
+            'public.read_web3_challenge(text,text,uuid)',
+            'public.consume_web3_challenge(text,text,uuid)',
+            'public.record_web3_session(uuid,text,uuid)'
           ]) as signature
           where to_regprocedure(signature) is not null
         )
