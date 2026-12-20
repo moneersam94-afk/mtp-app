@@ -1,6 +1,7 @@
 import { createClient } from '@supabase/supabase-js';
 import { getAddress, type Hex } from 'viem';
 import { validWalletProof, walletMessage } from './siwe.ts';
+import { acceptedTurnstileResult, permitsTurnstileSecret } from './captcha.ts';
 
 declare const Deno: {
   env: { get(name: string): string | undefined };
@@ -26,20 +27,19 @@ const options = {
 };
 
 async function captchaPassed(token: unknown, origin: string) {
-  if (typeof token !== 'string' || token.length > 2048) return false;
+  if (typeof token !== 'string' || token.length === 0 || token.length > 2048) return false;
   const secret = required('WEB3_TURNSTILE_SECRET');
+  if (!permitsTurnstileSecret(origin, secret)) return false;
   const response = await fetch('https://challenges.cloudflare.com/turnstile/v0/siteverify', {
     method: 'POST',
     body: new URLSearchParams({ secret, response: token }),
   });
-  const result = (await response.json()) as { success?: boolean; hostname?: string };
-  const host = new URL(origin).hostname;
-  return (
-    result.success === true &&
-    (result.hostname === host ||
-      (secret === '1x0000000000000000000000000000000AA' &&
-        (host === 'localhost' || host === '127.0.0.1')))
-  );
+  const result = (await response.json()) as {
+    success?: boolean;
+    hostname?: string;
+    action?: string;
+  };
+  return acceptedTurnstileResult(result, origin, secret);
 }
 
 Deno.serve(async (request) => {
