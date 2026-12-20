@@ -91,6 +91,16 @@ describe('parseEnv', () => {
     );
   });
 
+  it('accepts an optional well-formed Cloudflare proof without exposing invalid values', () => {
+    expect(parseEnv(staging).CLOUDFLARE_PROXY_SECRET).toBeUndefined();
+    expect(parseEnv({ ...staging, CLOUDFLARE_PROXY_SECRET: testHex }).CLOUDFLARE_PROXY_SECRET).toBe(
+      testHex,
+    );
+    const message = messageOf({ ...staging, CLOUDFLARE_PROXY_SECRET: 'invalid-proof' });
+    expect(message).toContain('CLOUDFLARE_PROXY_SECRET: is invalid');
+    expect(message).not.toContain('invalid-proof');
+  });
+
   it('rejects an unknown environment name', () => {
     expect(messageOf({ ...local, APP_ENV: 'prod' })).toContain('APP_ENV: is invalid');
   });

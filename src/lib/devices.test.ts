@@ -1,14 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import {
-  clientAddress,
-  clientCountry,
-  fingerprintSource,
-  readDeviceId,
-  readFingerprint,
-  seenMark,
-  toHex,
-} from './devices';
+import { fingerprintSource, readDeviceId, readFingerprint, seenMark, toHex } from './devices';
 
 describe('the device cookies', () => {
   it('take only the device id the app made', () => {
@@ -24,25 +16,6 @@ describe('the device cookies', () => {
     expect(readFingerprint('ab'.repeat(32))).toBe('ab'.repeat(32));
     expect(readFingerprint('ab'.repeat(31))).toBeNull();
     expect(readFingerprint('xyz')).toBeNull();
-  });
-});
-
-describe('the address and country', () => {
-  const headers = (values: Record<string, string>) => new Headers(values);
-
-  it('come from the host, checked', () => {
-    expect(clientAddress(headers({ 'x-real-ip': '203.0.113.7' }))).toBe('203.0.113.7');
-    expect(clientAddress(headers({ 'x-real-ip': '2001:db8::1' }))).toBe('2001:db8::1');
-    expect(clientAddress(headers({ 'x-real-ip': '999.1.1.1' }))).toBeNull();
-    expect(clientAddress(headers({ 'x-real-ip': 'evil; drop' }))).toBeNull();
-    expect(clientAddress(headers({}))).toBeNull();
-    expect(clientCountry(headers({ 'x-vercel-ip-country': 'jo' }))).toBe('JO');
-    expect(clientCountry(headers({ 'x-vercel-ip-country': 'XX' }))).toBeNull();
-    expect(clientCountry(headers({ 'x-vercel-ip-country': 'JOR' }))).toBeNull();
-  });
-
-  it('ignore what the visitor could send in other headers', () => {
-    expect(clientAddress(headers({ 'x-forwarded-for': '198.51.100.1' }))).toBeNull();
   });
 });
 

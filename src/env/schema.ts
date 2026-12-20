@@ -53,6 +53,11 @@ const schema = z.object({
   TURNSTILE_SITE_KEY: turnstileSiteKey.optional(),
   // Optional locally: without it no device signal is recorded. Required on staging and production.
   DEVICE_SIGNING_SECRET: deviceSigningSecret.optional(),
+  // Separate proof for the Cloudflare request transform; optional for direct hosting.
+  CLOUDFLARE_PROXY_SECRET: z
+    .string()
+    .regex(/^[0-9a-f]{64}$/, 'must be 64 lowercase hex digits')
+    .optional(),
 });
 
 export type Env = z.infer<typeof schema>;

@@ -25,6 +25,20 @@ for (const locale of locales) {
 
       // The first account, on a new browser: it gets a device id it cannot read.
       await standInForGoogle(context);
+      await page.route('http://localhost:3100/**', async (route) => {
+        await route.continue({
+          headers: {
+            ...route.request().headers(),
+            'x-real-ip': '192.0.2.7',
+            'x-vercel-ip-country': 'GB',
+            'cf-connecting-ip': '198.51.100.7',
+            'cf-ipcountry': 'US',
+            'x-k4t-edge-address': '203.0.113.7',
+            'x-k4t-edge-country': 'JO',
+            'x-k4t-edge-proof': 'ab'.repeat(32),
+          },
+        });
+      });
       const first = newEmail('device-first');
       await signInWithEmail(page, locale, first);
       const device = (await context.cookies()).find((cookie) => cookie.name === 'mtp-device');
@@ -35,6 +49,11 @@ for (const locale of locales) {
           sql(`select count(*) from public.device_sightings where user_id = '${userId(first)}'`),
         )
         .toBe('1');
+      expect(
+        sql(`select count(*) from public.device_sightings where user_id = '${userId(first)}'
+          and ip is null and country is null`),
+      ).toBe('1');
+      await page.unroute('http://localhost:3100/**');
       // The page wrote the browser's fingerprint; opening more pages records nothing more today.
       await expect
         .poll(async () => (await context.cookies()).some((cookie) => cookie.name === 'mtp-fp'))
