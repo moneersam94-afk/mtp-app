@@ -16,8 +16,6 @@ export const DEVICE_SEEN_COOKIE = 'mtp-device-seen';
 
 const UUID_V4 = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/;
 const HEX_64 = /^[0-9a-f]{64}$/;
-const IPV4 = /^(25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)(\.(25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)){3}$/;
-const IPV6 = /^[0-9a-f:]{2,39}$/i;
 
 /** The device id from its cookie, or null when there is none or it is not one we made. */
 export const readDeviceId = (value: string | undefined): string | null =>
@@ -26,21 +24,6 @@ export const readDeviceId = (value: string | undefined): string | null =>
 /** The fingerprint from its cookie: 64 lowercase hex digits, or null. */
 export const readFingerprint = (value: string | undefined): string | null =>
   value && HEX_64.test(value) ? value : null;
-
-/**
- * The visitor's IP address as the host saw it. On Vercel, x-real-ip is set by the platform
- * and overwrites anything the visitor sends. Elsewhere (local) there is none.
- */
-export function clientAddress(headers: Headers): string | null {
-  const value = headers.get('x-real-ip')?.trim() ?? '';
-  return IPV4.test(value) || (value.includes(':') && IPV6.test(value)) ? value : null;
-}
-
-/** The visitor's country as the host's network found it (Vercel), or null. */
-export function clientCountry(headers: Headers): string | null {
-  const value = headers.get('x-vercel-ip-country')?.trim().toUpperCase() ?? '';
-  return /^[A-Z]{2}$/.test(value) && value !== 'XX' ? value : null;
-}
 
 /** The value of the "seen" cookie for an account on a UTC day. */
 export const seenMark = (userId: string, now: Date) =>

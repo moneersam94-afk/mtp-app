@@ -21,8 +21,6 @@ import {
 } from '@/lib/auth/referral';
 import { readSigningKey, signDeviceSignal } from '@/lib/device-signal';
 import {
-  clientAddress,
-  clientCountry,
   DEVICE_COOKIE,
   DEVICE_COOKIE_MAX_AGE,
   DEVICE_SEEN_COOKIE,
@@ -32,6 +30,7 @@ import {
   seenMark,
 } from '@/lib/devices';
 import { homePath, LOCALE_COOKIE, SPACE_COOKIE } from '@/lib/preferences';
+import { takeRequestNetwork, type RequestNetwork } from '@/lib/request-network';
 import { supabasePublishableKey, supabaseUrl } from '@/lib/supabase/env';
 import type { Database } from '@/types/database';
 
@@ -113,6 +112,7 @@ async function recordDevice(
   response: NextResponse,
   session: Session,
   device: string,
+  network: RequestNetwork,
 ) {
   const key = readSigningKey(process.env.DEVICE_SIGNING_SECRET);
   if (!key || !session.userId) return;
@@ -123,8 +123,7 @@ async function recordDevice(
     userId: session.userId,
     device,
     fingerprint: readFingerprint(request.cookies.get(FINGERPRINT_COOKIE)?.value),
-    ip: clientAddress(request.headers),
-    country: clientCountry(request.headers),
+    ...network,
     issuedAt: Math.floor(now.getTime() / 1000),
   };
   const { error } = await session.supabase.rpc('record_device_signal', {
@@ -160,6 +159,11 @@ function redirect(request: NextRequest, pathname: string, search = '') {
  * its own (RLS and function checks), whatever the browser does.
  */
 export default async function proxy(request: NextRequest) {
+  const network = takeRequestNetwork(
+    request.headers,
+    process.env.CLOUDFLARE_PROXY_SECRET,
+    process.env.VERCEL === '1',
+  );
   const { pathname, search, searchParams } = request.nextUrl;
   const referralCode = parseReferralCode(searchParams.get('ref'));
   const refreshed: Cookie[] = [];
@@ -243,7 +247,7 @@ export default async function proxy(request: NextRequest) {
       secure: request.nextUrl.protocol === 'https:',
     });
   }
-  if (opener) await recordDevice(request, response, opener, deviceId);
+  if (opener) await recordDevice(request, response, opener, deviceId, network);
   // Every answer here depends on who is asking, so no cache may reuse it for someone else.
   response.headers.set('Cache-Control', 'private, no-store');
   return response;
