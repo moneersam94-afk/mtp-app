@@ -72,7 +72,7 @@ export function Web3Settings({
     }
   }
   return (
-    <section className="flex flex-col gap-3 rounded-2xl bg-card p-5" id="web3">
+    <section className="flex scroll-mt-24 flex-col gap-3 rounded-2xl bg-card p-5" id="web3">
       <h2 className="text-lg font-semibold">{t('linkedWallet')}</h2>
       <p className="text-muted-foreground">{t('settingsInfo')}</p>
       {address && (

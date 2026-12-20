@@ -52,7 +52,7 @@ export function ExternalWallet({
     <section className="flex flex-col gap-3 rounded-2xl bg-card p-5">
       <h2 className="text-lg font-semibold">{t('linkedWallet')}</h2>
       {!address ? (
-        <Link href="/account/settings/security" className="underline">
+        <Link href="/account/settings/security#web3" className="underline">
           {t('link')}
         </Link>
       ) : (

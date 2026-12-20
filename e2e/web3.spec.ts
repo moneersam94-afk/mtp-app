@@ -97,7 +97,10 @@ for (const locale of locales) {
       const wallet = page.getByRole('button', { name: copy.browserWallet, exact: true });
       await expect(wallet).not.toHaveAttribute('aria-disabled', 'true');
       await wallet.click();
-      await expect(page.getByText(copy.verifyEmail, { exact: true })).toBeVisible();
+      // The first Edge request may start the Deno runtime and its dependencies on CI.
+      await expect(page.getByText(copy.verifyEmail, { exact: true })).toBeVisible({
+        timeout: 30_000,
+      });
       await page.getByLabel(copy.email, { exact: true }).fill(email);
       const sent = new Date();
       const send = page.getByRole('button', { name: copy.sendCode, exact: true });

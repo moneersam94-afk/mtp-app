@@ -71,18 +71,6 @@ export default async function SecurityPage({ params }: Props) {
         </>
       )}
       <PasskeySettings origins={passkeyOrigins()} />
-      {wallet && !wallet.error && (
-        <Web3Settings
-          address={wallet.data?.[0]?.address ?? null}
-          projectId={walletConnectProject()}
-          hasTotp={twoFactor === true}
-          signInPath={
-            withLocale(locale, '/sign-in') +
-            '?next=' +
-            encodeURIComponent(withLocale(locale, '/account/settings/security'))
-          }
-        />
-      )}
       <div id="two-factor" className={card}>
         <TwoFactorSettings />
       </div>
@@ -100,6 +88,18 @@ export default async function SecurityPage({ params }: Props) {
       <div className={card}>
         <OtherDevices />
       </div>
+      {wallet && !wallet.error && (
+        <Web3Settings
+          address={wallet.data?.[0]?.address ?? null}
+          projectId={walletConnectProject()}
+          hasTotp={twoFactor === true}
+          signInPath={
+            withLocale(locale, '/sign-in') +
+            '?next=' +
+            encodeURIComponent(withLocale(locale, '/account/settings/security'))
+          }
+        />
+      )}
     </>
   );
 }
