@@ -3985,6 +3985,7 @@ export type Database = {
           closed_at: string | null;
           closed_by: string | null;
           created_at: string;
+          house_position_id: number | null;
           id: number;
           request_id: string;
           status: string;
@@ -3998,6 +3999,7 @@ export type Database = {
           closed_at?: string | null;
           closed_by?: string | null;
           created_at?: string;
+          house_position_id?: number | null;
           id?: never;
           request_id: string;
           status?: string;
@@ -4011,6 +4013,7 @@ export type Database = {
           closed_at?: string | null;
           closed_by?: string | null;
           created_at?: string;
+          house_position_id?: number | null;
           id?: never;
           request_id?: string;
           status?: string;
@@ -4020,6 +4023,13 @@ export type Database = {
           user_id?: string;
         };
         Relationships: [
+          {
+            foreignKeyName: 'support_tickets_house_position_id_fkey';
+            columns: ['house_position_id'];
+            isOneToOne: false;
+            referencedRelation: 'house_positions';
+            referencedColumns: ['id'];
+          },
           {
             foreignKeyName: 'support_tickets_trade_id_fkey';
             columns: ['trade_id'];
@@ -6131,7 +6141,12 @@ export type Database = {
           currency: string;
         }[];
       };
+      get_my_house_desk: {
+        Args: { p_before_order?: number; p_before_position?: number };
+        Returns: Json;
+      };
       get_my_house_eligibility: { Args: never; Returns: string[] };
+      get_my_house_session: { Args: { p_position?: number }; Returns: Json };
       get_my_kyc: {
         Args: never;
         Returns: {
@@ -6180,6 +6195,10 @@ export type Database = {
           has_email: boolean;
           has_password: boolean;
         }[];
+      };
+      get_my_support_house_positions: {
+        Args: never;
+        Returns: { id: number; opened_at: string; symbol: string }[];
       };
       get_my_support_ticket: { Args: { p_ticket_id: number }; Returns: Json };
       get_my_support_tickets: {
@@ -6354,6 +6373,7 @@ export type Database = {
           tx_hash: string;
         }[];
       };
+      get_published_house_rules: { Args: never; Returns: Json };
       get_settings: {
         Args: never;
         Returns: {
@@ -6476,6 +6496,7 @@ export type Database = {
         };
         Returns: number;
       };
+      house_quote: { Args: { p_prices: Json; p_symbol: string }; Returns: Json };
       house_record_prices: {
         Args: { p_prices: Json; p_symbol: string };
         Returns: string;
@@ -6516,6 +6537,16 @@ export type Database = {
         Returns: undefined;
       };
       note_password_failure: { Args: { p_email: string }; Returns: boolean };
+      open_house_support_ticket: {
+        Args: {
+          p_body: string;
+          p_folder: string;
+          p_house_position_id: number;
+          p_request_id: string;
+          p_subject: string;
+        };
+        Returns: number;
+      };
       open_support_ticket: {
         Args: {
           p_body: string;

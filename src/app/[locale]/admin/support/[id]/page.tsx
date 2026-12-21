@@ -48,6 +48,7 @@ type Ticket = {
     net: string | null;
     corrected: boolean | null;
   } | null;
+  house_position: { id: number; symbol: string; opened_at: string } | null;
   messages: {
     id: number;
     from_staff: boolean;
@@ -248,6 +249,37 @@ export default async function Page({ params }: Props) {
             </div>
           </div>
           <p className="px-1 text-sm text-muted-foreground">{t('ticket.disputeHint')}</p>
+        </section>
+      )}
+
+      {ticket.house_position && (
+        <section
+          aria-labelledby="ticket-house-position"
+          className="flex flex-col gap-2"
+          data-testid="admin-support-house-position"
+        >
+          <h2 id="ticket-house-position" className="text-lg font-semibold">
+            {t('ticket.housePosition')}
+          </h2>
+          <div className="divide-y rounded-xl bg-card px-4">
+            <Row label={t('ticket.instrument')}>
+              <bdi dir="ltr" className="font-semibold">
+                {ticket.house_position.symbol} · #{ticket.house_position.id}
+              </bdi>
+            </Row>
+            <Row label={t('ticket.opened')}>
+              <LocalTime iso={ticket.house_position.opened_at} locale={locale} />
+            </Row>
+            <div className="py-2">
+              <Link
+                href={`/admin/house/positions/${ticket.house_position.id}`}
+                className="inline-flex min-h-11 items-center font-semibold text-primary underline-offset-4 hover:underline"
+              >
+                {t('ticket.openHousePosition')}
+              </Link>
+            </div>
+          </div>
+          <p className="px-1 text-sm text-muted-foreground">{t('ticket.houseDisputeHint')}</p>
         </section>
       )}
 

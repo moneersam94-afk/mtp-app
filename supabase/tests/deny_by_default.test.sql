@@ -309,7 +309,12 @@ select is_empty(
             'public.admin_house_setup()',
             'public.admin_list_house_positions(boolean, integer)',
             'public.admin_get_house_position(bigint)',
-            'public.admin_list_house_actions(integer)'
+            'public.admin_list_house_actions(integer)',
+            'public.get_my_house_desk(bigint, bigint)',
+            'public.get_my_house_session(bigint)',
+            'public.get_published_house_rules()',
+            'public.open_house_support_ticket(text, text, bigint, uuid, uuid)',
+            'public.get_my_support_house_positions()'
           ]) as signature
           where to_regprocedure(signature) is not null
         )
@@ -323,6 +328,7 @@ select is_empty(
           from unnest(array[
             'public.password_sign_in_open(text)',
             'public.note_password_failure(text)',
+            'public.get_published_house_rules()',
             -- The public check of an academy certificate (redesign step 8b-2).
             'public.get_academy_certificate(text)'
           ]) as signature
@@ -356,6 +362,7 @@ select is_empty(
             'public.house_open_position(uuid, text, text, text, integer, text, text, text, text, jsonb, uuid)',
             'public.house_close_position(uuid, bigint, text, jsonb, uuid)',
             'public.house_second_source()',
+            'public.house_quote(text, jsonb)',
             -- Step 5b-4: the engine's minute, and placing an order, with the prices read on the server.
             'public.house_apply_market(text, jsonb, jsonb)',
             'public.house_place_order(uuid, text, text, text, text, text, integer, text, text, jsonb, uuid)',
