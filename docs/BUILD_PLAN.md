@@ -90,6 +90,12 @@ A task is done when its acceptance criteria pass, its tests are green and the ow
 
 **Phase 1 exit:** closed test round 1 on staging (sandbox) passes end to end in both languages, on mobile and desktop.
 
+## Personal trading with the house as counterparty
+
+- [x] **5b-1 to 5b-6** — House ledger, dual-source market and execution engine, limits and administration, merged through migration 20270115100000. The [Arabic rules](rules/counterparty-trading.md) govern.
+- [ ] **5b-7** — Subscriber implementation on `/real/trading`, public published disclosure on `/trading-rules`, KYC and configured quiz and country/age checks, acknowledgement, market and pending tickets, isolated margin and wallet history, partial closes and protective levels. Acceptance requires the closed bilingual test round and owner approval. Execution uses the house engine only. The browser chart is indicative.
+- [ ] **5b-8** — Personal disputes link the subscriber's own position to support and existing restricted evidence and audited corrections. Owner decision on 2026-12-21 applies the solvency test to every opening, including exposure-reducing fills. Remaining operational acceptance, disclosure and quiz content, configuration, price-source reachability, external reserve backing and approval are tracked in [the setup checklist](HOUSE_TRADING_SETUP.md). No real-money activation is part of this delivery.
+
 ## Phase 2 — Growth
 
 - [ ] **2.1 Investment levels.** 7-day UTC average job, immediate upgrade, 14-day grace downgrade with notice, level-based fee, cap and **weekly trade quota** (5/8/12/20/unlimited, Monday 00:00 UTC reset, cancelled trade refunds the slot, auto-participation pauses at zero, admin quota-exempt flag). Quota UI on trade cards, plus the upgrade nudge.
