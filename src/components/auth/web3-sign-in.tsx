@@ -1,17 +1,21 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useTranslations } from 'next-intl';
 import { Button } from '@/components/ui/button';
 import { Notice } from '@/components/ui/display';
 import { TextField, CodeField } from '@/components/ui/field';
 import { WalletPicker } from '@/components/wallet/wallet-picker';
-import { proveWallet } from '@/lib/auth/web3';
+import { proveWallet, type ProofStage } from '@/lib/auth/web3';
 import { supabaseBrowser } from '@/lib/supabase/browser';
 import type { WalletConnection } from '@/lib/wallet/web3';
 import type { Locale } from '@/i18n/routing';
-import { Turnstile } from './turnstile';
+import { AuthRetry, useAuthTimeout } from './auth-timeout';
+import { useCaptcha } from './turnstile';
 import { verifyAppCode } from './verify-app-code';
+
+type Step = 'wallet' | 'email' | 'otp' | 'totp' | 'link';
+type Problem = 'authError' | 'proofTimeout' | 'proofError' | 'human' | 'reauth' | 'collision';
 
 export function Web3SignIn({
   locale,
@@ -30,55 +34,114 @@ export function Web3SignIn({
 }) {
   const t = useTranslations('web3');
   const [wallet, setWallet] = useState<WalletConnection | null>(null);
-  const [captcha, setCaptcha] = useState<string | null>(null);
-  const [round, setRound] = useState(0);
-  const [step, setStep] = useState<'wallet' | 'email' | 'otp' | 'totp' | 'link'>('wallet');
+  const [step, setStep] = useState<Step>('wallet');
   const [email, setEmail] = useState('');
   const [oldWallet, setOldWallet] = useState<string | null>(null);
   const [code, setCode] = useState('');
   const [busy, setBusy] = useState(false);
-  const [error, setError] = useState(false);
-  function takeCaptcha() {
-    const token = captcha ?? undefined;
-    setCaptcha(null);
-    setRound((value) => value + 1);
-    return token;
-  }
-  async function connect(connected: WalletConnection) {
-    setError(false);
+  const [error, setError] = useState<Problem | null>(null);
+  const [phase, setPhase] = useState<ProofStage | null>(null);
+  const attempt = useRef<AbortController | null>(null);
+  const timedOut = useAuthTimeout(busy);
+  const captcha = useCaptcha(
+    siteKey,
+    locale,
+    phase || busy
+      ? null
+      : step === 'wallet'
+        ? 'web3-login'
+        : step === 'email'
+          ? 'web3-email'
+          : null,
+  );
+
+  useEffect(() => {
+    if (!wallet) return;
+    const resume = () => {
+      if (!document.hidden) wallet.resume?.();
+    };
+    document.addEventListener('visibilitychange', resume);
+    window.addEventListener('pageshow', resume);
+    return () => {
+      document.removeEventListener('visibilitychange', resume);
+      window.removeEventListener('pageshow', resume);
+      attempt.current?.abort();
+      void wallet.disconnect?.().catch(() => {});
+    };
+  }, [wallet]);
+
+  async function submit(action: () => Promise<void>) {
+    if (busy) return;
+    setError(null);
     setBusy(true);
     try {
-      const result = await proveWallet(connected, 'login', takeCaptcha());
-      if (result === 'signedIn') await onDone();
-      else if (result === 'unlinked') {
-        setWallet(connected);
-        setStep('email');
-      } else setError(true);
+      await action();
     } catch {
-      setError(true);
+      setError('authError');
     } finally {
       setBusy(false);
     }
   }
-  async function sendEmail() {
-    if (!captcha || !email.trim()) return;
-    setError(false);
-    setBusy(true);
+
+  function cancel() {
+    attempt.current?.abort();
+    attempt.current = null;
+    setPhase(null);
+    setError(null);
+    if (step === 'wallet') setWallet(null);
+  }
+
+  async function prove(connected: WalletConnection) {
+    if (attempt.current || busy) return;
+    const purpose = step === 'link' ? 'link' : 'login';
+    const token = purpose === 'login' ? captcha.take() : undefined;
+    if (purpose === 'login' && !token) return;
+    const current = new AbortController();
+    attempt.current = current;
+    setError(null);
     try {
-      const captchaToken = takeCaptcha();
-      const { error } = await supabaseBrowser().auth.signInWithOtp({
-        email: email.trim(),
-        options: { shouldCreateUser: mode === 'sign-up', ...(captchaToken && { captchaToken }) },
+      const result = await proveWallet(connected, purpose, token, {
+        signal: current.signal,
+        progress: setPhase,
       });
-      if (error) setError(true);
-      else {
-        setCode('');
-        setStep('otp');
-      }
-    } catch {
-      setError(true);
+      if (current.signal.aborted) return;
+      if (
+        (purpose === 'login' && result === 'signedIn') ||
+        (purpose === 'link' && result === 'linked')
+      ) {
+        setPhase('session');
+        await submit(onDone);
+      } else if (purpose === 'login' && result === 'unlinked') setStep('email');
+      else if (result === 'human' || result === 'reauth' || result === 'collision')
+        setError(result);
+      else setError(result === 'expired' ? 'proofTimeout' : 'proofError');
+    } catch (cause) {
+      if (!current.signal.aborted)
+        setError(
+          cause instanceof DOMException && cause.name === 'TimeoutError'
+            ? 'proofTimeout'
+            : 'proofError',
+        );
     } finally {
-      setBusy(false);
+      if (attempt.current === current) {
+        setPhase(null);
+        attempt.current = null;
+      }
+    }
+  }
+
+  async function sendEmail() {
+    if (!email.trim()) return;
+    const captchaToken = captcha.take();
+    if (!captchaToken) return;
+    const { error } = await supabaseBrowser().auth.signInWithOtp({
+      email: email.trim(),
+      options: { shouldCreateUser: mode === 'sign-up', captchaToken },
+    });
+    if (error) setError(/captcha/.test(error.code ?? '') ? 'human' : 'authError');
+    else {
+      setCode('');
+      setStep('otp');
     }
   }
   async function prepareLink() {
@@ -88,81 +151,87 @@ export function Web3SignIn({
     setStep('link');
   }
   async function confirmEmail() {
-    setError(false);
-    setBusy(true);
-    try {
-      const supabase = supabaseBrowser();
-      const { error } = await supabase.auth.verifyOtp({
-        email: email.trim(),
-        token: code,
-        type: 'email',
-      });
-      if (error) {
-        setError(true);
-        return;
-      }
-      const { data } = await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
-      setCode('');
-      if (data?.nextLevel === 'aal2' && data.currentLevel !== 'aal2') setStep('totp');
-      else await prepareLink();
-    } catch {
-      setError(true);
-    } finally {
-      setBusy(false);
-    }
+    const supabase = supabaseBrowser();
+    const { error } = await supabase.auth.verifyOtp({
+      email: email.trim(),
+      token: code,
+      type: 'email',
+    });
+    if (error) throw error;
+    const { data } = await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
+    if (!data) throw new Error('assuranceUnavailable');
+    setCode('');
+    if (data.nextLevel === 'aal2' && data.currentLevel !== 'aal2') setStep('totp');
+    else await prepareLink();
   }
   async function confirmTotp() {
-    setError(false);
-    setBusy(true);
-    try {
-      if ((await verifyAppCode(supabaseBrowser(), code)) !== 'ok') setError(true);
-      else {
-        setCode('');
-        await prepareLink();
-      }
-    } catch {
-      setError(true);
-    } finally {
-      setBusy(false);
+    if ((await verifyAppCode(supabaseBrowser(), code)) !== 'ok') setError('authError');
+    else {
+      setCode('');
+      await prepareLink();
     }
   }
-  async function link() {
-    if (!wallet) return;
-    setError(false);
-    setBusy(true);
-    try {
-      if ((await proveWallet(wallet, 'link')) === 'linked') await onDone();
-      else setError(true);
-    } catch {
-      setError(true);
-    } finally {
-      setBusy(false);
-    }
-  }
+
+  if (timedOut) return <AuthRetry />;
   return (
     <section className="flex flex-col gap-4">
       <h2 className="text-lg font-semibold">{t('signIn')}</h2>
-      {error && <Notice kind="error" title={t('authError')} />}
-      {step === 'wallet' && (
+      {error && <Notice kind="error" title={t(error)} />}
+      {phase ? (
         <>
-          <p className="text-muted-foreground">{t('signMessage')}</p>
-          <Turnstile
-            siteKey={siteKey}
-            locale={locale}
-            action="web3-login"
-            round={round}
-            onToken={setCaptcha}
-          />
-          <WalletPicker
-            projectId={projectId}
-            disabled={busy || !captcha}
-            onConnect={connect}
-            onError={() => setError(true)}
-          />
-          <Button variant="plain" onClick={onBack} disabled={busy}>
-            {t('back')}
-          </Button>
+          <p role="status">{t(phase)}</p>
+          {phase === 'signing' && wallet?.walletConnect && (
+            <div className="flex flex-col gap-2">
+              {(['trust://', 'metamask://'] as const).map((href) => (
+                <a key={href} className="min-h-11 text-center underline" href={href}>
+                  {t('openForSignature', {
+                    name: href === 'trust://' ? 'Trust Wallet' : 'MetaMask',
+                  })}
+                </a>
+              ))}
+            </div>
+          )}
+          {(phase === 'signing' || phase === 'challenge') && (
+            <Button variant="plain" onClick={cancel}>
+              {t('cancelProof')}
+            </Button>
+          )}
         </>
+      ) : (
+        step === 'wallet' && (
+          <>
+            <p className="text-muted-foreground">{t('signMessage')}</p>
+            {captcha.widget}
+            {!wallet ? (
+              <WalletPicker
+                projectId={projectId}
+                disabled={busy}
+                signOnly
+                onConnectingChange={(active) => {
+                  if (active) setError(null);
+                }}
+                onConnect={setWallet}
+                onError={() => setError('authError')}
+              />
+            ) : (
+              <>
+                <p role="status">{t('connectedSign')}</p>
+                <bdi dir="ltr" className="break-all">
+                  {wallet.address}
+                </bdi>
+                <Button disabled={!captcha.ready || busy} onClick={() => void prove(wallet)}>
+                  {t('requestProof')}
+                </Button>
+                <Button variant="plain" onClick={cancel}>
+                  {t('reconnect')}
+                </Button>
+              </>
+            )}
+            <Button variant="plain" onClick={onBack} disabled={busy}>
+              {t('back')}
+            </Button>
+          </>
+        )
       )}
       {step === 'email' && (
         <>
@@ -173,14 +242,12 @@ export function Web3SignIn({
             value={email}
             onChange={(event) => setEmail(event.target.value)}
           />
-          <Turnstile
-            siteKey={siteKey}
-            locale={locale}
-            action="web3-email"
-            round={round}
-            onToken={setCaptcha}
-          />
-          <Button busy={busy || !captcha} onClick={() => void sendEmail()}>
+          {captcha.widget}
+          <Button
+            busy={busy}
+            disabled={!captcha.ready || !email.trim()}
+            onClick={() => void submit(sendEmail)}
+          >
             {t('sendCode')}
           </Button>
           <Button variant="plain" onClick={onBack} disabled={busy}>
@@ -194,22 +261,35 @@ export function Web3SignIn({
             label={step === 'otp' ? t('emailCode') : t('appCode')}
             inputMode="numeric"
             maxLength={6}
+            required
             value={code}
             onChange={(event) => setCode(event.target.value.replace(/\D/g, ''))}
           />
           <Button
             busy={busy}
             disabled={code.length !== 6}
-            onClick={() => void (step === 'otp' ? confirmEmail() : confirmTotp())}
+            onClick={() => void submit(step === 'otp' ? confirmEmail : confirmTotp)}
           >
             {t('verify')}
           </Button>
+          {step === 'otp' && (
+            <Button
+              variant="plain"
+              disabled={busy}
+              onClick={() => {
+                setError(null);
+                setStep('email');
+              }}
+            >
+              {t('back')}
+            </Button>
+          )}
         </>
       )}
-      {step === 'link' && (
+      {step === 'link' && !phase && wallet && (
         <>
           <p>{t('confirmLink')}</p>
-          {oldWallet && oldWallet.toLowerCase() !== wallet?.address.toLowerCase() && (
+          {oldWallet && oldWallet.toLowerCase() !== wallet.address.toLowerCase() && (
             <>
               <p>{t('changeInfo')}</p>
               <bdi dir="ltr" className="break-all text-muted-foreground">
@@ -218,12 +298,12 @@ export function Web3SignIn({
             </>
           )}
           <bdi dir="ltr" className="break-all">
-            {wallet?.address}
+            {wallet.address}
           </bdi>
-          <Button busy={busy} onClick={() => void link()}>
+          <Button disabled={busy} onClick={() => void prove(wallet)}>
             {t('link')}
           </Button>
-          <Button variant="plain" disabled={busy} onClick={() => void onDone()}>
+          <Button variant="plain" busy={busy} onClick={() => void submit(onDone)}>
             {t('continueEmail')}
           </Button>
         </>

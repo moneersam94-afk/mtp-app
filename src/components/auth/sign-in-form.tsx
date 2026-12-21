@@ -21,10 +21,12 @@ import type { ReferralOutcome } from '@/lib/auth/referral';
 import { supabaseBrowser } from '@/lib/supabase/browser';
 import { useReady } from '@/lib/use-ready';
 
-import { Web3SignIn } from './web3-sign-in';
+import { authMark } from '@/lib/auth/timing';
+import { AuthRetry, useAuthTimeout } from './auth-timeout';
+import type { Web3SignIn } from './web3-sign-in';
 import { GoogleButton } from './google-button';
 import { PasswordField } from './password-field';
-import { Turnstile } from './turnstile';
+import { useCaptcha } from './turnstile';
 import { verifyAppCode } from './verify-app-code';
 
 /**
@@ -88,6 +90,7 @@ export function SignInForm({
   passkeyOrigins = [],
   web3 = false,
   projectId = '',
+  serverMs,
 }: {
   locale: Locale;
   mode: 'sign-in' | 'sign-up';
@@ -99,10 +102,11 @@ export function SignInForm({
   passkeyOrigins?: string[];
   web3?: boolean;
   projectId?: string;
+  serverMs: number;
 }) {
   const t = useTranslations('auth');
   const w = useTranslations('web3');
-  const [showWallet, setShowWallet] = useState(false);
+  const [WalletForm, setWalletForm] = useState<typeof Web3SignIn | null>(null);
   const [step, setStep] = useState<Step>(
     initialStep === 'second-factor' ? 'second-factor' : mode === 'sign-up' ? 'sign-up' : 'password',
   );
@@ -116,13 +120,57 @@ export function SignInForm({
   const [fieldError, setFieldError] = useState<'email' | 'code' | 'password' | null>(null);
   const [problem, setProblem] = useState<PasswordProblem | null>(null);
   const [error, setError] = useState<ErrorKey | null>(null);
-  const [busy, setBusy] = useState(false);
+  const [pending, setPending] = useState<
+    'submit' | 'passkey' | 'google' | 'resend' | 'wallet' | null
+  >(null);
+  const busy = pending !== null;
+  const timedOut = useAuthTimeout(busy, pending === 'passkey' ? 120_000 : 35_000);
   const [resendAt, setResendAt] = useState(0);
   const [now, setNow] = useState(() => Date.now());
   const [outcome, setOutcome] = useState<ReferralOutcome | null>(null);
-  const [captcha, setCaptcha] = useState<string | null>(null);
-  const [captchaRound, setCaptchaRound] = useState(0);
   const ready = useReady();
+  const action =
+    step === 'code'
+      ? resendAt - now <= 5000
+        ? 'resend-' + codeKind
+        : null
+      : step === 'forgot'
+        ? 'reset'
+        : step === 'password' || step === 'sign-up' || step === 'email-code'
+          ? step
+          : null;
+  const captcha = useCaptcha(turnstileSiteKey, locale, busy || WalletForm ? null : action);
+
+  useEffect(() => {
+    performance.measure('auth:server-page', { start: 0, duration: serverMs });
+    authMark('hydrated');
+    function visibility() {
+      authMark(document.hidden ? 'background' : 'foreground');
+    }
+    function shown() {
+      authMark('pageshow');
+    }
+    document.addEventListener('visibilitychange', visibility);
+    window.addEventListener('pageshow', shown);
+    return () => {
+      document.removeEventListener('visibilitychange', visibility);
+      window.removeEventListener('pageshow', shown);
+    };
+  }, [serverMs]);
+
+  async function run(kind: NonNullable<typeof pending>, task: () => Promise<void>) {
+    if (busy) return;
+    setPending(kind);
+    authMark(kind + '-start');
+    try {
+      await task();
+    } catch {
+      setError('generic');
+    } finally {
+      authMark(kind + '-end');
+      setPending(null);
+    }
+  }
 
   useEffect(() => {
     if (resendAt <= now) return;
@@ -130,6 +178,11 @@ export function SignInForm({
     return () => clearTimeout(timer);
   }, [resendAt, now]);
   const secondsLeft = Math.max(0, Math.ceil((resendAt - now) / 1000));
+
+  const submit = (task: () => Promise<void>) => (event: FormEvent) => {
+    event.preventDefault();
+    if (ready && (step === 'code' || !action || captcha.ready)) void run('submit', task);
+  };
 
   const address = email.trim();
   const leave = () => window.location.assign(next);
@@ -142,14 +195,6 @@ export function SignInForm({
     setStep(to);
   }
 
-  /** The Turnstile answer for one request; a new one is fetched after it is used. */
-  function takeCaptcha(): string | undefined {
-    const token = captcha ?? undefined;
-    setCaptcha(null);
-    setCaptchaRound((round) => round + 1);
-    return token;
-  }
-
   function checkEmail(): boolean {
     if (EMAIL.test(address)) return true;
     setFieldError('email');
@@ -158,9 +203,12 @@ export function SignInForm({
 
   /** After a first factor: settle the referrer, then the app code. */
   async function afterFirstFactor() {
-    const settled = await settleReferral(referralCode);
-    const supabase = supabaseBrowser();
-    const { data } = await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
+    authMark('callback');
+    const [settled, { data }] = await Promise.all([
+      settleReferral(referralCode),
+      supabaseBrowser().auth.mfa.getAuthenticatorAssuranceLevel(),
+    ]);
+    if (!data) throw new Error('assuranceUnavailable');
     // On an error the question stays open and is settled at the next sign-in.
     setOutcome(settled === 'error' ? null : settled);
     setCode('');
@@ -176,8 +224,7 @@ export function SignInForm({
     go('code');
   }
 
-  async function signInWithPassword(event: FormEvent) {
-    event.preventDefault();
+  async function signInWithPassword() {
     if (busy) return;
     setError(null);
     if (!checkEmail()) return;
@@ -186,23 +233,25 @@ export function SignInForm({
       return;
     }
     setFieldError(null);
-    setBusy(true);
+
+    const captchaToken = captcha.take();
+    if (!captchaToken) return;
     const supabase = supabaseBrowser();
-    const { data: open } = await supabase.rpc('password_sign_in_open', { p_email: address });
+    const { data: open, error: lockError } = await supabase.rpc('password_sign_in_open', {
+      p_email: address,
+    });
+    if (lockError || typeof open !== 'boolean') throw new Error('passwordGateUnavailable');
     if (open === false) {
-      setBusy(false);
       go('email-code');
       setError('passwordLocked');
       return;
     }
-    const captchaToken = takeCaptcha();
     const { error: signInError } = await supabase.auth.signInWithPassword({
       email: address,
       password,
-      options: { ...(captchaToken && { captchaToken }) },
+      options: { captchaToken },
     });
     if (signInError) {
-      setBusy(false);
       if (isTooMany(signInError)) setError('tooMany');
       else if (isCaptcha(signInError)) setError('human');
       else if (signInError.code === 'email_not_confirmed') setError('notConfirmed');
@@ -216,12 +265,10 @@ export function SignInForm({
       return;
     }
     setPassword('');
-    await afterFirstFactor().catch(() => setError('generic'));
-    setBusy(false);
+    await afterFirstFactor();
   }
 
-  async function signUp(event: FormEvent) {
-    event.preventDefault();
+  async function signUp() {
     if (busy) return;
     setError(null);
     if (!checkEmail()) return;
@@ -229,14 +276,15 @@ export function SignInForm({
     const found = passwordProblem(password, address);
     setProblem(found);
     if (found) return;
-    setBusy(true);
-    const captchaToken = takeCaptcha();
+
+    const captchaToken = captcha.take();
+    if (!captchaToken) return;
     const { error: signUpError } = await supabaseBrowser().auth.signUp({
       email: address,
       password,
-      options: { ...(captchaToken && { captchaToken }) },
+      options: { captchaToken },
     });
-    setBusy(false);
+
     if (signUpError) {
       if (isTooMany(signUpError)) setError('tooMany');
       else if (isCaptcha(signUpError)) setError('human');
@@ -249,15 +297,15 @@ export function SignInForm({
   }
 
   /** Sends a sign-in code (never creates an account) or a reset code. */
-  async function sendCode(kind: 'email' | 'recovery' | 'signup', event?: FormEvent) {
-    event?.preventDefault();
+  async function sendCode(kind: 'email' | 'recovery' | 'signup') {
     setError(null);
     if (!checkEmail()) return;
     setFieldError(null);
-    setBusy(true);
-    const captchaToken = takeCaptcha();
+
+    const captchaToken = captcha.take();
+    if (!captchaToken) return;
     const auth = supabaseBrowser().auth;
-    const options = { ...(captchaToken && { captchaToken }) };
+    const options = { captchaToken };
     const { error: sendError } =
       kind === 'recovery'
         ? await auth.resetPasswordForEmail(address, options)
@@ -267,7 +315,7 @@ export function SignInForm({
               email: address,
               options: { ...options, shouldCreateUser: false },
             });
-    setBusy(false);
+
     // An address without an account looks the same as one with: nobody learns who has one.
     if (
       sendError &&
@@ -279,15 +327,14 @@ export function SignInForm({
     codeSent(kind, clock());
   }
 
-  async function verifyEmailCode(event: FormEvent) {
-    event.preventDefault();
+  async function verifyEmailCode() {
     setError(null);
     if (!SIX_DIGITS.test(code)) {
       setFieldError('code');
       return;
     }
     setFieldError(null);
-    setBusy(true);
+
     const supabase = supabaseBrowser();
     const { error: verifyError } = await supabase.auth.verifyOtp({
       email: address,
@@ -295,57 +342,52 @@ export function SignInForm({
       type: codeKind,
     });
     if (verifyError) {
-      setBusy(false);
       setError(isTooMany(verifyError) ? 'tooMany' : 'wrongCode');
       return;
     }
     if (codeKind === 'recovery') {
       setResetting(true);
       const { data } = await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
-      setBusy(false);
+
+      if (!data) throw new Error('assuranceUnavailable');
       go(
-        data?.nextLevel === 'aal2' && data.currentLevel !== 'aal2'
+        data.nextLevel === 'aal2' && data.currentLevel !== 'aal2'
           ? 'second-factor'
           : 'new-password',
       );
       return;
     }
-    await afterFirstFactor().catch(() => setError('generic'));
-    setBusy(false);
+    await afterFirstFactor();
   }
 
-  async function verifySecondFactor(event: FormEvent) {
-    event.preventDefault();
+  async function verifySecondFactor() {
     setError(null);
     if (!SIX_DIGITS.test(code)) {
       setFieldError('code');
       return;
     }
     setFieldError(null);
-    setBusy(true);
+
     const result = await verifyAppCode(supabaseBrowser(), code);
     if (result !== 'ok') {
-      setBusy(false);
       setError(result === 'too-many' ? 'tooMany' : 'wrongAppCode');
       return;
     }
-    setBusy(false);
+
     if (resetting) go('new-password');
     else if (outcome === 'invalid' || outcome === 'self') setStep('referral-notice');
     else leave();
   }
 
-  async function saveNewPassword(event: FormEvent) {
-    event.preventDefault();
+  async function saveNewPassword() {
     setError(null);
     const found = passwordProblem(password, address);
     setProblem(found);
     if (found) return;
-    setBusy(true);
+
     const auth = supabaseBrowser().auth;
     const { error: updateError } = await auth.updateUser({ password });
     if (updateError) {
-      setBusy(false);
       setError(updateError.code === 'weak_password' ? 'weakPassword' : 'generic');
       return;
     }
@@ -357,26 +399,25 @@ export function SignInForm({
   async function signInWithGoogle(credential: string, nonce: string) {
     if (busy) return;
     setError(null);
-    setBusy(true);
+
     const { error: googleError } = await supabaseBrowser().auth.signInWithIdToken({
       provider: 'google',
       token: credential,
       nonce,
     });
     if (googleError) {
-      setBusy(false);
       setError(isTooMany(googleError) ? 'tooMany' : 'google');
       return;
     }
-    await afterFirstFactor().catch(() => setError('generic'));
-    setBusy(false);
+    await afterFirstFactor();
   }
 
   async function signInWithDevice() {
     if (busy || !sendable) return;
     setError(null);
-    setBusy(true);
-    const token = takeCaptcha();
+
+    const token = captcha.take();
+    if (!token) return;
     try {
       const { data, error } = await signInWithPasskey(supabaseBrowser(), token);
       if (error || !data?.session) {
@@ -396,25 +437,17 @@ export function SignInForm({
       await afterFirstFactor();
     } catch {
       setError('passkey');
-    } finally {
-      setBusy(false);
     }
   }
 
   const errorNotice = error && <Notice kind="error" title={t(`errors.${error}`)} />;
-  const human = (action: string) => (
-    <Turnstile
-      siteKey={turnstileSiteKey}
-      action={action}
-      locale={locale}
-      round={captchaRound}
-      onToken={setCaptcha}
-    />
-  );
-  // The send buttons wait for the page to run and for Turnstile's answer.
-  const sendable = ready && captcha !== null;
+  const sendable = ready && captcha.ready && !busy;
   const sendButton = (label: string) => (
-    <Button type={ready ? 'submit' : 'button'} busy={busy || !sendable}>
+    <Button
+      type={ready ? 'submit' : 'button'}
+      disabled={!sendable && pending !== 'submit'}
+      busy={pending === 'submit'}
+    >
       {label}
     </Button>
   );
@@ -422,6 +455,7 @@ export function SignInForm({
     <TextField
       label={t('signIn.email')}
       name="email"
+      readOnly={!ready}
       type="email"
       inputMode="email"
       autoComplete="email"
@@ -439,6 +473,7 @@ export function SignInForm({
     <CodeField
       label={t('signIn.code')}
       name="code"
+      readOnly={!ready}
       inputMode="numeric"
       autoComplete="one-time-code"
       maxLength={6}
@@ -461,7 +496,18 @@ export function SignInForm({
     </div>
   );
   const walletButton = web3 && (
-    <Button variant="secondary" disabled={busy} onClick={() => setShowWallet(true)}>
+    <Button
+      variant="secondary"
+      disabled={!ready || busy}
+      busy={pending === 'wallet'}
+      onClick={() =>
+        void run('wallet', async () => {
+          setError(null);
+          const walletModule = await import('./web3-sign-in');
+          setWalletForm(() => walletModule.Web3SignIn);
+        })
+      }
+    >
       {w('signIn')}
     </Button>
   );
@@ -474,23 +520,26 @@ export function SignInForm({
         clientId={googleClientId}
         locale={locale}
         loadingText={t('signIn.googleLoading')}
-        onCredential={(credential, nonce) => void signInWithGoogle(credential, nonce)}
+        onCredential={(credential, nonce) =>
+          void run('google', () => signInWithGoogle(credential, nonce))
+        }
       />
     </>
   );
 
-  if (showWallet && (step === 'sign-up' || step === 'password')) {
+  if (timedOut) return <AuthRetry />;
+  if (WalletForm && (step === 'sign-up' || step === 'password')) {
     return (
-      <Web3SignIn
+      <WalletForm
         locale={locale}
         projectId={projectId}
         siteKey={turnstileSiteKey}
         mode={mode}
         onDone={async () => {
-          setShowWallet(false);
           await afterFirstFactor();
+          setWalletForm(null);
         }}
-        onBack={() => setShowWallet(false)}
+        onBack={() => setWalletForm(null)}
       />
     );
   }
@@ -510,11 +559,15 @@ export function SignInForm({
 
   if (step === 'second-factor') {
     return (
-      <form className="flex flex-col gap-4" onSubmit={verifySecondFactor} noValidate>
+      <form className="flex flex-col gap-4" onSubmit={submit(verifySecondFactor)} noValidate>
         {heading(ShieldCheck, t('signIn.secondFactorTitle'), t('signIn.secondFactorText'))}
         {codeField}
         {errorNotice}
-        <Button type="submit" busy={busy}>
+        <Button
+          type={ready ? 'submit' : 'button'}
+          disabled={!ready || pending === 'resend'}
+          busy={pending === 'submit'}
+        >
           {t('signIn.verify')}
         </Button>
       </form>
@@ -523,7 +576,7 @@ export function SignInForm({
 
   if (step === 'new-password') {
     return (
-      <form className="flex flex-col gap-4" onSubmit={saveNewPassword} noValidate>
+      <form className="flex flex-col gap-4" onSubmit={submit(saveNewPassword)} noValidate>
         {heading(KeyRound, t('reset.newTitle'), t('reset.newText'))}
         <PasswordField
           label={t('password.new')}
@@ -534,7 +587,11 @@ export function SignInForm({
           problem={problem}
         />
         {errorNotice}
-        <Button type="submit" busy={busy}>
+        <Button
+          type={ready ? 'submit' : 'button'}
+          disabled={!ready || pending === 'resend'}
+          busy={pending === 'submit'}
+        >
           {t('reset.save')}
         </Button>
       </form>
@@ -544,27 +601,34 @@ export function SignInForm({
   if (step === 'code') {
     const resend = codeKind === 'email' ? 'email' : codeKind;
     return (
-      <form className="flex flex-col gap-4" onSubmit={verifyEmailCode} noValidate>
+      <form className="flex flex-col gap-4" onSubmit={submit(verifyEmailCode)} noValidate>
         {heading(MailCheck, t(`codeTitles.${codeKind}`), t('signIn.codeSent', { email: address }))}
         {codeKind === 'signup' && (
           <p className="text-muted-foreground">{t('signUp.alreadyHint')}</p>
         )}
         {codeField}
         {errorNotice}
-        {human(`resend-${codeKind}`)}
-        <Button type="submit" busy={busy}>
+        {captcha.widget}
+        <Button
+          type={ready ? 'submit' : 'button'}
+          disabled={!ready || pending === 'resend'}
+          busy={pending === 'submit'}
+        >
           {t('signIn.verify')}
         </Button>
         <Button
           variant="secondary"
-          onClick={() => void sendCode(resend)}
-          busy={secondsLeft === 0 && !sendable}
-          aria-disabled={secondsLeft > 0 || undefined}
-          {...(secondsLeft > 0 && { onClick: (event) => event.preventDefault() })}
+          onClick={() => void run('resend', () => sendCode(resend))}
+          busy={pending === 'resend'}
+          disabled={secondsLeft > 0 || !sendable}
         >
           {secondsLeft > 0 ? t('signIn.resendIn', { seconds: secondsLeft }) : t('signIn.resend')}
         </Button>
-        <Button variant="plain" onClick={() => go(mode === 'sign-up' ? 'sign-up' : 'password')}>
+        <Button
+          variant="plain"
+          disabled={busy}
+          onClick={() => go(mode === 'sign-up' ? 'sign-up' : 'password')}
+        >
           {t('signIn.changeEmail')}
         </Button>
       </form>
@@ -575,20 +639,16 @@ export function SignInForm({
     const kind = step === 'forgot' ? 'recovery' : 'email';
     return (
       <div className="flex flex-col gap-6">
-        <form
-          className="flex flex-col gap-4"
-          onSubmit={(event) => void sendCode(kind, event)}
-          noValidate
-        >
+        <form className="flex flex-col gap-4" onSubmit={submit(() => sendCode(kind))} noValidate>
           {step === 'forgot'
             ? heading(LockKeyhole, t('reset.title'), t('reset.intro'))
             : heading(Mail, t('emailCode.title'), t('emailCode.intro'))}
           {emailField}
           {errorNotice}
-          {human(step === 'forgot' ? 'reset' : 'email-code')}
+          {captcha.widget}
           {sendButton(t('signIn.sendCode'))}
         </form>
-        <Button variant="plain" onClick={() => go('password')}>
+        <Button variant="plain" disabled={busy} onClick={() => go('password')}>
           {t('emailCode.back')}
         </Button>
       </div>
@@ -598,7 +658,7 @@ export function SignInForm({
   if (step === 'sign-up') {
     return (
       <div className="flex flex-col gap-6">
-        <form className="flex flex-col gap-4" onSubmit={signUp} noValidate>
+        <form className="flex flex-col gap-4" onSubmit={submit(signUp)} noValidate>
           {emailField}
           <PasswordField
             label={t('password.label')}
@@ -612,16 +672,18 @@ export function SignInForm({
             label={t('signIn.referralCode')}
             hint={t('signIn.referralHint')}
             name="referral"
+            readOnly={!ready}
             autoCapitalize="characters"
             maxLength={8}
             value={referralCode}
             onChange={(event) => setReferralCode(event.target.value.toUpperCase())}
           />
           {errorNotice}
-          {human('sign-up')}
+          {captcha.widget}
           {sendButton(t('signUp.submit'))}
         </form>
         {walletButton}
+        {pending === 'google' && <p role="status">{t('check.google')}</p>}
         {google}
       </div>
     );
@@ -630,7 +692,7 @@ export function SignInForm({
   // The password, the usual way in.
   return (
     <div className="flex flex-col gap-6">
-      <form className="flex flex-col gap-4" onSubmit={signInWithPassword} noValidate>
+      <form className="flex flex-col gap-4" onSubmit={submit(signInWithPassword)} noValidate>
         {emailField}
         <PasswordField
           label={t('password.label')}
@@ -644,19 +706,21 @@ export function SignInForm({
         {error === 'notConfirmed' && (
           <Button
             variant="secondary"
-            onClick={() => void sendCode('signup')}
-            busy={busy || !sendable}
+            onClick={() => void run('resend', () => sendCode('signup'))}
+            disabled={!sendable}
+            busy={pending === 'resend'}
           >
             {t('signUp.confirmAgain')}
           </Button>
         )}
-        {human('password')}
+        {captcha.widget}
         {sendButton(t('signIn.submit'))}
         {ready && isPasskeyOrigin(passkeyOrigins) && supportsPasskeys() && (
           <Button
             variant="secondary"
-            busy={busy || !sendable}
-            onClick={() => void signInWithDevice()}
+            disabled={!sendable && pending !== 'passkey'}
+            busy={pending === 'passkey'}
+            onClick={() => void run('passkey', signInWithDevice)}
           >
             <KeyRound aria-hidden="true" className="size-5" />
             {t('passkeys.signIn')}
@@ -672,6 +736,7 @@ export function SignInForm({
         </div>
       </form>
       {walletButton}
+      {pending === 'google' && <p role="status">{t('check.google')}</p>}
       {google}
     </div>
   );

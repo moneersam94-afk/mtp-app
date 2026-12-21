@@ -4,6 +4,7 @@ import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 
 import { Checkbox, TextField } from '@/components/ui/field';
+import { useReady } from '@/lib/use-ready';
 import { MIN_PASSWORD_LENGTH, type PasswordProblem } from '@/lib/auth/password';
 
 /**
@@ -30,6 +31,7 @@ export function PasswordField({
   error?: string | null;
 }) {
   const t = useTranslations('auth.password');
+  const ready = useReady();
   const [shown, setShown] = useState(false);
   const message = problem ? t(`problems.${problem}`, { min: MIN_PASSWORD_LENGTH }) : error;
 
@@ -38,6 +40,7 @@ export function PasswordField({
       <TextField
         label={label}
         name={name}
+        readOnly={!ready}
         type={shown ? 'text' : 'password'}
         autoComplete={kind === 'new' ? 'new-password' : 'current-password'}
         autoCapitalize="none"
