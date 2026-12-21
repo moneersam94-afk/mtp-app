@@ -53,6 +53,10 @@ for (const locale of locales) {
       });
       await expect(button).not.toHaveAttribute('aria-disabled', 'true');
       await button.click();
+      const request = page.getByRole('button', { name: messages[locale].web3.requestProof });
+      await expect(request).toBeEnabled();
+      expect(commands).toEqual([]);
+      await request.click();
       await expect(
         page.getByText(messages[locale].web3.verifyEmail, { exact: true }),
       ).toBeVisible();
@@ -97,6 +101,7 @@ for (const locale of locales) {
       const wallet = page.getByRole('button', { name: copy.browserWallet, exact: true });
       await expect(wallet).not.toHaveAttribute('aria-disabled', 'true');
       await wallet.click();
+      await page.getByRole('button', { name: copy.requestProof }).click();
       // The first Edge request may start the Deno runtime and its dependencies on CI.
       await expect(page.getByText(copy.verifyEmail, { exact: true })).toBeVisible({
         timeout: 30_000,
@@ -125,6 +130,7 @@ for (const locale of locales) {
       await page.getByRole('button', { name: copy.signIn, exact: true }).click();
       await expect(wallet).not.toHaveAttribute('aria-disabled', 'true');
       await wallet.click();
+      await page.getByRole('button', { name: copy.requestProof }).click();
       await page.waitForURL((url) => !url.pathname.endsWith('/sign-in'));
       await expect(page).toHaveURL(/\/demo\/wallet$/);
       expect(sql('select count(*) from private.web3_sessions where user_id=' + quote(user))).toBe(

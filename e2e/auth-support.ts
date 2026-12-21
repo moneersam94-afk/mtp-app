@@ -212,7 +212,7 @@ const auth = (locale: Locale) => messages[locale].auth;
 export async function expectSendable(page: Page, name: string) {
   const button = page.getByRole('button', { name, exact: true });
   await expect(button).toHaveAttribute('type', 'submit');
-  await expect(button).not.toHaveAttribute('aria-disabled', 'true');
+  await expect(button).toBeEnabled();
 }
 
 /** Opens the sign-in page and waits until its form works. */

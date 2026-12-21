@@ -429,6 +429,17 @@
       "secondFactor": "Sign in again and complete your authenticator app verification.",
       "human": "Complete the security check and try again.",
       "failed": "The passkey request could not be completed. Try again."
+    },
+    "check": {
+      "checking": "Checking your connection…",
+      "interactive": "Complete the security check to continue.",
+      "expired": "The security check expired. Refreshing…",
+      "error": "The security check failed. Check your connection and allow Cloudflare, then try again.",
+      "timeout": "The security check timed out. Check your connection and try again.",
+      "retry": "Retry security check",
+      "slow": "The request is taking too long. Reload to check your sign-in status before trying again.",
+      "reload": "Reload page",
+      "google": "Completing Google sign-in…"
     }
   },
   "wallet": {
@@ -3936,6 +3947,22 @@
     "credited": "The deposit has been credited.",
     "pairingQr": "WalletConnect pairing QR code",
     "pairingHelp": "Scan this code with your wallet, or open your wallet app on this phone.",
-    "copyPairing": "Copy WalletConnect link"
+    "copyPairing": "Copy WalletConnect link",
+    "connectingWallet": "Connecting to your wallet…",
+    "approvePairing": "Approve the connection in your wallet, then return to this tab to request the message signature.",
+    "pairingTimedOut": "Connection timed out. Select your wallet again.",
+    "cancelPairing": "Cancel connection",
+    "connectedSign": "Wallet connected. Now request a signature to prove ownership.",
+    "requestProof": "Request message signature",
+    "challenge": "Preparing your proof of ownership…",
+    "signing": "Sign the message in your wallet and return to this tab. Keep this page open.",
+    "openForSignature": "Open {name} to sign",
+    "verifying": "Verifying your signature…",
+    "session": "Completing sign-in…",
+    "cancelProof": "Cancel signature request",
+    "reconnect": "Reconnect wallet",
+    "proofTimeout": "The signature request timed out. Request a new message or reconnect your wallet.",
+    "proofError": "Signing did not finish. Try again or reconnect your wallet.",
+    "human": "Security check failed. Wait for a fresh check, then try again."
   }
 }

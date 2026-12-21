@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import { getTranslations } from 'next-intl/server';
 import { cookies } from 'next/headers';
 
+import { pageTimer } from '@/lib/auth/timing';
 import { AuthSwitch } from '@/components/auth/auth-switch';
 import { SignInForm } from '@/components/auth/sign-in-form';
 import { AFTER_SIGN_IN_PATH, safeNextPath, withLocale } from '@/lib/auth/paths';
@@ -20,6 +21,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 }
 
 export default async function SignInPage({ params, searchParams }: Props) {
+  const elapsed = pageTimer();
   const locale = await readLocale(params);
   const t = await getTranslations({ locale, namespace: 'auth.signIn' });
   const query = await searchParams;
@@ -50,6 +52,7 @@ export default async function SignInPage({ params, searchParams }: Props) {
       </div>
       <div className="rounded-2xl bg-card p-5">
         <SignInForm
+          serverMs={elapsed()}
           locale={locale}
           mode="sign-in"
           next={next}
