@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { houseErrorOf, houseRpcFor, parseHouseCommand } from './house-trading.ts';
+import { houseErrorOf, houseRpcFor, matchesPosition, parseHouseCommand } from './house-trading.ts';
 
 const requestId = '00000000-0000-4000-8000-000000000001';
 const open = {
@@ -174,4 +174,10 @@ describe('houseErrorOf', () => {
   ])('reads %j as %s', (body, expected) => {
     expect(houseErrorOf(body)).toBe(expected);
   });
+});
+
+it('rejects a substituted close symbol and an unknown or foreign position', () => {
+  expect(matchesPosition('ETH/USDT', 'BTC/USDT')).toBe(false);
+  expect(matchesPosition('ETH/USDT', null)).toBe(false);
+  expect(matchesPosition('ETH/USDT', 'ETH/USDT')).toBe(true);
 });

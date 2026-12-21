@@ -259,6 +259,35 @@ held=$(sql -c "select balance from public.ledger_accounts where id = private.led
 test "$held" = "0.000000" || { echo "::error::$held still held, not 0.000000"; exit 1; }
 echo "   booked once, the second report changed nothing"
 
+# Each buyer independently fits a 150 USDT test reserve, the two together do not.
+# Only run on the disposable local stack, never against a linked project.
+if [[ "$PGHOST" == '127.0.0.1' && "$PGPORT" == '54322' && "$PGDATABASE" == 'postgres' && "${CI:-}" == 'true' ]]; then
+  echo "9. Two different subscribers compete for the same remaining house reserve"
+  sql -v owner="$owner" -f supabase/scripts/house_concurrency.sql >/dev/null
+  slow_open() {
+    sql -c "begin;
+      with quote as (select jsonb_build_object('price','100000','at',
+        (extract(epoch from now())*1000)::bigint) as v)
+      select public.house_open_position('00000000-0000-4000-8000-0000000009$1',
+        'BTC/USDT','buy','100',10,null,null,null,null,
+        jsonb_build_object('binance',v,'okx',v),gen_random_uuid()) from quote;
+      select pg_sleep(2);
+      commit;"
+  }
+  slow_open a1 >/tmp/house-a.out 2>&1 &
+  first=$!
+  sleep 0.5
+  slow_open a2 >/tmp/house-b.out 2>&1 &
+  second=$!
+  a=0; wait "$first" || a=$?
+  b=0; wait "$second" || b=$?
+  cat /tmp/house-a.out /tmp/house-b.out
+  test "$a" -eq 0 && test "$b" -ne 0 || { echo "::error::Expected exactly one opening"; exit 1; }
+  grep -q 'solvency' /tmp/house-b.out
+  test "$(sql -c "select count(*) from public.house_positions")" = 1
+  test "$(sql -c "select count(*) from private.house_problems()")" = 0
+fi
+
 problems=$(sql -c "select count(*) from private.ledger_problems()")
 test "$problems" -eq 0 || { echo "::error::The ledger has $problems problem(s)"; exit 1; }
 echo "The ledger is healthy."

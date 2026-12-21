@@ -7,6 +7,11 @@
  */
 import { isHouseSymbol, type HouseSymbol, type SourcePrices } from './house-prices.ts';
 
+/** A close cannot choose a cheaper or more expensive market by changing the request. */
+export function matchesPosition(symbol: HouseSymbol, stored: unknown): boolean {
+  return isHouseSymbol(stored) && stored === symbol;
+}
+
 export type HouseCommand =
   | {
       action: 'open';
@@ -96,7 +101,11 @@ export function parseHouseCommand(body: unknown): HouseCommand {
     };
   }
   if (input.action === 'close') {
-    if (typeof input.position !== 'number' || !Number.isSafeInteger(input.position)) {
+    if (
+      typeof input.position !== 'number' ||
+      !Number.isSafeInteger(input.position) ||
+      input.position < 1
+    ) {
       throw new Error('bad_input');
     }
     if (typeof input.percent !== 'string' || !DECIMAL.test(input.percent)) {
