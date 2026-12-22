@@ -109,7 +109,7 @@ create trigger guard_truncate before truncate on public.admin_messages
 create function private.message_text(p_ar text, p_en text, p_max integer, p_hint text)
 returns jsonb
 language plpgsql
-immutable
+stable
 set search_path = ''
 as $$
 declare
