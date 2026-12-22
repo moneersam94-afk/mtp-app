@@ -1,6 +1,8 @@
 # نصوص صفحة الهبوط — مسودة للمالك (المهمة 1.13)
 
-مسودة كتبها Claude بطلب المالك في 2026-12-22، لتسويق الأكاديمية والتداول التجريبي وباقي المزايا المتفق عليها. **لا يُنشر أي نص قبل أن يعتمده المالك.** النصوص المعلّمة بـ ⚖️ نصوص مخاطر كتبها Claude على نمط التطبيقات المماثلة، بموافقة المحامي التي نقلها المالك في 2026-12-22، ويراجع المالك صياغتها النهائية.
+مسودة كتبها Claude بطلب المالك في 2026-12-22، لتسويق الأكاديمية والتداول التجريبي وباقي المزايا المتفق عليها. **لا يُنشر أي نص قبل أن يعتمده المالك.**
+
+> **اعتمده المالك في 2026-12-22** بعد تعديلين: لا نتائج عامة حاليًا، ولا ذكر للرسوم. النص المعتمد هو ما في `messages/ar.json` و`messages/en.json` (PR #21 و#23)، والسطور أدناه محدّثة بحسبه. النصوص المعلّمة بـ ⚖️ نصوص مخاطر كتبها Claude على نمط التطبيقات المماثلة، بموافقة المحامي التي نقلها المالك في 2026-12-22، ويراجع المالك صياغتها النهائية.
 
 قواعد هذه المسودة:
 - لا وعود بربح، ولا نسب ثابتة، ولا أرقام مخترعة، ولا شهادات عملاء.
@@ -21,7 +23,7 @@
 | ج | صفقات مُدارة بشفافية، وأكاديمية وحساب تجريبي لتتعلّم قبل أن تبدأ. | Managed trades in the open, with an academy and a demo account to learn first. |
 
 **جملة التوضيح:** اعتمدها المالك في 2026-12-22.
-- AR: أكاديمية تعلّمك خطوة بخطوة، وحساب تجريبي برصيد افتراضي تتدرّب فيه بلا مال حقيقي، وصفقات مُدارة تُنشر نتائجها كلها، الرابحة والخاسرة.
+- AR: أكاديمية تعلّمك خطوة بخطوة، وحساب تجريبي برصيد افتراضي تتدرّب فيه بلا مال حقيقي، وصفقات مُدارة تشارك فيها بالمبلغ الذي تختاره.
 - EN: An academy that teaches you step by step, a demo account with virtual money to practice risk-free, and managed trades whose every result is published, wins and losses alike.
 
 **الزرّان:** اعتمدهما المالك في 2026-12-22.
@@ -41,11 +43,9 @@
 | 2 | **أودع حين تكون جاهزًا.** عنوان إيداع خاص بك بعملة USDT على شبكة BEP20، ويُضاف المبلغ بعد تأكيده على البلوكتشين. | **Deposit when you're ready.** Your own USDT address on BEP20, credited once the blockchain confirms it. |
 | 3 | **ادخل الصفقات.** بكود الصفقة خلال مدته، أو بالمشاركة التلقائية بنسبة تختارها. ترى حد الخسارة قبل أن تدخل. | **Join trades.** With the trade's code while it is open, or automatically with a share you choose. You see the stop-loss before you join. |
 
-## 3. الأداء الفعلي (قبل بناء النتائج العامة)
+## 3. الأداء الفعلي — حُذف
 
-- العنوان: AR: «كل نتيجة تُنشر» · EN: "Every result, published"
-- النص: AR: «عند إغلاق كل صفقة مُدارة ننشر نتيجتها، ربحًا كانت أو خسارة، مع إثباتها. لن تجد هنا أرقامًا قبل أن تُغلق أول صفقة.» · EN: "When a managed trade closes, we publish its result, profit or loss, with its proof. You won't see numbers here until the first trade closes."
-- الرابط: AR: «كيف ننشر النتائج» · EN: "How we publish results"
+حذفه المالك في 2026-12-22: لا نتائج عامة حاليًا.
 
 ## 4. القسمان
 
@@ -62,14 +62,13 @@
 | التداول التجريبي | تداول بنفسك برصيد افتراضي: أوامر فورية ومعلّقة، وحد خسارة وجني ربح، ورافعة، بأسعار السوق الحية. | Trade yourself with virtual money: market and pending orders, stop-loss and take-profit, leverage, at live market prices. |
 | الصفقات المُدارة | يدير المتداول الصفقة، وتشارك بالمبلغ الذي تختاره. تحصل على نتيجتها الفعلية بنسبة مشاركتك، ربحًا أو خسارة، ولا تتجاوز خسارتك ما شاركت به. | A trader runs the trade and you join with the amount you choose. You get its actual result in proportion, profit or loss, and never lose more than you put in. |
 | التحديات والمسابقات | مهام بأوقات محددة وجوائز من ميزانية المنصة، ومسابقات شهرية في الحساب التجريبي. | Time-boxed tasks with rewards from the platform's budget, and monthly demo competitions. |
-| الفريق والإحالة | ادعُ أصدقاءك واحصل على حصة من رسوم المنصة على أرباحهم، لجيلين فقط. لا مكافأة على الإيداعات. | Invite friends and earn a share of the platform's fee on their profits, two generations only. Nothing on deposits. |
+| الفريق والإحالة | ادعُ أصدقاءك وتُكافأ حين يربحون في الصفقات المُدارة، لجيلين فقط. لا مكافأة على الإيداعات. | Invite friends and get rewarded when they profit in managed trades, two generations only. Nothing on deposits. |
 | المستويات | كلما ارتفع مستواك انخفضت رسوم الأداء وزادت الصفقات المتاحة لك كل أسبوع. | The higher your level, the lower your performance fee and the more trades you can join each week. |
 
 ## 6. الأمان والشفافية (حقيقة في كل شاشة)
 
 | AR | EN |
 |---|---|
-| كل صفقة مغلقة تُنشر، الرابحة والخاسرة. | Every closed trade is published, wins and losses. |
 | ترى حد الخسارة المخطط قبل أن تدخل أي صفقة. | You see the planned stop-loss before you join any trade. |
 | لا يُضاف إيداع إلى رصيدك إلا بعد تأكيده على البلوكتشين. | A deposit reaches your balance only after the blockchain confirms it. |
 | لا سحب دون تحقق ثنائي وتحقق من الهوية. | No withdrawal without two-factor authentication and identity verification. |
@@ -81,8 +80,8 @@
 | كيف أودع؟ / How do I deposit? | لكل حساب عنوان USDT دائم على شبكة BEP20. أرسل إليه USDT فقط، ويُضاف المبلغ بعد تأكيده على البلوكتشين. | Each account has its own permanent USDT address on BEP20. Send USDT only; it is credited once the blockchain confirms it. |
 | كيف أسحب؟ / How do I withdraw? | بعد التحقق من هويتك وتفعيل التحقق الثنائي، تطلب السحب وتراجعه المنصة وترسله إلى عنوانك. رسوم السحب {withdrawals.fee}%. | Once your identity is verified and two-factor authentication is on, you request a withdrawal; we review it and send it to your address. The withdrawal fee is {withdrawals.fee}%. |
 | ما الرسوم؟ / What are the fees? | رسوم أداء على الصفقات الرابحة فقط، من {levels.diamond.performance_fee}% إلى {levels.bronze.performance_fee}% حسب مستواك، ولا رسوم على الخسارة. ورسوم سحب {withdrawals.fee}%. | A performance fee on profitable trades only, from {levels.diamond.performance_fee}% to {levels.bronze.performance_fee}% by level, nothing on losses, and a {withdrawals.fee}% withdrawal fee. |
-| هل الأرباح مضمونة؟ / Are profits guaranteed? ⚖️ | لا. قد تربح الصفقة وقد تخسر، وقد تخسر جزءًا من المبلغ الذي شاركت به أو كله. لهذا ننشر كل النتائج ونعرض حد الخسارة قبل الدخول. | No. A trade can win or lose, and you may lose some or all of what you put in. That's why we publish every result and show the stop-loss before you join. |
-| كيف تعمل الإحالة؟ / How does referral work? | تحصل على حصة من رسوم المنصة على أرباح من دعوتهم، ومن دعاهم هم، لجيلين فقط. لا مكافأة على الإيداعات أو رأس المال. | You earn a share of the platform's fee on the profits of the people you invite and the people they invite, two generations only. Nothing on deposits or capital. |
+| هل الأرباح مضمونة؟ / Are profits guaranteed? ⚖️ | لا. قد تربح الصفقة وقد تخسر، وقد تخسر جزءًا من المبلغ الذي شاركت به أو كله. لهذا نعرض حد الخسارة قبل الدخول. | No. A trade can win or lose, and you may lose some or all of what you put in. That's why we show the stop-loss before you join. |
+| كيف تعمل الإحالة؟ / How does referral work? | تُكافأ حين يربح من دعوتهم، ومن دعاهم هم، لجيلين فقط. لا مكافأة على الإيداعات أو رأس المال. | You get rewarded when the people you invite profit, and when the people they invite do, two generations only. Nothing on deposits or capital. |
 
 ## 8. الدعوة الأخيرة
 
@@ -110,7 +109,7 @@
 >
 > King4Trade فريق من المختصين في التداول وتحليل الأسواق والتعليم، مقرّه الولايات المتحدة.
 >
-> بنينا المنصة لتجمع ثلاثة أشياء في مكان واحد: أكاديمية تعلّمك أساسيات التداول وأدواته خطوة بخطوة، وحسابًا تجريبيًا تتدرّب فيه بلا مال حقيقي، وصفقات مُدارة يحلّلها فريقنا ويديرها، وتُنشر نتائجها كلها، الرابحة والخاسرة.
+> بنينا المنصة لتجمع ثلاثة أشياء في مكان واحد: أكاديمية تعلّمك أساسيات التداول وأدواته خطوة بخطوة، وحسابًا تجريبيًا تتدرّب فيه بلا مال حقيقي، وصفقات مُدارة يحلّلها فريقنا ويديرها، وتشارك فيها بالمبلغ الذي تختاره.
 >
 > نؤمن أن الثقة تُبنى بالشفافية لا بالوعود. لذلك لا نَعِد بأي ربح، ونعرض حد الخسارة قبل كل صفقة، وننشر نتيجة كل صفقة مع إثباتها.
 >
