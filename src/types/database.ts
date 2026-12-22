@@ -6201,6 +6201,7 @@ export type Database = {
           payout: string;
           result: number;
           roll_over: boolean;
+          seed_id: number;
           server_seed: string;
           server_seed_hash: string;
           threshold: number;
@@ -6993,7 +6994,10 @@ export type Database = {
         Args: { p_address: string; p_request_id: string };
         Returns: number;
       };
-      reset_my_casino_demo: { Args: { p_request_id: string }; Returns: undefined };
+      reset_my_casino_demo: {
+        Args: { p_request_id: string };
+        Returns: undefined;
+      };
       reset_my_demo: { Args: { p_request_id: string }; Returns: undefined };
       return_withdrawal: {
         Args: {
