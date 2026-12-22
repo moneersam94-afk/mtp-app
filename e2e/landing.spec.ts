@@ -145,6 +145,9 @@ test.describe('the sections', () => {
 });
 
 test.describe('trust pages', () => {
+  // An Arabic device: "/" would send any other one to /en.
+  test.use({ locale: 'ar-SA' });
+
   test('open to visitors, linked from the footer, in both languages', async ({ page }) => {
     await page.goto('/');
     await page.getByRole('contentinfo').getByRole('link', { name: ar.trust.links.about }).click();
