@@ -1,6 +1,6 @@
 # نصوص صفحة الهبوط — مسودة للمالك (المهمة 1.13)
 
-مسودة كتبها Claude بطلب المالك في 2026-12-22، لتسويق الأكاديمية والتداول التجريبي وباقي المزايا المتفق عليها. **لا يُنشر أي نص قبل أن يعتمده المالك.** النصوص المعلّمة بـ ⚖️ تحتاج أيضًا موافقة المحامي على صياغتها.
+مسودة كتبها Claude بطلب المالك في 2026-12-22، لتسويق الأكاديمية والتداول التجريبي وباقي المزايا المتفق عليها. **لا يُنشر أي نص قبل أن يعتمده المالك.** النصوص المعلّمة بـ ⚖️ نصوص مخاطر كتبها Claude على نمط التطبيقات المماثلة، بموافقة المحامي التي نقلها المالك في 2026-12-22، ويراجع المالك صياغتها النهائية.
 
 قواعد هذه المسودة:
 - لا وعود بربح، ولا نسب ثابتة، ولا أرقام مخترعة، ولا شهادات عملاء.
@@ -92,10 +92,63 @@
 ## 9. التذييل
 
 - الروابط: من نحن · كيف تعمل · الرسوم · المخاطر · النتائج · الشروط · الخصوصية · الإفصاح عن المخاطر · الإبلاغ عن إساءة: abuse@king4trade.com
-- فقرة المخاطر الكاملة ⚖️: نص المحامي.
-- السطر الأخير: © {السنة} {الاسم القانوني للشركة}. بيانات الشركة من المالك.
+- فقرة المخاطر الكاملة ⚖️: النص في القسم 12.
+- السطر الأخير: © {السنة} King4Trade. الاسم القانوني للشركة يُضاف مع البيانات القانونية التي أجّلها المالك.
 
 ## 10. صفحة الدعوة `/r/{code}`
 
 - AR: «{username} يدعوك إلى King4Trade» · EN: "{username} invited you to King4Trade"
 - AR: «ابدأ بالأكاديمية والحساب التجريبي مجانًا.» · EN: "Start with the academy and the free demo account."
+
+## 11. من نحن
+
+مبنية على وصف المالك: فريق مختصين وخبراء في الولايات المتحدة يعمل في التعليم والتحليل. لا تُضاف أعداد أو سنوات خبرة أو شهادات أو تراخيص غير موثّقة. البيانات القانونية (الاسم المسجّل، رقم التسجيل، العنوان) أجّلها المالك، ومكانها خانة ظاهرة في الصفحة.
+
+**AR:**
+
+> **من نحن**
+>
+> King4Trade فريق من المختصين في التداول وتحليل الأسواق والتعليم، مقرّه الولايات المتحدة.
+>
+> بنينا المنصة لتجمع ثلاثة أشياء في مكان واحد: أكاديمية تعلّمك أساسيات التداول وأدواته خطوة بخطوة، وحسابًا تجريبيًا تتدرّب فيه بلا مال حقيقي، وصفقات مُدارة يحلّلها فريقنا ويديرها، وتُنشر نتائجها كلها، الرابحة والخاسرة.
+>
+> نؤمن أن الثقة تُبنى بالشفافية لا بالوعود. لذلك لا نَعِد بأي ربح، ونعرض حد الخسارة قبل كل صفقة، وننشر نتيجة كل صفقة مع إثباتها.
+>
+> للتواصل: {بريد التواصل، يحدده المالك} · للإبلاغ عن إساءة: abuse@king4trade.com
+
+**EN:**
+
+> **About us**
+>
+> King4Trade is a team of specialists in trading, market analysis and education, based in the United States.
+>
+> We built the platform to bring three things together: an academy that teaches you trading and its tools step by step, a demo account to practice with no real money, and managed trades our team analyses and runs, with every result published, wins and losses alike.
+>
+> We believe trust comes from transparency, not promises. So we never promise profit, we show the stop-loss before every trade, and we publish every trade's result with its proof.
+>
+> Contact: {contact email, set by the owner} · Report abuse: abuse@king4trade.com
+
+## 12. الإفصاح عن المخاطر ⚖️
+
+يظهر في ثلاثة أماكن: السطر القصير تحت أزرار الواجهة (القسم 1)، والفقرة الكاملة في التذييل، والنص المفصّل في صفحة "المخاطر".
+
+**الفقرة الكاملة في التذييل:**
+
+- AR: التداول، ومنه تداول العملات الرقمية والعقود ذات الرافعة، ينطوي على مخاطرة عالية وقد لا يناسب الجميع. قد تخسر جزءًا من المبلغ الذي تشارك به في أي صفقة أو كله. النتائج السابقة، الحقيقية أو التجريبية، لا تضمن نتائج مستقبلية. المحتوى التعليمي والتحليلات في المنصة لأغراض تعليمية، وليست نصيحة استثمارية شخصية. لا تشارك إلا بمال تستطيع تحمّل خسارته، وتأكد من أن استخدام الخدمة مسموح في بلدك.
+- EN: Trading, including crypto assets and leveraged contracts, carries a high level of risk and may not suit everyone. You may lose some or all of the amount you put into any trade. Past results, real or demo, do not guarantee future results. The educational content and analysis on the platform are for learning purposes and are not personal investment advice. Only use money you can afford to lose, and make sure using the service is allowed where you live.
+
+**صفحة "المخاطر"، بنود بالعربية والإنجليزية:**
+
+| البند | AR | EN |
+|---|---|---|
+| مخاطر السوق | أسعار الأصول تتحرك بسرعة وبشكل غير متوقع، وقد تُغلق الصفقة على خسارة. | Prices move quickly and unpredictably, and a trade can close at a loss. |
+| حدود الخسارة | خسارتك في الصفقة المُدارة لا تتجاوز المبلغ الذي شاركت به، لكنها قد تصل إليه كاملًا. حد الخسارة المخطط يُعرض قبل الدخول، وقد يُنفَّذ بسعر أسوأ منه في الأسواق السريعة. | Your loss on a managed trade never exceeds what you put in, but it can reach all of it. The planned stop-loss is shown before you join, and in fast markets it may fill at a worse price. |
+| لا ضمان للأرباح | لا توجد أرباح أو نسب ثابتة أو مضمونة. كل صفقة تُوزَّع نتيجتها الفعلية، ربحًا أو خسارة. | There are no fixed or guaranteed returns. Each trade passes on its actual result, profit or loss. |
+| النتائج السابقة والتجريبية | النتائج المنشورة ونتائج الحساب التجريبي لا تتنبأ بالنتائج القادمة. الحساب التجريبي لا يحاكي كل ظروف السوق الحقيقية. | Published and demo results don't predict future results. The demo account doesn't reproduce every real market condition. |
+| الرسوم | رسوم الأداء على الصفقات الرابحة ورسوم السحب تُنقص صافي ما تحصل عليه. القيم الحالية في صفحة الرسوم. | Performance fees on winning trades and withdrawal fees reduce what you receive. Current values are on the Fees page. |
+| العملات الرقمية والشبكة | الإيداع والسحب بعملة USDT على شبكة BEP20 فقط. التحويل إلى شبكة أو عنوان خطأ قد يضيع ولا يمكن عكسه. USDT عملة مستقرة قد تفقد ارتباطها بالدولار. | Deposits and withdrawals are in USDT on BEP20 only. A transfer to the wrong network or address may be lost and cannot be reversed. USDT is a stablecoin that can lose its peg to the dollar. |
+| الحفظ والطرف المقابل | أموال الصفقات المُدارة تُتداول في حساب تداول يديره فريقنا لدى جهة خارجية، وأي مشكلة لدى تلك الجهة قد تؤثر على الأموال. | Managed-trade funds are traded in a trading account our team runs with an external provider, and a problem at that provider could affect the funds. |
+| السحب | يخضع السحب للتحقق من الهوية والتحقق الثنائي والمراجعة، وقد يستغرق وقتًا، وله حدود يومية. | Withdrawals require identity verification, two-factor authentication and review, may take time, and have daily limits. |
+| التنظيم والقانون | قد تختلف القوانين بين البلدان، وقد لا تكون الخدمة متاحة أو منظّمة في بلدك. أنت مسؤول عن التأكد من ذلك. | Laws differ between countries, and the service may not be available or regulated where you live. It's your responsibility to check. |
+| ليست نصيحة | المحتوى التعليمي والتحليلات للتعلّم، وليست نصيحة استثمارية تناسب وضعك الشخصي. | Educational content and analysis are for learning, not investment advice suited to your situation. |
+| نصيحتنا | ابدأ بالأكاديمية والحساب التجريبي، وشارك بمبالغ صغيرة تستطيع تحمّل خسارتها، ولا تقترض للتداول. | Start with the academy and the demo account, put in small amounts you can afford to lose, and never borrow to trade. |
