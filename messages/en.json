@@ -4276,7 +4276,14 @@
       "overAt": "Over {threshold}",
       "bet": "Bet",
       "payout": "Payout",
-      "verify": "Check"
+      "verify": "Check",
+      "games": {
+        "roll": "Crown Roll",
+        "rise": "Crown Rise",
+        "wheel": "Royal Wheel"
+      },
+      "targetAt": "Target ×{target}",
+      "wheelSegment": "Segment {number}"
     },
     "verify": {
       "title": "Check a round",
@@ -4303,7 +4310,86 @@
       "resultMatch": "The result and outcome match the round.",
       "resultMismatch": "The result or outcome does not match the round.",
       "won": "The bet won",
-      "lost": "The bet lost"
+      "lost": "The bet lost",
+      "game": "Game",
+      "games": {
+        "roll": "Crown Roll",
+        "rise": "Crown Rise",
+        "wheel": "Royal Wheel"
+      },
+      "target": "Target (×)",
+      "edge": "House edge (%)",
+      "edgeHint": "The edge the round was worked out with.",
+      "segments": "Segments",
+      "segmentsHint": "The multipliers in draw order, separated by commas, for example 2.375, 0, 2.375.",
+      "segmentShown": "Segment {number}"
+    },
+    "games": {
+      "label": "Games"
+    },
+    "rise": {
+      "title": "Crown Rise",
+      "intro": "Pick a target. The rise stops at a random point, and the bet wins if it reaches your target. A higher target pays more and wins less often.",
+      "closed": "Crown Rise is closed right now.",
+      "bet": "Bet",
+      "betHint": "At least {min} chips.",
+      "betErrors": {
+        "format": "Enter a number with up to 6 decimals.",
+        "min": "The bet is below the minimum.",
+        "chips": "The bet is more than your chips."
+      },
+      "target": "Target (×)",
+      "targetHint": "From ×{min} to ×{max}, up to 6 decimals.",
+      "targetError": "Enter a target from ×{min} to ×{max}, up to 6 decimals.",
+      "chance": "Chance of winning",
+      "payoutIfWin": "Payout if the bet wins",
+      "winRule": "The bet wins when the rise reaches ×{target}.",
+      "play": "Start the rise",
+      "result": "The rise stopped at",
+      "targetWas": "Your target was",
+      "won": "The bet won",
+      "lost": "The bet lost",
+      "paid": "Payout",
+      "chipsNow": "Chips now",
+      "errors": {
+        "game_closed": "Crown Rise is closed right now.",
+        "too_fast": "Too many bets in a second. Wait a moment.",
+        "bet_too_small": "The bet is below the minimum.",
+        "not_enough_chips": "The bet is more than your chips.",
+        "target_out_of_range": "That target is outside the allowed range.",
+        "betNumber": "The bet must be a number.",
+        "error": "The bet did not go through. Check your connection and try again."
+      }
+    },
+    "wheel": {
+      "title": "Royal Wheel",
+      "intro": "The wheel has equal segments, each with its own multiplier. One segment comes up, and the bet pays the bet times that multiplier.",
+      "closed": "Royal Wheel is closed right now.",
+      "unavailable": "Royal Wheel is not available right now.",
+      "bet": "Bet",
+      "betHint": "At least {min} chips.",
+      "betErrors": {
+        "format": "Enter a number with up to 6 decimals.",
+        "min": "The bet is below the minimum.",
+        "chips": "The bet is more than your chips."
+      },
+      "segments": "{count} equal segments, each with its multiplier and what it would pay for your bet:",
+      "winRule": "The bet wins when the segment is above ×1.",
+      "spin": "Spin the wheel",
+      "result": "The wheel landed on",
+      "won": "The bet won",
+      "lost": "The bet lost",
+      "paid": "Payout",
+      "chipsNow": "Chips now",
+      "errors": {
+        "game_closed": "Royal Wheel is closed right now.",
+        "too_fast": "Too many bets in a second. Wait a moment.",
+        "bet_too_small": "The bet is below the minimum.",
+        "not_enough_chips": "The bet is more than your chips.",
+        "table_unavailable": "This wheel is not available right now.",
+        "betNumber": "The bet must be a number.",
+        "error": "The bet did not go through. Check your connection and try again."
+      }
     }
   }
 }
