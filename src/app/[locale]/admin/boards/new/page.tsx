@@ -33,7 +33,7 @@ export default async function Page({
       >
         {t('boards.back')}
       </Link>
-      <h1 className="text-xl font-semibold">{source ? t('boards.copyTitle') : t('boards.new')}</h1>
+      <h1 className="min-w-0 text-xl font-semibold wrap-anywhere">{source ? t('boards.copyTitle') : t('boards.new')}</h1>
       {failed ? (
         <Notice kind="error" title={t('boards.loadFailed')} />
       ) : (

@@ -6,6 +6,8 @@ import { SpaceBadge } from '@/components/ui/display';
 import { SpaceContainer } from '@/components/ui/space-container';
 import { Link } from '@/i18n/navigation';
 
+import { AdminNav } from './admin-nav';
+
 const controlClass =
   'pressable inline-flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-md px-2 hover:bg-muted';
 
@@ -25,61 +27,32 @@ export function AdminShell({ children }: { children: ReactNode }) {
         {t('shell.skip')}
       </a>
 
-      <header className="sticky top-0 z-10 border-b bg-popover safe-top safe-x print:hidden">
-        <div aria-hidden="true" className="h-1 bg-tint" />
-        <div className="flex flex-wrap items-center gap-x-3 px-4 py-1">
+      <header className="sticky top-0 z-10 border-b glass safe-top safe-x print:hidden">
+        <div aria-hidden="true" className="h-0.5 bg-tint" />
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-1 px-4 py-2">
           <SpaceBadge data-testid="admin-badge">{t('admin.badge')}</SpaceBadge>
-          <nav aria-label={t('admin.navigation')}>
-            <Link href="/admin/trades" className={controlClass}>
-              {t('admin.trades.title')}
-            </Link>
-            <Link href="/admin/withdrawals" className={controlClass}>
-              {t('admin.withdrawals.title')}
-            </Link>
-            <Link href="/admin/kyc" className={controlClass}>
-              {t('admin.kyc.title')}
-            </Link>
-            <Link href="/admin/subscribers" className={controlClass}>
-              {t('admin.subscribers.title')}
-            </Link>
-            <Link href="/admin/support" className={controlClass}>
-              {t('admin.support.title')}
-            </Link>
-            <Link href="/admin/challenges" className={controlClass}>
-              {t('admin.challenges.title')}
-            </Link>
-            <Link href="/admin/competitions" className={controlClass}>
-              {t('admin.competitions.title')}
-            </Link>
-            <Link href="/admin/boards" className={controlClass}>
-              {t('admin.boards.title')}
-            </Link>
-            <Link href="/admin/academy" className={controlClass}>
-              {t('admin.academy.title')}
-            </Link>
-            <Link href="/admin/demo" className={controlClass}>
-              {t('admin.demo.title')}
-            </Link>
-            <Link href="/admin/house" className={controlClass}>
-              {t('admin.house.title')}
-            </Link>
-          </nav>
-          <div className="ms-auto flex flex-wrap items-center justify-end gap-1">
+          <div className="ms-auto flex flex-wrap items-center justify-end gap-1 lg:order-last">
             <LanguageSwitch className={controlClass} />
             <Link href="/real/wallet" className={controlClass}>
               {t('admin.backToApp')}
             </Link>
           </div>
+          <div className="w-full min-w-0 lg:w-auto lg:flex-1">
+            <AdminNav />
+          </div>
         </div>
       </header>
 
-      <main
-        id="content"
-        tabIndex={-1}
-        className="mx-auto flex w-full max-w-5xl flex-1 flex-col gap-6 p-4 safe-x lg:p-8"
-      >
-        {children}
-      </main>
+      {/* The safe-area inset sits outside, so it adds to the page padding instead of replacing it. */}
+      <div className="flex flex-1 flex-col safe-x">
+        <main
+          id="content"
+          tabIndex={-1}
+          className="mx-auto flex w-full max-w-5xl flex-1 flex-col gap-6 p-4 lg:p-8"
+        >
+          {children}
+        </main>
+      </div>
     </SpaceContainer>
   );
 }

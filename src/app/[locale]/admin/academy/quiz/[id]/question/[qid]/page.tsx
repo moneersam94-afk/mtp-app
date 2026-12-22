@@ -44,7 +44,7 @@ export default async function Page({
         {t('quiz.backToQuiz')}
       </Link>
       {title && <p className="text-sm text-muted-foreground">{title}</p>}
-      <h1 className="text-xl font-semibold">{question ? t('question.edit') : t('question.new')}</h1>
+      <h1 className="min-w-0 text-xl font-semibold wrap-anywhere">{question ? t('question.edit') : t('question.new')}</h1>
       {question && question.drawn > 0 && <Notice title={t('question.drawnNote')} />}
       {failed || !quiz ? (
         <Notice kind="error" title={t('loadFailed')} />

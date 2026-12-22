@@ -42,7 +42,7 @@ export default async function Page({ params, searchParams }: Props) {
     <>
       <div className="flex flex-col gap-2">
         <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-2">
-          <h1 className="text-xl font-semibold">{t('title')}</h1>
+          <h1 className="min-w-0 text-xl font-semibold wrap-anywhere">{t('title')}</h1>
           <Link
             href="/admin/support/replies"
             className="inline-flex min-h-11 pressable items-center gap-2 rounded-md px-3 font-semibold text-primary hover:bg-muted"
