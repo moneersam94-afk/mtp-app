@@ -59,7 +59,7 @@ $$;
 
 insert into auth.users (id) values
   (pg_temp.u('a1')), (pg_temp.u('b1')), (pg_temp.u('c1')), (pg_temp.u('d1')), (pg_temp.u('e1')),
-  (pg_temp.u('f1')), (pg_temp.u('g1')), (pg_temp.u('j1')),
+  (pg_temp.u('f1')), (pg_temp.u('a2')), (pg_temp.u('a3')),
   ('00000000-0000-4000-8000-0000000002f0');
 select private.bootstrap_owner('00000000-0000-4000-8000-0000000002f0', 'Test owner');
 
@@ -180,11 +180,11 @@ select is(
 
 -- What the user sees, with a downgrade announced.
 
-select pg_temp.move('g1-in', pg_temp.u('g1'), 'custody', 'available', '3000', now() - interval '40 days');
-select pg_temp.move('g1-out', pg_temp.u('g1'), 'available', 'pending_withdrawal', '2900', now() - interval '20 days');
-select private.refresh_user_level(pg_temp.u('g1'), now() - interval '25 days');
-select private.refresh_user_level(pg_temp.u('g1'), now() - interval '12 days');
-select pg_temp.sign_in(pg_temp.u('g1'), 'aal1', null);
+select pg_temp.move('g1-in', pg_temp.u('a2'), 'custody', 'available', '3000', now() - interval '40 days');
+select pg_temp.move('g1-out', pg_temp.u('a2'), 'available', 'pending_withdrawal', '2900', now() - interval '20 days');
+select private.refresh_user_level(pg_temp.u('a2'), now() - interval '25 days');
+select private.refresh_user_level(pg_temp.u('a2'), now() - interval '12 days');
+select pg_temp.sign_in(pg_temp.u('a2'), 'aal1', null);
 select is(
   (select row(level, capital_average, next_level, next_min_capital, pinned, downgrade_to)::text
    from public.get_my_level()),
@@ -260,18 +260,18 @@ select s.key,
 from public.settings s
 where s.key in (select private.missing_settings('trades'));
 
-select pg_temp.move('j1', pg_temp.u('j1'), 'custody', 'available', '3500', now() - interval '10 days');
+select pg_temp.move('j1', pg_temp.u('a3'), 'custody', 'available', '3500', now() - interval '10 days');
 select pg_temp.sign_in('00000000-0000-4000-8000-0000000002f0', 'aal2', 10);
 create temporary table trade_made as
 select public.create_trade('XAU/USD', null, now() - interval '1 minute', now() + interval '1 day',
   '1000', '10', '500', '1950.5', '5', false, false, null, null, gen_random_uuid()) as id;
-select pg_temp.sign_in(pg_temp.u('j1'), 'aal1', null);
+select pg_temp.sign_in(pg_temp.u('a3'), 'aal1', null);
 select public.join_trade((select code from public.trades where id = (select id from trade_made)), '100',
   gen_random_uuid());
 select is(
-  (select level || ' ' || fee_percent::text from public.trade_participations where user_id = pg_temp.u('j1')),
+  (select level || ' ' || fee_percent::text from public.trade_participations where user_id = pg_temp.u('a3')),
   'gold 13.00', 'the participation fixes the Gold level and its fee');
-select is(pg_temp.changes(pg_temp.u('j1')), 'upgrade:bronze>gold', 'the join records the upgrade at once');
+select is(pg_temp.changes(pg_temp.u('a3')), 'upgrade:bronze>gold', 'the join records the upgrade at once');
 
 -- The daily check.
 

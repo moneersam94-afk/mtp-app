@@ -263,6 +263,10 @@ select is_empty(
             -- the settings, read only.
             'public.get_level_table()',
             'public.get_level_rules()',
+            -- The level engine (task 2.1 part A): the caller's own level, and the admin's
+            -- pin, which checks subscribers.manage and a fresh code itself.
+            'public.get_my_level()',
+            'public.set_user_level_pin(uuid, text, timestamp with time zone, text, uuid)',
             -- Support tickets (redesign step 10c-1): each reads or changes only the caller's
             -- own tickets; the storage checks let the owner and support staff open files.
             'public.support_can_upload(text)',
