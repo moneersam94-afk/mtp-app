@@ -7130,6 +7130,7 @@ export type Database = {
           session_pending_minutes: number;
           session_pending_removal: boolean;
           session_result: string;
+          session_result_real: string;
           session_started_at: string;
         }[];
       };

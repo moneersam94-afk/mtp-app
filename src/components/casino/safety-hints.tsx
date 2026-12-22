@@ -35,13 +35,19 @@ function ReminderBody({ onDone, space }: { onDone: () => void; space: Space }) {
         const row = data?.[0];
         if (!current) return;
         setSession(
-          error || !row ? null : { startedAt: row.session_started_at, result: row.session_result },
+          error || !row
+            ? null
+            : {
+                startedAt: row.session_started_at,
+                // Demo chips and real USDT are kept apart; each space shows its own result.
+                result: space === 'real' ? row.session_result_real : row.session_result,
+              },
         );
       });
     return () => {
       current = false;
     };
-  }, []);
+  }, [space]);
 
   async function goOn() {
     setBusy(true);

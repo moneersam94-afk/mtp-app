@@ -2,7 +2,7 @@ begin;
 
 create extension if not exists pgtap with schema extensions;
 
-select plan(95);
+select plan(99);
 
 create function pg_temp.sign_in(user_id uuid, aal text, code_seconds_ago integer)
 returns void
@@ -478,6 +478,25 @@ select ok(not has_function_privilege('anon', 'public.play_casino_real_roll(text,
   'a visitor cannot bet');
 select ok(not has_function_privilege('authenticated', 'private.casino_real_settle(uuid, uuid, numeric, numeric)', 'execute'),
   'nobody calls the settling step directly');
+
+-- 5c-5c: what the real casino screens read.
+select pg_temp.as_user(pg_temp.u('a1'));
+select is((select session_result_real from public.get_my_casino_safety()),
+  (select coalesce(sum(r.payout - r.bet), 0)::numeric(20, 6)::text from public.casino_rounds r
+   where r.user_id = pg_temp.u('a1') and r.created_at >= (select max(s.started_at) from public.casino_sessions s
+                                                          where s.user_id = pg_temp.u('a1'))),
+  'the reminder shows the real session result in USDT');
+select is((select session_result from public.get_my_casino_safety()), '0.000000',
+  'and the demo result stays apart: real rounds are not counted as chips');
+-- A demo-only value goes missing: the real casino still reads its terms.
+insert into public.settings (key, category, value_type, description)
+values ('casino.zz_demo_only', 'casino', 'boolean', 'test value');
+insert into public.feature_requirements (feature, setting_key) values ('casino_demo', 'casino.zz_demo_only');
+select lives_ok($$ select * from public.get_casino_demo_roll_terms() $$,
+  'the game terms open when only real money has all its values');
+insert into public.feature_requirements (feature, setting_key) values ('casino_real', 'casino.zz_demo_only');
+select throws_ok($$ select * from public.get_my_casino_safety() $$, 'PT503', null,
+  'and stay closed when neither space has them');
 
 select * from finish();
 rollback;
