@@ -4217,6 +4217,82 @@
         "title": "Join trades.",
         "text": "With the trade's code while it is open, or automatically with a share you choose. You see the stop-loss before you join."
       }
-    }
+    },
+    "results": {
+      "title": "Every result, published",
+      "text": "When a managed trade closes, we publish its result, profit or loss, with its proof. You won't see numbers here until the first trade closes."
+    },
+    "spaces": {
+      "title": "Two spaces",
+      "practice": {
+        "title": "Practice & Learn",
+        "text": "Virtual balance, the academy, challenges and competitions. The same managed trades in demo, with none of your money at risk."
+      },
+      "real": {
+        "title": "Real",
+        "text": "Your wallet, managed trades and the results history. Real money, real results, profit and loss."
+      }
+    },
+    "features": {
+      "title": "Features",
+      "managed": {
+        "title": "Managed trades",
+        "text": "A trader runs the trade and you join with the amount you choose. You get its actual result in proportion, profit or loss, and never lose more than you put in."
+      },
+      "demo": {
+        "title": "Demo trading",
+        "text": "Trade yourself with virtual money: market and pending orders, stop-loss and take-profit, leverage, at live market prices."
+      },
+      "academy": {
+        "title": "Academy",
+        "text": "Paths, short lessons and quizzes, hands-on tasks in the demo account, and a certificate anyone can verify."
+      },
+      "challenges": {
+        "title": "Challenges and competitions",
+        "text": "Time-boxed tasks with rewards from the platform's budget, and monthly demo competitions."
+      },
+      "team": {
+        "title": "Team and referral",
+        "text": "Invite friends and earn a share of the platform's fee on their profits, two generations only. Nothing on deposits."
+      },
+      "levels": {
+        "title": "Levels",
+        "text": "The higher your level, the lower your performance fee and the more trades you can join each week."
+      }
+    },
+    "security": {
+      "title": "Security and transparency",
+      "published": "Every closed trade is published, wins and losses.",
+      "stopLoss": "You see the planned stop-loss before you join any trade.",
+      "deposit": "A deposit reaches your balance only after the blockchain confirms it.",
+      "withdrawal": "No withdrawal without two-factor authentication and identity verification."
+    },
+    "faq": {
+      "title": "Frequently asked questions",
+      "deposit": {
+        "question": "How do I deposit?",
+        "answer": "Each account has its own permanent USDT address on BEP20. Send USDT only; it is credited once the blockchain confirms it."
+      },
+      "withdraw": {
+        "question": "How do I withdraw?",
+        "answer": "Once your identity is verified and two-factor authentication is on, you request a withdrawal; we review it and send it to your address."
+      },
+      "guaranteed": {
+        "question": "Are profits guaranteed?",
+        "answer": "No. A trade can win or lose, and you may lose some or all of what you put in. That's why we publish every result and show the stop-loss before you join."
+      },
+      "referral": {
+        "question": "How does referral work?",
+        "answer": "You earn a share of the platform's fee on the profits of the people you invite and the people they invite, two generations only. Nothing on deposits or capital."
+      }
+    },
+    "cta": "Start learning today, for free.",
+    "footer": {
+      "contact": "Contact",
+      "abuse": "Report abuse",
+      "risk": "Trading, including crypto assets and leveraged contracts, carries a high level of risk and may not suit everyone. You may lose some or all of the amount you put into any trade. Past results, real or demo, do not guarantee future results. The educational content and analysis on the platform are for learning purposes and are not personal investment advice. Only use money you can afford to lose, and make sure using the service is allowed where you live.",
+      "rights": "© {year} King4Trade"
+    },
+    "languageShort": "ع"
   }
 }

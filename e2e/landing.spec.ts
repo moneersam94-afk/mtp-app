@@ -76,7 +76,70 @@ test.describe('the page', () => {
     await expect(page).toHaveURL('/#how');
     await expect(page.getByRole('heading', { name: ar.howItWorks, level: 2 })).toBeInViewport();
 
-    await page.getByRole('link', { name: ar.tryDemo }).click();
+    await page.getByRole('link', { name: ar.tryDemo }).first().click();
     await expect(page).toHaveURL('/sign-up');
   });
+});
+
+test.describe('the sections', () => {
+  const languages = [
+    { path: '/', locale: 'ar-SA', text: ar },
+    { path: '/en', locale: 'en-US', text: en },
+  ] as const;
+
+  for (const { path, locale, text } of languages) {
+    test.describe(`in ${locale}`, () => {
+      test.use({ locale });
+
+      test('every section has its heading, and a risk paragraph closes the page', async ({
+        page,
+      }) => {
+        await page.goto(path);
+        await expect(page.getByRole('heading', { level: 1 })).toHaveCount(1);
+        for (const title of [
+          text.howItWorks,
+          text.results.title,
+          text.spaces.title,
+          text.features.title,
+          text.security.title,
+          text.faq.title,
+          text.cta,
+        ]) {
+          await expect(page.getByRole('heading', { name: title, level: 2 })).toHaveCount(1);
+        }
+        await expect(page.getByRole('contentinfo')).toContainText(text.footer.risk);
+        await expect(page.getByRole('link', { name: 'abuse@king4trade.com' })).toHaveAttribute(
+          'href',
+          'mailto:abuse@king4trade.com',
+        );
+      });
+
+      test('a feature row opens and closes', async ({ page }) => {
+        await page.goto(path);
+        const row = page.getByRole('button', { name: text.features.managed.title });
+        await expect(row).toHaveAttribute('aria-expanded', 'false');
+        await row.click();
+        await expect(row).toHaveAttribute('aria-expanded', 'true');
+        await expect(page.getByText(text.features.managed.text)).toBeVisible();
+        await row.click();
+        await expect(row).toHaveAttribute('aria-expanded', 'false');
+      });
+
+      test('a question opens, and the guarantee question answers no', async ({ page }) => {
+        await page.goto(path);
+        const question = page.getByRole('button', { name: text.faq.guaranteed.question });
+        await question.click();
+        await expect(question).toHaveAttribute('aria-expanded', 'true');
+        await expect(page.getByText(text.faq.guaranteed.answer)).toBeVisible();
+      });
+
+      test('"How it works" in the top bar scrolls to the section', async ({ page }) => {
+        await page.setViewportSize({ width: 1280, height: 800 });
+        await page.goto(path);
+        await page.getByRole('navigation', { name: text.nav }).getByRole('link').click();
+        await expect(page).toHaveURL(/#how$/);
+        await expect(page.locator('#how')).toBeInViewport();
+      });
+    });
+  }
 });
