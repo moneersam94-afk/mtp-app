@@ -11,6 +11,7 @@ import {
   SIGN_IN_PATH,
   SIGN_UP_PATH,
   splitLocale,
+  SUSPENDED_PATH,
   WELCOME_PATH,
   withLocale,
 } from '@/lib/auth/paths';
@@ -77,6 +78,24 @@ async function readSession(request: NextRequest, refreshed: Cookie[]) {
 }
 
 type Session = Awaited<ReturnType<typeof readSession>>;
+
+/**
+ * Holds the account and the minute its standing was last asked, so the database is asked
+ * at most once a minute per browser. Only a convenience: a frozen or signed-out session is
+ * refused by the database and Supabase Auth on their own (admin powers, part 1).
+ */
+const STANDING_COOKIE = 'mtp-standing';
+
+/**
+ * Whether the admin froze this account or ended this session. "ok" when the database cannot
+ * be asked: the next minute asks again.
+ */
+async function standing(request: NextRequest, session: Session, now: number) {
+  const mark = `${session.userId}:${Math.floor(now / 60_000)}`;
+  if (!session.userId || request.cookies.get(STANDING_COOKIE)?.value === mark) return { mark };
+  const { data, error } = await session.supabase.rpc('get_my_standing');
+  return { mark, asked: true, state: error ? 'ok' : data };
+}
 
 /** A page being opened, not a server action posted from one. */
 const isOpening = (request: NextRequest) =>
@@ -204,14 +223,34 @@ export default async function proxy(request: NextRequest) {
       const entry = referralCode && !session.signedIn ? SIGN_UP_PATH : SIGN_IN_PATH;
       response = redirect(request, withLocale(locale, entry), `?${next}`);
     } else {
+      const known = isOpening(request) ? await standing(request, session, Date.now()) : null;
+      const blocked = known?.state === 'frozen' || known?.state === 'signed_out';
       const setup =
-        path === WELCOME_PATH || !isOpening(request) ? 'known' : await setupState(request, session);
-      if (setup === 'choose') {
+        blocked || path === WELCOME_PATH || !isOpening(request)
+          ? 'known'
+          : await setupState(request, session);
+      if (blocked) {
+        // Clears this browser's session cookies; the session itself was ended by the admin.
+        await session.supabase.auth.signOut({ scope: 'local' });
+        response =
+          known?.state === 'frozen'
+            ? redirect(request, withLocale(locale, SUSPENDED_PATH))
+            : redirect(request, withLocale(locale, SIGN_IN_PATH));
+      } else if (setup === 'choose') {
         const next = new URLSearchParams({ next: `${pathname}${search}` });
         response = redirect(request, withLocale(locale, WELCOME_PATH), `?${next}`);
       } else {
         response = handleLocale(request);
         if (isOpening(request)) opener = session;
+        if (known?.asked) {
+          response.cookies.set(STANDING_COOKIE, known.mark, {
+            path: '/',
+            maxAge: 120,
+            sameSite: 'lax',
+            httpOnly: true,
+            secure: request.nextUrl.protocol === 'https:',
+          });
+        }
         if (setup === 'chosen' && session.userId) {
           response.cookies.set(SETUP_COOKIE, session.userId, {
             path: '/',

@@ -11,6 +11,12 @@ export const SIGN_UP_PATH = '/sign-up';
  */
 export const WELCOME_PATH = '/welcome';
 
+/**
+ * Where a frozen account is sent, signed out (admin powers, part 1). Anyone may open it; it
+ * names no reason.
+ */
+export const SUSPENDED_PATH = '/suspended';
+
 /** Where a signed-in account lands when no other page was asked for. */
 export const AFTER_SIGN_IN_PATH = '/demo/wallet';
 
@@ -43,6 +49,7 @@ export function isOpenPath(path: string): boolean {
   return (
     isPublicPath(path) ||
     path === '/trading-rules' ||
+    path === SUSPENDED_PATH ||
     path === '/design' ||
     CERTIFICATE_PATH.test(path)
   );

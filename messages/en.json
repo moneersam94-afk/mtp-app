@@ -2786,6 +2786,10 @@
         "unsuspended": {
           "title": "Suspension lifted",
           "body": "Your account works as usual again."
+        },
+        "signed_out": {
+          "title": "Signed out of every device",
+          "body": "Support ended every session of your account. Sign in again. If you did not ask for this, contact support."
         }
       },
       "kyc": {

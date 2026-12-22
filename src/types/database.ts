@@ -555,6 +555,51 @@ export type Database = {
           },
         ];
       };
+      admin_account_actions: {
+        Row: {
+          action: string;
+          created_at: string;
+          created_by: string;
+          id: number;
+          reason: string;
+          request_id: string;
+          user_id: string;
+        };
+        Insert: {
+          action: string;
+          created_at?: string;
+          created_by: string;
+          id?: never;
+          reason: string;
+          request_id: string;
+          user_id: string;
+        };
+        Update: {
+          action?: string;
+          created_at?: string;
+          created_by?: string;
+          id?: never;
+          reason?: string;
+          request_id?: string;
+          user_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'admin_account_actions_created_by_fkey';
+            columns: ['created_by'];
+            isOneToOne: false;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'admin_account_actions_user_id_fkey';
+            columns: ['user_id'];
+            isOneToOne: false;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
       audit_log: {
         Row: {
           action: string;
@@ -4694,6 +4739,7 @@ export type Database = {
           lifted_by: string | null;
           reason: string;
           request_id: string;
+          scope: string;
           user_id: string;
         };
         Insert: {
@@ -4707,6 +4753,7 @@ export type Database = {
           lifted_by?: string | null;
           reason: string;
           request_id: string;
+          scope?: string;
           user_id: string;
         };
         Update: {
@@ -4720,6 +4767,7 @@ export type Database = {
           lifted_by?: string | null;
           reason?: string;
           request_id?: string;
+          scope?: string;
           user_id?: string;
         };
         Relationships: [
@@ -5188,6 +5236,7 @@ export type Database = {
         Returns: undefined;
       };
       admin_academy_tree: { Args: never; Returns: Json };
+      admin_account_standing: { Args: { p_user: string }; Returns: Json };
       admin_add_house_maintenance: {
         Args: {
           p_ends_at: string;
@@ -5762,6 +5811,10 @@ export type Database = {
         };
         Returns: undefined;
       };
+      admin_sign_out_everywhere: {
+        Args: { p_reason: string; p_request_id: string; p_user: string };
+        Returns: number;
+      };
       admin_site_texts: {
         Args: never;
         Returns: {
@@ -6001,6 +6054,15 @@ export type Database = {
       finish_notification_push: {
         Args: { p_id: string; p_result: string; p_token: string };
         Returns: boolean;
+      };
+      freeze_account: {
+        Args: {
+          p_ends_at: string;
+          p_reason: string;
+          p_request_id: string;
+          p_user: string;
+        };
+        Returns: number;
       };
       get_academy: { Args: never; Returns: Json };
       get_academy_certificate: { Args: { p_code: string }; Returns: Json };
@@ -6483,6 +6545,7 @@ export type Database = {
           has_password: boolean;
         }[];
       };
+      get_my_standing: { Args: never; Returns: string };
       get_my_support_house_positions: {
         Args: never;
         Returns: {

@@ -22,6 +22,7 @@ export const notificationEvents = [
   'security.wallet_unlinked',
   'account.suspended',
   'account.unsuspended',
+  'account.signed_out',
   'kyc.approved',
   'kyc.rejected',
   'kyc.revoked',

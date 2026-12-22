@@ -326,7 +326,13 @@ select is_empty(
             'public.get_casino_demo_roll_terms()',
             'public.reset_my_casino_demo(uuid)',
             'public.play_casino_demo_roll(text, integer, boolean, uuid)',
-            'public.get_my_casino_demo_rounds(integer, bigint)'
+            'public.get_my_casino_demo_rounds(integer, bigint)',
+            -- Admin powers part 1: freezing and signing out (accounts.control, checked
+            -- inside), the admin's view of it (subscribers.read), and the caller's own standing.
+            'public.freeze_account(uuid, text, timestamptz, uuid)',
+            'public.admin_sign_out_everywhere(uuid, text, uuid)',
+            'public.admin_account_standing(uuid)',
+            'public.get_my_standing()'
           ]) as signature
           where to_regprocedure(signature) is not null
         )
