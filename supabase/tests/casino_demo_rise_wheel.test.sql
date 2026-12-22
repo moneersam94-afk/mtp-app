@@ -233,8 +233,10 @@ select public.rotate_my_casino_seed('demo', 'second seed');
 select is_empty(
   $$ select r.id from public.casino_demo_rounds r join private.casino_seeds s on s.id = r.seed_id
      where r.game = 'rise'
-       and (r.rise_stop <> private.casino_rise_stop(private.casino_draw(s.revealed_server_seed, s.client_seed, r.nonce), 5)
-         or r.won <> private.casino_rise_wins(private.casino_draw(s.revealed_server_seed, s.client_seed, r.nonce), 5,
+       and (r.rise_stop <> private.casino_rise_stop(
+              private.casino_draw(s.revealed_server_seed, s.client_seed, r.nonce), r.rise_edge)
+         or r.won <> private.casino_rise_wins(
+              private.casino_draw(s.revealed_server_seed, s.client_seed, r.nonce), r.rise_edge,
                                               r.rise_target)) $$,
   'every Rise round checks out against the revealed server seed'
 );
@@ -246,13 +248,13 @@ select is_empty(
   'every Wheel round checks out against the revealed server seed'
 );
 select results_eq(
-  $$ select game, rise_target, rise_stop is not null, wheel_segments
+  $$ select game, rise_target, rise_stop is not null, rise_edge, wheel_segments
      from public.get_my_casino_demo_rounds(1, (select round_id from r1) + 1)
      union all
-     select game, rise_target, rise_stop is not null, wheel_segments
+     select game, rise_target, rise_stop is not null, rise_edge, wheel_segments
      from public.get_my_casino_demo_rounds(1, (select round_id from w1) + 1) $$,
-  $$ values ('rise', '2.375000', true, null::text[]),
-            ('wheel', null, false, array['2.375', '0', '2.375', '0', '0']) $$,
+  $$ values ('rise', '2.375000', true, '5', null::text[]),
+            ('wheel', null, false, null, array['2.375', '0', '2.375', '0', '0']) $$,
   'the history carries what each game needs for checking'
 );
 
