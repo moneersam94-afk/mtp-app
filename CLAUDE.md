@@ -28,6 +28,26 @@ If this file and the spec disagree, stop and ask the owner.
 
 The suggested build order lives in `docs/BUILD_PLAN.md`. Work on one task at a time, tick it when its acceptance criteria pass and the owner approves, and don't start the next phase before the current one is done, unless the owner decides otherwise.
 
+## 0c. Model routing (decided 2026-12-22, to save tokens without lowering quality)
+
+Every task, session and subagent runs on the cheapest model that can do it at the same standard. The coordinator picks the model and effort when starting the session, and says which in the brief.
+
+| Model | Use it for |
+|---|---|
+| **Opus** | Coordination; task plans and owner questions; anything touching money (ledger, SQL money functions and their pgTAP tests, fees, distributions, house trading, casino); auth, KYC, withdrawals, RLS and other security; reviewing every money or security diff before merge. |
+| **Sonnet** | Carrying out an approved written plan: UI screens, translations, e2e test updates, non-money CI fixes, refactors. UI work is checked by Opus from screenshots before it goes to the owner. |
+| **Haiku** | Read-only or mechanical work: reading CI logs and summarizing the cause, code searches, regenerating `src/types/database.ts`, formatting, updating `HANDOFF.md`. |
+
+Lower the reasoning effort for simple or mechanical work.
+
+Quality guards (these never bend to save tokens):
+1. Money and security code is written by Opus, or fully reviewed by Opus before merge.
+2. Work from a cheaper model reaches the owner only after its tests and full CI pass.
+3. Escalation: if a cheaper model fails twice on the same problem, or meets anything ambiguous or a decision outside the plan, it stops and hands the task to Opus. It never makes a product, money, security or design decision itself.
+4. Plans come from Opus. Cheaper models carry out a written, approved plan.
+
+Token habits: start each session with a short, focused brief instead of a long history; read CI failure summaries, not whole logs; run targeted tests while building and full CI once when the task is ready.
+
 ## 1. What we are building
 
 A bilingual (Arabic/English) web app where subscribers deposit USDT, join trades managed by one trader (the admin) via time-limited codes or auto-participation, and receive each trade's real profit or loss pro-rata. It also has a demo space (virtual balance, mirrored managed trades, personal demo trading, competitions), an academy, flexible challenges, a two-generation referral system, investment levels and team ranks.
