@@ -2,7 +2,7 @@ begin;
 
 create extension if not exists pgtap with schema extensions;
 
-select plan(21);
+select plan(22);
 
 create function pg_temp.u(name text) returns uuid language sql immutable as $$
   select ('00000000-0000-4000-8000-0000000007' || name)::uuid
@@ -120,11 +120,10 @@ select s.key,
     when 'boolean' then 'false'::jsonb
     when 'country_list' then '[]'::jsonb
   end,
-  now() - interval '1 minute', 'Test values', gen_random_uuid()
+  now(), 'Test values', gen_random_uuid()
 from public.settings s
 where s.key in (select private.missing_settings('deposits'));
-insert into public.setting_versions (setting_key, value, effective_at, reason, request_id) values
-  ('deposits.min_amount', '"10"', now() - interval '30 seconds', 'Test values', gen_random_uuid());
+select is(private.setting_numeric('deposits.min_amount'), 10::numeric, 'the deposit minimum is 10');
 
 select public.record_deposit('self', '0xa1:0', pg_temp.addr(0), 'usdt_bep20', '5', '0');
 select is(
