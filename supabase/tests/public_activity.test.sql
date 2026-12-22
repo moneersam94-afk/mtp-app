@@ -47,11 +47,15 @@ insert into auth.users (id) values
   (pg_temp.u('f0'));
 select private.bootstrap_owner(pg_temp.u('f0'), 'Test owner');
 
+-- Sign-up times a few days apart. The creation time never changes in real life, so the
+-- guard is lifted for these lines only, inside this rolled-back test.
+alter table public.profiles disable trigger protect_profile;
 update public.profiles set created_at = now() - interval '5 days' where id = pg_temp.u('a1');
 update public.profiles set created_at = now() - interval '4 days' where id = pg_temp.u('b1');
 update public.profiles set created_at = now() - interval '3 days' where id = pg_temp.u('c1');
 update public.profiles set created_at = now() - interval '2 days' where id = pg_temp.u('d1');
 update public.profiles set created_at = now() - interval '1 day' where id = pg_temp.u('e1');
+alter table public.profiles enable trigger protect_profile;
 
 select pg_temp.as_user(pg_temp.u('a1'));
 select public.set_my_username('alice', gen_random_uuid());
@@ -84,7 +88,7 @@ select throws_ok(
 );
 select pg_temp.nobody();
 select throws_ok(
-  $$ select public.set_my_activity_visibility(true) $$, null, null,
+  $$ select public.set_my_activity_visibility(true) $$, '42501', null,
   'signed out, nobody can set a choice'
 );
 
@@ -102,6 +106,7 @@ values (pg_temp.u('e1'), gen_random_uuid(), 'Test suspension', pg_temp.u('f0'));
 select is(pg_temp.list(), 'joined:bob_b,joined:alice', 'a suspended account is left out');
 
 -- A deposit held below the minimum does not count; one that reaches the balance does.
+select set_config('request.jwt.claims', '', true);
 select private.import_deposit_addresses(
   (select jsonb_agg(jsonb_build_object('index', n, 'address', pg_temp.addr(n))) from generate_series(0, 1) as n),
   'Pool from the wallet tool');
@@ -141,7 +146,7 @@ select is(pg_temp.list(), 'went_real:alice,joined:bob_b,joined:alice',
 
 -- What leaves the database: kind, name, picture, minute. Never an amount or an id.
 select results_eq(
-  $$ select string_agg(a.parameter_name, ',' order by a.ordinal_position)
+  $$ select string_agg(a.parameter_name::text, ',' order by a.ordinal_position)
      from information_schema.parameters a
      join information_schema.routines r on r.specific_name = a.specific_name
      where r.routine_schema = 'public' and r.routine_name = 'get_recent_activity' and a.parameter_mode = 'OUT' $$,
