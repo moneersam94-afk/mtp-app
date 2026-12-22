@@ -320,7 +320,13 @@ select is_empty(
             'public.admin_set_casino_kill(boolean, text, uuid)',
             'public.admin_set_casino_game(text, boolean, text, uuid)',
             'public.get_my_casino_seeds(text, integer)',
-            'public.rotate_my_casino_seed(text, text)'
+            'public.rotate_my_casino_seed(text, text)',
+            -- Step 5c-2: a person's own demo chips and Crown Roll bets.
+            'public.get_my_casino_demo_wallet()',
+            'public.get_casino_demo_roll_terms()',
+            'public.reset_my_casino_demo(uuid)',
+            'public.play_casino_demo_roll(text, integer, boolean, uuid)',
+            'public.get_my_casino_demo_rounds(integer, bigint)'
           ]) as signature
           where to_regprocedure(signature) is not null
         )
