@@ -291,6 +291,13 @@
   }
 }
 
+/* The landing's horizon under the crown. Decorative: mark its element aria-hidden. */
+@utility horizon-glow {
+  background-image: var(--horizon-glow);
+  -webkit-mask-image: var(--horizon-fade);
+  mask-image: var(--horizon-fade);
+}
+
 /* The floating tab bar keeps clear of the home indicator. */
 @utility float-bottom {
   margin-bottom: max(0.5rem, env(safe-area-inset-bottom));
