@@ -84,8 +84,9 @@ select is(pg_temp.error_of('select public.admin_export_contacts()'),
   'the owner with an old code is refused');
 
 select pg_temp.sign_in('00000000-0000-4000-8000-0000000000f0', 'aal1', null);
+-- Permissions count only at aal2, so this is refused before the code is checked.
 select is(pg_temp.error_of('select public.admin_export_contacts()'),
-  '42501:A fresh two-factor code is required',
+  '42501:Permission required: subscribers.export',
   'the owner without a second factor is refused');
 
 select is(pg_temp.exports(), 0, 'a refused export is not recorded');
