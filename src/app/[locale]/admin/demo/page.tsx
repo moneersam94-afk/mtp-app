@@ -32,7 +32,7 @@ export default async function Page({ params }: PageProps<'/[locale]/admin/demo'>
 
   return (
     <>
-      <h1 className="text-xl font-semibold">{t('demo.title')}</h1>
+      <h1 className="min-w-0 text-xl font-semibold wrap-anywhere">{t('demo.title')}</h1>
       <p className="text-muted-foreground">{t('demo.intro')}</p>
       {failed ? (
         <Notice kind="error" title={t('errors.loadFailed')} />

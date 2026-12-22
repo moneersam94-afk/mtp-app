@@ -47,7 +47,7 @@ export function TabBar({ space, variant, labels }: Props) {
               aria-current={active ? 'page' : undefined}
               data-testid={`tab-${tab}`}
               className={cn(
-                'flex pressable items-center -outline-offset-2',
+                'relative flex pressable items-center -outline-offset-2',
                 variant === 'bar'
                   ? 'min-h-13 flex-col justify-center gap-0.5 px-0.5 pt-1 pb-0.5 text-center tab-label'
                   : 'min-h-11 gap-3 rounded-lg px-3 hover:bg-muted',
@@ -66,6 +66,12 @@ export function TabBar({ space, variant, labels }: Props) {
               <span className={cn('min-w-0', active && variant === 'bar' && 'font-semibold')}>
                 {labels[tab]}
               </span>
+              {active && variant === 'bar' && (
+                <span
+                  aria-hidden="true"
+                  className="absolute bottom-0.5 size-1 rounded-full bg-current"
+                />
+              )}
             </Link>
           </li>
         );

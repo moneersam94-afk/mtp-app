@@ -4,6 +4,7 @@ import {
   BadgeCheck,
   ChevronRight,
   CircleUserRound,
+  Crown,
   Gauge,
   LifeBuoy,
   LogOut,
@@ -140,15 +141,22 @@ export function AccountMenu({
         aria-label={labels.open}
         data-testid="account-menu"
         // In pixels like every control of the top bar, so it keeps its size at large text.
-        className="inline-flex size-touch shrink-0 pressable items-center justify-center rounded-full hover:bg-muted"
+        className="relative inline-flex size-touch shrink-0 pressable items-center justify-center rounded-full hover:bg-muted"
       >
         {profile ? (
-          <Avatar
-            username={profile.username}
-            url={profile.avatarUrl}
-            size="md"
-            className="size-3/4"
-          />
+          <>
+            <Avatar
+              username={profile.username}
+              url={profile.avatarUrl}
+              size="md"
+              className="size-3/4"
+            />
+            {/* The brand crown on the member's picture. */}
+            <Crown
+              aria-hidden="true"
+              className="absolute end-0.5 bottom-0.5 size-3.5 fill-gold-shine text-gold-shine"
+            />
+          </>
         ) : (
           <CircleUserRound aria-hidden="true" className="size-3/4" />
         )}

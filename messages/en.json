@@ -25,7 +25,8 @@
       "verification": "Verification",
       "settings": "Settings & security",
       "admin": "Admin panel"
-    }
+    },
+    "moreInfo": "More information"
   },
   "language": {
     "other": "العربية",
@@ -464,7 +465,8 @@
       "in_trades": "In trades",
       "pending_withdrawal": "Pending withdrawal",
       "pending_rewards": "Pending rewards",
-      "pendingRewardsNote": "Not withdrawable until approved, and not part of the total."
+      "pendingRewardsNote": "Not withdrawable until approved, and not part of the total.",
+      "trend": "Your total balance over the last 30 days"
     },
     "stats": {
       "title": "Statistics",
@@ -472,6 +474,7 @@
       "withdrawals": "Total withdrawals",
       "tradeResult": "Net trade results",
       "tradeResultThisMonth": "Trade results this month",
+      "tradeResultThisWeek": "Trade results this week",
       "performanceFees": "Performance fees paid",
       "withdrawalFees": "Withdrawal fees paid",
       "referralGen1": "Referral rewards: first generation",
@@ -657,6 +660,8 @@
     },
     "withdrawLink": "Withdraw",
     "depositLink": "Deposit",
+    "greeting": "Hi, {name}",
+    "greetingNoName": "Welcome back",
     "statementLink": "Statement",
     "backToWallet": "Wallet",
     "privacy": {
@@ -2420,6 +2425,7 @@
       "stopLoss": "Planned stop-loss",
       "maxLoss": "Most you can lose",
       "maxLossValue": "{percent}% of what you put in",
+      "chart": "{instrument} price over the last 24 hours",
       "yourMax": "Most you can put in now",
       "joined": "You joined with",
       "join": "Join",
@@ -3351,7 +3357,9 @@
       "registered": "On sign-up",
       "direct": "{count} active direct members",
       "both": "{direct} active direct and {second} in the second generation",
-      "shares": "Your share of the platform's fee: {first}% from the first generation, {second}% from the second"
+      "first": "First generation",
+      "second": "Second generation",
+      "sharesNote": "The figures are your share of the platform's fee on your team's profits."
     },
     "rules": {
       "title": "Promotion rules",
