@@ -226,13 +226,13 @@ as $$
 declare
   state public.casino_state;
   reserve_id bigint := private.ledger_account('casino_reserve');
-  reserve numeric;
+  reserve_now numeric;
   since timestamptz;
   loss numeric;
 begin
   perform private.require_permission('casino.manage');
   select * into state from public.casino_state s where s.id;
-  select a.balance into reserve from public.ledger_accounts a where a.id = reserve_id;
+  select a.balance into reserve_now from public.ledger_accounts a where a.id = reserve_id;
   since := greatest(private.casino_period_start('day'), coalesce(state.real_resumed_at, '-infinity'::timestamptz));
   -- The same measure as the reserve watch (C7, C8): the reserve is equity, a positive entry lowers it.
   select coalesce(pg_catalog.sum(e.amount), 0) into loss
@@ -242,16 +242,16 @@ begin
   return query select
     state.real_on, state.real_paused_at, state.real_resumed_at,
     array(select private.casino_real_missing()),
-    reserve::numeric(20, 6)::text,
-    pg_catalog.trunc(least(reserve, reserve * private.setting_numeric('casino.max_payout_reserve_percent') / 100), 6)::text,
+    reserve_now::numeric(20, 6)::text,
+    pg_catalog.trunc(least(reserve_now, reserve_now * private.setting_numeric('casino.max_payout_reserve_percent') / 100), 6)::text,
     (select coalesce(-pg_catalog.sum(e.amount), 0) from public.ledger_transactions t
      join public.ledger_entries e on e.transaction_id = t.id and e.account_id = reserve_id
      where t.type = 'casino_funding')::numeric(20, 6)::text,
     (select coalesce(pg_catalog.sum(e.amount), 0) from public.ledger_transactions t
      join public.ledger_entries e on e.transaction_id = t.id and e.account_id = reserve_id
      where t.type = 'casino_defunding')::numeric(20, 6)::text,
-    case when loss > 0 and reserve + loss > 0
-      then pg_catalog.round(loss / (reserve + loss) * 100, 2)::text else '0' end,
+    case when loss > 0 and reserve_now + loss > 0
+      then pg_catalog.round(loss / (reserve_now + loss) * 100, 2)::text else '0' end,
     (select pg_catalog.count(distinct r.user_id) from public.casino_rounds r
      where r.created_at >= private.casino_period_start('day')),
     (select coalesce(pg_catalog.sum(a.balance), 0) from public.ledger_accounts a
