@@ -22,9 +22,11 @@ import {
 import { supabaseBrowser } from '@/lib/supabase/browser';
 
 import { AttachmentsField, uploadAttachments } from './attachments-field';
-import type { DisputeTrade } from './types';
+import type { DisputePosition, DisputeTrade } from './types';
 
-type Problems = Partial<Record<'subject' | 'body' | 'trade', true>> & { files?: FileProblem };
+type Problems = Partial<Record<'subject' | 'body' | 'trade' | 'house_position', true>> & {
+  files?: FileProblem;
+};
 
 /**
  * A new ticket: what it is about, a subject, the message and any files. The files go to
@@ -34,12 +36,16 @@ export function NewTicketForm({
   userId,
   filesLimit,
   trades,
+  positions,
+  positionsUnavailable,
   initial,
 }: {
   userId: string;
   filesLimit: number;
   trades: DisputeTrade[];
-  initial: { category: SupportCategory; subject: string };
+  positions: DisputePosition[];
+  positionsUnavailable: boolean;
+  initial: { category: SupportCategory; subject: string; position: number | null };
 }) {
   const t = useTranslations('support.new');
   const tc = useTranslations('support.categories');
@@ -50,6 +56,9 @@ export function NewTicketForm({
   const [subject, setSubject] = useState(initial.subject);
   const [body, setBody] = useState('');
   const [trade, setTrade] = useState('');
+  const [position, setPosition] = useState(
+    initial.position === null ? '' : String(initial.position),
+  );
   const [files, setFiles] = useState<File[]>([]);
   const [problems, setProblems] = useState<Problems>({});
   const [refused, setRefused] = useState<SupportErrorKey | null>(null);
@@ -64,6 +73,12 @@ export function NewTicketForm({
     if (!cleanedSubject) found.subject = true;
     if (!cleanedBody) found.body = true;
     if (category === 'trade_dispute' && !trade) found.trade = true;
+    if (
+      category === 'house_trade_dispute' &&
+      !positions.some((item) => String(item.id) === position)
+    ) {
+      found.house_position = true;
+    }
     const fileProblem = checkFiles(files, filesLimit);
     if (fileProblem) found.files = fileProblem;
     setProblems(found);
@@ -77,14 +92,24 @@ export function NewTicketForm({
       setRefused('upload');
       return;
     }
-    const { data, error } = await supabaseBrowser().rpc('open_support_ticket', {
-      p_category: category,
+    const supabase = supabaseBrowser();
+    const common = {
       p_subject: cleanedSubject as string,
       p_body: cleanedBody as string,
-      p_trade_id: category === 'trade_dispute' ? Number(trade) : (null as unknown as number),
       p_folder: (folder ?? null) as unknown as string,
       p_request_id: requestId,
-    });
+    };
+    const { data, error } =
+      category === 'house_trade_dispute'
+        ? await supabase.rpc('open_house_support_ticket', {
+            ...common,
+            p_house_position_id: Number(position),
+          })
+        : await supabase.rpc('open_support_ticket', {
+            ...common,
+            p_category: category,
+            p_trade_id: category === 'trade_dispute' ? Number(trade) : (null as unknown as number),
+          });
     if (error || typeof data !== 'number') {
       setBusy(false);
       setRefused(supportErrorKey(error));
@@ -108,6 +133,28 @@ export function NewTicketForm({
             />
           ))}
         </ChoiceGroup>
+        {category === 'house_trade_dispute' &&
+          (positionsUnavailable ? (
+            <Notice kind="error" title={t('positionsUnavailable')} />
+          ) : positions.length === 0 ? (
+            <Notice title={t('noPositions')} />
+          ) : (
+            <SelectField
+              label={t('position')}
+              hint={t('positionHint')}
+              value={position}
+              onChange={(event) => setPosition(event.target.value)}
+              data-testid="support-house-position"
+              {...(problems.house_position && { error: te('house_position') })}
+            >
+              <option value="">{t('positionPick')}</option>
+              {positions.map((item) => (
+                <option key={item.id} value={item.id}>
+                  {item.symbol} · #{item.id} · {item.opened_at.slice(0, 10)}
+                </option>
+              ))}
+            </SelectField>
+          ))}
         {category === 'trade_dispute' &&
           (trades.length === 0 ? (
             <Notice title={t('noTrades')} />
@@ -163,7 +210,14 @@ export function NewTicketForm({
       <p className="text-sm text-muted-foreground">{t('privacy')}</p>
       {refused && <Notice kind="error" title={te(refused)} />}
       <div>
-        <Button type="submit" busy={busy} data-testid="support-send">
+        <Button
+          type="submit"
+          busy={busy}
+          disabled={
+            category === 'house_trade_dispute' && (positionsUnavailable || positions.length === 0)
+          }
+          data-testid="support-send"
+        >
           {t('send')}
         </Button>
       </div>

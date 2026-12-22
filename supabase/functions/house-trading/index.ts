@@ -11,8 +11,13 @@
  * it belongs to. SUPABASE_URL, SUPABASE_ANON_KEY and SUPABASE_SERVICE_ROLE_KEY are provided
  * by Supabase.
  */
-import { fetchSourcePrices, isSecondSource } from '../_shared/house-prices.ts';
-import { houseErrorOf, houseRpcFor, parseHouseCommand } from '../_shared/house-trading.ts';
+import { fetchSourcePrices, isHouseSymbol, isSecondSource } from '../_shared/house-prices.ts';
+import {
+  houseErrorOf,
+  houseRpcFor,
+  matchesPosition,
+  parseHouseCommand,
+} from '../_shared/house-trading.ts';
 
 declare const Deno: {
   env: { get(name: string): string | undefined };
@@ -65,13 +70,42 @@ Deno.serve(async (request) => {
     const person = await personOf(request);
     if (!person) return answer({ error: 'signed_out' }, 401);
 
+    const body: unknown = await request.json().catch(() => null);
+    if (body && typeof body === 'object' && 'action' in body && body.action === 'quote') {
+      if (!('symbol' in body) || !isHouseSymbol(body.symbol))
+        return answer({ error: 'bad_input' }, 400);
+      const source = await rpc('house_second_source', {});
+      if (!source.ok || !isSecondSource(source.body)) return answer({ quote: null });
+      const { prices } = await fetchSourcePrices(fetch, body.symbol, source.body);
+      const verified = await rpc('house_quote', { p_symbol: body.symbol, p_prices: prices });
+      return answer({ quote: verified.ok ? verified.body : null });
+    }
+    if (!body || typeof body !== 'object' || !('account' in body) || body.account !== person) {
+      return answer({ error: 'signed_out' }, 401);
+    }
     let command;
     try {
-      command = parseHouseCommand(await request.json());
+      command = parseHouseCommand(body);
     } catch {
       return answer({ error: 'bad_input' }, 400);
     }
 
+    // Recheck revoked wallet sessions under the original JWT before using service_role.
+    const session = await fetch(`${required('SUPABASE_URL')}/rest/v1/rpc/get_my_house_session`, {
+      method: 'POST',
+      headers: {
+        apikey: required('SUPABASE_ANON_KEY'),
+        authorization: request.headers.get('authorization')!,
+        'content-type': 'application/json',
+      },
+      body: JSON.stringify(command.action === 'close' ? { p_position: command.position } : {}),
+    });
+    if (!session.ok) return answer({ error: 'signed_out' }, 401);
+    const identity = (await session.json()) as { user?: unknown; symbol?: unknown };
+    if (identity.user !== person) return answer({ error: 'signed_out' }, 401);
+    if (command.action === 'close' && !matchesPosition(command.symbol, identity.symbol)) {
+      return answer({ error: 'position_closed' }, 409);
+    }
     const source = await rpc('house_second_source', {});
     const second = source.ok && isSecondSource(source.body) ? source.body : null;
     const { prices, errors } = await fetchSourcePrices(fetch, command.symbol, second);
@@ -81,7 +115,7 @@ Deno.serve(async (request) => {
     const result = await rpc(name, args);
     if (!result.ok) {
       const error = houseErrorOf(result.body);
-      if (error === 'failed') console.error('House order failed', result.body);
+      if (error === 'failed') console.error('House order RPC failed', name);
       return answer({ error }, error === 'failed' ? 500 : 409);
     }
     return answer({ id: result.body });

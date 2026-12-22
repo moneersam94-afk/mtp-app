@@ -2,7 +2,7 @@ begin;
 
 create extension if not exists pgtap with schema extensions;
 
-select plan(45);
+select plan(47);
 
 create function pg_temp.sign_in(user_id uuid, aal text, code_seconds_ago integer)
 returns void
@@ -314,6 +314,12 @@ select results_eq(
   $$ values ('correction', (pg_temp.close_of(1)).transaction_id) $$,
   'as a correction that points to the close''s own transaction'
 );
+select pg_temp.as_user(pg_temp.u('a1'));
+select is(public.get_my_house_desk()#>>'{positions,0,closes,0,correction,evidence}',
+  (select evidence from first_fix),'the subscriber sees evidence for a booked correction');
+select is(public.get_my_house_desk()#>>'{positions,0,closes,0,pnl}',
+  (select pnl::text from before_correction),'history retains the original settlement');
+select pg_temp.owner();
 select is((pg_temp.close_of(1)).pnl, (select pnl from before_correction), 'the close itself is never edited');
 select is(pg_temp.correct(1, null, '100500', pg_temp.r(501)), (select id from first_fix), 'the same request corrects once');
 select throws_ok(

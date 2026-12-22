@@ -9,6 +9,11 @@ import {
 } from './history';
 
 describe('readHistoryFilter', () => {
+  it('includes personal margin and settlement entries without exposing house-only categories', () => {
+    for (const category of ['position', 'position_result'])
+      expect(readHistoryFilter({ category }).category).toBe(category);
+    expect(readHistoryFilter({ category: 'house' }).category).toBeNull();
+  });
   it('reads a category, a period and a page', () => {
     expect(
       readHistoryFilter({

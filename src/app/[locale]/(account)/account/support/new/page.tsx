@@ -4,7 +4,7 @@ import { getMessages, getTranslations } from 'next-intl/server';
 
 import { NewTicketForm } from '@/components/support/new-ticket-form';
 import { SupportHeader } from '@/components/support/support-parts';
-import type { DisputeTrade, SupportInfo } from '@/components/support/types';
+import type { DisputePosition, DisputeTrade, SupportInfo } from '@/components/support/types';
 import { Notice } from '@/components/ui/display';
 import { readLocale } from '@/lib/read-locale';
 import { isSupportCategory, type SupportCategory } from '@/lib/support';
@@ -28,9 +28,10 @@ export default async function NewTicketPage({ params, searchParams }: Props) {
   const supabase = await supabaseServer();
   const { support } = await getMessages();
 
-  const [infoResult, tradesResult, claims] = await Promise.all([
+  const [infoResult, tradesResult, positionsResult, claims] = await Promise.all([
     supabase.rpc('get_support_info'),
     supabase.rpc('get_my_trades'),
+    supabase.rpc('get_my_support_house_positions'),
     supabase.auth.getClaims(),
   ]);
   const info = infoResult.data?.[0] as SupportInfo | undefined;
@@ -50,6 +51,12 @@ export default async function NewTicketPage({ params, searchParams }: Props) {
       id: row.trade_id,
       label: `${row.instrument} · ${row.code} · ${row.closed_at.slice(0, 10)}`,
     }));
+
+  const positions: DisputePosition[] = positionsResult.data ?? [];
+  const position =
+    category === 'house_trade_dispute' && typeof query.position === 'string'
+      ? (positions.find((item) => String(item.id) === query.position)?.id ?? null)
+      : null;
 
   const blocked =
     !info?.accepting ||
@@ -77,7 +84,9 @@ export default async function NewTicketPage({ params, searchParams }: Props) {
             userId={userId}
             filesLimit={info.files_per_message ?? 0}
             trades={trades}
-            initial={{ category, subject }}
+            positions={positions}
+            positionsUnavailable={!!positionsResult.error}
+            initial={{ category, subject, position }}
           />
         </NextIntlClientProvider>
       )}
