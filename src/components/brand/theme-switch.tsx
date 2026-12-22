@@ -38,20 +38,17 @@ function readServerChoice(): Choice {
 function applyChoice(value: Choice) {
   const root = document.documentElement;
   try {
-    if (value === 'auto') {
-      delete root.dataset.theme;
-      localStorage.removeItem(themeStorageKey);
-    } else {
-      root.dataset.theme = value;
-      localStorage.setItem(themeStorageKey, value);
-    }
+    if (value === 'auto') delete root.dataset.theme;
+    else root.dataset.theme = value;
+    // "auto" is stored too: with nothing stored the page is dark.
+    localStorage.setItem(themeStorageKey, value);
   } catch {
     // Private mode: the choice lasts until the page is closed.
   }
   window.dispatchEvent(new Event(themeChangeEvent));
 }
 
-/** Auto follows the system. The choice stays on this device; the account copy comes later. */
+/** Dark by default; auto follows the system. The choice stays on this device; the account copy comes later. */
 export function ThemeSwitch({ className }: { className?: string }) {
   const t = useTranslations('theme');
   const choice = useSyncExternalStore(subscribe, readChoice, readServerChoice);

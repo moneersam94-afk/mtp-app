@@ -45,11 +45,11 @@ export function TabBar({ space, variant, labels }: Props) {
               className={cn(
                 'flex pressable items-center -outline-offset-2',
                 variant === 'bar'
-                  ? 'min-h-14 flex-col justify-center gap-0.5 px-0.5 pt-1.5 pb-1 text-center tab-label'
+                  ? 'min-h-13 flex-col justify-center gap-0.5 px-0.5 pt-1 pb-0.5 text-center tab-label'
                   : 'min-h-11 gap-3 rounded-lg px-3 hover:bg-muted',
                 active
                   ? variant === 'bar'
-                    ? 'text-primary'
+                    ? 'rounded-xl bg-muted text-primary'
                     : 'bg-muted font-semibold text-primary'
                   : 'text-muted-foreground',
               )}

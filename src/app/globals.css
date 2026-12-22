@@ -38,11 +38,13 @@
   --color-scrim: var(--scrim);
 
   --font-*: initial;
-  /* Apple devices show their own font. The web fonts load only where it is missing. */
-  --font-sans:
-    -apple-system, BlinkMacSystemFont, var(--font-latin), var(--font-arabic), system-ui, sans-serif;
+  /* Direction A: IBM Plex Sans Arabic for text, Readex Pro for headings and amounts. */
+  --font-sans: var(--font-body-latin), var(--font-body-arabic), system-ui, sans-serif;
+  --font-display:
+    var(--font-display-latin), var(--font-display-arabic), var(--font-body-arabic), system-ui,
+    sans-serif;
 
-  /* Apple's iOS sizes, with taller lines because Arabic needs them. */
+  /* The type scale, with taller lines because Arabic needs them. */
   --text-*: initial;
   --text-xs: 0.8125rem;
   --text-xs--line-height: 1.4;
@@ -71,15 +73,17 @@
   --spacing-touch: 44px;
 
   --radius-*: initial;
-  --radius-sm: 8px;
-  --radius-md: 10px;
-  --radius-lg: 14px;
-  --radius-xl: 16px;
+  --radius-sm: 10px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-xl: 20px;
   --radius-2xl: 28px;
 
-  /* For floating elements only. Content is separated by its surface color. */
+  /* For floating elements, and the glow under the primary button. Content is separated by
+     its surface color and fine edge. */
   --shadow-*: initial;
   --shadow-floating: var(--floating-shadow);
+  --shadow-tint-glow: var(--tint-glow);
   --inset-shadow-*: initial;
   --drop-shadow-*: initial;
   --text-shadow-*: initial;
@@ -204,13 +208,38 @@
 
 /* Amounts grow with the text size, but never past the width of the screen. */
 @utility amount-hero {
-  font-size: min(2.125rem, 17vw);
-  line-height: 1.25;
+  font-family: var(--font-display);
+  font-size: min(2.5rem, 17vw);
+  line-height: 1.2;
 }
 
 @utility amount-hero-long {
-  font-size: min(2.125rem, 9vw);
-  line-height: 1.25;
+  font-family: var(--font-display);
+  font-size: min(2.5rem, 9vw);
+  line-height: 1.2;
+}
+
+/* Floating bars only (top bar, tab bar): frosted glass over the content scrolling under it.
+   Plain surface where the system asks for less transparency. */
+@utility glass {
+  background-color: var(--glass);
+  -webkit-backdrop-filter: blur(20px) saturate(1.4);
+  backdrop-filter: blur(20px) saturate(1.4);
+
+  @media (prefers-reduced-transparency: reduce) {
+    background-color: var(--surface);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
+
+@utility glass-edge {
+  border: 1px solid var(--glass-edge);
+}
+
+/* The floating tab bar keeps clear of the home indicator. */
+@utility float-bottom {
+  margin-bottom: max(0.5rem, env(safe-area-inset-bottom));
 }
 
 /* Feedback on every press (buttons 5). Transitions can be interrupted; keyframes cannot. */
@@ -313,7 +342,23 @@
   h1,
   h2,
   h3 {
+    font-family: var(--font-display);
     text-wrap: balance;
+  }
+
+  /* Direction A: one soft glow at the top of the screen. */
+  .bg-background {
+    background-image: var(--page-glow);
+    background-repeat: no-repeat;
+    background-size: 100% 36rem;
+  }
+
+  /* Every surface has a fine light edge and a faint sheen at its top, like glass, without the
+     cost of blurring what is under it. A shadow utility on the same element wins. */
+  .bg-card,
+  .bg-popover {
+    background-image: var(--surface-sheen);
+    box-shadow: inset 0 0 0 1px var(--surface-edge);
   }
 
   ::selection {

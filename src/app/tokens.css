@@ -1,10 +1,14 @@
 /*
  * King4Trade identity: King Indigo and Crown Gold (approved by the owner on 2026-12-07).
+ * Direction A "Royal Glass" (approved on 2026-12-22): a night-indigo canvas with one soft glow,
+ * surfaces edged with a fine light line, glass only on floating bars, and a colored glow under
+ * the primary button. Dark is the default; light matches it.
  * This is the only file allowed to contain a color.
  * src/design/tokens.test.ts measures the contrast of every pair in every mode.
  *
- * Every token is light-dark(light, dark). The mode follows the system unless the user picks
- * one: <html data-theme="light|dark">. High contrast always follows the system.
+ * Every token is light-dark(light, dark). The mode is dark unless the user picks light or
+ * "auto" (follow the system): <html data-theme="light|dark">. High contrast always follows
+ * the system.
  *
  * Budget: about 70% neutrals, 20% indigo, 5% gold (trophy, rewards, VIP, casino only),
  * 5% profit, loss and demo.
@@ -19,14 +23,14 @@
 [data-surface='casino'] {
   color-scheme: light dark;
 
-  --background: light-dark(#f5f5f7, #000000);
-  --surface: light-dark(#ffffff, #1c1c1e);
-  --raised: light-dark(#ffffff, #2c2c2e);
-  --text: light-dark(#1d1d1f, #f5f5f7);
-  --text-secondary: light-dark(#636366, #aeaeb2);
-  --separator: light-dark(#d2d2d7, #38383a);
-  --control: light-dark(#86868b, #8e8e93);
-  --fill: light-dark(#ececf0, #3a3a3c);
+  --background: light-dark(#f4f3fa, #07061a);
+  --surface: light-dark(#ffffff, #14132c);
+  --raised: light-dark(#ffffff, #1c1b39);
+  --text: light-dark(#14122b, #f5f5f7);
+  --text-secondary: light-dark(#5c5a74, #b3b1cc);
+  --separator: light-dark(#dddbea, #2c2a4f);
+  --control: light-dark(#7d7b97, #8e8cae);
+  --fill: light-dark(#ebe9f5, #25234a);
 
   /* The tint as text and as a filled control. Outside both spaces it is the brand indigo. */
   --space: light-dark(#4f46e5, #a09dff);
@@ -49,13 +53,20 @@
   --level-platinum: light-dark(#6f7f95, #c9d3e0);
   --level-diamond: light-dark(#3aa0d8, #7fd3ff);
 
-  /* The wallet card: indigo into deep violet, with white text in both modes. */
-  --hero: linear-gradient(
-    135deg,
-    light-dark(#4f46e5, #4338ca) 0%,
-    light-dark(#3b2a9e, #2a1d7a) 55%,
-    light-dark(#2e1065, #1a0b45) 100%
-  );
+  /* The wallet card: a royal-indigo light rising from one corner into night, white text in
+     both modes. */
+  --hero:
+    radial-gradient(
+      120% 95% at 88% 0%,
+      light-dark(rgb(129 124 255 / 85%), rgb(91 87 240 / 75%)) 0%,
+      transparent 62%
+    ),
+    linear-gradient(
+      160deg,
+      light-dark(#4f46e5, #2a237a) 0%,
+      light-dark(#3b2a9e, #17134a) 55%,
+      light-dark(#2e1065, #0d0b2b) 100%
+    );
   --on-hero: #ffffff;
   --on-hero-secondary: rgb(255 255 255 / 78%);
   --hero-shine: linear-gradient(
@@ -64,6 +75,25 @@
     rgb(255 255 255 / 18%) 50%,
     transparent 65%
   );
+
+  /* Direction A: the soft glow at the top of every screen, the fine edge and top sheen of
+     every surface, the glass of floating bars, and the glow under the primary button. */
+  --page-glow: radial-gradient(
+    70% 45% at 50% -8%,
+    light-dark(rgb(79 70 229 / 9%), rgb(91 87 240 / 24%)),
+    transparent 72%
+  );
+  --surface-edge: light-dark(rgb(20 18 43 / 7%), rgb(255 255 255 / 9%));
+  --surface-sheen: linear-gradient(
+    180deg,
+    light-dark(rgb(255 255 255 / 0%), rgb(255 255 255 / 4%)),
+    transparent 45%
+  );
+  --glass: light-dark(rgb(255 255 255 / 74%), rgb(20 19 44 / 70%));
+  --glass-edge: light-dark(rgb(20 18 43 / 9%), rgb(255 255 255 / 12%));
+  --tint-glow:
+    0 10px 28px -6px light-dark(rgb(79 70 229 / 40%), rgb(91 87 240 / 60%)),
+    inset 0 1px 0 rgb(255 255 255 / 22%);
 
   --scrim: light-dark(rgb(0 0 0 / 45%), rgb(0 0 0 / 60%));
   --floating-shadow:

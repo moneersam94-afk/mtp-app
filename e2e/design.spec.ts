@@ -254,6 +254,7 @@ test.describe('system settings', () => {
     await page.goto('/demo/wallet');
     await expect(page.locator('link[rel=manifest]')).toHaveCount(1);
     await expect(page.locator('link[rel=apple-touch-icon]')).toHaveCount(1);
-    await expect(page.locator('meta[name=theme-color]')).toHaveCount(2);
+    // One color: the app is dark unless the user picks light.
+    await expect(page.locator('meta[name=theme-color]')).toHaveCount(1);
   });
 });
