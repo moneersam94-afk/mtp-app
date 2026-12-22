@@ -155,7 +155,14 @@ insert into public.setting_versions (setting_key, value, effective_at, reason, r
   ('casino.roll_max_win_chance_percent', '"95"', now(), 'Test values', gen_random_uuid()),
   ('casino.max_bets_per_second', '"5"', now(), 'Test values', gen_random_uuid()),
   ('casino.demo_chips', '"1000"', now(), 'Test values', gen_random_uuid()),
-  ('casino.demo_reset_period', '"P7D"', now(), 'Test values', gen_random_uuid());
+  ('casino.demo_reset_period', '"P7D"', now(), 'Test values', gen_random_uuid()),
+  ('casino.limit_raise_wait', '"P1D"', now(), 'Test values', gen_random_uuid()),
+  ('casino.reality_check_interval', '"PT1H"', now(), 'Test values', gen_random_uuid()),
+  ('casino.break_periods', '["P1D"]', now(), 'Test values', gen_random_uuid()),
+  ('casino.exclusion_periods', '["permanent"]', now(), 'Test values', gen_random_uuid()),
+  ('casino.session_gap', '"PT30M"', now(), 'Test values', gen_random_uuid()),
+  ('casino.min_age', '"18"', now(), 'Test values', gen_random_uuid()),
+  ('casino.demo_blocked_countries', '[]', now(), 'Test values', gen_random_uuid());
 
 select lives_ok(
   $$ select public.admin_set_casino_game('roll', true, 'Opening the demo', gen_random_uuid()) $$,
