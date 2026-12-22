@@ -337,10 +337,12 @@ create trigger refresh_level after insert on public.trade_participations
 -- Notifications -------------------------------------------------------------------------
 
 -- A downgrade and its notice change what the user pays, so they cannot be muted.
+alter table public.notification_events disable trigger guard;
 insert into public.notification_events (event, category, locked, in_app) values
   ('level.upgraded', 'levels', false, true),
   ('level.downgrade_notice', 'levels', true, true),
   ('level.downgraded', 'levels', true, true);
+alter table public.notification_events enable trigger guard;
 
 -- API -----------------------------------------------------------------------------------
 
