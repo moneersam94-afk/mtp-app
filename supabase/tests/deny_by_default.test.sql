@@ -142,6 +142,8 @@ select is_empty(
             'public.avatar_admin_can_remove(text)',
             'public.admin_search_subscribers(text)',
             'public.admin_open_subscriber(uuid)',
+            -- The contact export (production plan). Checks subscribers.export and a fresh code.
+            'public.admin_export_contacts()',
             -- Shared devices (task 1.9d). Both check subscribers.read or subscribers.manage.
             'public.admin_subscriber_devices(uuid)',
             'public.review_device_flag(uuid, text, text, text, uuid)',
@@ -342,7 +344,9 @@ select is_empty(
             'public.note_password_failure(text)',
             'public.get_published_house_rules()',
             -- The public check of an academy certificate (redesign step 8b-2).
-            'public.get_academy_certificate(text)'
+            'public.get_academy_certificate(text)',
+            -- The health probe behind /api/health (production plan). Reads nothing.
+            'public.health_check()'
           ]) as signature
           where to_regprocedure(signature) is not null
         )
