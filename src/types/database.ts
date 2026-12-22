@@ -5569,6 +5569,7 @@ export type Database = {
         };
         Returns: {
           available: string;
+          avatar_path: string;
           created_at: string;
           email: string;
           full_name: string;

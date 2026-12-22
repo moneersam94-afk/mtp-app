@@ -1,10 +1,14 @@
 import { notFound } from 'next/navigation';
 
 import {
+  listArgs,
+  readActivity,
   readDeviceReport,
+  readMessages,
   readProfile,
   readStanding,
   readWithdrawalAddress,
+  type ListFilters,
 } from '@/lib/admin/subscribers';
 import { supabaseServer } from '@/lib/supabase/server';
 import type { Database } from '@/types/database';
@@ -129,14 +133,25 @@ export async function loadAdminKyc(status: string) {
 }
 
 export type AdminSubscriber =
-  Database['public']['Functions']['admin_search_subscribers']['Returns'][number];
+  Database['public']['Functions']['admin_list_subscribers']['Returns'][number];
 
-/** Subscribers matching a search, or the newest 50 without one (task 1.9b). */
-export async function loadSubscribers(query: string) {
+/** One page of the subscribers matching the filters, with how many match in all. */
+export async function loadSubscribers(filters: ListFilters) {
   const supabase = await supabaseServer();
-  const list = await supabase.rpc('admin_search_subscribers', query ? { p_query: query } : {});
+  const list = await supabase.rpc('admin_list_subscribers', {
+    ...listArgs(filters),
+    p_page: filters.page,
+  });
   if (list.error?.code === '42501') notFound();
-  return { subscribers: list.data ?? [], failed: Boolean(list.error) };
+  const subscribers = list.data ?? [];
+  return { subscribers, matches: subscribers[0]?.matches ?? 0, failed: Boolean(list.error) };
+}
+
+/** The messages the admin sent to everyone, newest first. */
+export async function loadBroadcasts() {
+  const supabase = await supabaseServer();
+  const list = await supabase.rpc('admin_list_messages', {});
+  return { messages: readMessages(list.data), failed: Boolean(list.error) };
 }
 
 /**
@@ -145,11 +160,14 @@ export async function loadSubscribers(query: string) {
  */
 export async function loadSubscriber(userId: string) {
   const supabase = await supabaseServer();
-  const [opened, devices, standing, address] = await Promise.all([
+  const [opened, devices, standing, address, activity, audit, messages] = await Promise.all([
     supabase.rpc('admin_open_subscriber', { p_user: userId }),
     supabase.rpc('admin_subscriber_devices', { p_user: userId }),
     supabase.rpc('admin_account_standing', { p_user: userId }),
     supabase.rpc('admin_withdrawal_address', { p_user: userId }),
+    supabase.rpc('admin_subscriber_activity', { p_user: userId }),
+    supabase.rpc('admin_subscriber_audit', { p_user: userId }),
+    supabase.rpc('admin_list_messages', { p_user: userId }),
   ]);
   if (opened.error?.code === '42501' || opened.error?.code === 'P0002') notFound();
   const profile = readProfile(opened.data);
@@ -160,6 +178,10 @@ export async function loadSubscriber(userId: string) {
     standing: readStanding(standing.data),
     address: readWithdrawalAddress(address.data),
     addressFailed: Boolean(address.error),
+    activity: readActivity(activity.data),
+    // Without audit.read the trail is left out, not the profile.
+    audit: audit.error ? null : (audit.data ?? []),
+    messages: readMessages(messages.data),
     failed: Boolean(opened.error) || !profile,
   };
 }

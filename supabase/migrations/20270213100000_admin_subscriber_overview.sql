@@ -251,6 +251,7 @@ create function private.subscriber_rows(p_query text, p_kyc text, p_state text,
 returns table (
   user_id uuid,
   username text,
+  avatar_path text,
   email text,
   full_name text,
   language text,
@@ -290,7 +291,7 @@ begin
 
   return query
   select r.* from (
-    select p.id, p.username, u.email::text,
+    select p.id, p.username, p.avatar_path, u.email::text,
       (select k.full_name from public.kyc_submissions k where k.user_id = p.id order by k.id desc limit 1),
       p.language, p.created_at, u.last_sign_in_at,
       coalesce((select ks.status from public.kyc_status ks where ks.user_id = p.id), 'unverified'),
@@ -318,7 +319,7 @@ begin
                  where d.user_id = p.id and pg_catalog.lower(d.address) = pg_catalog.lower(q))
       or exists (select 1 from public.kyc_submissions k
                  where k.user_id = p.id and pg_catalog.lower(k.full_name) like '%' || pattern || '%')
-  ) r (user_id, username, email, full_name, language, created_at, last_sign_in_at, kyc_status, state,
+  ) r (user_id, username, avatar_path, email, full_name, language, created_at, last_sign_in_at, kyc_status, state,
        available, in_trades, in_positions, pending_withdrawal, pending_rewards, total)
   where (p_kyc is null or r.kyc_status = p_kyc)
     and (p_state is null or r.state = p_state)
@@ -338,6 +339,7 @@ create function public.admin_list_subscribers(p_query text default null, p_kyc t
 returns table (
   user_id uuid,
   username text,
+  avatar_path text,
   email text,
   full_name text,
   created_at timestamptz,
@@ -359,7 +361,7 @@ begin
     raise exception 'Unknown page' using errcode = 'invalid_parameter_value', hint = 'filter';
   end if;
   return query
-  select r.user_id, r.username, r.email, r.full_name, r.created_at, r.last_sign_in_at, r.kyc_status,
+  select r.user_id, r.username, r.avatar_path, r.email, r.full_name, r.created_at, r.last_sign_in_at, r.kyc_status,
     r.state, r.available::text, r.total::text, pg_catalog.count(*) over ()
   from private.subscriber_rows(p_query, p_kyc, p_state, p_has_balance, p_sort) r
   limit 50 offset (p_page - 1) * 50;

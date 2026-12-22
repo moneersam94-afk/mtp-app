@@ -30,6 +30,8 @@ export type SubscriberErrorKey =
   | 'addressFormat'
   | 'addressRefused'
   | 'addressBlocked'
+  | 'messageTitle'
+  | 'messageBody'
   | 'notFound';
 
 const CONFLICTS: Record<string, SubscriberErrorKey> = {
@@ -59,6 +61,8 @@ const REFUSED_VALUES: Record<string, SubscriberErrorKey> = {
   address_format: 'addressFormat',
   address_refused: 'addressRefused',
   address_blocked: 'addressBlocked',
+  title: 'messageTitle',
+  body: 'messageBody',
 };
 
 /**
@@ -328,3 +332,135 @@ export function readDeviceReport(value: unknown): DeviceReport | null {
     return null;
   return value as unknown as DeviceReport;
 }
+
+// The list, its filters and its export (admin powers, part 4) -------------------------------
+
+export const KYC_FILTERS = ['unverified', 'in_review', 'approved', 'rejected', 'revoked'] as const;
+export const STATE_FILTERS = ['active', 'suspended', 'frozen'] as const;
+export const BALANCE_FILTERS = ['yes', 'no'] as const;
+export const SORTS = ['newest', 'oldest', 'balance', 'last_sign_in'] as const;
+export const PAGE_SIZE = 50;
+
+export type ListFilters = {
+  query: string;
+  kyc: (typeof KYC_FILTERS)[number] | null;
+  state: (typeof STATE_FILTERS)[number] | null;
+  balance: (typeof BALANCE_FILTERS)[number] | null;
+  sort: (typeof SORTS)[number];
+  page: number;
+};
+
+type Params = Record<string, string | string[] | undefined>;
+
+const pick = <T extends string>(list: readonly T[], value: unknown): T | null =>
+  typeof value === 'string' && (list as readonly string[]).includes(value) ? (value as T) : null;
+
+/** The filters in the address; anything unknown is left out rather than refused. */
+export function readListFilters(params: Params): ListFilters {
+  const page = Number(params.page);
+  return {
+    query: readSearch(params.q),
+    kyc: pick(KYC_FILTERS, params.kyc),
+    state: pick(STATE_FILTERS, params.state),
+    balance: pick(BALANCE_FILTERS, params.balance),
+    sort: pick(SORTS, params.sort) ?? 'newest',
+    page: Number.isInteger(page) && page >= 1 && page <= 10000 ? page : 1,
+  };
+}
+
+/** The filters as the database functions take them (the page apart). */
+export function listArgs(filters: ListFilters) {
+  return {
+    ...(filters.query && { p_query: filters.query }),
+    ...(filters.kyc && { p_kyc: filters.kyc }),
+    ...(filters.state && { p_state: filters.state }),
+    ...(filters.balance && { p_has_balance: filters.balance === 'yes' }),
+    p_sort: filters.sort,
+  };
+}
+
+/** The list's address with the same filters, on another page. */
+export function listHref(filters: ListFilters, page: number) {
+  const params = new URLSearchParams();
+  if (filters.query) params.set('q', filters.query);
+  if (filters.kyc) params.set('kyc', filters.kyc);
+  if (filters.state) params.set('state', filters.state);
+  if (filters.balance) params.set('balance', filters.balance);
+  if (filters.sort !== 'newest') params.set('sort', filters.sort);
+  if (page > 1) params.set('page', String(page));
+  const search = params.toString();
+  return `/admin/subscribers${search ? `?${search}` : ''}`;
+}
+
+/**
+ * A CSV file a spreadsheet opens as UTF-8 (the byte-order mark), with every cell quoted. A
+ * cell a spreadsheet would run as a formula (=, +, -, @, tab, return) starts with a quote
+ * mark instead: usernames and names are typed by subscribers.
+ */
+export function toCsv(rows: readonly (readonly (string | number | null)[])[]): string {
+  const cell = (value: string | number | null) => {
+    const text = value === null ? '' : String(value);
+    const safe = /^[=+\-@\t\r]/.test(text) ? `'${text}` : text;
+    return `"${safe.replaceAll('"', '""')}"`;
+  };
+  return `\uFEFF${rows.map((row) => row.map(cell).join(',')).join('\r\n')}\r\n`;
+}
+
+// One account: activity, messages ------------------------------------------------------------
+
+export type SubscriberActivity = {
+  in_positions: string;
+  positions: {
+    id: number;
+    symbol: string;
+    side: 'buy' | 'sell';
+    leverage: number;
+    initial_margin: string;
+    status: 'open' | 'closed';
+    close_reason: string | null;
+    opened_at: string;
+    closed_at: string | null;
+    pnl: string | null;
+  }[];
+  tickets: {
+    id: number;
+    category: string;
+    subject: string;
+    status: string;
+    created_at: string;
+    updated_at: string;
+  }[];
+};
+
+const isObject = (value: unknown): value is Record<string, unknown> =>
+  typeof value === 'object' && value !== null && !Array.isArray(value);
+
+export function readActivity(raw: unknown): SubscriberActivity | null {
+  return isObject(raw) &&
+    typeof raw.in_positions === 'string' &&
+    Array.isArray(raw.positions) &&
+    Array.isArray(raw.tickets)
+    ? (raw as SubscriberActivity)
+    : null;
+}
+
+type Text = { ar?: string; en?: string };
+
+export type AdminMessage = {
+  id: number;
+  title: Text;
+  body: Text;
+  recipients: number;
+  created_at: string;
+  created_by: string | null;
+};
+
+export const readMessages = (raw: unknown): AdminMessage[] =>
+  Array.isArray(raw) ? (raw as AdminMessage[]) : [];
+
+/** The text in the language asked for, or the other one when only one was written. */
+export const inLanguage = (text: Text, locale: 'ar' | 'en') =>
+  text[locale] ?? text.ar ?? text.en ?? '';
+
+export const MESSAGE_TITLE_MAX = 120;
+export const MESSAGE_BODY_MAX = 2000;

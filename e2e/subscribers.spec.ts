@@ -1,3 +1,5 @@
+import { readFileSync } from 'node:fs';
+
 import { expect, test } from '@playwright/test';
 
 import {
@@ -303,6 +305,47 @@ for (const locale of locales) {
       expect(
         sql(`select count(*) from public.notification_outbox
           where user_id = '${user}' and event = 'withdrawal.address_set'`),
+      ).toBe('1');
+
+      // A message in English only: kept on the profile, sent to the subscriber, audited.
+      const message = admin.getByTestId('message-form');
+      await message.getByLabel(s.messages.titleEn).fill('About your wallet');
+      await message.getByLabel(s.messages.bodyEn).fill('Your new address works in two days.');
+      await message.getByRole('button', { name: s.messages.send }).click();
+      await expect(admin.getByText(s.done.messageSent)).toBeVisible({ timeout: 15_000 });
+      await expect(admin.getByTestId('subscriber-messages')).toContainText('About your wallet');
+      expect(
+        sql(`select payload ->> 'title' from public.notification_outbox
+          where user_id = '${user}' and event = 'account.message'`),
+      ).toBe('About your wallet');
+      await admin.reload();
+      await expect(admin.getByRole('table', { name: s.sections.audit })).toContainText(
+        'subscriber.message',
+      );
+
+      // The list, filtered: the account is active, not frozen.
+      const search = `q=${encodeURIComponent(moved)}`;
+      await admin.goto(localized(locale, `/admin/subscribers?${search}&state=active`));
+      await expect(
+        admin.locator(`[data-testid="subscriber-result"][data-id="${user}"]`),
+      ).toBeVisible();
+      await admin.goto(localized(locale, `/admin/subscribers?${search}&state=frozen`));
+      await expect(admin.getByText(s.empty)).toBeVisible();
+
+      // The export: a fresh code, a CSV file with the account, recorded.
+      await admin.goto(localized(locale, `/admin/subscribers?${search}`));
+      await admin.getByText(s.export.title).click();
+      const exporting = admin.getByTestId('export-form');
+      await exporting.getByLabel(appCode, { exact: true }).fill(await freshCode(totp));
+      const [download] = await Promise.all([
+        admin.waitForEvent('download'),
+        exporting.getByRole('button', { name: s.export.button }).click(),
+      ]);
+      const file = await download.path();
+      expect(readFileSync(file, 'utf8')).toContain(moved.toLowerCase());
+      expect(
+        sql(`select after ->> 'rows' from public.audit_log
+          where action = 'subscriber.export' and actor_id = '${userId(adminEmail)}'`),
       ).toBe('1');
       await adminContext.close();
     });
