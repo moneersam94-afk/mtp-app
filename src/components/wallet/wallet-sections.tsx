@@ -1,13 +1,14 @@
 import {
   ArrowDownLeft,
-  ArrowDownToLine,
-  ArrowUpFromLine,
   ArrowUpRight,
+  CirclePlus,
   Crown,
   ExternalLink,
   FileText,
+  Gift,
   TrendingDown,
   TrendingUp,
+  Upload,
 } from 'lucide-react';
 import { getTranslations } from 'next-intl/server';
 
@@ -29,10 +30,11 @@ import {
 } from '@/lib/wallet/history';
 import { cn } from '@/lib/utils';
 
-import { levelColor, type Level } from '@/components/levels/levels';
+import { levelColor, levelMetal, type Level } from '@/components/levels/levels';
 
 import { HideBalancesButton, Masked } from './balance-privacy';
 import { BalanceTrend } from './balance-trend';
+import { heroResultTone } from './result-tone';
 import { HistoryPeriodField } from './history-period';
 import { LocalTime } from './local-time';
 
@@ -73,15 +75,18 @@ export async function WalletGreeting({
   return (
     <div className="flex items-center justify-between gap-3">
       <p className="min-w-0 truncate text-muted-foreground">
-        {name ? t('greeting', { name }) : t('greetingNoName')}
+        {name ? t('greeting', { name }) : t('greetingNoName')} <span aria-hidden="true">👋</span>
       </p>
       {known && (
         <Link
           href="/account/levels"
           data-testid="wallet-level"
-          className="inline-flex min-h-touch shrink-0 pressable items-center gap-1.5 rounded-full bg-card px-3 text-sm font-semibold"
+          className={cn(
+            'inline-flex min-h-touch shrink-0 pressable items-center gap-1.5 rounded-full px-4 text-sm font-semibold shadow-floating',
+            levelMetal[known],
+          )}
         >
-          <Crown aria-hidden="true" className={cn('size-4', levelColor[known])} />
+          <Crown aria-hidden="true" className="size-4" />
           {names(known)}
         </Link>
       )}
@@ -152,12 +157,24 @@ export async function WalletSummary({
           {week && (
             <p
               data-testid="wallet-week-result"
-              className="inline-flex max-w-full flex-wrap items-center gap-x-2 rounded-2xl bg-on-hero/15 px-3 py-1"
+              className={cn(
+                'inline-flex max-w-full flex-wrap items-center gap-x-2 rounded-2xl px-3 py-1.5 ring-1',
+                heroResultTone(week.sign).chip,
+              )}
             >
-              <WeekIcon aria-hidden="true" className="size-4 shrink-0" />
+              <WeekIcon
+                aria-hidden="true"
+                className={cn('size-4 shrink-0', heroResultTone(week.sign).text)}
+              />
               <span className="text-on-hero-secondary">{t('stats.tradeResultThisWeek')}</span>
               <Masked label={hidden}>
-                <bdi dir="ltr" className="font-semibold tabular-nums">
+                <bdi
+                  dir="ltr"
+                  className={cn(
+                    'font-display font-semibold tabular-nums',
+                    heroResultTone(week.sign).text,
+                  )}
+                >
                   {week.sign === 'negative' ? '−' : week.sign === 'positive' ? '+' : ''}
                   {week.text}
                 </bdi>
@@ -165,22 +182,24 @@ export async function WalletSummary({
             </p>
           )}
           <p className="inline-flex flex-wrap items-center gap-x-2">
+            <Gift aria-hidden="true" className="size-4 shrink-0 text-on-hero-secondary" />
             <span className="text-on-hero-secondary">{t('balances.pending_rewards')}</span>
             <span data-testid="wallet-pending_rewards" className="font-semibold">
               <Masked label={hidden}>
                 <Amount value={parseUsdt(balances.pending_rewards)} precision="short" />
               </Masked>
             </span>
+            <span className="text-on-hero-secondary">{money('unit')}</span>
           </p>
         </div>
       </section>
       <dl className="grid grid-cols-3 gap-2">
         {(['available', 'in_trades', 'pending_withdrawal'] as const).map((key) => (
-          <div key={key} className="flex min-w-0 flex-col gap-1 rounded-xl bg-card p-3 sm:p-4">
-            <dt className="text-xs text-muted-foreground">{t(`balances.${key}`)}</dt>
+          <div key={key} className="flex min-w-0 flex-col gap-2 rounded-2xl bg-card p-3 sm:p-4">
+            <dt className="text-sm text-muted-foreground">{t(`balances.${key}`)}</dt>
             <dd
               data-testid={`wallet-${key}`}
-              className="font-display font-semibold wrap-anywhere sm:text-lg"
+              className="font-display text-lg font-semibold wrap-anywhere sm:text-xl"
             >
               <Masked label={hidden}>
                 <Amount value={parseUsdt(balances[key])} precision="short" />
@@ -197,8 +216,8 @@ export async function WalletSummary({
 export async function WalletActions({ locale }: { locale: Locale }) {
   const t = await getTranslations({ locale, namespace: 'wallet' });
   const actions = [
-    { href: '/real/wallet/deposit', label: t('depositLink'), Icon: ArrowDownToLine, main: true },
-    { href: '/real/wallet/withdraw', label: t('withdrawLink'), Icon: ArrowUpFromLine, main: false },
+    { href: '/real/wallet/deposit', label: t('depositLink'), Icon: CirclePlus, main: true },
+    { href: '/real/wallet/withdraw', label: t('withdrawLink'), Icon: Upload, main: false },
     {
       href: '/real/wallet/history#statement',
       label: t('statementLink'),
@@ -207,18 +226,18 @@ export async function WalletActions({ locale }: { locale: Locale }) {
     },
   ] as const;
   return (
-    <ul className="grid grid-cols-3 gap-2">
+    <ul className="flex gap-2">
       {actions.map(({ href, label, Icon, main }) => (
-        <li key={href} className="min-w-0">
+        <li key={href} className="min-w-0 flex-auto">
           <Link
             href={href}
             className={cn(
               buttonStyles({ variant: main ? 'primary' : 'secondary' }),
-              'min-h-12 w-full gap-1.5 px-2 text-sm wrap-anywhere sm:text-base',
+              'min-h-14 w-full gap-1 px-1.5 text-sm wrap-anywhere sm:gap-1.5 sm:px-2 sm:text-base',
               !main && 'glass-edge',
             )}
           >
-            <Icon aria-hidden="true" className="size-4 shrink-0 max-sm:hidden" />
+            <Icon aria-hidden="true" className="size-4 shrink-0 sm:size-5" />
             {label}
           </Link>
         </li>

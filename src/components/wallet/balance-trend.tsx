@@ -1,3 +1,5 @@
+import { cn } from '@/lib/utils';
+
 import { ShownWithBalances } from './balance-privacy';
 
 const WIDTH = 300;
@@ -20,6 +22,13 @@ export function BalanceTrend({ totals, label }: { totals: string[]; label: strin
     return `${x.toFixed(1)},${y.toFixed(1)}`;
   });
   const line = `M${points.join(' L')}`;
+  // Green when the period ends higher, rose when lower: the color says the direction.
+  const tone =
+    values.at(-1)! > values[0]!
+      ? 'text-profit-on-hero'
+      : values.at(-1)! < values[0]!
+        ? 'text-loss-on-hero'
+        : 'text-on-hero';
 
   return (
     <ShownWithBalances>
@@ -28,21 +37,25 @@ export function BalanceTrend({ totals, label }: { totals: string[]; label: strin
         aria-label={label}
         viewBox={`0 0 ${WIDTH} ${HEIGHT}`}
         preserveAspectRatio="none"
-        className="relative -mx-1 h-14 w-full text-on-hero"
+        className={cn('relative -mx-1 h-20 w-full', tone)}
       >
         <defs>
           <linearGradient id="balance-trend-fill" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stopColor="currentColor" stopOpacity="0.22" />
+            <stop offset="0%" stopColor="currentColor" stopOpacity="0.3" />
             <stop offset="100%" stopColor="currentColor" stopOpacity="0" />
+          </linearGradient>
+          {/* The line comes in from the brand indigo and settles in its direction color. */}
+          <linearGradient id="balance-trend-line" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0%" className="text-tint" stopColor="currentColor" />
+            <stop offset="35%" stopColor="currentColor" />
           </linearGradient>
         </defs>
         <path d={`${line} L${WIDTH},${HEIGHT} L0,${HEIGHT} Z`} fill="url(#balance-trend-fill)" />
         <path
           d={line}
           fill="none"
-          stroke="currentColor"
-          strokeOpacity="0.75"
-          strokeWidth="2"
+          stroke="url(#balance-trend-line)"
+          strokeWidth="2.5"
           strokeLinecap="round"
           strokeLinejoin="round"
           vectorEffect="non-scaling-stroke"

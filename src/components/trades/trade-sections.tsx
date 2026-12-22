@@ -1,6 +1,7 @@
-import { CandlestickChart, Sparkles } from 'lucide-react';
+import { CandlestickChart, Crown, Sparkles } from 'lucide-react';
 import { getTranslations } from 'next-intl/server';
 
+import { levelMetal } from '@/components/levels/levels';
 import { Amount, ProfitLoss } from '@/components/ui/amount';
 import { buttonStyles } from '@/components/ui/button-styles';
 import { Tag } from '@/components/ui/display';
@@ -15,14 +16,6 @@ import { cn } from '@/lib/utils';
 import type { MyTrade, TradingLimits } from './types';
 
 type Level = 'bronze' | 'silver' | 'gold' | 'platinum' | 'diamond';
-/** Level metals are for badges only, never for text. */
-const levelDot: Record<Level, string> = {
-  bronze: 'bg-level-bronze',
-  silver: 'bg-level-silver',
-  gold: 'bg-level-gold',
-  platinum: 'bg-level-platinum',
-  diamond: 'bg-level-diamond',
-};
 type Phase = 'scheduled' | 'accepting' | 'entry_closed' | 'executed' | 'closed' | 'cancelled';
 
 /**
@@ -49,8 +42,13 @@ export async function LimitsSummary({ locale, limits }: { locale: Locale; limits
               <InfoTip label={shell('moreInfo')}>{t('limits.feeNote')}</InfoTip>
             </span>
           </h2>
-          <span className="inline-flex items-center gap-2 rounded-full bg-muted px-3 py-0.5 text-sm font-semibold">
-            <span aria-hidden="true" className={cn('size-2.5 rounded-full', levelDot[level])} />
+          <span
+            className={cn(
+              'inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-sm font-semibold',
+              levelMetal[level],
+            )}
+          >
+            <Crown aria-hidden="true" className="size-4 shrink-0" />
             <span className="sr-only">{t('limits.level')}: </span>
             <span data-testid="limits-level">{t(`limits.levels.${level}`)}</span>
           </span>

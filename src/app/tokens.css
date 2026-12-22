@@ -52,25 +52,35 @@
   --level-gold: #e8b04b;
   --level-platinum: light-dark(#6f7f95, #c9d3e0);
   --level-diamond: light-dark(#3aa0d8, #7fd3ff);
+  /* The level chip: a polished metal in both modes, with dark ink (owner's mockup, 2026-12-22). */
+  --metal-bronze: linear-gradient(135deg, #f0c3a0, #c98a5e 55%, #9a5f38);
+  --metal-silver: linear-gradient(135deg, #f4f7fa, #c3ccd5 55%, #8f9aa5);
+  --metal-gold: linear-gradient(135deg, #fbe3a6, #e8b04b 55%, #b07f24);
+  --metal-platinum: linear-gradient(135deg, #f7f9fc, #d3dbe6 55%, #9aa6b6);
+  --metal-diamond: linear-gradient(135deg, #e3f6ff, #93dcff 55%, #4fa9d6);
+  --on-metal: #14122b;
 
   /* The wallet card, white text in both modes. Light: a royal-indigo light rising from one
      corner. Dark: frosted glass over the page glow, as in mockup A (owner, 2026-12-22). */
   --hero:
     radial-gradient(
       120% 95% at 88% 0%,
-      light-dark(rgb(129 124 255 / 85%), rgb(91 87 240 / 30%)) 0%,
+      light-dark(rgb(129 124 255 / 85%), rgb(91 87 240 / 18%)) 0%,
       transparent 62%
     ),
     linear-gradient(
       160deg,
-      light-dark(#4f46e5, rgb(255 255 255 / 9%)) 0%,
-      light-dark(#3b2a9e, rgb(255 255 255 / 6%)) 55%,
-      light-dark(#2e1065, rgb(255 255 255 / 4%)) 100%
+      light-dark(#4f46e5, rgb(255 255 255 / 11%)) 0%,
+      light-dark(#3b2a9e, rgb(255 255 255 / 7%)) 55%,
+      light-dark(#2e1065, rgb(255 255 255 / 5%)) 100%
     );
   /* A thin line of crown gold across the top of the wallet card. */
   --hero-hairline: linear-gradient(90deg, transparent, var(--gold-shine), transparent);
   --on-hero: #ffffff;
   --on-hero-secondary: rgb(255 255 255 / 78%);
+  /* Profit and loss on the wallet card: brighter in light mode, where the card is deep indigo. */
+  --profit-on-hero: light-dark(#86efac, #30d158);
+  --loss-on-hero: light-dark(#ffc2d1, #f36991);
   --hero-shine: linear-gradient(
     105deg,
     transparent 35%,

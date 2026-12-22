@@ -32,6 +32,8 @@
   --color-level-platinum: var(--level-platinum);
   --color-level-diamond: var(--level-diamond);
   --color-profit: var(--profit);
+  --color-profit-on-hero: var(--profit-on-hero);
+  --color-loss-on-hero: var(--loss-on-hero);
   --color-loss: var(--loss);
   --color-destructive: var(--loss);
   --color-destructive-foreground: var(--on-loss);
@@ -231,6 +233,28 @@
     -webkit-backdrop-filter: none;
     backdrop-filter: none;
   }
+}
+
+/* The level chip in its own metal, with dark ink that reads on every metal. */
+@utility metal-bronze {
+  background: var(--metal-bronze);
+  color: var(--on-metal);
+}
+@utility metal-silver {
+  background: var(--metal-silver);
+  color: var(--on-metal);
+}
+@utility metal-gold {
+  background: var(--metal-gold);
+  color: var(--on-metal);
+}
+@utility metal-platinum {
+  background: var(--metal-platinum);
+  color: var(--on-metal);
+}
+@utility metal-diamond {
+  background: var(--metal-diamond);
+  color: var(--on-metal);
 }
 
 @utility glass-edge {

@@ -1,6 +1,15 @@
 'use client';
 
-import { KeyRound, Layers, ShieldAlert, Ticket, Timer, TrendingDown } from 'lucide-react';
+import {
+  KeyRound,
+  Layers,
+  LogIn,
+  Search,
+  ShieldAlert,
+  Ticket,
+  Timer,
+  TrendingDown,
+} from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 import { useState, type FormEvent } from 'react';
 
@@ -194,6 +203,7 @@ function Card({
       )}
       {!trade.my_amount && !scheduled && (
         <Button size="large" onClick={onJoin} disabled={!canJoin || !enough}>
+          <LogIn aria-hidden="true" className="size-5 shrink-0" />
           {t('card.join')}
         </Button>
       )}
@@ -379,6 +389,7 @@ export function TradeBoard({ cards, limits }: { cards: TradeCard[]; limits: Trad
           </div>
           <div className="sm:mb-6">
             <Button type="submit" variant="secondary" busy={busy} className="w-full sm:w-auto">
+              <Search aria-hidden="true" className="size-4 shrink-0" />
               {t('code.submit')}
             </Button>
           </div>

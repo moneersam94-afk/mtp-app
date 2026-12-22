@@ -21,6 +21,7 @@ import { parseUsdt } from '@/lib/money';
 import { formatUsdt } from '@/lib/money/format';
 import { screens } from '@/lib/navigation';
 import { cn } from '@/lib/utils';
+import { heroResultTone } from '@/components/wallet/result-tone';
 
 import type { DemoMovement, DemoSummary, DemoWallet } from './types';
 
@@ -65,10 +66,25 @@ export async function DemoWalletSummary({
           <span className="text-base text-on-hero-secondary">{money('unit')}</span>
         </p>
         <div className="relative flex flex-wrap items-center gap-x-3 gap-y-2 text-sm">
-          <p className="inline-flex max-w-full flex-wrap items-center gap-x-2 rounded-2xl bg-on-hero/15 px-3 py-1">
-            <PeriodIcon aria-hidden="true" className="size-4 shrink-0" />
+          <p
+            className={cn(
+              'inline-flex max-w-full flex-wrap items-center gap-x-2 rounded-2xl px-3 py-1.5 ring-1',
+              heroResultTone(period.sign).chip,
+            )}
+          >
+            <PeriodIcon
+              aria-hidden="true"
+              className={cn('size-4 shrink-0', heroResultTone(period.sign).text)}
+            />
             <span className="text-on-hero-secondary">{t('periodResult')}</span>
-            <bdi dir="ltr" data-testid="demo-period-result" className="font-semibold tabular-nums">
+            <bdi
+              dir="ltr"
+              data-testid="demo-period-result"
+              className={cn(
+                'font-display font-semibold tabular-nums',
+                heroResultTone(period.sign).text,
+              )}
+            >
               {period.sign === 'negative' ? '−' : period.sign === 'positive' ? '+' : ''}
               {period.text}
             </bdi>
@@ -86,11 +102,11 @@ export async function DemoWalletSummary({
             ['in_trades', 'demo-in-trades', wallet.in_trades],
           ] as const
         ).map(([key, testId, value]) => (
-          <div key={key} className="flex min-w-0 flex-col gap-1 rounded-xl bg-card p-3 sm:p-4">
-            <dt className="text-xs text-muted-foreground">{t(key)}</dt>
+          <div key={key} className="flex min-w-0 flex-col gap-2 rounded-2xl bg-card p-3 sm:p-4">
+            <dt className="text-sm text-muted-foreground">{t(key)}</dt>
             <dd
               data-testid={testId}
-              className="font-display font-semibold wrap-anywhere sm:text-lg"
+              className="font-display text-lg font-semibold wrap-anywhere sm:text-xl"
             >
               <Amount value={parseUsdt(value)} precision="short" />
             </dd>
@@ -110,17 +126,18 @@ export async function DemoWalletLinks({ locale }: { locale: Locale }) {
     { href: screens.academy, label: t('toAcademy'), Icon: GraduationCap },
   ] as const;
   return (
-    <ul className="grid grid-cols-3 gap-2">
+    <ul className="flex gap-2">
       {links.map(({ href, label, Icon }, index) => (
-        <li key={href} className="min-w-0">
+        <li key={href} className="min-w-0 flex-auto">
           <Link
             href={href}
             className={cn(
               buttonStyles({ variant: index === 0 ? 'primary' : 'secondary' }),
-              'h-full min-h-12 w-full gap-1.5 px-2 text-sm wrap-anywhere sm:text-base',
+              'h-full min-h-14 w-full gap-1 px-1.5 text-sm wrap-anywhere sm:gap-1.5 sm:px-2 sm:text-base',
+              index > 0 && 'glass-edge',
             )}
           >
-            <Icon aria-hidden="true" className="size-4 shrink-0 max-sm:hidden" />
+            <Icon aria-hidden="true" className="size-4 shrink-0 sm:size-5" />
             {label}
           </Link>
         </li>
