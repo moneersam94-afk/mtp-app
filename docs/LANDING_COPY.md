@@ -114,7 +114,7 @@
 >
 > نؤمن أن الثقة تُبنى بالشفافية لا بالوعود. لذلك لا نَعِد بأي ربح، ونعرض حد الخسارة قبل كل صفقة، وننشر نتيجة كل صفقة مع إثباتها.
 >
-> للتواصل: {بريد التواصل، يحدده المالك} · للإبلاغ عن إساءة: abuse@king4trade.com
+> للتواصل: support@king4trade.com · للإبلاغ عن إساءة: abuse@king4trade.com
 
 **EN:**
 
@@ -126,7 +126,7 @@
 >
 > We believe trust comes from transparency, not promises. So we never promise profit, we show the stop-loss before every trade, and we publish every trade's result with its proof.
 >
-> Contact: {contact email, set by the owner} · Report abuse: abuse@king4trade.com
+> Contact: support@king4trade.com · Report abuse: abuse@king4trade.com
 
 ## 12. الإفصاح عن المخاطر ⚖️
 
