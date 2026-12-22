@@ -324,6 +324,10 @@ select is_empty(
             -- Step 5c-2: a person's own demo chips and Crown Roll bets.
             'public.get_my_casino_demo_wallet()',
             'public.get_casino_demo_roll_terms()',
+            'public.get_casino_demo_rise_terms()',
+            'public.play_casino_demo_rise(text, text, uuid)',
+            'public.get_casino_demo_wheel_terms()',
+            'public.play_casino_demo_wheel(text, bigint, uuid)',
             'public.reset_my_casino_demo(uuid)',
             'public.play_casino_demo_roll(text, integer, boolean, uuid)',
             'public.get_my_casino_demo_rounds(integer, bigint)'

@@ -357,5 +357,5 @@ export function openCasinoDemo() {
     from public.settings s
     where s.key in (select private.missing_settings('casino_demo'))
     on conflict do nothing`);
-  sql(`update public.casino_games set enabled = true where key = 'roll'`);
+  sql(`update public.casino_games set enabled = true where key in ('roll', 'rise', 'wheel')`);
 }
