@@ -38,28 +38,28 @@ export async function LimitsSummary({ locale, limits }: { locale: Locale; limits
     <div className="flex flex-col gap-3">
       <section
         aria-labelledby="limits-title"
-        className="hero-card flex flex-col gap-4 rounded-2xl p-5 shadow-floating sm:p-6"
+        className="flex flex-col gap-3 rounded-2xl bg-card p-4 sm:p-5"
       >
-        <div className="relative flex flex-wrap items-center justify-between gap-2">
-          <h2 id="limits-title" className="text-sm text-on-hero-secondary">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <h2 id="limits-title" className="text-sm text-muted-foreground">
             {t('limits.title')}
           </h2>
-          <span className="inline-flex items-center gap-2 rounded-full bg-on-hero/15 px-3 py-0.5 text-sm font-semibold">
+          <span className="inline-flex items-center gap-2 rounded-full bg-muted px-3 py-0.5 text-sm font-semibold">
             <span aria-hidden="true" className={cn('size-2.5 rounded-full', levelDot[level])} />
             <span className="sr-only">{t('limits.level')}: </span>
             <span data-testid="limits-level">{t(`limits.levels.${level}`)}</span>
           </span>
         </div>
-        <div className="relative flex flex-col gap-2">
+        <div className="flex flex-col gap-2">
           <p className="flex flex-wrap items-baseline gap-x-3">
             <bdi
               dir="ltr"
               data-testid="limits-left"
-              className="amount-hero font-semibold tabular-nums"
+              className="font-display text-2xl font-semibold tabular-nums"
             >
               {left === null ? '∞' : `${left}/${total}`}
             </bdi>
-            <span className="text-on-hero-secondary">
+            <span className="text-sm text-muted-foreground">
               {left === null ? t('limits.unlimitedCaption') : t('limits.leftCaption')}
             </span>
           </p>
@@ -69,19 +69,16 @@ export async function LimitsSummary({ locale, limits }: { locale: Locale; limits
               {Array.from({ length: total }, (_, index) => (
                 <span
                   key={index}
-                  className={cn(
-                    'h-1.5 flex-1 rounded-full',
-                    index < left ? 'bg-on-hero' : 'bg-on-hero/25',
-                  )}
+                  className={cn('h-1.5 flex-1 rounded-full', index < left ? 'bg-tint' : 'bg-muted')}
                 />
               ))}
             </div>
           )}
-          <p className="text-sm text-on-hero-secondary">{t('limits.quotaReset')}</p>
+          <p className="text-xs text-muted-foreground">{t('limits.quotaReset')}</p>
         </div>
-        <dl className="relative flex flex-wrap gap-x-6 gap-y-3 text-sm">
+        <dl className="flex flex-wrap gap-x-6 gap-y-3 border-t pt-3 text-sm">
           <div className="flex min-w-0 grow basis-24 flex-col">
-            <dt className="text-on-hero-secondary">{t('limits.fee')}</dt>
+            <dt className="text-muted-foreground">{t('limits.fee')}</dt>
             <dd className="font-semibold">
               <bdi className="tabular-nums" data-testid="limits-fee">
                 {`${limits.performance_fee}%`}
@@ -89,7 +86,7 @@ export async function LimitsSummary({ locale, limits }: { locale: Locale; limits
             </dd>
           </div>
           <div className="flex min-w-0 grow basis-24 flex-col">
-            <dt className="text-on-hero-secondary">{t('limits.levelCap')}</dt>
+            <dt className="text-muted-foreground">{t('limits.levelCap')}</dt>
             <dd className="font-semibold wrap-anywhere">
               {limits.level_trade_cap === null ? (
                 t('limits.noLevelCap')
@@ -99,7 +96,7 @@ export async function LimitsSummary({ locale, limits }: { locale: Locale; limits
             </dd>
           </div>
           <div className="flex min-w-0 grow basis-24 flex-col">
-            <dt className="text-on-hero-secondary">{t('limits.available')}</dt>
+            <dt className="text-muted-foreground">{t('limits.available')}</dt>
             <dd className="font-semibold wrap-anywhere">
               <Amount value={parseUsdt(limits.available)} precision="short" />
             </dd>

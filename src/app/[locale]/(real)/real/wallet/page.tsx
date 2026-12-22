@@ -47,7 +47,11 @@ export default async function Page({ params }: PageProps<'/[locale]/real/wallet'
         <Notice kind="error" title={t('wallet.deposit.error')} />
       ) : (
         <>
-          <WalletSummary locale={locale} balances={balances.data[0] as Balances} />
+          <WalletSummary
+            locale={locale}
+            balances={balances.data[0] as Balances}
+            monthResult={(stats.data[0] as Stats).trade_result_this_month}
+          />
           <WalletActions locale={locale} />
           {external && !external.error && (
             <ExternalWallet

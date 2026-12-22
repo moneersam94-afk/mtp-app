@@ -5,6 +5,8 @@ import {
   ArrowUpRight,
   ExternalLink,
   FileText,
+  TrendingDown,
+  TrendingUp,
 } from 'lucide-react';
 import { getTranslations } from 'next-intl/server';
 
@@ -50,17 +52,32 @@ export type Stats = {
   challenge_rewards: string;
 };
 
-/** The total, large, on the brand card, then the four balances. Shown short (two decimals, cut). */
-export async function WalletSummary({ locale, balances }: { locale: Locale; balances: Balances }) {
+/**
+ * The total, large, on the brand card with the cents set back, and this month's trade result
+ * under it. Then the three balances as tiles. Shown short (two decimals, cut).
+ */
+export async function WalletSummary({
+  locale,
+  balances,
+  monthResult,
+}: {
+  locale: Locale;
+  balances: Balances;
+  /** Stats.trade_result_this_month; the chip is left out without it. */
+  monthResult?: string;
+}) {
   const t = await getTranslations({ locale, namespace: 'wallet' });
   const money = await getTranslations({ locale, namespace: 'money' });
   const hidden = t('privacy.hidden');
   const total = formatUsdt(parseUsdt(balances.total), 'short').text;
+  const [whole, cents] = total.split('.');
+  const month = monthResult === undefined ? null : formatUsdt(parseUsdt(monthResult), 'short');
+  const MonthIcon = month?.sign === 'negative' ? TrendingDown : TrendingUp;
   return (
-    <div className="flex flex-col gap-2">
+    <div className="flex flex-col gap-3">
       <section
         aria-labelledby="balances-title"
-        className="hero-card flex flex-col gap-5 rounded-2xl p-5 shadow-floating sm:p-6"
+        className="hero-card flex flex-col gap-4 rounded-2xl p-5 shadow-floating sm:p-6"
       >
         <div className="relative flex items-center justify-between gap-2">
           <h2 id="balances-title" className="text-sm text-on-hero-secondary">
@@ -73,30 +90,54 @@ export async function WalletSummary({ locale, balances }: { locale: Locale; bala
             <bdi
               dir="ltr"
               className={cn(
-                'font-semibold wrap-anywhere tabular-nums',
+                'font-display font-semibold wrap-anywhere tabular-nums',
                 total.length > 9 ? 'amount-hero-long' : 'amount-hero',
               )}
             >
-              {total}
+              {whole}
+              <span className="text-on-hero-secondary">.{cents}</span>
             </bdi>
           </Masked>
           <span className="text-base text-on-hero-secondary">{money('unit')}</span>
         </p>
-        <dl className="relative grid grid-cols-2 gap-x-4 gap-y-3 text-sm">
-          {(['available', 'in_trades', 'pending_withdrawal', 'pending_rewards'] as const).map(
-            (key) => (
-              <div key={key} className="flex min-w-0 flex-col">
-                <dt className="text-on-hero-secondary">{t(`balances.${key}`)}</dt>
-                <dd data-testid={`wallet-${key}`} className="font-semibold wrap-anywhere">
-                  <Masked label={hidden}>
-                    <Amount value={parseUsdt(balances[key])} precision="short" />
-                  </Masked>
-                </dd>
-              </div>
-            ),
+        <div className="relative flex flex-wrap items-center gap-x-3 gap-y-2 text-sm">
+          {month && (
+            <p className="inline-flex items-center gap-2 rounded-full bg-on-hero/15 px-3 py-1">
+              <MonthIcon aria-hidden="true" className="size-4 shrink-0" />
+              <span className="text-on-hero-secondary">{t('stats.tradeResultThisMonth')}</span>
+              <Masked label={hidden}>
+                <bdi dir="ltr" className="font-semibold tabular-nums">
+                  {month.sign === 'negative' ? '−' : month.sign === 'positive' ? '+' : ''}
+                  {month.text}
+                </bdi>
+              </Masked>
+            </p>
           )}
-        </dl>
+          <p className="inline-flex items-center gap-2">
+            <span className="text-on-hero-secondary">{t('balances.pending_rewards')}</span>
+            <span data-testid="wallet-pending_rewards" className="font-semibold">
+              <Masked label={hidden}>
+                <Amount value={parseUsdt(balances.pending_rewards)} precision="short" />
+              </Masked>
+            </span>
+          </p>
+        </div>
       </section>
+      <dl className="grid grid-cols-3 gap-2">
+        {(['available', 'in_trades', 'pending_withdrawal'] as const).map((key) => (
+          <div key={key} className="flex min-w-0 flex-col gap-1 rounded-2xl bg-card p-3 sm:p-4">
+            <dt className="text-xs text-muted-foreground">{t(`balances.${key}`)}</dt>
+            <dd
+              data-testid={`wallet-${key}`}
+              className="font-display font-semibold wrap-anywhere sm:text-lg"
+            >
+              <Masked label={hidden}>
+                <Amount value={parseUsdt(balances[key])} precision="short" />
+              </Masked>
+            </dd>
+          </div>
+        ))}
+      </dl>
       <p className="px-1 text-sm text-muted-foreground">
         {t('balances.totalNote')}. {t('balances.pendingRewardsNote')}
       </p>
@@ -104,25 +145,32 @@ export async function WalletSummary({ locale, balances }: { locale: Locale; bala
   );
 }
 
-/** Deposit, withdraw and the statement, as three large buttons under the card. */
+/** Deposit, withdraw and the statement, as a row of pills under the balances. */
 export async function WalletActions({ locale }: { locale: Locale }) {
   const t = await getTranslations({ locale, namespace: 'wallet' });
   const actions = [
-    { href: '/real/wallet/deposit', label: t('depositLink'), Icon: ArrowDownToLine },
-    { href: '/real/wallet/withdraw', label: t('withdrawLink'), Icon: ArrowUpFromLine },
-    { href: '/real/wallet/history#statement', label: t('statementLink'), Icon: FileText },
+    { href: '/real/wallet/deposit', label: t('depositLink'), Icon: ArrowDownToLine, main: true },
+    { href: '/real/wallet/withdraw', label: t('withdrawLink'), Icon: ArrowUpFromLine, main: false },
+    {
+      href: '/real/wallet/history#statement',
+      label: t('statementLink'),
+      Icon: FileText,
+      main: false,
+    },
   ] as const;
   return (
-    <ul className="flex flex-wrap gap-3">
-      {actions.map(({ href, label, Icon }) => (
-        <li key={href} className="min-w-20 flex-1">
+    <ul className="grid grid-cols-3 gap-2">
+      {actions.map(({ href, label, Icon, main }) => (
+        <li key={href} className="min-w-0">
           <Link
             href={href}
-            className="flex h-full min-h-touch pressable flex-col items-center justify-center gap-2 rounded-2xl bg-card px-1 py-3 text-center text-sm font-semibold hover:bg-muted"
+            className={cn(
+              buttonStyles({ variant: main ? 'primary' : 'secondary' }),
+              'min-h-12 w-full gap-1.5 px-2',
+              !main && 'glass-edge',
+            )}
           >
-            <span className="inline-flex size-10 items-center justify-center rounded-full bg-tint text-on-tint">
-              <Icon aria-hidden="true" className="size-5" />
-            </span>
+            <Icon aria-hidden="true" className="size-4 shrink-0 max-sm:hidden" />
             {label}
           </Link>
         </li>
@@ -154,7 +202,10 @@ export async function WalletStats({ locale, stats }: { locale: Locale; stats: St
         {rows.map(([label, key]) => (
           <li key={key} className="flex min-w-32 flex-1 flex-col gap-1 rounded-2xl bg-card p-4">
             <span className="text-sm text-muted-foreground">{t(`stats.${label}`)}</span>
-            <span data-testid={`stat-${key}`} className="font-semibold wrap-anywhere">
+            <span
+              data-testid={`stat-${key}`}
+              className="font-display text-lg font-semibold wrap-anywhere"
+            >
               <Masked label={t('privacy.hidden')}>
                 <Amount value={parseUsdt(stats[key])} precision="short" />
               </Masked>
@@ -184,7 +235,10 @@ async function HistoryList({ locale, rows }: { locale: Locale; rows: HistoryRow[
             <div className="flex flex-wrap items-start gap-x-3 gap-y-1">
               <span
                 aria-hidden="true"
-                className="inline-flex size-10 shrink-0 items-center justify-center rounded-full bg-muted text-muted-foreground"
+                className={cn(
+                  'inline-flex size-10 shrink-0 items-center justify-center rounded-xl',
+                  out ? 'bg-loss/15 text-loss' : 'bg-profit/15 text-profit',
+                )}
               >
                 <Icon className="size-5" />
               </span>
@@ -203,7 +257,10 @@ async function HistoryList({ locale, rows }: { locale: Locale; rows: HistoryRow[
                   <LocalTime iso={row.created_at} locale={locale} />
                 </span>
               </div>
-              <span data-testid="history-amount" className="ms-auto shrink-0 font-semibold">
+              <span
+                data-testid="history-amount"
+                className={cn('ms-auto shrink-0 font-display font-semibold', !out && 'text-profit')}
+              >
                 <Masked label={t('privacy.hidden')}>
                   <bdi dir="ltr" className="tabular-nums">
                     {out ? '−' : '+'}
