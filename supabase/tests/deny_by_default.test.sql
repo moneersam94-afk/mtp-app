@@ -314,7 +314,13 @@ select is_empty(
             'public.get_my_house_session(bigint)',
             'public.get_published_house_rules()',
             'public.open_house_support_ticket(text, text, bigint, uuid, uuid)',
-            'public.get_my_support_house_positions()'
+            'public.get_my_support_house_positions()',
+            -- Step 5c-1: the casino switches (casino.manage, checked inside), and a person's
+            -- own seed pairs.
+            'public.admin_set_casino_kill(boolean, text, uuid)',
+            'public.admin_set_casino_game(text, boolean, text, uuid)',
+            'public.get_my_casino_seeds(text, integer)',
+            'public.rotate_my_casino_seed(text, text)'
           ]) as signature
           where to_regprocedure(signature) is not null
         )
