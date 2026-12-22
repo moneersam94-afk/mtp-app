@@ -40,7 +40,12 @@ const CERTIFICATE_PATH = /^\/certificate\/[A-Za-z0-9-]{1,20}(\/image)?$/;
  * certificate's check, which shows only what its holder chose to share.
  */
 export function isOpenPath(path: string): boolean {
-  return isPublicPath(path) || path === '/design' || CERTIFICATE_PATH.test(path);
+  return (
+    isPublicPath(path) ||
+    path === '/trading-rules' ||
+    path === '/design' ||
+    CERTIFICATE_PATH.test(path)
+  );
 }
 
 /**

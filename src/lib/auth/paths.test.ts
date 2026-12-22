@@ -36,6 +36,8 @@ describe('isOpenPath', () => {
   it('adds the design preview, which guards itself, and certificate checks', () => {
     expect(isOpenPath('/sign-in')).toBe(true);
     expect(isOpenPath('/design')).toBe(true);
+    expect(isOpenPath('/trading-rules')).toBe(true);
+    expect(isOpenPath('/trading-rules/private')).toBe(false);
     expect(isOpenPath('/certificate/ABCDE-23456')).toBe(true);
     expect(isOpenPath('/certificate/ABCDE-23456/image')).toBe(true);
     for (const path of [

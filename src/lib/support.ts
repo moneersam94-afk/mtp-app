@@ -7,6 +7,7 @@ export const SUPPORT_CATEGORIES = [
   'deposit',
   'withdrawal',
   'trade_dispute',
+  'house_trade_dispute',
   'account',
   'other',
 ] as const;
@@ -71,6 +72,7 @@ export type SupportErrorKey =
   | 'subject'
   | 'body'
   | 'trade'
+  | 'house_position'
   | 'files'
   | 'upload'
   | 'daily_tickets'
@@ -85,6 +87,7 @@ const HINTS = new Set<SupportErrorKey>([
   'subject',
   'body',
   'trade',
+  'house_position',
   'files',
   'daily_tickets',
   'open_tickets',

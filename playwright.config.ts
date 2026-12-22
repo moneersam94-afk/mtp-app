@@ -15,7 +15,7 @@ export default defineConfig({
   // No retries: a test that passes only on a second try is a bug to fix, not to hide.
   retries: 0,
   workers: 2,
-  reporter: isCI ? [['list'], ['html', { open: 'never' }]] : 'list',
+  reporter: isCI ? [['list'], ['github'], ['html', { open: 'never' }]] : 'list',
   use: { baseURL, trace: 'retain-on-failure' },
   // Every page needs an account, so one is signed in first (e2e/auth.setup.ts) and shared.
   // Tests of signing in itself start without it. All of this needs the local Supabase
