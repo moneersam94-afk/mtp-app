@@ -15,6 +15,7 @@ export type CasinoAction = Functions['admin_get_casino_actions']['Returns'][numb
 export type CasinoRealOverview = Functions['admin_get_casino_real_overview']['Returns'][number];
 export type CasinoTopWin = Functions['admin_get_casino_top_wins']['Returns'][number];
 export type CasinoCorrection = Functions['admin_get_casino_corrections']['Returns'][number];
+export type CasinoFlag = Functions['admin_get_casino_flags']['Returns'][number];
 export type CasinoDisclosure = Functions['get_casino_disclosure']['Returns'][number];
 export type CasinoDailyCheck = Omit<
   Functions['admin_get_casino_daily_checks']['Returns'][number],
@@ -62,6 +63,7 @@ export async function loadCasinoAdmin() {
     dailyChecks,
     corrections,
     disclosure,
+    flags,
   ] = await Promise.all([
     supabase.rpc('admin_get_casino_state'),
     supabase.rpc('admin_get_casino_games'),
@@ -75,6 +77,7 @@ export async function loadCasinoAdmin() {
     supabase.rpc('admin_get_casino_daily_checks', { p_limit: 14 }),
     supabase.rpc('admin_get_casino_corrections', { p_limit: 20 }),
     supabase.rpc('get_casino_disclosure'),
+    supabase.rpc('admin_get_casino_flags', { p_open_only: false, p_limit: 50 }),
   ]);
   if (state.error?.code === '42501') notFound();
   return {
@@ -89,6 +92,7 @@ export async function loadCasinoAdmin() {
     dailyChecks: (dailyChecks.data ?? []) as CasinoDailyCheck[],
     corrections: corrections.data ?? [],
     disclosure: disclosure.data?.[0] ?? null,
+    flags: flags.data ?? [],
     groups: groupCasinoSettings(
       (settings.data ?? [])
         .filter((row) => row.category === 'casino')
@@ -115,7 +119,8 @@ export async function loadCasinoAdmin() {
       topWins.error ||
       dailyChecks.error ||
       corrections.error ||
-      disclosure.error,
+      disclosure.error ||
+      flags.error,
     ),
   };
 }

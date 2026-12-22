@@ -5,6 +5,7 @@ import type { ReactNode } from 'react';
 
 import {
   CasinoDisclosureForm,
+  CasinoFlagReviewForm,
   CasinoGameForm,
   CasinoKillForm,
   CasinoOpenRoundForm,
@@ -20,7 +21,7 @@ import { Group, Row } from '@/components/ui/list';
 import { ScrollRegion } from '@/components/ui/scroll-region';
 import { LocalTime } from '@/components/wallet/local-time';
 import { Link } from '@/i18n/navigation';
-import { loadCasinoAdmin, type CasinoStat } from '@/lib/admin/casino';
+import { loadCasinoAdmin, type CasinoFlag, type CasinoStat } from '@/lib/admin/casino';
 import { casinoSettingName } from '@/lib/admin/casino-settings';
 import { decimalText, settingText } from '@/lib/admin/house-settings';
 import { TradingDecimal as D } from '@/lib/money/trading';
@@ -159,6 +160,7 @@ export default async function Page({ params }: PageProps<'/[locale]/admin/casino
     dailyChecks,
     corrections,
     disclosure,
+    flags,
   } = await loadCasinoAdmin();
 
   if (failed || !state || !overview) {
@@ -190,6 +192,68 @@ export default async function Page({ params }: PageProps<'/[locale]/admin/casino
     return t.has(`real.checks.problems.${kind}` as 'title')
       ? t(`real.checks.problems.${kind}` as 'title', { game: game ? gameName(game) : '' })
       : problem;
+  };
+
+  const openFlags = flags.filter((f) => !f.decision);
+  // Open flags first, then the reviewed ones.
+  const orderedFlags = [...openFlags, ...flags.filter((f) => f.decision)];
+  const flagLine = (flag: CasinoFlag): ReactNode => {
+    const d = (flag.detail ?? {}) as Record<string, unknown>;
+    switch (flag.kind) {
+      case 'luck': {
+        const chance = Number(d.chance);
+        return t('real.flags.luck', {
+          rounds: String(d.rounds ?? ''),
+          wins: String(d.wins ?? ''),
+          expected: String(d.expected ?? ''),
+          odds:
+            chance > 0 && 1 / chance < 1e9
+              ? Math.round(1 / chance).toLocaleString('en-US')
+              : '1,000,000,000+',
+        });
+      }
+      case 'bot':
+        return (
+          <>
+            {t('real.flags.bot', {
+              bets: String(d.bets ?? ''),
+              spread: String(d.spread_ms ?? ''),
+              gap: String(d.average_gap_ms ?? ''),
+            })}
+            {d.last_round != null && (
+              <>
+                {' · '}
+                <Link
+                  href={`/admin/casino/rounds/${String(d.last_round)}`}
+                  className="text-tint underline underline-offset-4"
+                >
+                  {t('real.flags.lastRound')}
+                </Link>
+              </>
+            )}
+          </>
+        );
+      case 'wash':
+        return t('real.flags.wash', {
+          window: String(d.window ?? ''),
+          movedIn: decimalText(String(d.moved_in ?? '')),
+          movedOut: decimalText(String(d.moved_out ?? '')),
+          wagered: decimalText(String(d.wagered ?? '')),
+        });
+      case 'shared_device': {
+        const accounts = (Array.isArray(d.accounts) ? d.accounts : []) as {
+          id: string;
+          username: string;
+        }[];
+        const others = accounts
+          .filter((a) => a.id !== flag.user_id)
+          .map((a) => a.username)
+          .join(', ');
+        return t('real.flags.shared_device', { others });
+      }
+      default:
+        return null;
+    }
   };
 
   return (
@@ -230,6 +294,48 @@ export default async function Page({ params }: PageProps<'/[locale]/admin/casino
               <h3 className="font-semibold">{t('real.status.resumeTitle')}</h3>
               <CasinoRealResumeForm />
             </div>
+          )}
+        </Card>
+
+        <Card id="real-flags" title={t('real.flags.title')} intro={t('real.flags.intro')}>
+          <p>
+            {t('real.flags.openCount')}: <N value={String(openFlags.length)} />
+          </p>
+          {orderedFlags.length === 0 ? (
+            <p className="text-muted-foreground">{t('real.flags.none')}</p>
+          ) : (
+            <ul className="divide-y">
+              {orderedFlags.map((flag) => (
+                <li key={flag.id} className="flex flex-col gap-2 py-3">
+                  <span>
+                    <Tag>{t(`real.flags.kinds.${flag.kind as 'luck'}`)}</Tag> ·{' '}
+                    <bdi dir="ltr">{flag.username}</bdi> ·{' '}
+                    <LocalTime iso={flag.created_at} locale={locale} />
+                  </span>
+                  <span className="text-sm text-muted-foreground">{flagLine(flag)}</span>
+                  {flag.decision ? (
+                    <span className="text-sm">
+                      <Tag>{t(`real.flags.decisions.${flag.decision as 'cleared'}`)}</Tag> ·{' '}
+                      {flag.review_reason}
+                      {flag.reviewer_username && (
+                        <>
+                          {' · '}
+                          <bdi dir="ltr">{flag.reviewer_username}</bdi>
+                        </>
+                      )}
+                      {flag.reviewed_at && (
+                        <>
+                          {' · '}
+                          <LocalTime iso={flag.reviewed_at} locale={locale} />
+                        </>
+                      )}
+                    </span>
+                  ) : (
+                    <CasinoFlagReviewForm flag={flag.id} />
+                  )}
+                </li>
+              ))}
+            </ul>
           )}
         </Card>
 

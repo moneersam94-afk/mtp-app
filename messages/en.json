@@ -865,6 +865,7 @@
       "badEvidence": "The evidence needs 10 to 4000 characters.",
       "badInput": "The true payout must be a number with at most 6 decimals.",
       "notFound": "There is no round with this number.",
+      "alreadyReviewed": "This flag was already reviewed.",
       "aboveMaxMultiplier": "This payout is above the largest multiplier the casino allows."
     },
     "withdrawals": {
@@ -2318,6 +2319,10 @@
             "title": "Reserve (real money, later)",
             "intro": "These do nothing until the real-money casino exists."
           },
+          "flags": {
+            "title": "Suspicion flags",
+            "intro": "When a flag is raised. Flags only alert you; they block nothing."
+          },
           "safety": {
             "title": "Responsible play",
             "intro": "Waits, reminders, breaks, self-exclusion, sessions and the minimum age."
@@ -2363,6 +2368,34 @@
           "reserve_alert_drop_percent": {
             "label": "Reserve alert drop (%)",
             "help": "Real money, later: you are alerted when the reserve drops this much within one UTC day."
+          },
+          "flag_luck_min_rounds": {
+            "label": "Wins above chance: smallest number of rounds",
+            "help": "A player is checked for unusual luck only after this many real rounds."
+          },
+          "flag_luck_odds": {
+            "label": "Wins above chance: odds",
+            "help": "A flag is raised when a player’s wins are this unlikely (1 in this number)."
+          },
+          "flag_bot_bets": {
+            "label": "Machine-like timing: number of bets",
+            "help": "How many recent bets are compared for timing."
+          },
+          "flag_bot_spread_ms": {
+            "label": "Machine-like timing: spread (ms)",
+            "help": "A flag is raised when the gaps between bets vary by less than this."
+          },
+          "flag_wash_window": {
+            "label": "Money passed through: period",
+            "help": "The period looked at, as an ISO 8601 duration like P7D."
+          },
+          "flag_wash_min_in": {
+            "label": "Money passed through: smallest amount in (USDT)",
+            "help": "Smaller deposits into the casino are not checked."
+          },
+          "flag_wash_out_percent": {
+            "label": "Money passed through: share taken out (%)",
+            "help": "A flag is raised when this share of what came in goes out again with little play."
           },
           "reserve_pause_drop_percent": {
             "label": "Reserve pause drop (%)",
@@ -2456,6 +2489,30 @@
         "missingExtra": {
           "disclosure": "The risk text (not published yet)",
           "reserve": "The casino reserve (not funded yet)"
+        },
+        "flags": {
+          "title": "Suspicion flags",
+          "intro": "Flags only alert you to play that looks unusual. They block nothing: a flag changes no balance and stops no one from playing.",
+          "openCount": "Open flags",
+          "none": "No flags yet.",
+          "kinds": {
+            "luck": "Wins above chance",
+            "bot": "Machine-like timing",
+            "wash": "Money passed through",
+            "shared_device": "Shared device"
+          },
+          "luck": "{wins} wins in {rounds} rounds where about {expected} were expected: a chance of about 1 in {odds}.",
+          "bot": "{bets} bets with timing that varies by only {spread} ms (average gap {gap} ms).",
+          "lastRound": "Last round",
+          "wash": "In the last {window}: {movedIn} USDT in, {movedOut} USDT out, {wagered} USDT wagered.",
+          "shared_device": "Shared with: {others}.",
+          "decision": "Decision",
+          "decisions": {
+            "cleared": "Cleared: nothing wrong",
+            "confirmed": "Confirmed: suspicious"
+          },
+          "submit": "Record the decision",
+          "done": "The decision was recorded."
         },
         "status": {
           "title": "Status",

@@ -17,6 +17,18 @@ export const CASINO_SETTING_GROUPS = [
   },
   { id: 'reserve', keys: ['reserve_alert_drop_percent', 'reserve_pause_drop_percent'] },
   {
+    id: 'flags',
+    keys: [
+      'flag_luck_min_rounds',
+      'flag_luck_odds',
+      'flag_bot_bets',
+      'flag_bot_spread_ms',
+      'flag_wash_window',
+      'flag_wash_min_in',
+      'flag_wash_out_percent',
+    ],
+  },
+  {
     id: 'safety',
     keys: [
       'limit_raise_wait',
@@ -31,7 +43,7 @@ export const CASINO_SETTING_GROUPS = [
 ] as const;
 
 export type CasinoSettingGroup = {
-  id: 'game' | 'reserve' | 'safety' | 'demo' | 'other';
+  id: 'game' | 'reserve' | 'flags' | 'safety' | 'demo' | 'other';
   settings: HouseSetting[];
 };
 

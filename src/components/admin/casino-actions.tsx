@@ -465,3 +465,40 @@ export function CasinoCorrectionForm({ round }: { round: number }) {
     </form>
   );
 }
+
+/** Reviews one suspicion flag: it only records the decision, nothing is blocked. */
+export function CasinoFlagReviewForm({ flag }: { flag: number }) {
+  const t = useTranslations('admin.casino.real.flags');
+  const signed = useSigned();
+  const [decision, setDecision] = useState<'cleared' | 'confirmed'>('cleared');
+
+  async function submit(event: FormEvent) {
+    event.preventDefault();
+    await signed.submit(
+      {},
+      (requestId, reason) =>
+        supabaseBrowser().rpc('admin_review_casino_flag', {
+          p_flag: flag,
+          p_decision: decision,
+          p_reason: reason,
+          p_request_id: requestId,
+        }),
+      () => t('done'),
+    );
+  }
+
+  return (
+    <form className="flex flex-col gap-3" noValidate onSubmit={submit}>
+      <OutcomeNotice outcome={signed.action.outcome} />
+      <SelectField
+        label={t('decision')}
+        value={decision}
+        onChange={(event) => setDecision(event.target.value as 'cleared' | 'confirmed')}
+      >
+        <option value="cleared">{t('decisions.cleared')}</option>
+        <option value="confirmed">{t('decisions.confirmed')}</option>
+      </SelectField>
+      {signed.footer(t('submit'))}
+    </form>
+  );
+}

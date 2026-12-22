@@ -23,6 +23,7 @@ export type AdminErrorKey =
   | 'badEvidence'
   | 'badInput'
   | 'notFound'
+  | 'alreadyReviewed'
   | 'aboveMaxMultiplier';
 
 /**
@@ -57,6 +58,8 @@ export function adminErrorKey(
           return 'notPaused';
         case 'not_found':
           return 'notFound';
+        case 'already_reviewed':
+          return 'alreadyReviewed';
         case 'solvency':
           return 'solvency';
         default:
