@@ -3,13 +3,16 @@
 import { useTranslations } from 'next-intl';
 import { useState, type FormEvent } from 'react';
 
-import { CodeField, TextField } from '@/components/ui/field';
+import { Button } from '@/components/ui/button';
+import { CodeField, SelectField, TextAreaField, TextField } from '@/components/ui/field';
+import { useRouter } from '@/i18n/navigation';
 import {
   casinoSettingName,
   previewWheel,
   type CasinoSettingGroup,
 } from '@/lib/admin/casino-settings';
 import { decimalText, settingText, settingValue } from '@/lib/admin/house-settings';
+import { isPositiveDecimal } from '@/lib/admin/trades';
 import { supabaseBrowser } from '@/lib/supabase/browser';
 
 import { useSigned } from './house-actions';
@@ -219,6 +222,245 @@ export function CasinoSettingsForm({ groups }: { groups: CasinoSettingGroup[] })
           })}
         </fieldset>
       ))}
+      {signed.footer(t('submit'))}
+    </form>
+  );
+}
+
+/** The real-money master switch (owner only): the button turns it the other way. */
+export function CasinoRealSwitchForm({ on }: { on: boolean }) {
+  const t = useTranslations('admin.casino.real.status');
+  const signed = useSigned();
+
+  async function submit(event: FormEvent) {
+    event.preventDefault();
+    await signed.submit(
+      {},
+      (requestId, reason) =>
+        supabaseBrowser().rpc('admin_set_casino_real', {
+          p_on: !on,
+          p_reason: reason,
+          p_request_id: requestId,
+        }),
+      () => t('done'),
+    );
+  }
+
+  return (
+    <form className="flex flex-col gap-3" noValidate onSubmit={submit}>
+      <OutcomeNotice outcome={signed.action.outcome} />
+      {signed.footer(on ? t('turnOff') : t('turnOn'), on)}
+    </form>
+  );
+}
+
+/** Resumes real bets after the reserve pause (owner only). */
+export function CasinoRealResumeForm() {
+  const t = useTranslations('admin.casino.real.status');
+  const signed = useSigned();
+
+  async function submit(event: FormEvent) {
+    event.preventDefault();
+    await signed.submit(
+      {},
+      (requestId, reason) =>
+        supabaseBrowser().rpc('admin_resume_casino_real', {
+          p_reason: reason,
+          p_request_id: requestId,
+        }),
+      () => t('resumed'),
+    );
+  }
+
+  return (
+    <form className="flex flex-col gap-3" noValidate onSubmit={submit}>
+      <OutcomeNotice outcome={signed.action.outcome} />
+      {signed.footer(t('resume'))}
+    </form>
+  );
+}
+
+/** Funds the casino reserve from the owner's capital, or takes some of it back. */
+export function CasinoReserveForm() {
+  const t = useTranslations('admin.casino.real.reserve');
+  const signed = useSigned();
+  const [direction, setDirection] = useState<'fund' | 'withdraw'>('fund');
+  const [amount, setAmount] = useState('');
+
+  async function submit(event: FormEvent) {
+    event.preventDefault();
+    const value = amount.trim();
+    const ok = await signed.submit(
+      { amount: !isPositiveDecimal(value, 6) },
+      (requestId, reason) =>
+        supabaseBrowser().rpc(
+          direction === 'fund' ? 'admin_fund_casino_reserve' : 'admin_withdraw_casino_reserve',
+          { p_amount: value, p_reason: reason, p_request_id: requestId },
+        ),
+      () => (direction === 'fund' ? t('funded') : t('withdrawn')),
+    );
+    if (ok) setAmount('');
+  }
+
+  return (
+    <form className="flex flex-col gap-3" noValidate onSubmit={submit}>
+      <OutcomeNotice outcome={signed.action.outcome} />
+      <SelectField
+        label={t('direction')}
+        value={direction}
+        onChange={(event) => setDirection(event.target.value as 'fund' | 'withdraw')}
+      >
+        <option value="fund">{t('fund')}</option>
+        <option value="withdraw">{t('withdraw')}</option>
+      </SelectField>
+      <CodeField
+        label={t('amount')}
+        inputMode="decimal"
+        value={amount}
+        onChange={(event) => setAmount(event.target.value)}
+        {...(signed.problems.amount && { error: t('amountError') })}
+      />
+      {signed.footer(t('submit'))}
+    </form>
+  );
+}
+
+/** Publishes a new version of the casino risk text; players accept it again before betting. */
+export function CasinoDisclosureForm() {
+  const t = useTranslations('admin.casino.real.disclosure');
+  const signed = useSigned();
+  const [ar, setAr] = useState('');
+  const [en, setEn] = useState('');
+  // The database accepts 20 to 20000 characters for each text.
+  const bad = (v: string) => v.trim().length < 20 || v.trim().length > 20000;
+
+  async function submit(event: FormEvent) {
+    event.preventDefault();
+    const ok = await signed.submit(
+      { ar: bad(ar), en: bad(en) },
+      (requestId, reason) =>
+        supabaseBrowser().rpc('admin_publish_casino_disclosure', {
+          p_body_ar: ar.trim(),
+          p_body_en: en.trim(),
+          p_reason: reason,
+          p_request_id: requestId,
+        }),
+      () => t('published'),
+    );
+    if (ok) {
+      setAr('');
+      setEn('');
+    }
+  }
+
+  return (
+    <form className="flex flex-col gap-3" noValidate onSubmit={submit}>
+      <OutcomeNotice outcome={signed.action.outcome} />
+      <TextAreaField
+        label={t('ar')}
+        dir="rtl"
+        rows={8}
+        value={ar}
+        onChange={(event) => setAr(event.target.value)}
+        {...(signed.problems.ar && { error: t('length') })}
+      />
+      <TextAreaField
+        label={t('en')}
+        dir="ltr"
+        rows={8}
+        value={en}
+        onChange={(event) => setEn(event.target.value)}
+        {...(signed.problems.en && { error: t('length') })}
+      />
+      {signed.footer(t('submit'))}
+    </form>
+  );
+}
+
+/** Goes to one round's page by its number. Reads only: no code needed. */
+export function CasinoOpenRoundForm() {
+  const t = useTranslations('admin.casino.real.open');
+  const router = useRouter();
+  const [id, setId] = useState('');
+  const [bad, setBad] = useState(false);
+
+  function submit(event: FormEvent) {
+    event.preventDefault();
+    const value = id.trim();
+    const ok = /^[1-9][0-9]{0,15}$/.test(value);
+    setBad(!ok);
+    if (ok) router.push(`/admin/casino/rounds/${value}`);
+  }
+
+  return (
+    <form className="flex flex-col gap-3" noValidate onSubmit={submit}>
+      <TextField
+        label={t('field')}
+        dir="ltr"
+        inputMode="numeric"
+        value={id}
+        onChange={(event) => setId(event.target.value)}
+        {...(bad && { error: t('error') })}
+      />
+      <Button type="submit">{t('submit')}</Button>
+    </form>
+  );
+}
+
+/**
+ * Corrects one round whose true payout differs from what was paid (rules §10). The difference is
+ * booked whichever side it favours; the database checks the window, the cap and the evidence.
+ */
+export function CasinoCorrectionForm({ round }: { round: number }) {
+  const t = useTranslations('admin.casino.round.correction');
+  const signed = useSigned();
+  const [payout, setPayout] = useState('');
+  const [evidence, setEvidence] = useState('');
+
+  async function submit(event: FormEvent) {
+    event.preventDefault();
+    const value = payout.trim();
+    const ok = await signed.submit(
+      {
+        // Zero is a valid true payout: a losing round that should have lost.
+        payout: !(value === '0' || isPositiveDecimal(value, 6)),
+        evidence: evidence.trim().length < 10 || evidence.trim().length > 4000,
+      },
+      (requestId, reason) =>
+        supabaseBrowser().rpc('admin_correct_casino_round', {
+          p_round: round,
+          p_true_payout: value,
+          p_reason: reason,
+          p_evidence: evidence.trim(),
+          p_request_id: requestId,
+        }),
+      () => t('booked'),
+    );
+    if (ok) {
+      setPayout('');
+      setEvidence('');
+    }
+  }
+
+  return (
+    <form className="flex flex-col gap-3" noValidate onSubmit={submit}>
+      <OutcomeNotice outcome={signed.action.outcome} />
+      <p className="text-sm text-muted-foreground">{t('warning')}</p>
+      <CodeField
+        label={t('payout')}
+        inputMode="decimal"
+        value={payout}
+        onChange={(event) => setPayout(event.target.value)}
+        {...(signed.problems.payout && { error: t('payoutError') })}
+      />
+      <TextAreaField
+        label={t('evidence')}
+        hint={t('evidenceHint')}
+        rows={4}
+        value={evidence}
+        onChange={(event) => setEvidence(event.target.value)}
+        {...(signed.problems.evidence && { error: t('evidenceError') })}
+      />
       {signed.footer(t('submit'))}
     </form>
   );

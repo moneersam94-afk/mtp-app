@@ -31,6 +31,13 @@ describe('adminErrorKey', () => {
       { code: 'PT409', message: 'Only an executed trade can be closed', hint: 'not_executed' },
       'conflict',
     ],
+    [{ code: '42501', message: 'Only the owner', hint: 'owner_only' }, 'ownerOnly'],
+    [{ code: 'PT409', message: 'x', hint: 'not_paused' }, 'notPaused'],
+    [{ code: 'PT409', message: 'x', hint: 'not_found' }, 'notFound'],
+    [{ code: '22023', message: 'x', hint: 'not_enough_reserve' }, 'notEnoughReserve'],
+    [{ code: '22023', message: 'x', hint: 'bad_evidence' }, 'badEvidence'],
+    [{ code: '22023', message: 'x', hint: 'above_max_multiplier' }, 'aboveMaxMultiplier'],
+    [{ code: 'PT503', message: 'x', hint: 'missing' }, 'missingValues'],
     [{ code: 'XX000', message: 'boom' }, 'generic'],
     [null, 'generic'],
   ] as const)('maps %o to %s', (error, key) => {

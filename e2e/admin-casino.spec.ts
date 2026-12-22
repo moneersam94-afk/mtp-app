@@ -51,6 +51,11 @@ for (const locale of locales) {
       ]) {
         await expect(page.getByRole('heading', { name: title, exact: true })).toBeVisible();
       }
+      // Real money is off and what it still needs is listed.
+      await expect(page.getByRole('heading', { name: c.real.title, exact: true })).toBeVisible();
+      await expect(page.getByRole('region', { name: c.real.status.title })).toContainText(c.off);
+      await expect(page.getByTestId('casino-real-missing')).toBeVisible();
+      await expect(page.getByTestId('casino-real-stats-all').getByRole('row')).toHaveCount(4);
       // One row per game in each period.
       await expect(page.getByTestId('casino-stats-all').getByRole('row')).toHaveCount(4);
       await testInfo.attach('casino-admin', {

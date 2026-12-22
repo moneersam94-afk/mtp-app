@@ -15,7 +15,15 @@ export type AdminErrorKey =
   | 'noDifference'
   | 'solvency'
   | 'missingValues'
-  | 'wheelInvalid';
+  | 'wheelInvalid'
+  | 'ownerOnly'
+  | 'notPaused'
+  | 'notEnoughReserve'
+  | 'badText'
+  | 'badEvidence'
+  | 'badInput'
+  | 'notFound'
+  | 'aboveMaxMultiplier';
 
 /**
  * The database's error codes for trade actions (supabase/migrations/..._trades.sql):
@@ -44,6 +52,11 @@ export function adminErrorKey(
           return 'alreadyCorrected';
         case 'no_difference':
           return 'noDifference';
+        // The real-money casino (step 5c-5b): resume without a pause, a round that is not there.
+        case 'not_paused':
+          return 'notPaused';
+        case 'not_found':
+          return 'notFound';
         case 'solvency':
           return 'solvency';
         default:
@@ -54,10 +67,25 @@ export function adminErrorKey(
     case '22023':
       if (error.hint === 'over_limit') return 'overLimit';
       // A wheel table that does not return exactly 100 - edge (step 5c-6).
-      return error.hint === 'wheel_invalid' || error.hint === 'wheel_segments'
-        ? 'wheelInvalid'
-        : 'invalid';
+      switch (error.hint) {
+        case 'wheel_invalid':
+        case 'wheel_segments':
+          return 'wheelInvalid';
+        case 'not_enough_reserve':
+          return 'notEnoughReserve';
+        case 'bad_text':
+          return 'badText';
+        case 'bad_evidence':
+          return 'badEvidence';
+        case 'bad_input':
+          return 'badInput';
+        case 'above_max_multiplier':
+          return 'aboveMaxMultiplier';
+        default:
+          return 'invalid';
+      }
     case '42501':
+      if (error.hint === 'owner_only') return 'ownerOnly';
       return error.message?.includes('fresh two-factor') ? 'freshCode' : 'generic';
     default:
       return 'generic';
