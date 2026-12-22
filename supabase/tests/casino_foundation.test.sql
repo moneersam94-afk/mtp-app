@@ -59,14 +59,16 @@ select results_eq(
 );
 select results_eq(
   $$ select private.missing_settings('casino_demo') $$,
-  $$ values ('casino.demo_chips'), ('casino.demo_reset_period'), ('casino.max_bets_per_second'),
-            ('casino.roll_max_win_chance_percent') $$,
-  'demo stays closed until the owner sets the four demo values'
+  $$ values ('casino.break_periods'), ('casino.demo_blocked_countries'), ('casino.demo_chips'),
+            ('casino.demo_reset_period'), ('casino.exclusion_periods'), ('casino.limit_raise_wait'),
+            ('casino.max_bets_per_second'), ('casino.min_age'), ('casino.reality_check_interval'),
+            ('casino.roll_max_win_chance_percent'), ('casino.session_gap') $$,
+  'demo stays closed until the owner sets the demo and safety values'
 );
 select is(
   (select count(*)::integer from public.feature_requirements where feature = 'casino_real'),
-  (select count(*)::integer from public.settings where category = 'casino') - 2,
-  'real money needs every casino value but the demo chips'
+  (select count(*)::integer from public.settings where category = 'casino') - 3,
+  'real money needs every casino value but the demo chips and the demo country list'
 );
 select ok(
   exists (select 1 from public.role_permissions where role_key = 'owner' and permission_key = 'casino.manage'),
