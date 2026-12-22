@@ -4301,7 +4301,7 @@
         "title": "About us",
         "p1": "King4Trade is a team of specialists in trading, market analysis and education, based in the United States.",
         "p2": "We built the platform to bring three things together: an academy that teaches you trading and its tools step by step, a demo account to practice with no real money, and managed trades our team analyses and runs, which you join with the amount you choose.",
-        "p3": "We believe trust comes from transparency, not promises. So we never promise profit, we show the stop-loss before every trade, and we publish every trade's result with its proof.",
+        "p3": "We believe trust comes from transparency, not promises. So we promise no profit, and we show the stop-loss before every trade.",
         "legal": "The company's legal details (registered name, registration number and address) will be added before launch."
       },
       "risks": {
@@ -4354,9 +4354,131 @@
           }
         }
       },
-      "pending": {
-        "body": "This document is under legal review and will be published here before launch.",
-        "ask": "For any question, write to"
+      "legal": {
+        "updated": "Last updated: December 22, 2026",
+        "draft": "Pre-launch version. Its wording may change before launch, and we'll tell you about any change before it takes effect."
+      },
+      "terms": {
+        "intro": "These terms govern your use of King4Trade. By creating an account or using the platform you agree to them, so read them together with the Risks page and the Privacy Policy.",
+        "sections": {
+          "eligibility": {
+            "title": "Who can use it",
+            "body": "You must be at least 18 and allowed to use the service where you live. One account per person; give accurate details and keep them current."
+          },
+          "service": {
+            "title": "What we offer",
+            "body": "An academy, a demo account with virtual money, managed trades our team runs that you join with an amount you choose, and other features shown in your account with their rules before you use them. Educational content and analysis are not personal investment advice."
+          },
+          "demo": {
+            "title": "The demo account",
+            "body": "Demo money is virtual: it cannot be withdrawn, never turns into real money, and may be reset from time to time. Demo results do not guarantee real ones."
+          },
+          "security": {
+            "title": "Your account and its security",
+            "body": "You are responsible for your email, password and two-factor codes. Tell us at once if you suspect unauthorized access. We verify your identity before any withdrawal, and may ask for it in other cases the law requires."
+          },
+          "deposits": {
+            "title": "Deposits",
+            "body": "We accept USDT on BNB Smart Chain (BEP20) only, to the address shown in your account. A deposit is credited once the blockchain confirms it. Other coins, other networks or amounts below the minimum may not be credited automatically and may not be recoverable. Blockchain transfers cannot be reversed."
+          },
+          "trades": {
+            "title": "Managed trades",
+            "body": "You join before the trade's code expires, or through auto-participation. You receive the trade's actual result pro rata, profit or loss, and you can never lose more than you put in. You see the planned stop-loss before you join. The performance fee applies to profitable trades only and is shown before you join. Returns are never guaranteed."
+          },
+          "records": {
+            "title": "Results and corrections",
+            "body": "Once a trade's result is distributed it is locked. If an error is proven, we correct it with a recorded correcting entry that states the reason, and never delete the original record."
+          },
+          "withdrawals": {
+            "title": "Withdrawals",
+            "body": "Withdrawals need identity verification, two-factor authentication and email confirmation. You see the fee and the net amount before you confirm. We review the request and send it to your address; it may be delayed for security or legal reasons. You can cancel while it is pending. You are responsible for the address you enter."
+          },
+          "referral": {
+            "title": "Referral",
+            "body": "You get rewarded when the people you invite profit in managed trades, two generations only, and nothing on deposits or capital. Misleading promotion and fake accounts are not allowed; rewards from abuse may be reversed with a recorded entry."
+          },
+          "prohibited": {
+            "title": "Prohibited use",
+            "body": "Don't use the platform for fraud, money laundering or funding illegal activity, run several accounts, manipulate the system or use bots, or impersonate anyone."
+          },
+          "suspension": {
+            "title": "Suspension and closing your account",
+            "body": "We may suspend an account or feature for a breach of these terms, a legal request, or to protect users. You can ask to close your account once your balance is withdrawn and no trades are open. We keep financial records for as long as the law requires."
+          },
+          "liability": {
+            "title": "Limits of liability",
+            "body": "We are not liable for market losses in trades you join, for outages of blockchain networks or outside providers, or for errors in addresses you enter. Nothing in these terms limits liability that the law doesn't allow us to limit."
+          },
+          "changes": {
+            "title": "Changes to these terms",
+            "body": "We may update these terms and will tell you in the app before any material change takes effect. Using the platform after it takes effect means you accept it."
+          },
+          "law": {
+            "title": "Governing law",
+            "body": "These terms are governed by the law named with the company details on the About page."
+          },
+          "contact": {
+            "title": "Contact",
+            "body": "Questions: support@king4trade.com. Abuse reports: abuse@king4trade.com."
+          }
+        }
+      },
+      "privacy": {
+        "intro": "This policy explains what data we collect about you, why, who we share it with, and your rights over it.",
+        "sections": {
+          "collect": {
+            "title": "What we collect",
+            "body": "Account data: your email, the username and picture you choose, your language, and your Google account ID if you sign in with Google. Identity verification: the documents you upload. Financial data: your deposit address, deposits, withdrawals, trades and withdrawal addresses. Security data: IP address and device information. The support messages you send."
+          },
+          "why": {
+            "title": "Why we collect it",
+            "body": "To run the service and work out your balance and results, to protect your account and prevent fraud and abuse, to meet legal duties such as anti-money-laundering rules, and to send the service messages you need."
+          },
+          "public": {
+            "title": "What others can see",
+            "body": "Nothing about you is public unless you choose it: your username and picture in the latest-activity list if you turn it on, on your invitation page when you share your link, and on certificates whose link you share. We never show amounts."
+          },
+          "sharing": {
+            "title": "Who we share it with",
+            "body": "Providers that give us hosting, the database, email and protection, and an identity verification provider if we use one, all bound to protect it; and public authorities when the law requires. We never sell your data."
+          },
+          "kyc": {
+            "title": "Identity documents",
+            "body": "They are kept in private storage that only the authorized reviewer can reach, through short-lived links."
+          },
+          "cookies": {
+            "title": "Cookies",
+            "body": "We use essential cookies only: your sign-in session, your language and theme, and an invitation code for 30 days. No advertising cookies and no third-party trackers."
+          },
+          "retention": {
+            "title": "How long we keep it",
+            "body": "We keep your data while your account is open. When you close it we delete or anonymize your personal data, and keep financial records for as long as the law requires."
+          },
+          "rights": {
+            "title": "Your rights",
+            "body": "You can see and correct your data, ask for a copy or for deletion within what the law allows, and leave the latest-activity list at any time. Write to us to do so."
+          },
+          "security": {
+            "title": "Keeping it safe",
+            "body": "We use encrypted connections, two-factor authentication, and permissions that block any direct access to financial data. No protection is perfect, so tell us at once about anything suspicious."
+          },
+          "transfers": {
+            "title": "International transfers",
+            "body": "Our providers may process your data outside your country, with appropriate safeguards."
+          },
+          "children": {
+            "title": "Minors",
+            "body": "The platform isn't for anyone under 18, and we don't knowingly collect their data."
+          },
+          "changes": {
+            "title": "Changes to this policy",
+            "body": "We'll tell you in the app before any material change takes effect."
+          },
+          "contact": {
+            "title": "Contact",
+            "body": "Questions about your data: support@king4trade.com."
+          }
+        }
       }
     }
   }

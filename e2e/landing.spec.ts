@@ -159,11 +159,12 @@ test.describe('trust pages', () => {
 
     await page.goto('/en/terms');
     await expect(page.getByRole('heading', { level: 1, name: en.trust.links.terms })).toBeVisible();
-    await expect(page.getByText(en.trust.pending.body)).toBeVisible();
+    await expect(page.getByText(en.trust.terms.sections.trades.body)).toBeVisible();
     await page.goto('/en/privacy');
     await expect(
       page.getByRole('heading', { level: 1, name: en.trust.links.privacy }),
     ).toBeVisible();
+    await expect(page.getByText(en.trust.privacy.sections.cookies.body)).toBeVisible();
   });
 });
 
