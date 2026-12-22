@@ -465,7 +465,8 @@
       "in_trades": "في الصفقات",
       "pending_withdrawal": "قيد السحب",
       "pending_rewards": "مكافآت معلّقة",
-      "pendingRewardsNote": "لا تُسحب حتى تُعتمد، ولا تدخل في الرصيد الكلي."
+      "pendingRewardsNote": "لا تُسحب حتى تُعتمد، ولا تدخل في الرصيد الكلي.",
+      "trend": "رصيدك الكلي خلال آخر 30 يومًا"
     },
     "stats": {
       "title": "إحصائيات",
@@ -473,6 +474,7 @@
       "withdrawals": "إجمالي السحوبات",
       "tradeResult": "صافي نتائج الصفقات",
       "tradeResultThisMonth": "نتيجة الصفقات هذا الشهر",
+      "tradeResultThisWeek": "نتيجة الصفقات هذا الأسبوع",
       "performanceFees": "عمولات الأداء المدفوعة",
       "withdrawalFees": "رسوم السحب المدفوعة",
       "referralGen1": "مكافآت الإحالة: الجيل الأول",
@@ -658,6 +660,8 @@
     },
     "withdrawLink": "سحب",
     "depositLink": "إيداع",
+    "greeting": "أهلًا، {name}",
+    "greetingNoName": "أهلًا بك",
     "statementLink": "كشف الحساب",
     "backToWallet": "المحفظة",
     "privacy": {
@@ -2421,6 +2425,7 @@
       "stopLoss": "وقف الخسارة المعلن",
       "maxLoss": "أقصى خسارة",
       "maxLossValue": "{percent}% من مبلغك",
+      "chart": "سعر {instrument} خلال آخر 24 ساعة",
       "yourMax": "أقصى ما يمكنك دخوله الآن",
       "joined": "دخلت بمبلغ",
       "join": "ادخل الصفقة",

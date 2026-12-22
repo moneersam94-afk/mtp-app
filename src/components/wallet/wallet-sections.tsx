@@ -3,6 +3,7 @@ import {
   ArrowDownToLine,
   ArrowUpFromLine,
   ArrowUpRight,
+  Crown,
   ExternalLink,
   FileText,
   TrendingDown,
@@ -28,7 +29,10 @@ import {
 } from '@/lib/wallet/history';
 import { cn } from '@/lib/utils';
 
+import { levelColor, type Level } from '@/components/levels/levels';
+
 import { HideBalancesButton, Masked } from './balance-privacy';
+import { BalanceTrend } from './balance-trend';
 import { HistoryPeriodField } from './history-period';
 import { LocalTime } from './local-time';
 
@@ -53,19 +57,55 @@ export type Stats = {
   challenge_rewards: string;
 };
 
+/** "Hi, name" over the wallet, and the level as a chip that leads to the levels. */
+export async function WalletGreeting({
+  locale,
+  name,
+  level,
+}: {
+  locale: Locale;
+  name: string | null;
+  level: string | null;
+}) {
+  const t = await getTranslations({ locale, namespace: 'wallet' });
+  const names = await getTranslations({ locale, namespace: 'trades.limits.levels' });
+  const known = level && level in levelColor ? (level as Level) : null;
+  return (
+    <div className="flex items-center justify-between gap-3">
+      <p className="min-w-0 truncate text-muted-foreground">
+        {name ? t('greeting', { name }) : t('greetingNoName')}
+      </p>
+      {known && (
+        <Link
+          href="/account/levels"
+          data-testid="wallet-level"
+          className="inline-flex min-h-touch shrink-0 pressable items-center gap-1.5 rounded-full bg-card px-3 text-sm font-semibold"
+        >
+          <Crown aria-hidden="true" className={cn('size-4', levelColor[known])} />
+          {names(known)}
+        </Link>
+      )}
+    </div>
+  );
+}
+
 /**
- * The total, large, on the brand card with the cents set back, and this month's trade result
- * under it. Then the three balances as tiles. Shown short (two decimals, cut).
+ * The total, large, on the brand card with the cents set back, this week's trade result and
+ * the line of the last days under it. Then the three balances as tiles. Shown short (two
+ * decimals, cut).
  */
 export async function WalletSummary({
   locale,
   balances,
-  monthResult,
+  weekResult,
+  trend,
 }: {
   locale: Locale;
   balances: Balances;
-  /** Stats.trade_result_this_month; the chip is left out without it. */
-  monthResult?: string;
+  /** get_my_trade_result_this_week; the chip is left out without it. */
+  weekResult?: string | null;
+  /** get_my_balance_trend totals, oldest first; the line is left out without them. */
+  trend?: string[] | null;
 }) {
   const t = await getTranslations({ locale, namespace: 'wallet' });
   const money = await getTranslations({ locale, namespace: 'money' });
@@ -73,8 +113,8 @@ export async function WalletSummary({
   const hidden = t('privacy.hidden');
   const total = formatUsdt(parseUsdt(balances.total), 'short').text;
   const [whole, cents] = total.split('.');
-  const month = monthResult === undefined ? null : formatUsdt(parseUsdt(monthResult), 'short');
-  const MonthIcon = month?.sign === 'negative' ? TrendingDown : TrendingUp;
+  const week = weekResult == null ? null : formatUsdt(parseUsdt(weekResult), 'short');
+  const WeekIcon = week?.sign === 'negative' ? TrendingDown : TrendingUp;
   return (
     <div className="flex flex-col gap-3">
       <section
@@ -107,15 +147,19 @@ export async function WalletSummary({
           </Masked>
           <span className="text-base text-on-hero-secondary">{money('unit')}</span>
         </p>
+        {trend && <BalanceTrend totals={trend} label={t('balances.trend')} />}
         <div className="relative flex flex-wrap items-center gap-x-3 gap-y-2 text-sm">
-          {month && (
-            <p className="inline-flex items-center gap-2 rounded-full bg-on-hero/15 px-3 py-1">
-              <MonthIcon aria-hidden="true" className="size-4 shrink-0" />
-              <span className="text-on-hero-secondary">{t('stats.tradeResultThisMonth')}</span>
+          {week && (
+            <p
+              data-testid="wallet-week-result"
+              className="inline-flex items-center gap-2 rounded-full bg-on-hero/15 px-3 py-1"
+            >
+              <WeekIcon aria-hidden="true" className="size-4 shrink-0" />
+              <span className="text-on-hero-secondary">{t('stats.tradeResultThisWeek')}</span>
               <Masked label={hidden}>
                 <bdi dir="ltr" className="font-semibold tabular-nums">
-                  {month.sign === 'negative' ? '−' : month.sign === 'positive' ? '+' : ''}
-                  {month.text}
+                  {week.sign === 'negative' ? '−' : week.sign === 'positive' ? '+' : ''}
+                  {week.text}
                 </bdi>
               </Masked>
             </p>

@@ -9,6 +9,7 @@ import { Amount } from '@/components/ui/amount';
 import { Button } from '@/components/ui/button';
 import { EmptyState, Notice, Tag } from '@/components/ui/display';
 import { Checkbox, CodeField } from '@/components/ui/field';
+import { MiniCandles } from '@/components/trading/mini-candles';
 import { Row } from '@/components/ui/list';
 import { Sheet } from '@/components/ui/overlay';
 import { CopyText } from '@/components/wallet/copy-text';
@@ -65,6 +66,11 @@ function Card({ trade, onJoin }: { trade: DemoTradeCard; onJoin: () => void }) {
         </div>
         {scheduled && <Tag>{t('card.scheduled')}</Tag>}
       </div>
+
+      <MiniCandles
+        instrument={trade.instrument}
+        label={t('card.chart', { instrument: trade.instrument })}
+      />
 
       <dl className="grid grid-cols-2 gap-2">
         <div className="flex min-w-0 flex-col gap-1 rounded-xl bg-loss/10 p-3">
