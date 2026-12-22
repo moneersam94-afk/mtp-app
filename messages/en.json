@@ -4192,5 +4192,31 @@
     "proofTimeout": "The signature request timed out. Request a new message or reconnect your wallet.",
     "proofError": "Signing did not finish. Try again or reconnect your wallet.",
     "human": "Security check failed. Wait for a fresh check, then try again."
+  },
+  "landing": {
+    "metaTitle": "Learn to trade, practice free, then decide",
+    "nav": "Page sections",
+    "signIn": "Sign in",
+    "signUp": "Create account",
+    "howItWorks": "How it works",
+    "headline": "Learn. Practice free.",
+    "headlineAccent": "Then decide.",
+    "subline": "An academy that teaches you step by step, a demo account with virtual money to practice risk-free, and managed trades whose every result is published, wins and losses alike.",
+    "tryDemo": "Try the free demo",
+    "risk": "Trading involves risk. You may lose some or all of the amount you put in. Returns are never guaranteed.",
+    "steps": {
+      "one": {
+        "title": "Sign up and practice.",
+        "text": "Start with the academy and the demo account, free and with no real money."
+      },
+      "two": {
+        "title": "Deposit when you're ready.",
+        "text": "Your own USDT address on BEP20, credited once the blockchain confirms it."
+      },
+      "three": {
+        "title": "Join trades.",
+        "text": "With the trade's code while it is open, or automatically with a share you choose. You see the stop-loss before you join."
+      }
+    }
   }
 }
