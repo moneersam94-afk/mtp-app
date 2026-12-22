@@ -95,6 +95,8 @@ alter table public.casino_demo_rounds
   add column rise_target numeric(20, 6) check (rise_target > 1),
   -- Shown rounded down to 2 decimals; the win is decided on the exact value.
   add column rise_stop numeric(20, 2) check (rise_stop >= 0),
+  -- The edge the stop was worked out with, so the round can be checked after the edge changes.
+  add column rise_edge numeric(20, 6) check (rise_edge >= 0 and rise_edge < 100),
   add column wheel_table_id bigint references public.casino_wheel_tables (id),
   add column wheel_segment integer check (wheel_segment >= 0),
   add constraint casino_demo_rounds_game_check check (game in ('roll', 'rise', 'wheel')),
@@ -103,11 +105,12 @@ alter table public.casino_demo_rounds
     case game
       when 'roll' then
         threshold is not null and roll_over is not null and result is not null
-        and rise_target is null and rise_stop is null and wheel_table_id is null and wheel_segment is null
+        and rise_target is null and rise_stop is null and rise_edge is null
+        and wheel_table_id is null and wheel_segment is null
         and won = (case when roll_over then result > threshold else result < threshold end)
         and won = (payout > 0)
       when 'rise' then
-        rise_target is not null and rise_stop is not null and multiplier = rise_target
+        rise_target is not null and rise_stop is not null and rise_edge is not null and multiplier = rise_target
         and threshold is null and roll_over is null and result is null
         and wheel_table_id is null and wheel_segment is null
         -- The exact stop is at least the shown one and below it plus 0.01.
@@ -117,7 +120,7 @@ alter table public.casino_demo_rounds
       when 'wheel' then
         wheel_table_id is not null and wheel_segment is not null
         and threshold is null and roll_over is null and result is null
-        and rise_target is null and rise_stop is null
+        and rise_target is null and rise_stop is null and rise_edge is null
         and won = (multiplier > 1)
         and payout = pg_catalog.round(bet * multiplier, 6)
       else false
@@ -291,8 +294,8 @@ begin
   chance := pg_catalog.round((100 - edge) / aim, 6);
 
   insert into public.casino_demo_rounds (user_id, game, seed_id, nonce, bet, win_chance, multiplier, won, payout,
-    request_id, rise_target, rise_stop)
-  values (me, 'rise', draw.seed_id, draw.nonce, bet, chance, aim, is_win, pay, p_request_id, aim, stop_at)
+    request_id, rise_target, rise_stop, rise_edge)
+  values (me, 'rise', draw.seed_id, draw.nonce, bet, chance, aim, is_win, pay, p_request_id, aim, stop_at, edge)
   returning id into new_round;
   perform private.casino_demo_post(me, 'round', pay - bet, new_round, 'casino-demo-round:' || new_round::text);
 
@@ -396,7 +399,7 @@ create function public.get_my_casino_demo_rounds(p_limit integer, p_before bigin
 returns table (id bigint, game text, bet text, threshold integer, roll_over boolean, win_chance text,
                multiplier text, result integer, won boolean, payout text, created_at timestamptz,
                seed_id bigint, nonce bigint, server_seed_hash text, client_seed text, server_seed text,
-               rise_target text, rise_stop text, wheel_table_id bigint, wheel_segment integer,
+               rise_target text, rise_stop text, rise_edge text, wheel_table_id bigint, wheel_segment integer,
                wheel_segments text[])
 language plpgsql
 stable
@@ -408,7 +411,8 @@ begin
   return query
     select r.id, r.game, r.bet::text, r.threshold, r.roll_over, r.win_chance::text, r.multiplier::text,
       r.result, r.won, r.payout::text, r.created_at, r.seed_id, r.nonce, s.server_seed_hash, s.client_seed,
-      s.revealed_server_seed, r.rise_target::text, r.rise_stop::text, r.wheel_table_id, r.wheel_segment,
+      s.revealed_server_seed, r.rise_target::text, r.rise_stop::text,
+      pg_catalog.trim_scale(r.rise_edge)::text, r.wheel_table_id, r.wheel_segment,
       (select pg_catalog.array_agg(pg_catalog.trim_scale(u.m)::text order by u.i)
        from public.casino_wheel_tables w, pg_catalog.unnest(w.segments) with ordinality u(m, i)
        where w.id = r.wheel_table_id)

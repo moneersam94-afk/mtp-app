@@ -777,6 +777,7 @@ export type Database = {
           payout: number;
           request_id: string;
           result: number | null;
+          rise_edge: number | null;
           rise_stop: number | null;
           rise_target: number | null;
           roll_over: boolean | null;
@@ -798,6 +799,7 @@ export type Database = {
           payout: number;
           request_id: string;
           result?: number | null;
+          rise_edge?: number | null;
           rise_stop?: number | null;
           rise_target?: number | null;
           roll_over?: boolean | null;
@@ -819,6 +821,7 @@ export type Database = {
           payout?: number;
           request_id?: string;
           result?: number | null;
+          rise_edge?: number | null;
           rise_stop?: number | null;
           rise_target?: number | null;
           roll_over?: boolean | null;
@@ -6273,6 +6276,7 @@ export type Database = {
           nonce: number;
           payout: string;
           result: number;
+          rise_edge: string;
           rise_stop: string;
           rise_target: string;
           roll_over: boolean;
