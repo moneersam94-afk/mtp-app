@@ -15,6 +15,21 @@ export type CasinoRound =
 /** The player's last rounds, each with a link to check it. */
 export async function RecentRounds({ locale, rows }: { locale: Locale; rows: CasinoRound[] }) {
   const t = await getTranslations({ locale, namespace: 'casino.rounds' });
+  const game = (round: CasinoRound) =>
+    round.game === 'rise' || round.game === 'wheel' ? round.game : 'roll';
+  // What the round came to, and what the player picked, per game.
+  const headline = (round: CasinoRound) =>
+    round.game === 'rise'
+      ? `×${round.rise_stop}`
+      : round.game === 'wheel'
+        ? `×${chipsText(round.wheel_segments[round.wheel_segment] ?? '0')}`
+        : hundredthsText(round.result);
+  const pick = (round: CasinoRound) =>
+    round.game === 'rise'
+      ? t('targetAt', { target: chipsText(round.rise_target) })
+      : round.game === 'wheel'
+        ? t('wheelSegment', { number: round.wheel_segment + 1 })
+        : t(round.roll_over ? 'overAt' : 'underAt', { threshold: hundredthsText(round.threshold) });
   return (
     <section aria-labelledby="rounds-title" className="flex flex-col gap-2">
       <h2 id="rounds-title" className="text-lg font-semibold">
@@ -31,16 +46,14 @@ export async function RecentRounds({ locale, rows }: { locale: Locale; rows: Cas
             >
               <div className="flex min-w-0 flex-col">
                 <span className="font-semibold tabular-nums" dir="ltr">
-                  {hundredthsText(round.result)}{' '}
+                  {headline(round)}{' '}
                   <span className={cn('text-sm', round.won ? 'text-profit' : 'text-loss')}>
                     {round.won ? t('won') : t('lost')}
                   </span>
                 </span>
                 <span className="text-sm text-muted-foreground">
-                  {t(round.roll_over ? 'overAt' : 'underAt', {
-                    threshold: hundredthsText(round.threshold),
-                  })}{' '}
-                  · {t('bet')} <bdi dir="ltr">{chipsText(round.bet)}</bdi> · {t('payout')}{' '}
+                  {t(`games.${game(round)}`)} · {pick(round)} · {t('bet')}{' '}
+                  <bdi dir="ltr">{chipsText(round.bet)}</bdi> · {t('payout')}{' '}
                   <bdi dir="ltr">{chipsText(round.payout)}</bdi>
                 </span>
                 <span className="text-sm text-muted-foreground">
