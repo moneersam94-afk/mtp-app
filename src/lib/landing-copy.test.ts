@@ -3,13 +3,17 @@ import { describe, expect, it } from 'vitest';
 import ar from '../../messages/ar.json';
 import en from '../../messages/en.json';
 
-// The landing page must never promise a return (CLAUDE.md 0b). The risk line and the FAQ do
-// name the idea, to deny it: those exact sentences are removed before the scan.
+// The landing page must never promise a return (CLAUDE.md 0b). The risk line, the FAQ and
+// the risks page do name the idea, to deny it: those exact sentences are removed before the
+// scan.
 const denials = [
   'لا توجد عوائد مضمونة',
   'هل الأرباح مضمونة؟',
+  'لا توجد أرباح أو نسب ثابتة أو مضمونة',
   'Returns are never guaranteed',
   'Are profits guaranteed?',
+  'No guaranteed profit',
+  'There are no fixed or guaranteed returns',
 ];
 
 const promises: Record<'ar' | 'en', RegExp> = {

@@ -143,3 +143,24 @@ test.describe('the sections', () => {
     });
   }
 });
+
+test.describe('trust pages', () => {
+  test('open to visitors, linked from the footer, in both languages', async ({ page }) => {
+    await page.goto('/');
+    await page.getByRole('contentinfo').getByRole('link', { name: ar.trust.links.about }).click();
+    await expect(page.getByRole('heading', { level: 1, name: ar.trust.about.title })).toBeVisible();
+    await expect(page.getByRole('main').getByText('abuse@king4trade.com')).toBeVisible();
+
+    await page.getByRole('contentinfo').getByRole('link', { name: ar.trust.links.risks }).click();
+    await expect(page.getByRole('heading', { level: 1, name: ar.trust.risks.title })).toBeVisible();
+    await expect(page.getByText(ar.trust.risks.items.lossLimit.body)).toBeVisible();
+
+    await page.goto('/en/terms');
+    await expect(page.getByRole('heading', { level: 1, name: en.trust.links.terms })).toBeVisible();
+    await expect(page.getByText(en.trust.pending.body)).toBeVisible();
+    await page.goto('/en/privacy');
+    await expect(
+      page.getByRole('heading', { level: 1, name: en.trust.links.privacy }),
+    ).toBeVisible();
+  });
+});

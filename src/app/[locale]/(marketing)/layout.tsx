@@ -28,9 +28,9 @@ export default async function MarketingLayout({ children, params }: LayoutProps<
           <Wordmark className="hidden text-lg sm:inline" />
         </Link>
         <nav aria-label={t('nav')} className="hidden md:block">
-          <a href="#how" className={quiet}>
+          <Link href="/#how" className={quiet}>
             {t('howItWorks')}
-          </a>
+          </Link>
         </nav>
         <div className="flex items-center gap-1">
           <div className="hidden lg:block">
@@ -53,6 +53,27 @@ export default async function MarketingLayout({ children, params }: LayoutProps<
       </main>
       <footer className="bg-background px-4 py-12 text-foreground">
         <div className="mx-auto flex w-full max-w-3xl flex-col gap-6">
+          <nav aria-label={t('footer.pages')}>
+            <ul className="flex flex-wrap gap-x-1">
+              <li>
+                <Link href="/about" className={quiet}>
+                  {t('trust.links.about')}
+                </Link>
+              </li>
+              <li>
+                <Link href="/#how" className={quiet}>
+                  {t('howItWorks')}
+                </Link>
+              </li>
+              {(['risks', 'terms', 'privacy'] as const).map((page) => (
+                <li key={page}>
+                  <Link href={`/${page}`} className={quiet}>
+                    {t(`trust.links.${page}`)}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </nav>
           <p className="text-sm text-pretty text-muted-foreground">{t('footer.risk')}</p>
           <ul className="flex flex-col gap-1 text-sm">
             <li>

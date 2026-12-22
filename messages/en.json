@@ -4291,8 +4291,78 @@
       "contact": "Contact",
       "abuse": "Report abuse",
       "risk": "Trading, including crypto assets and leveraged contracts, carries a high level of risk and may not suit everyone. You may lose some or all of the amount you put into any trade. Past results, real or demo, do not guarantee future results. The educational content and analysis on the platform are for learning purposes and are not personal investment advice. Only use money you can afford to lose, and make sure using the service is allowed where you live.",
-      "rights": "© {year} King4Trade"
+      "rights": "© {year} King4Trade",
+      "pages": "Site pages"
     },
-    "languageShort": "ع"
+    "languageShort": "ع",
+    "trust": {
+      "links": {
+        "about": "About us",
+        "risks": "Risks",
+        "terms": "Terms",
+        "privacy": "Privacy"
+      },
+      "about": {
+        "title": "About us",
+        "p1": "King4Trade is a team of specialists in trading, market analysis and education, based in the United States.",
+        "p2": "We built the platform to bring three things together: an academy that teaches you trading and its tools step by step, a demo account to practice with no real money, and managed trades our team analyses and runs, with every result published, wins and losses alike.",
+        "p3": "We believe trust comes from transparency, not promises. So we never promise profit, we show the stop-loss before every trade, and we publish every trade's result with its proof.",
+        "legal": "The company's legal details (registered name, registration number and address) will be added before launch."
+      },
+      "risks": {
+        "title": "Risks",
+        "intro": "Read these points before you put in any amount.",
+        "items": {
+          "market": {
+            "title": "Market risk",
+            "body": "Prices move quickly and unpredictably, and a trade can close at a loss."
+          },
+          "lossLimit": {
+            "title": "Loss limits",
+            "body": "Your loss on a managed trade never exceeds what you put in, but it can reach all of it. The planned stop-loss is shown before you join, and in fast markets it may fill at a worse price."
+          },
+          "noGuarantee": {
+            "title": "No guaranteed profit",
+            "body": "There are no fixed or guaranteed returns. Each trade passes on its actual result, profit or loss."
+          },
+          "pastResults": {
+            "title": "Past and demo results",
+            "body": "Published and demo results don't predict future results. The demo account doesn't reproduce every real market condition."
+          },
+          "fees": {
+            "title": "Fees",
+            "body": "Performance fees on winning trades and withdrawal fees reduce what you receive."
+          },
+          "network": {
+            "title": "Crypto and the network",
+            "body": "Deposits and withdrawals are in USDT on BEP20 only. A transfer to the wrong network or address may be lost and cannot be reversed. USDT is a stablecoin that can lose its peg to the dollar."
+          },
+          "custody": {
+            "title": "Custody and counterparty",
+            "body": "Managed-trade funds are traded in a trading account our team runs with an external provider, and a problem at that provider could affect the funds."
+          },
+          "withdrawal": {
+            "title": "Withdrawals",
+            "body": "Withdrawals require identity verification, two-factor authentication and review, may take time, and have daily limits."
+          },
+          "regulation": {
+            "title": "Regulation and law",
+            "body": "Laws differ between countries, and the service may not be available or regulated where you live. It's your responsibility to check."
+          },
+          "notAdvice": {
+            "title": "Not advice",
+            "body": "Educational content and analysis are for learning, not investment advice suited to your situation."
+          },
+          "ourAdvice": {
+            "title": "Our advice",
+            "body": "Start with the academy and the demo account, put in small amounts you can afford to lose, and never borrow to trade."
+          }
+        }
+      },
+      "pending": {
+        "body": "This document is under legal review and will be published here before launch.",
+        "ask": "For any question, write to"
+      }
+    }
   }
 }
