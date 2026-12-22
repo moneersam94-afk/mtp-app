@@ -6,7 +6,7 @@ import { useRef, useState } from 'react';
 
 import { Button } from '@/components/ui/button';
 import { Notice } from '@/components/ui/display';
-import { CodeField } from '@/components/ui/field';
+import { ChoiceGroup, CodeField, Radio } from '@/components/ui/field';
 import { useRouter } from '@/i18n/navigation';
 import { betProblem, chipsText } from '@/lib/casino/roll';
 import { wheelPayouts, type WheelTable } from '@/lib/casino/rise-wheel';
@@ -41,9 +41,10 @@ export function RoyalWheel({ tables, chips }: { tables: WheelTable[]; chips: str
     null,
   );
   const attempt = useRef<{ key: string; id: string } | null>(null);
+  const [chosen, setChosen] = useState<number | null>(null);
 
-  // One table is played today; the plan has no table picker.
-  const table = tables[0];
+  // The first table unless the player picked another; the database checks the table again.
+  const table = tables.find((candidate) => candidate.table_id === chosen) ?? tables[0];
   if (!table) {
     return (
       <section
@@ -121,6 +122,23 @@ export function RoyalWheel({ tables, chips }: { tables: WheelTable[]; chips: str
           void play();
         }}
       >
+        {tables.length > 1 && (
+          <ChoiceGroup legend={t('tables')}>
+            {tables.map((candidate) => (
+              <Radio
+                key={candidate.table_id}
+                name="wheel-table"
+                checked={candidate.table_id === table.table_id}
+                onChange={() => setChosen(candidate.table_id)}
+                label={t('tableOption', {
+                  segments: candidate.segments.map((m) => `×${chipsText(m)}`).join(', '),
+                  chance: chipsText(candidate.win_chance),
+                })}
+              />
+            ))}
+          </ChoiceGroup>
+        )}
+
         <CodeField
           label={t('bet')}
           hint={t('betHint', { min: chipsText(table.min_bet) })}
