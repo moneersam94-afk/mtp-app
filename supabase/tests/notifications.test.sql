@@ -77,7 +77,8 @@ select is(
 );
 select is(
   (select string_agg(event, ',' order by event) from public.notification_events where not in_app),
-  'security.email_code', 'only the withdrawal email code stays out of the app'
+  'account.email_changed_old,security.email_code',
+  'only the withdrawal email code and the notice to a replaced address stay out of the app'
 );
 select is(
   (select string_agg(event, ',' order by event) from public.notification_events where not locked),
