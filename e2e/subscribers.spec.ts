@@ -132,6 +132,8 @@ for (const locale of locales) {
       await lift.getByRole('button', { name: s.suspension.lift }).click();
       await expect(admin.getByText(s.done.lifted)).toBeVisible({ timeout: 15_000 });
       await expect(admin.getByTestId('subscriber-not-suspended')).toBeVisible();
+      // Signing in works again after the lift.
+      await signInWithEmail(page, locale, email);
       await expect(admin.getByTestId('suspension-history')).toContainText('Reviewed, all clear');
       await page.reload();
       await expect(page.getByText(trades.status.suspendedTitle)).toHaveCount(0);
@@ -198,6 +200,8 @@ for (const locale of locales) {
       await expect(admin.getByText(s.done.frozen)).toBeVisible({ timeout: 15_000 });
       await expect(admin.getByTestId('subscriber-suspended')).toHaveText(s.frozenTag);
       await expect(admin.getByTestId('suspension-scope')).toHaveText(s.suspension.scopes.full);
+      // The app asks the standing at most once a minute per browser; drop that mark.
+      await context.clearCookies({ name: 'mtp-standing' });
       await page.goto(localized(locale, '/real/trades'));
       await expect(page).toHaveURL(/\/suspended/);
       await expect(page.getByTestId('suspended-title')).toBeVisible();
@@ -218,6 +222,7 @@ for (const locale of locales) {
       await signOut.getByRole('button', { name: s.sessions.signOut }).click();
       await expect(admin.getByText(s.done.signedOut)).toBeVisible({ timeout: 15_000 });
       await expect(admin.getByTestId('account-actions')).toContainText('Lost phone');
+      await context.clearCookies({ name: 'mtp-standing' });
       await page.goto(localized(locale, '/real/trades'));
       await expect(page).toHaveURL(/sign-in/);
       await adminContext.close();
