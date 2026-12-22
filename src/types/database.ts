@@ -7098,7 +7098,10 @@ export type Database = {
         Args: { p_enabled: boolean; p_key: string; p_reason: string };
         Returns: undefined;
       };
-      set_my_activity_visibility: { Args: { p_show: boolean }; Returns: boolean };
+      set_my_activity_visibility: {
+        Args: { p_show: boolean };
+        Returns: boolean;
+      };
       set_my_auto_participation: {
         Args: { p_enabled: boolean; p_instruments: string[]; p_percent: string };
         Returns: undefined;
