@@ -10,7 +10,9 @@ import {
   MailCheck,
   Send,
   ShieldCheck,
+  Fingerprint,
   Ticket,
+  Wallet,
   UserPlus,
   type LucideIcon,
 } from 'lucide-react';
@@ -513,36 +515,77 @@ export function SignInForm({
       {text && <p className="text-muted-foreground">{text}</p>}
     </div>
   );
-  const walletButton = web3 && (
-    <Button
-      variant="secondary"
-      disabled={!ready || busy}
-      busy={pending === 'wallet'}
-      onClick={() =>
-        void run('wallet', async () => {
-          setError(null);
-          const walletModule = await import('./web3-sign-in');
-          setWalletForm(() => walletModule.Web3SignIn);
-        })
-      }
-    >
-      {w('signIn')}
-    </Button>
+  // One round icon per other way in; the name is spoken and shown on hover.
+  const iconButton = (
+    label: string,
+    Icon: LucideIcon,
+    key: NonNullable<typeof pending> | 'email-code',
+    onClick: () => void,
+    disabled: boolean,
+  ) => (
+    <li>
+      <Button
+        variant="secondary"
+        aria-label={label}
+        title={label}
+        className="size-11 min-h-11 px-0 py-0"
+        disabled={disabled}
+        busy={pending === key}
+        onClick={onClick}
+      >
+        {pending !== key && <Icon aria-hidden="true" className="size-5" />}
+      </Button>
+    </li>
   );
-  const google = googleClientId && (
-    <>
+  /** Google, a wallet, an emailed code and a passkey, as a row of icons under an "or" line. */
+  const otherWays = (withPassword: boolean) => (
+    <div className="flex flex-col gap-4">
       <p className="flex items-center gap-3 text-muted-foreground before:h-px before:flex-1 before:bg-border after:h-px after:flex-1 after:bg-border">
         {t('signIn.or')}
       </p>
-      <GoogleButton
-        clientId={googleClientId}
-        locale={locale}
-        loadingText={t('signIn.googleLoading')}
-        onCredential={(credential, nonce) =>
-          void run('google', () => signInWithGoogle(credential, nonce))
-        }
-      />
-    </>
+      <ul className="flex flex-wrap items-center justify-center gap-3">
+        {googleClientId && (
+          <li>
+            <GoogleButton
+              compact
+              clientId={googleClientId}
+              locale={locale}
+              loadingText={t('signIn.googleLoading')}
+              onCredential={(credential, nonce) =>
+                void run('google', () => signInWithGoogle(credential, nonce))
+              }
+            />
+          </li>
+        )}
+        {web3 &&
+          iconButton(
+            w('signIn'),
+            Wallet,
+            'wallet',
+            () =>
+              void run('wallet', async () => {
+                setError(null);
+                const walletModule = await import('./web3-sign-in');
+                setWalletForm(() => walletModule.Web3SignIn);
+              }),
+            !ready || busy,
+          )}
+        {withPassword &&
+          iconButton(t('signIn.useCode'), Mail, 'email-code', () => go('email-code'), busy)}
+        {withPassword &&
+          ready &&
+          isPasskeyOrigin(passkeyOrigins) &&
+          supportsPasskeys() &&
+          iconButton(
+            t('passkeys.signIn'),
+            Fingerprint,
+            'passkey',
+            () => void run('passkey', signInWithDevice),
+            !sendable && pending !== 'passkey',
+          )}
+      </ul>
+      {pending === 'google' && <p role="status">{t('check.google')}</p>}
+    </div>
   );
 
   if (timedOut) return <AuthRetry />;
@@ -707,9 +750,7 @@ export function SignInForm({
           {captcha.widget}
           {sendButton(t('signUp.submit'), UserPlus)}
         </form>
-        {walletButton}
-        {pending === 'google' && <p role="status">{t('check.google')}</p>}
-        {google}
+        {(googleClientId || web3) && otherWays(false)}
       </div>
     );
   }
@@ -740,29 +781,13 @@ export function SignInForm({
         )}
         {captcha.widget}
         {sendButton(t('signIn.submit'), LogIn)}
-        {ready && isPasskeyOrigin(passkeyOrigins) && supportsPasskeys() && (
-          <Button
-            variant="secondary"
-            disabled={!sendable && pending !== 'passkey'}
-            busy={pending === 'passkey'}
-            onClick={() => void run('passkey', signInWithDevice)}
-          >
-            <KeyRound aria-hidden="true" className="size-5" />
-            {t('passkeys.signIn')}
-          </Button>
-        )}
         <div className="flex flex-col items-center">
           <Button variant="plain" disabled={busy} onClick={() => go('forgot')}>
             {t('signIn.forgot')}
           </Button>
-          <Button variant="plain" disabled={busy} onClick={() => go('email-code')}>
-            {t('signIn.useCode')}
-          </Button>
         </div>
       </form>
-      {walletButton}
-      {pending === 'google' && <p role="status">{t('check.google')}</p>}
-      {google}
+      {otherWays(true)}
     </div>
   );
 }
