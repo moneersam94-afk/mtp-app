@@ -49,10 +49,10 @@ select throws_ok(
 );
 
 insert into public.setting_versions (setting_key, value, effective_at, reason, request_id) values
-  ('casino.roll_max_win_chance_percent', '"95"', now() - interval '1 minute', 'Test values', gen_random_uuid()),
-  ('casino.max_bets_per_second', '"1000"', now() - interval '1 minute', 'Test values', gen_random_uuid()),
-  ('casino.demo_chips', '"1000"', now() - interval '1 minute', 'Test values', gen_random_uuid()),
-  ('casino.demo_reset_period', '"P7D"', now() - interval '1 minute', 'Test values', gen_random_uuid());
+  ('casino.roll_max_win_chance_percent', '"95"', now(), 'Test values', gen_random_uuid()),
+  ('casino.max_bets_per_second', '"310"', now(), 'Test values', gen_random_uuid()),
+  ('casino.demo_chips', '"1000"', now(), 'Test values', gen_random_uuid()),
+  ('casino.demo_reset_period', '"P7D"', now(), 'Test values', gen_random_uuid());
 
 select throws_ok(
   $$ select * from public.play_casino_demo_roll('1', 4000, false, gen_random_uuid()) $$,
@@ -230,11 +230,12 @@ select pg_temp.owner();
 select public.admin_set_casino_kill(false, 'Restarting', gen_random_uuid());
 select pg_temp.as_user(pg_temp.u('a1'));
 
--- Too fast: every round of this test shares the transaction time, so 5 a second is passed.
-insert into public.setting_versions (setting_key, value, effective_at, reason, request_id)
-values ('casino.max_bets_per_second', '"5"', now(), 'Test values', gen_random_uuid());
+-- Too fast: every round of this test shares the transaction time, so the limit of 310 a second
+-- (304 rounds so far) is passed within the next few bets.
 select throws_ok(
-  $$ select * from public.play_casino_demo_roll('1', 4000, false, gen_random_uuid()) $$,
+  $$ do $d$ begin
+       for i in 1..20 loop perform public.play_casino_demo_roll('1', 4000, false, gen_random_uuid()); end loop;
+     end $d$ $$,
   'PT429', 'Too many bets in one second', 'more bets a second than allowed are refused'
 );
 
