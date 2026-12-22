@@ -3938,6 +3938,56 @@ export type Database = {
           },
         ];
       };
+      rank_changes: {
+        Row: {
+          created_at: string;
+          created_by: string | null;
+          direct_active: number;
+          from_rank: string;
+          id: number;
+          kind: string;
+          reason: string | null;
+          request_id: string | null;
+          second_active: number;
+          to_rank: string;
+          user_id: string;
+        };
+        Insert: {
+          created_at?: string;
+          created_by?: string | null;
+          direct_active: number;
+          from_rank: string;
+          id?: never;
+          kind: string;
+          reason?: string | null;
+          request_id?: string | null;
+          second_active: number;
+          to_rank: string;
+          user_id: string;
+        };
+        Update: {
+          created_at?: string;
+          created_by?: string | null;
+          direct_active?: number;
+          from_rank?: string;
+          id?: never;
+          kind?: string;
+          reason?: string | null;
+          request_id?: string | null;
+          second_active?: number;
+          to_rank?: string;
+          user_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'rank_changes_user_id_fkey';
+            columns: ['user_id'];
+            isOneToOne: false;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
       referral_qualifications: {
         Row: {
           qualified_at: string;
@@ -4734,6 +4784,47 @@ export type Database = {
         Relationships: [
           {
             foreignKeyName: 'user_levels_user_id_fkey';
+            columns: ['user_id'];
+            isOneToOne: true;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+      user_ranks: {
+        Row: {
+          below_since: string | null;
+          changed_at: string;
+          notice_sent_at: string | null;
+          pinned_rank: string | null;
+          pinned_until: string | null;
+          rewards_suspended: boolean;
+          team_rank: string;
+          user_id: string;
+        };
+        Insert: {
+          below_since?: string | null;
+          changed_at: string;
+          notice_sent_at?: string | null;
+          pinned_rank?: string | null;
+          pinned_until?: string | null;
+          rewards_suspended?: boolean;
+          team_rank: string;
+          user_id: string;
+        };
+        Update: {
+          below_since?: string | null;
+          changed_at?: string;
+          notice_sent_at?: string | null;
+          pinned_rank?: string | null;
+          pinned_until?: string | null;
+          rewards_suspended?: boolean;
+          team_rank?: string;
+          user_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'user_ranks_user_id_fkey';
             columns: ['user_id'];
             isOneToOne: true;
             referencedRelation: 'profiles';
@@ -6573,6 +6664,22 @@ export type Database = {
           username_changed_at: string;
         }[];
       };
+      get_my_rank: {
+        Args: never;
+        Returns: {
+          direct_active: number;
+          downgrade_at: string;
+          downgrade_to: string;
+          next_direct_active: number;
+          next_rank: string;
+          next_second_active: number;
+          pinned: boolean;
+          pinned_until: string;
+          rewards_suspended: boolean;
+          second_active: number;
+          team_rank: string;
+        }[];
+      };
       get_my_sign_in_methods: {
         Args: never;
         Returns: {
@@ -7222,6 +7329,15 @@ export type Database = {
         Args: { p_request_id: string; p_username: string };
         Returns: string;
       };
+      set_referral_rewards_suspended: {
+        Args: {
+          p_reason: string;
+          p_request_id: string;
+          p_suspend: boolean;
+          p_user: string;
+        };
+        Returns: number;
+      };
       set_settings: {
         Args: {
           p_changes: Json;
@@ -7234,6 +7350,16 @@ export type Database = {
       set_user_level_pin: {
         Args: {
           p_level: string;
+          p_reason: string;
+          p_request_id: string;
+          p_until: string;
+          p_user: string;
+        };
+        Returns: number;
+      };
+      set_user_rank_pin: {
+        Args: {
+          p_rank: string;
           p_reason: string;
           p_request_id: string;
           p_until: string;

@@ -267,6 +267,11 @@ select is_empty(
             -- pin, which checks subscribers.manage and a fresh code itself.
             'public.get_my_level()',
             'public.set_user_level_pin(uuid, text, timestamp with time zone, text, uuid)',
+            -- The rank engine (task 2.1 part B): the caller's own rank; the admin's pin and
+            -- reward suspension check subscribers.manage and a fresh code themselves.
+            'public.get_my_rank()',
+            'public.set_user_rank_pin(uuid, text, timestamp with time zone, text, uuid)',
+            'public.set_referral_rewards_suspended(uuid, boolean, text, uuid)',
             -- Support tickets (redesign step 10c-1): each reads or changes only the caller's
             -- own tickets; the storage checks let the owner and support staff open files.
             'public.support_can_upload(text)',
