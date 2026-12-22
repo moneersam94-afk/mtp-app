@@ -505,6 +505,10 @@ insert into public.setting_versions (setting_key, value, effective_at, reason, r
   ('casino.flag_wash_out_percent', '"90"', pg_catalog.now(), 'Approved by the owner (2026-12-22)',
     '5c5b0000-0000-4000-8000-000000000007');
 
+-- Real money needs them set, like every other casino value (they are set above).
+insert into public.feature_requirements (feature, setting_key)
+select 'casino_real', s.key from public.settings s where s.key like 'casino.flag\_%';
+
 -- A flag as raised; it is never changed or deleted.
 create table public.casino_flags (
   id bigint generated always as identity primary key,

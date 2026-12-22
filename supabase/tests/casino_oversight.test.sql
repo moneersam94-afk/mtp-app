@@ -169,7 +169,7 @@ select throws_ok($$ select * from public.admin_get_casino_top_wins(0) $$,
   '22023', 'The limit is 1 to 100', 'the limit is checked');
 
 select results_eq(
-  $$ select username is not null, game, bet, won, payout, server_seed is null, correction_id,
+  $$ select user_id = pg_temp.u('a1'), game, bet, won, payout, server_seed is null, correction_id,
             correctable_until = created_at + interval '7 days'
      from public.admin_get_casino_round(pg_temp.round('a1_loss')) $$,
   $$ values (true, 'roll', '10.000000', false, '0.000000', true, null::bigint, true) $$,
@@ -340,13 +340,10 @@ from unnest(array['a2', 'a3']) n;
 
 select is(private.casino_flag_scan(now() - interval '1 day'), 5, 'the scan raises five flags');
 select results_eq(
-  $$ select p.username = pr.username, f.kind, f.subject = '' from public.casino_flags f
-     join public.profiles p on p.id = f.user_id
-     join public.profiles pr on pr.id = case f.kind when 'luck' then pg_temp.u('a3') when 'bot' then pg_temp.u('a1')
-       when 'wash' then pg_temp.u('a4') else f.user_id end
-     order by f.kind, p.username $$,
-  $$ values (true, 'bot', true), (true, 'luck', true), (true, 'shared_device', false), (true, 'shared_device', false),
-            (true, 'wash', true) $$,
+  $$ select f.kind, f.user_id, f.subject = '' from public.casino_flags f order by f.kind, f.user_id $$,
+  $$ values ('bot', pg_temp.u('a1'), true), ('luck', pg_temp.u('a3'), true),
+            ('shared_device', pg_temp.u('a2'), false), ('shared_device', pg_temp.u('a3'), false),
+            ('wash', pg_temp.u('a4'), true) $$,
   'machine-like timing for a1, luck for a3, money passed through for a4, and the shared browser for a2 and a3'
 );
 select results_eq(

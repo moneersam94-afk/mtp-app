@@ -74,6 +74,13 @@ select results_eq(
       -- The casino (step 5c-1): the values the owner approved on 2026-12-22.
       ('casino.default_win_chance_percent', '"40"'),
       ('casino.demo_blocked_countries', '[]'),
+      ('casino.flag_bot_bets', '"30"'),
+      ('casino.flag_bot_spread_ms', '"50"'),
+      ('casino.flag_luck_min_rounds', '"200"'),
+      ('casino.flag_luck_odds', '"30000"'),
+      ('casino.flag_wash_min_in', '"500"'),
+      ('casino.flag_wash_out_percent', '"90"'),
+      ('casino.flag_wash_window', '"P7D"'),
       ('casino.house_edge_percent', '"5"'),
       ('casino.max_multiplier', '"50"'),
       ('casino.max_payout_reserve_percent', '"1"'),
