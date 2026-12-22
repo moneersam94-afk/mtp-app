@@ -73,9 +73,11 @@ select results_eq(
       ('auth.password_window', '"PT15M"'),
       -- The casino (step 5c-1): the values the owner approved on 2026-12-22.
       ('casino.default_win_chance_percent', '"40"'),
+      ('casino.demo_blocked_countries', '[]'),
       ('casino.house_edge_percent', '"5"'),
       ('casino.max_multiplier', '"50"'),
       ('casino.max_payout_reserve_percent', '"1"'),
+      ('casino.min_age', '"16"'),
       ('casino.min_bet', '"0.1"'),
       ('casino.reserve_alert_drop_percent', '"10"'),
       ('casino.reserve_pause_drop_percent', '"20"'),

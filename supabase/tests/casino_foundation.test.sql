@@ -51,11 +51,12 @@ insert into public.user_roles (user_id, role_key) values (pg_temp.u('f1'), 'casi
 select results_eq(
   $$ select key, private.setting_value(key) from public.settings
      where category = 'casino' and private.setting_value(key) is not null order by key $$,
-  $$ values ('casino.default_win_chance_percent', '"40"'::jsonb), ('casino.house_edge_percent', '"5"'),
-            ('casino.max_multiplier', '"50"'), ('casino.max_payout_reserve_percent', '"1"'),
+  $$ values ('casino.default_win_chance_percent', '"40"'::jsonb), ('casino.demo_blocked_countries', '[]'),
+            ('casino.house_edge_percent', '"5"'), ('casino.max_multiplier', '"50"'),
+            ('casino.max_payout_reserve_percent', '"1"'), ('casino.min_age', '"16"'),
             ('casino.min_bet', '"0.1"'), ('casino.reserve_alert_drop_percent', '"10"'),
             ('casino.reserve_pause_drop_percent', '"20"') $$,
-  'the casino holds exactly the values the owner approved (C1–C5, C7, C8)'
+  'the casino holds exactly the values the owner set (C1–C5, C7, C8, demo age and countries)'
 );
 select results_eq(
   $$ select private.missing_settings('casino_demo') $$,
