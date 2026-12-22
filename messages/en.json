@@ -4704,6 +4704,25 @@
           "period_not_offered": "That period is not offered.",
           "error": "Something went wrong. Try again."
         }
+      },
+      "help": {
+        "title": "Get help",
+        "text": "If gambling worries you or someone close to you, these free services can help. They are independent of us.",
+        "opensNewTab": "(opens in a new tab)",
+        "items": {
+          "gamblingTherapy": {
+            "name": "Gambling Therapy",
+            "text": "Free support by live chat, forum, email and app, in many languages including Arabic."
+          },
+          "gamblersAnonymous": {
+            "name": "Gamblers Anonymous",
+            "text": "Support groups of people recovering from gambling, with online and phone meetings, mostly in English."
+          },
+          "betBlocker": {
+            "name": "BetBlocker",
+            "text": "A free tool that blocks gambling sites on your phone and computer."
+          }
+        }
       }
     }
   }
