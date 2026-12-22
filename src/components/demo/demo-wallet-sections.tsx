@@ -45,8 +45,8 @@ export async function DemoWalletSummary({
         aria-labelledby="demo-balances-title"
         className="hero-card flex flex-col gap-4 rounded-2xl p-5 shadow-floating sm:p-6"
       >
-        <div className="relative flex items-center justify-between gap-2">
-          <h2 id="demo-balances-title" className="text-sm text-on-hero-secondary">
+        <div className="relative flex flex-wrap items-center justify-between gap-2">
+          <h2 id="demo-balances-title" className="min-w-0 text-sm text-on-hero-secondary">
             {t('total')}
           </h2>
           <InfoTip label={shell('moreInfo')}>{t('virtualNote')}</InfoTip>
@@ -117,7 +117,7 @@ export async function DemoWalletLinks({ locale }: { locale: Locale }) {
             href={href}
             className={cn(
               buttonStyles({ variant: index === 0 ? 'primary' : 'secondary' }),
-              'h-full min-h-12 w-full gap-1.5 px-2',
+              'h-full min-h-12 w-full gap-1.5 px-2 wrap-anywhere',
             )}
           >
             <Icon aria-hidden="true" className="size-4 shrink-0 max-sm:hidden" />

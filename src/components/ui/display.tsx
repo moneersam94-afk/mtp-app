@@ -41,7 +41,7 @@ export function Notice({
         aria-hidden="true"
         className={cn('mt-1 size-5 shrink-0', kind === 'error' && 'text-destructive')}
       />
-      <div>
+      <div className="min-w-0 wrap-anywhere">
         <p className="font-semibold">{title}</p>
         {children && <div className="text-muted-foreground">{children}</div>}
       </div>
