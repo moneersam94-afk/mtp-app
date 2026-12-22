@@ -6,6 +6,7 @@ import { RowIcon } from '@/components/account/settings-nav';
 import type { TradingLimits } from '@/components/trades/types';
 import { Amount } from '@/components/ui/amount';
 import { Disclosure, Tag } from '@/components/ui/display';
+import { InfoTip } from '@/components/ui/overlay';
 import type { Locale } from '@/i18n/routing';
 import { parseUsdt } from '@/lib/money';
 import { cn } from '@/lib/utils';
@@ -30,9 +31,14 @@ export async function LevelHero({ locale, limits }: { locale: Locale; limits: Tr
       className="hero-card flex flex-col gap-5 rounded-2xl p-5 shadow-floating sm:p-6"
     >
       <div className="relative flex flex-col gap-1">
-        <h2 id="level-title" className="text-sm text-on-hero-secondary">
-          {t('levelsPage.current')}
-        </h2>
+        <div className="flex items-center justify-between gap-2">
+          <h2 id="level-title" className="text-sm text-on-hero-secondary">
+            {t('levelsPage.current')}
+          </h2>
+          <span className="-my-3">
+            <InfoTip label={t('shell.moreInfo')}>{t('trades.limits.feeNote')}</InfoTip>
+          </span>
+        </div>
         <p className="flex items-center gap-2 text-2xl font-semibold">
           {level && (
             <span
@@ -97,7 +103,6 @@ export async function LevelHero({ locale, limits }: { locale: Locale; limits: Tr
           </dd>
         </div>
       </dl>
-      <p className="relative text-sm text-on-hero-secondary">{t('trades.limits.feeNote')}</p>
     </section>
   );
 }
@@ -266,8 +271,11 @@ export async function TeamRankLink({ locale, rank }: { locale: Locale; rank: str
   const known = ranks.find((name) => name === rank);
   return (
     <section aria-labelledby="level-rank-title" className="flex flex-col gap-2">
-      <h2 id="level-rank-title" className="px-1 text-sm text-muted-foreground">
+      <h2 id="level-rank-title" className="flex items-center ps-1 text-sm text-muted-foreground">
         {t('levelsPage.rank.title')}
+        <span className="-my-3">
+          <InfoTip label={t('shell.moreInfo')}>{t('levelsPage.rank.note')}</InfoTip>
+        </span>
       </h2>
       <div className="rounded-2xl bg-card px-4">
         <SettingsLink
@@ -278,7 +286,6 @@ export async function TeamRankLink({ locale, rank }: { locale: Locale; rank: str
           testId="level-team-rank"
         />
       </div>
-      <p className="px-1 text-sm text-muted-foreground">{t('levelsPage.rank.note')}</p>
     </section>
   );
 }

@@ -4,6 +4,7 @@ import { getTranslations } from 'next-intl/server';
 import { Amount, ProfitLoss } from '@/components/ui/amount';
 import { buttonStyles } from '@/components/ui/button-styles';
 import { Tag } from '@/components/ui/display';
+import { InfoTip } from '@/components/ui/overlay';
 import { LocalTime } from '@/components/wallet/local-time';
 import { Link } from '@/i18n/navigation';
 import type { Locale } from '@/i18n/routing';
@@ -30,6 +31,7 @@ type Phase = 'scheduled' | 'accepting' | 'entry_closed' | 'executed' | 'closed' 
  */
 export async function LimitsSummary({ locale, limits }: { locale: Locale; limits: TradingLimits }) {
   const t = await getTranslations({ locale, namespace: 'trades' });
+  const shell = await getTranslations({ locale, namespace: 'shell' });
   const total = limits.weekly_trades;
   const left = total === null ? null : Math.max(0, total - limits.used_this_week);
   const level = limits.level as Level;
@@ -41,8 +43,11 @@ export async function LimitsSummary({ locale, limits }: { locale: Locale; limits
         className="flex flex-col gap-3 rounded-2xl bg-card p-4 sm:p-5"
       >
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <h2 id="limits-title" className="text-sm text-muted-foreground">
+          <h2 id="limits-title" className="flex items-center text-sm text-muted-foreground">
             {t('limits.title')}
+            <span className="-my-3">
+              <InfoTip label={shell('moreInfo')}>{t('limits.feeNote')}</InfoTip>
+            </span>
           </h2>
           <span className="inline-flex items-center gap-2 rounded-full bg-muted px-3 py-0.5 text-sm font-semibold">
             <span aria-hidden="true" className={cn('size-2.5 rounded-full', levelDot[level])} />
@@ -103,7 +108,6 @@ export async function LimitsSummary({ locale, limits }: { locale: Locale; limits
           </div>
         </dl>
       </section>
-      <p className="px-1 text-sm text-muted-foreground">{t('limits.feeNote')}</p>
       {left === 0 && (
         <div
           role="status"

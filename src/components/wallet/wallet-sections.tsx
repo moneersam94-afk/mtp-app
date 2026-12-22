@@ -14,6 +14,7 @@ import { Amount } from '@/components/ui/amount';
 import { buttonStyles } from '@/components/ui/button-styles';
 import { Notice } from '@/components/ui/display';
 import { SelectField } from '@/components/ui/field';
+import { InfoTip } from '@/components/ui/overlay';
 import { Link } from '@/i18n/navigation';
 import type { Locale } from '@/i18n/routing';
 import { parseUsdt } from '@/lib/money';
@@ -68,6 +69,7 @@ export async function WalletSummary({
 }) {
   const t = await getTranslations({ locale, namespace: 'wallet' });
   const money = await getTranslations({ locale, namespace: 'money' });
+  const shell = await getTranslations({ locale, namespace: 'shell' });
   const hidden = t('privacy.hidden');
   const total = formatUsdt(parseUsdt(balances.total), 'short').text;
   const [whole, cents] = total.split('.');
@@ -83,7 +85,12 @@ export async function WalletSummary({
           <h2 id="balances-title" className="text-sm text-on-hero-secondary">
             {t('balances.total')}
           </h2>
-          <HideBalancesButton hide={t('privacy.hide')} show={t('privacy.show')} />
+          <div className="flex items-center">
+            <InfoTip label={shell('moreInfo')}>
+              {t('balances.totalNote')}. {t('balances.pendingRewardsNote')}
+            </InfoTip>
+            <HideBalancesButton hide={t('privacy.hide')} show={t('privacy.show')} />
+          </div>
         </div>
         <p data-testid="wallet-total" className="relative flex flex-wrap items-baseline gap-x-2">
           <Masked label={hidden}>
@@ -125,7 +132,7 @@ export async function WalletSummary({
       </section>
       <dl className="grid grid-cols-3 gap-2">
         {(['available', 'in_trades', 'pending_withdrawal'] as const).map((key) => (
-          <div key={key} className="flex min-w-0 flex-col gap-1 rounded-2xl bg-card p-3 sm:p-4">
+          <div key={key} className="flex min-w-0 flex-col gap-1 rounded-xl bg-card p-3 sm:p-4">
             <dt className="text-xs text-muted-foreground">{t(`balances.${key}`)}</dt>
             <dd
               data-testid={`wallet-${key}`}
@@ -138,9 +145,6 @@ export async function WalletSummary({
           </div>
         ))}
       </dl>
-      <p className="px-1 text-sm text-muted-foreground">
-        {t('balances.totalNote')}. {t('balances.pendingRewardsNote')}
-      </p>
     </div>
   );
 }
@@ -222,15 +226,16 @@ export async function WalletStats({ locale, stats }: { locale: Locale; stats: St
 async function HistoryList({ locale, rows }: { locale: Locale; rows: HistoryRow[] }) {
   const t = await getTranslations({ locale, namespace: 'wallet' });
   return (
-    <ul
-      data-testid="wallet-history"
-      className="flex flex-col divide-y divide-border rounded-2xl bg-card px-4"
-    >
+    <ul data-testid="wallet-history" className="flex flex-col gap-1.5">
       {rows.map((row) => {
         const out = row.amount.startsWith('-');
         const Icon = out ? ArrowUpRight : ArrowDownLeft;
         return (
-          <li key={row.entry_id} className="flex flex-col gap-1 py-3" data-entry={row.entry_id}>
+          <li
+            key={row.entry_id}
+            className="flex flex-col gap-1 rounded-xl bg-card p-3"
+            data-entry={row.entry_id}
+          >
             {/* At large text sizes the amount moves under the words instead of off the screen. */}
             <div className="flex flex-wrap items-start gap-x-3 gap-y-1">
               <span

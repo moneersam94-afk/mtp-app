@@ -25,7 +25,7 @@ export function AdminShell({ children }: { children: ReactNode }) {
         {t('shell.skip')}
       </a>
 
-      <header className="sticky top-0 z-10 border-b bg-card safe-top safe-x print:hidden">
+      <header className="sticky top-0 z-10 border-b bg-popover safe-top safe-x print:hidden">
         <div aria-hidden="true" className="h-1 bg-tint" />
         <div className="flex flex-wrap items-center gap-x-3 px-4 py-1">
           <SpaceBadge data-testid="admin-badge">{t('admin.badge')}</SpaceBadge>

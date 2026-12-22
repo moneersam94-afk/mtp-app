@@ -89,10 +89,7 @@ function Card({
             <TrendingDown aria-hidden="true" className="size-4 shrink-0" />
             {t('card.maxLoss')}
           </dt>
-          <dd
-            className="font-display text-lg font-semibold wrap-anywhere text-loss"
-            data-testid="card-max-loss"
-          >
+          <dd className="font-display font-semibold text-loss" data-testid="card-max-loss">
             {t('card.maxLossValue', { percent: trade.max_loss_percent })}
           </dd>
         </div>

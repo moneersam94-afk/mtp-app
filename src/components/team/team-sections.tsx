@@ -4,6 +4,7 @@ import QRCode from 'qrcode';
 
 import { Amount } from '@/components/ui/amount';
 import { Disclosure, EmptyState, Tag } from '@/components/ui/display';
+import { InfoTip } from '@/components/ui/overlay';
 import { CopyText } from '@/components/wallet/copy-text';
 import { Link } from '@/i18n/navigation';
 import type { Locale } from '@/i18n/routing';
@@ -89,6 +90,7 @@ export async function RankCard({
   ranks: Rank[];
 }) {
   const t = await getTranslations({ locale, namespace: 'team.rank' });
+  const shell = await getTranslations({ locale, namespace: 'shell' });
   const current = rankName(team.team_rank);
   const index = ranks.findIndex((rank) => rank.team_rank === current);
   const next = index >= 0 ? ranks[index + 1] : undefined;
@@ -111,6 +113,11 @@ export async function RankCard({
               {t(`names.${current}`)}
             </p>
           </div>
+          <span className="ms-auto">
+            <InfoTip label={shell('moreInfo')}>
+              {t('activeNote', { days: team.active_days })}
+            </InfoTip>
+          </span>
         </div>
         {next ? (
           <div className="relative flex flex-col gap-3">
@@ -136,9 +143,6 @@ export async function RankCard({
           <p className="relative font-semibold">{t('top')}</p>
         )}
       </section>
-      <p className="px-1 text-sm text-muted-foreground">
-        {t('activeNote', { days: team.active_days })}
-      </p>
     </div>
   );
 }

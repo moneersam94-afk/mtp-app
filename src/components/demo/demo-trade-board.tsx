@@ -1,6 +1,6 @@
 'use client';
 
-import { CandlestickChart, KeyRound, Layers, ShieldAlert, Timer, TrendingDown } from 'lucide-react';
+import { KeyRound, Layers, ShieldAlert, Timer, TrendingDown } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 import { useState, type FormEvent } from 'react';
 
@@ -42,17 +42,17 @@ function Card({ trade, onJoin }: { trade: DemoTradeCard; onJoin: () => void }) {
     <li
       data-testid="demo-trade-card"
       data-code={trade.code}
-      className="flex flex-col gap-4 rounded-2xl bg-card p-4 sm:p-5"
+      className="flex flex-col gap-4 rounded-2xl bg-card p-4 shadow-floating sm:p-5"
     >
       <div className="flex flex-wrap items-start gap-3">
         <span
           aria-hidden="true"
-          className="inline-flex size-11 shrink-0 items-center justify-center rounded-full bg-tint text-on-tint"
+          className="inline-flex size-12 shrink-0 items-center justify-center rounded-xl bg-gold/15 font-display text-sm font-semibold text-gold"
         >
-          <CandlestickChart className="size-5" />
+          <bdi dir="ltr">{trade.instrument.slice(0, 3)}</bdi>
         </span>
         <div className="flex min-w-0 grow basis-32 flex-col">
-          <h3 className="text-lg font-semibold">
+          <h3 className="font-display text-xl font-semibold">
             <bdi dir="ltr">{trade.instrument}</bdi>
           </h3>
           <span className="flex flex-wrap items-center gap-x-1.5 text-sm text-muted-foreground">
@@ -66,10 +66,36 @@ function Card({ trade, onJoin }: { trade: DemoTradeCard; onJoin: () => void }) {
         {scheduled && <Tag>{t('card.scheduled')}</Tag>}
       </div>
 
+      <dl className="grid grid-cols-2 gap-2">
+        <div className="flex min-w-0 flex-col gap-1 rounded-xl bg-loss/10 p-3">
+          <dt className="flex items-center gap-1.5 text-xs text-muted-foreground">
+            <TrendingDown aria-hidden="true" className="size-4 shrink-0" />
+            {t('card.maxLoss')}
+          </dt>
+          <dd className="font-display font-semibold text-loss">
+            {t('card.maxLossValue', { percent: trade.max_loss_percent })}
+          </dd>
+        </div>
+        <div className="flex min-w-0 flex-col gap-1 rounded-xl bg-muted p-3">
+          <dt className="flex items-center gap-1.5 text-xs text-muted-foreground">
+            <ShieldAlert aria-hidden="true" className="size-4 shrink-0" />
+            {t('card.stopLoss')}
+          </dt>
+          <dd className="font-display text-lg font-semibold wrap-anywhere">
+            <bdi dir="ltr" className="tabular-nums">
+              {trade.stop_loss_level}
+            </bdi>
+          </dd>
+        </div>
+      </dl>
+
       <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-muted py-1 ps-4 pe-1">
         <span className="flex min-w-0 flex-wrap items-baseline gap-x-2">
           <span className="text-sm text-muted-foreground">{t('card.code')}</span>
-          <bdi dir="ltr" className="min-w-0 text-lg font-semibold wrap-anywhere">
+          <bdi
+            dir="ltr"
+            className="min-w-0 font-display text-lg font-semibold wrap-anywhere tabular-nums"
+          >
             {trade.code}
           </bdi>
         </span>
@@ -80,29 +106,6 @@ function Card({ trade, onJoin }: { trade: DemoTradeCard; onJoin: () => void }) {
           className="max-w-full"
         />
       </div>
-
-      <dl className="flex flex-wrap gap-3">
-        <div className="flex min-w-0 grow basis-32 flex-col gap-1 rounded-xl bg-muted p-3">
-          <dt className="flex items-center gap-1.5 text-sm text-muted-foreground">
-            <ShieldAlert aria-hidden="true" className="size-4 shrink-0" />
-            {t('card.stopLoss')}
-          </dt>
-          <dd className="font-semibold">
-            <bdi dir="ltr" className="tabular-nums">
-              {trade.stop_loss_level}
-            </bdi>
-          </dd>
-        </div>
-        <div className="flex min-w-0 grow basis-32 flex-col gap-1 rounded-xl bg-muted p-3">
-          <dt className="flex items-center gap-1.5 text-sm text-muted-foreground">
-            <TrendingDown aria-hidden="true" className="size-4 shrink-0" />
-            {t('card.maxLoss')}
-          </dt>
-          <dd className="font-semibold">
-            {t('card.maxLossValue', { percent: trade.max_loss_percent })}
-          </dd>
-        </div>
-      </dl>
 
       <div className="divide-y">
         <Row label={t('card.perUser')}>

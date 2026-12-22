@@ -11,7 +11,7 @@
   --color-transparent: transparent;
   --color-current: currentColor;
   --color-background: var(--background);
-  --color-card: var(--surface);
+  --color-card: var(--card-glass);
   --color-popover: var(--raised);
   --color-foreground: var(--text);
   --color-muted: var(--fill);
@@ -324,11 +324,14 @@
   background: var(--hero);
   color: var(--on-hero);
 
+  backdrop-filter: blur(20px) saturate(140%);
+
   &::before {
     content: '';
     position: absolute;
     inset: 0;
     border-radius: inherit;
+    background: var(--hero-hairline) center top / 70% 1px no-repeat;
     box-shadow: var(--hero-rim);
     pointer-events: none;
   }
@@ -429,7 +432,9 @@
   .bg-card,
   .bg-popover {
     background-image: var(--surface-sheen);
-    box-shadow: inset 0 0 0 1px var(--surface-edge);
+    box-shadow:
+      inset 0 0 0 1px var(--surface-edge),
+      inset 0 1px 0 var(--card-rim);
   }
 
   ::selection {
