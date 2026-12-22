@@ -3139,6 +3139,10 @@
           "title": "Casino reserve dropping",
           "body": "The casino reserve is down {drop}% today from real rounds. {paused, select, yes {Real bets are paused until you resume them.} other {Real bets are still open.}}"
         },
+        "casino_check": {
+          "title": "Casino daily check",
+          "body": "{game, select, roll {Crown Roll} rise {Crown Rise} wheel {Royal Wheel} other {A game}} has returned {rtp}% over all time to the end of {day}, against an expected {expected}%. Check its rounds and settings."
+        },
         "support_ticket": {
           "title": "New support ticket",
           "body": "“{subject}” is waiting for a reply."
@@ -3224,6 +3228,12 @@
         "correction": {
           "title": "A correction to your position",
           "body": "Both price sources were wrong for your {instrument} position at that moment ({reason}). {direction, select, credit {<n>{amount}</n> USDT was added to your available balance.} debit {<n>{amount}</n> USDT was taken from your available balance.} other {Nothing was taken from your balance; the platform bears the difference.}} You can contest it through support."
+        }
+      },
+      "casino": {
+        "correction": {
+          "title": "A correction to a casino round",
+          "body": "A system error affected one of your casino rounds ({reason}). {direction, select, credit {<n>{amount}</n> USDT was added to your casino balance.} other {<n>{amount}</n> USDT was taken from your balance.}} You can contest it through support."
         }
       },
       "competition": {
