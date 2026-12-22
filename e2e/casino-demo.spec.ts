@@ -74,5 +74,62 @@ for (const locale of locales) {
         contentType: 'image/png',
       });
     });
+
+    // The same flow for the two other games: play, check the chips, change seeds, check the round.
+    for (const game of ['rise', 'wheel'] as const) {
+      test(`play ${game}, change seeds, check the round`, async ({ page, context }, testInfo) => {
+        test.skip(testInfo.project.name === 'mobile-chromium', 'covered by the other two projects');
+        test.setTimeout(120_000);
+        await standInForGoogle(context);
+        await signInWithEmail(page, locale, newEmail(`casino-${game}`));
+        openCasinoDemo();
+
+        await page.goto(localized(locale, `/demo/casino?game=${game}`));
+        await expect(page.getByTestId(`game-${game}`)).toHaveAttribute('aria-current', 'page');
+        const chips = page.getByTestId('casino-chips');
+        await expect(chips).toBeVisible();
+        const before = parseUsdt((await chips.innerText()).replaceAll(',', ''));
+
+        await page.getByLabel(t[game].bet, { exact: true }).fill('10');
+        await expect(page.getByTestId(`${game}-preview`)).toBeVisible();
+        await testInfo.attach(`casino-${game}`, {
+          body: await page.screenshot({ fullPage: true }),
+          contentType: 'image/png',
+        });
+
+        await page
+          .getByRole('button', { name: game === 'rise' ? t.rise.play : t.wheel.spin })
+          .click();
+        await expect(page.getByTestId(`${game}-payout`)).toBeVisible();
+        const payout = parseUsdt(
+          (await page.getByTestId(`${game}-payout`).innerText()).replaceAll(',', ''),
+        );
+        const after = addUsdt(subtractUsdt(before, parseUsdt('10')), payout);
+        await expect(page.getByTestId(`${game}-chips`)).toHaveText(exact(after.toString()));
+        await expect(page.getByTestId('casino-chips')).toHaveText(short(after.toString()));
+        await expect(page.getByTestId('casino-rounds').getByRole('listitem')).toHaveCount(1);
+
+        const hash = await page.getByTestId('seed-hash').innerText();
+        await page.getByLabel(t.seeds.newClientSeed, { exact: true }).fill('e2e-seed');
+        await page.getByRole('button', { name: t.seeds.change, exact: true }).click();
+        await expect(page.getByTestId('seed-revealed')).toBeVisible();
+        await expect(page.getByTestId('seed-hash')).not.toHaveText(hash);
+
+        await page
+          .getByTestId('casino-rounds')
+          .getByRole('link', { name: t.rounds.verify, exact: true })
+          .click();
+        await expect(
+          page.getByRole('heading', { level: 1, name: t.verify.title, exact: true }),
+        ).toBeVisible();
+        await page.getByRole('button', { name: t.verify.check, exact: true }).click();
+        await expect(page.getByTestId('verify-hash')).toHaveAttribute('data-ok', 'true');
+        await expect(page.getByTestId('verify-match')).toHaveAttribute('data-ok', 'true');
+        await testInfo.attach(`casino-${game}-verify`, {
+          body: await page.screenshot({ fullPage: true }),
+          contentType: 'image/png',
+        });
+      });
+    }
   });
 }
