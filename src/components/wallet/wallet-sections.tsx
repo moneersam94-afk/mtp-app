@@ -214,7 +214,7 @@ export async function WalletActions({ locale }: { locale: Locale }) {
             href={href}
             className={cn(
               buttonStyles({ variant: main ? 'primary' : 'secondary' }),
-              'min-h-12 w-full gap-1.5 px-2 wrap-anywhere',
+              'min-h-12 w-full gap-1.5 px-2 text-sm wrap-anywhere sm:text-base',
               !main && 'glass-edge',
             )}
           >

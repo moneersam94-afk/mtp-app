@@ -117,7 +117,7 @@ export async function DemoWalletLinks({ locale }: { locale: Locale }) {
             href={href}
             className={cn(
               buttonStyles({ variant: index === 0 ? 'primary' : 'secondary' }),
-              'h-full min-h-12 w-full gap-1.5 px-2 wrap-anywhere',
+              'h-full min-h-12 w-full gap-1.5 px-2 text-sm wrap-anywhere sm:text-base',
             )}
           >
             <Icon aria-hidden="true" className="size-4 shrink-0 max-sm:hidden" />
