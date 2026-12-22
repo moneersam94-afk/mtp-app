@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect, test, type Page } from '@playwright/test';
 
 import { addUsdt, parseUsdt, subtractUsdt } from '../src/lib/money';
 import { formatUsdt } from '../src/lib/money/format';
@@ -7,6 +7,13 @@ import { localized, locales, messages } from './support';
 
 const exact = (amount: string) => formatUsdt(parseUsdt(amount)).text;
 const short = (amount: string) => formatUsdt(parseUsdt(amount), 'short').text;
+
+/** A new account meets the age card first: confirm it, then the games appear. */
+async function confirmAge(page: Page, button: string) {
+  const card = page.getByTestId('casino-age');
+  await card.getByRole('button', { name: button, exact: true }).click();
+  await expect(card).toBeHidden();
+}
 
 for (const locale of locales) {
   const t = messages[locale].casino;
@@ -28,6 +35,7 @@ for (const locale of locales) {
       await expect(
         page.getByRole('heading', { level: 1, name: messages[locale].screens.demoCasino.title }),
       ).toBeVisible();
+      await confirmAge(page, t.safety.age.button);
       const chips = page.getByTestId('casino-chips');
       await expect(chips).toBeVisible();
       const before = parseUsdt((await chips.innerText()).replaceAll(',', ''));
@@ -85,6 +93,7 @@ for (const locale of locales) {
         openCasinoDemo();
 
         await page.goto(localized(locale, `/demo/casino?game=${game}`));
+        await confirmAge(page, t.safety.age.button);
         await expect(page.getByTestId(`game-${game}`)).toHaveAttribute('aria-current', 'page');
         const chips = page.getByTestId('casino-chips');
         await expect(chips).toBeVisible();
@@ -131,5 +140,53 @@ for (const locale of locales) {
         });
       });
     }
+
+    test('set a session limit, take a break, see the closed casino', async ({
+      page,
+      context,
+    }, testInfo) => {
+      test.skip(testInfo.project.name === 'mobile-chromium', 'covered by the other two projects');
+      test.setTimeout(120_000);
+      await standInForGoogle(context);
+      await signInWithEmail(page, locale, newEmail('casino-safety'));
+      openCasinoDemo();
+
+      await page.goto(localized(locale, '/demo/casino'));
+      await expect(page.getByTestId('casino-age')).toBeVisible();
+      await testInfo.attach('casino-age', {
+        body: await page.screenshot({ fullPage: true }),
+        contentType: 'image/png',
+      });
+      await confirmAge(page, t.safety.age.button);
+
+      await page.getByTestId('casino-limits-link').click();
+      await expect(
+        page.getByRole('heading', { level: 1, name: t.safety.limits.title, exact: true }),
+      ).toBeVisible();
+      // A first limit has nothing to loosen, so it applies at once.
+      const session = page.getByRole('region', { name: t.safety.limits.session.title });
+      await session.getByLabel(t.safety.limits.session.minutes, { exact: true }).fill('30');
+      await session
+        .getByRole('button', { name: t.safety.limits.session.save, exact: true })
+        .click();
+      await expect(page.getByTestId('limit-session')).toContainText('30');
+      await testInfo.attach('casino-limits', {
+        body: await page.screenshot({ fullPage: true }),
+        contentType: 'image/png',
+      });
+
+      // A one-day break closes the casino, and nothing on the page ends it early.
+      await page.getByTestId('break-P1D').click();
+      await page
+        .getByRole('alertdialog')
+        .getByRole('button', { name: t.safety.limits.break.confirm, exact: true })
+        .click();
+      await expect(page.getByTestId('casino-locked')).toBeVisible();
+      await expect(page.getByRole('button', { name: t.roll.roll, exact: true })).toHaveCount(0);
+      await testInfo.attach('casino-locked', {
+        body: await page.screenshot({ fullPage: true }),
+        contentType: 'image/png',
+      });
+    });
   });
 }
