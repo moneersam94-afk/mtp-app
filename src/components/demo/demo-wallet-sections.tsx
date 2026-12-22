@@ -278,7 +278,7 @@ export async function DemoHistory({ locale, rows }: { locale: Locale; rows: Demo
                 </div>
                 <span
                   data-testid="demo-history-amount"
-                  className="ms-auto shrink-0 font-display text-lg font-semibold"
+                  className="ms-auto max-w-full shrink-0 font-display text-base font-semibold sm:text-lg"
                 >
                   {move ? (
                     <span className="flex flex-col items-end">
