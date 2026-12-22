@@ -10,25 +10,39 @@ export function TrustPage({ title, children }: { title: string; children: ReactN
   );
 }
 
-/** Terms and privacy wait for the lawyer's text (task 1.19). */
-export function PendingDocument({
+type Section = { key: string; title: string; body: string };
+
+/**
+ * Terms and privacy (task 1.13): the owner's pre-launch text, written by Claude on
+ * 2026-12-22 at the owner's request. The lawyer's final wording replaces it (task 1.19).
+ */
+export function LegalDocument({
   title,
-  body,
-  ask,
+  updated,
+  draft,
+  intro,
+  sections,
 }: {
   title: string;
-  body: string;
-  ask: string;
+  updated: string;
+  draft: string;
+  intro: string;
+  sections: readonly Section[];
 }) {
   return (
     <TrustPage title={title}>
-      <p className="text-lg text-pretty text-muted-foreground">{body}</p>
-      <p>
-        {ask}{' '}
-        <a href="mailto:support@king4trade.com" className="underline underline-offset-4">
-          support@king4trade.com
-        </a>
+      <p className="text-sm text-muted-foreground">
+        {updated}. {draft}
       </p>
+      <p className="text-lg text-pretty text-muted-foreground">{intro}</p>
+      {sections.map(({ key, ...section }) => (
+        <section key={key} aria-labelledby={`legal-${key}`} className="flex flex-col gap-2">
+          <h2 id={`legal-${key}`} className="text-xl font-semibold">
+            {section.title}
+          </h2>
+          <p className="text-pretty text-muted-foreground">{section.body}</p>
+        </section>
+      ))}
     </TrustPage>
   );
 }
