@@ -2515,7 +2515,7 @@
           "done": "The decision was recorded."
         },
         "status": {
-          "title": "Status",
+          "title": "Real money status",
           "intro": "Only the owner can use the switch and the resume button.",
           "realMoney": "Real money",
           "paused": "Paused by the reserve",
