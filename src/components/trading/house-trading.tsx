@@ -55,7 +55,7 @@ function Eligibility({ desk, busy, run }: { desk: HouseDesk } & Controls) {
         {t('eligibility')}
       </h2>
       {desk.eligibility.includes('suspended') && <Notice kind="error" title={t('suspended')} />}
-      <ul className="divide-y divide-border">
+      <ul className="divide-y divide-border wrap-anywhere">
         {checks.map(({ key, href, label, configured }) => {
           const needed = desk.eligibility.includes(key);
           return (
@@ -158,7 +158,7 @@ function Quotes({ market }: { market: Market }) {
   const q = market.quote;
   return (
     <section className="flex flex-col gap-3 rounded-2xl bg-card p-4" data-testid="house-market">
-      <div className="flex flex-wrap items-center justify-between gap-2">
+      <div className="flex flex-wrap items-center justify-between gap-2 wrap-anywhere">
         <h2 className="text-lg font-semibold">
           <bdi dir="ltr">{market.symbol}</bdi>
         </h2>
