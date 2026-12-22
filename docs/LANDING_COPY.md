@@ -28,11 +28,6 @@
 - AR: «جرّب مجانًا بالحساب التجريبي» · «أنشئ حسابًا»
 - EN: "Try the free demo" · "Create account"
 
-**وضع قائمة الانتظار:**
-- جملة التوضيح: AR: «سجّل بريدك ونخبرك أولًا عند فتح التسجيل.» · EN: "Leave your email and be the first to know when we open."
-- الزر: AR: «انضم لقائمة الانتظار» · EN: "Join the waitlist"
-- بعد الإرسال: AR: «تم! هذا رابط دعوتك، شاركه مع أصدقائك.» · EN: "You're in! Here's your invite link to share with friends."
-
 **سطر المخاطر تحت الأزرار ⚖️:**
 - AR: التداول ينطوي على مخاطرة، وقد تخسر جزءًا من المبلغ الذي تشارك به أو كله. لا توجد عوائد مضمونة.
 - EN: Trading involves risk. You may lose some or all of the amount you put in. Returns are never guaranteed.
@@ -91,7 +86,7 @@
 ## 8. الدعوة الأخيرة
 
 - AR: «ابدأ بالتعلّم اليوم، مجانًا.» · EN: "Start learning today, for free."
-- الزر كما في الواجهة، أو نموذج الانتظار.
+- الزر كما في الواجهة.
 
 ## 9. التذييل
 
