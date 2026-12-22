@@ -32,15 +32,7 @@ as $$
   select array['bronze', 'silver', 'gold', 'platinum', 'diamond']::text[];
 $$;
 
--- A level's place, 1 for the lowest; null for an unknown name.
-create function private.level_rank(p_level text)
-returns integer
-language sql
-immutable
-set search_path = ''
-as $$
-  select pg_catalog.array_position(private.level_names(), p_level);
-$$;
+-- A level's place comes from private.level_rank (task 3.3), which lists the same five.
 
 -- The time-weighted average capital of a user over the period ending at p_as_of.
 -- balance(t) = balance now + the sum of the amounts posted after t (a credit to a user's
@@ -500,7 +492,6 @@ end;
 $$;
 
 revoke all on function private.level_names() from public, anon, authenticated, service_role;
-revoke all on function private.level_rank(text) from public, anon, authenticated, service_role;
 revoke all on function private.capital_average(uuid, timestamptz) from public, anon, authenticated, service_role;
 revoke all on function private.level_for_capital(numeric) from public, anon, authenticated, service_role;
 revoke all on function private.level_changes_append_only() from public, anon, authenticated, service_role;
