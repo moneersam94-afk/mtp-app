@@ -32,6 +32,7 @@ const migration = [
   '20270119100000_web3_wallets.sql',
   '20270201100000_level_engine.sql',
   '20270201110000_rank_engine.sql',
+  '20270201120000_joining_reward.sql',
 ]
   .map((name) =>
     readFileSync(new URL(`../../supabase/migrations/${name}`, import.meta.url), 'utf8'),
