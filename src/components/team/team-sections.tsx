@@ -416,9 +416,12 @@ export async function RankLadder({
   const t = await getTranslations({ locale, namespace: 'team' });
   return (
     <section aria-labelledby="ladder-title" className="flex flex-col gap-3">
-      <h2 id="ladder-title" className="text-lg font-semibold">
-        {t('ladder.title')}
-      </h2>
+      <div className="flex flex-col gap-1">
+        <h2 id="ladder-title" className="text-lg font-semibold">
+          {t('ladder.title')}
+        </h2>
+        <p className="text-sm text-muted-foreground">{t('ladder.sharesNote')}</p>
+      </div>
       <ol
         data-testid="team-ladder"
         className="flex flex-col divide-y divide-border rounded-2xl bg-card px-4"
@@ -452,9 +455,24 @@ export async function RankLadder({
                           second: rank.second_active,
                         })}
                 </span>
-                <span className="text-sm text-muted-foreground">
-                  {t('ladder.shares', { first: rank.first_share, second: rank.second_share })}
-                </span>
+                <dl className="mt-2 flex flex-wrap gap-2">
+                  {(
+                    [
+                      ['first', rank.first_share],
+                      ['second', rank.second_share],
+                    ] as const
+                  ).map(([generation, share]) => (
+                    <div
+                      key={generation}
+                      className="flex items-baseline gap-1 rounded-lg bg-muted px-2 py-1 text-sm"
+                    >
+                      <dt className="text-xs text-muted-foreground">{t(`ladder.${generation}`)}</dt>
+                      <dd className="font-display font-semibold tabular-nums">
+                        <bdi dir="ltr">{share}%</bdi>
+                      </dd>
+                    </div>
+                  ))}
+                </dl>
               </div>
             </li>
           );

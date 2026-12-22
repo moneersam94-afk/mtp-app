@@ -3357,7 +3357,9 @@
       "registered": "On sign-up",
       "direct": "{count} active direct members",
       "both": "{direct} active direct and {second} in the second generation",
-      "shares": "Your share of the platform's fee: {first}% from the first generation, {second}% from the second"
+      "first": "First generation",
+      "second": "Second generation",
+      "sharesNote": "The figures are your share of the platform's fee on your team's profits."
     },
     "rules": {
       "title": "Promotion rules",
