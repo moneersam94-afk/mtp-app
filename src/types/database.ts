@@ -776,11 +776,15 @@ export type Database = {
           nonce: number;
           payout: number;
           request_id: string;
-          result: number;
-          roll_over: boolean;
+          result: number | null;
+          rise_stop: number | null;
+          rise_target: number | null;
+          roll_over: boolean | null;
           seed_id: number;
-          threshold: number;
+          threshold: number | null;
           user_id: string;
+          wheel_segment: number | null;
+          wheel_table_id: number | null;
           win_chance: number;
           won: boolean;
         };
@@ -793,11 +797,15 @@ export type Database = {
           nonce: number;
           payout: number;
           request_id: string;
-          result: number;
-          roll_over: boolean;
+          result?: number | null;
+          rise_stop?: number | null;
+          rise_target?: number | null;
+          roll_over?: boolean | null;
           seed_id: number;
-          threshold: number;
+          threshold?: number | null;
           user_id: string;
+          wheel_segment?: number | null;
+          wheel_table_id?: number | null;
           win_chance: number;
           won: boolean;
         };
@@ -810,11 +818,15 @@ export type Database = {
           nonce?: number;
           payout?: number;
           request_id?: string;
-          result?: number;
-          roll_over?: boolean;
+          result?: number | null;
+          rise_stop?: number | null;
+          rise_target?: number | null;
+          roll_over?: boolean | null;
           seed_id?: number;
-          threshold?: number;
+          threshold?: number | null;
           user_id?: string;
+          wheel_segment?: number | null;
+          wheel_table_id?: number | null;
           win_chance?: number;
           won?: boolean;
         };
@@ -825,6 +837,13 @@ export type Database = {
             isOneToOne: false;
             referencedRelation: 'casino_demo_accounts';
             referencedColumns: ['user_id'];
+          },
+          {
+            foreignKeyName: 'casino_demo_rounds_wheel_table_id_fkey';
+            columns: ['wheel_table_id'];
+            isOneToOne: false;
+            referencedRelation: 'casino_wheel_tables';
+            referencedColumns: ['id'];
           },
         ];
       };
@@ -909,6 +928,27 @@ export type Database = {
           id?: boolean;
           kill_on?: boolean;
           updated_at?: string;
+        };
+        Relationships: [];
+      };
+      casino_wheel_tables: {
+        Row: {
+          active: boolean;
+          created_at: string;
+          id: number;
+          segments: number[];
+        };
+        Insert: {
+          active?: boolean;
+          created_at?: string;
+          id?: never;
+          segments: number[];
+        };
+        Update: {
+          active?: boolean;
+          created_at?: string;
+          id?: never;
+          segments?: number[];
         };
         Relationships: [];
       };
@@ -6007,6 +6047,17 @@ export type Database = {
       get_academy_course: { Args: { p_course_id: number }; Returns: Json };
       get_academy_lesson: { Args: { p_lesson_id: number }; Returns: Json };
       get_academy_quiz: { Args: { p_quiz_id: number }; Returns: Json };
+      get_casino_demo_rise_terms: {
+        Args: never;
+        Returns: {
+          default_target: string;
+          house_edge: string;
+          max_target: string;
+          min_bet: string;
+          min_target: string;
+          open: boolean;
+        }[];
+      };
       get_casino_demo_roll_terms: {
         Args: never;
         Returns: {
@@ -6017,6 +6068,16 @@ export type Database = {
           min_bet: string;
           min_chance: string;
           open: boolean;
+        }[];
+      };
+      get_casino_demo_wheel_terms: {
+        Args: never;
+        Returns: {
+          min_bet: string;
+          open: boolean;
+          segments: string[];
+          table_id: number;
+          win_chance: string;
         }[];
       };
       get_competition_board: {
@@ -6212,11 +6273,16 @@ export type Database = {
           nonce: number;
           payout: string;
           result: number;
+          rise_stop: string;
+          rise_target: string;
           roll_over: boolean;
           seed_id: number;
           server_seed: string;
           server_seed_hash: string;
           threshold: number;
+          wheel_segment: number;
+          wheel_segments: string[];
+          wheel_table_id: number;
           win_chance: string;
           won: boolean;
         }[];
@@ -6850,6 +6916,20 @@ export type Database = {
         Returns: number;
       };
       password_sign_in_open: { Args: { p_email: string }; Returns: boolean };
+      play_casino_demo_rise: {
+        Args: { p_bet: string; p_request_id: string; p_target: string };
+        Returns: {
+          chips: string;
+          nonce: number;
+          payout: string;
+          round_id: number;
+          seed_id: number;
+          stop: string;
+          target: string;
+          win_chance: string;
+          won: boolean;
+        }[];
+      };
       play_casino_demo_roll: {
         Args: {
           p_bet: string;
@@ -6866,6 +6946,19 @@ export type Database = {
           round_id: number;
           seed_id: number;
           win_chance: string;
+          won: boolean;
+        }[];
+      };
+      play_casino_demo_wheel: {
+        Args: { p_bet: string; p_request_id: string; p_table: number };
+        Returns: {
+          chips: string;
+          multiplier: string;
+          nonce: number;
+          payout: string;
+          round_id: number;
+          seed_id: number;
+          segment: number;
           won: boolean;
         }[];
       };
