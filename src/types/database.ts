@@ -6007,6 +6007,18 @@ export type Database = {
       get_academy_course: { Args: { p_course_id: number }; Returns: Json };
       get_academy_lesson: { Args: { p_lesson_id: number }; Returns: Json };
       get_academy_quiz: { Args: { p_quiz_id: number }; Returns: Json };
+      get_casino_demo_roll_terms: {
+        Args: never;
+        Returns: {
+          default_chance: string;
+          house_edge: string;
+          max_chance: string;
+          max_multiplier: string;
+          min_bet: string;
+          min_chance: string;
+          open: boolean;
+        }[];
+      };
       get_competition_board: {
         Args: { p_competition: number; p_limit?: number };
         Returns: {

@@ -253,6 +253,32 @@ begin
 end;
 $$;
 
+-- What the Crown Roll screen shows before a bet (rules §2.1): the edge, the allowed chances,
+-- the default pick, the smallest bet, and whether the game takes bets now. Amounts as text.
+create function public.get_casino_demo_roll_terms()
+returns table (open boolean, house_edge text, max_multiplier text, min_chance text, max_chance text,
+               default_chance text, min_bet text)
+language plpgsql
+stable
+security definer
+set search_path = ''
+as $$
+declare
+  edge numeric;
+  top numeric;
+begin
+  perform private.require_user();
+  perform private.require_feature('casino_demo');
+  edge := private.setting_numeric('casino.house_edge_percent');
+  top := private.setting_numeric('casino.max_multiplier');
+  return query select private.casino_game_open('roll'), edge::text, top::text,
+    pg_catalog.trim_scale(pg_catalog.ceil((100 - edge) / top * 100) / 100)::text,
+    private.setting_numeric('casino.roll_max_win_chance_percent')::text,
+    private.setting_numeric('casino.default_win_chance_percent')::text,
+    private.setting_numeric('casino.min_bet')::text;
+end;
+$$;
+
 -- One Crown Roll bet in the demo. p_bet is a decimal string in chips; p_threshold is in
 -- hundredths. Returns the round; the same request id returns the same round.
 create function public.play_casino_demo_roll(p_bet text, p_threshold integer, p_over boolean, p_request_id uuid)
@@ -374,11 +400,13 @@ revoke all on function private.casino_demo_next_reset(public.casino_demo_account
 revoke all on function private.casino_roll_terms(integer, boolean) from public, anon, authenticated, service_role;
 
 revoke all on function public.get_my_casino_demo_wallet() from public, anon, authenticated, service_role;
+revoke all on function public.get_casino_demo_roll_terms() from public, anon, authenticated, service_role;
 revoke all on function public.reset_my_casino_demo(uuid) from public, anon, authenticated, service_role;
 revoke all on function public.play_casino_demo_roll(text, integer, boolean, uuid) from public, anon, authenticated, service_role;
 revoke all on function public.get_my_casino_demo_rounds(integer, bigint) from public, anon, authenticated, service_role;
 
 grant execute on function public.get_my_casino_demo_wallet() to authenticated;
+grant execute on function public.get_casino_demo_roll_terms() to authenticated;
 grant execute on function public.reset_my_casino_demo(uuid) to authenticated;
 grant execute on function public.play_casino_demo_roll(text, integer, boolean, uuid) to authenticated;
 grant execute on function public.get_my_casino_demo_rounds(integer, bigint) to authenticated;

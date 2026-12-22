@@ -2,7 +2,7 @@ begin;
 
 create extension if not exists pgtap with schema extensions;
 
-select plan(44);
+select plan(46);
 
 create function pg_temp.sign_in(user_id uuid, aal text, code_seconds_ago integer)
 returns void
@@ -62,6 +62,13 @@ select throws_ok(
 select pg_temp.owner();
 select public.admin_set_casino_game('roll', true, 'Opening the demo', gen_random_uuid());
 select pg_temp.as_user(pg_temp.u('a1'));
+
+select results_eq(
+  $$ select open, house_edge, max_multiplier, min_chance, max_chance, default_chance, min_bet
+     from public.get_casino_demo_roll_terms() $$,
+  $$ values (true, '5', '50', '1.9', '95', '40', '0.1') $$,
+  'the screen gets the approved terms and the smallest chance, 1.9%'
+);
 
 -- Chips ------------------------------------------------------------------------------------
 
@@ -226,6 +233,7 @@ select is(
   (select round_id from public.play_casino_demo_roll('10', 4000, false, '11111111-1111-4111-8111-111111111111')),
   (select round_id from r1), 'a request already played still answers while closed'
 );
+select is((select open from public.get_casino_demo_roll_terms()), false, 'and the screen is told the game is closed');
 select pg_temp.owner();
 select public.admin_set_casino_kill(false, 'Restarting', gen_random_uuid());
 select pg_temp.as_user(pg_temp.u('a1'));
