@@ -2637,6 +2637,13 @@
         "read": "This picture could not be read. Try another one.",
         "generic": "The picture could not be saved. Try again later."
       }
+    },
+    "activity": {
+      "title": "Latest activity list",
+      "choice": "Show my username in the “Latest activity” list on the home page: when I joined and when I started with real money, never any amounts.",
+      "switch": "Show my name in the “Latest activity” list",
+      "hint": "The home page shows only your username and picture when you join and when you start with real money, never any amounts. Turning it off hides your name at once.",
+      "failed": "Your choice could not be saved. Try again."
     }
   },
   "notifications": {
@@ -4293,6 +4300,11 @@
       "risk": "Trading, including crypto assets and leveraged contracts, carries a high level of risk and may not suit everyone. You may lose some or all of the amount you put into any trade. Past results, real or demo, do not guarantee future results. The educational content and analysis on the platform are for learning purposes and are not personal investment advice. Only use money you can afford to lose, and make sure using the service is allowed where you live.",
       "rights": "© {year} King4Trade"
     },
-    "languageShort": "ع"
+    "languageShort": "ع",
+    "activity": {
+      "title": "Latest activity",
+      "joined": "joined",
+      "wentReal": "started with real money"
+    }
   }
 }

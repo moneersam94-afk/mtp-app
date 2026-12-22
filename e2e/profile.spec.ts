@@ -101,6 +101,54 @@ for (const locale of locales) {
       );
     });
 
+    test('appearing in the landing activity list is a choice, off until ticked', async ({
+      page,
+      context,
+      browser,
+    }, testInfo) => {
+      test.skip(testInfo.project.name === 'mobile-chromium', 'covered by the other two projects');
+      await standInForGoogle(context);
+      const email = newEmail('activity');
+      await signInWithEmail(page, locale, email, { stopAtWelcome: true });
+      const choice = page.getByTestId('activity-choice');
+      await expect(choice).not.toBeChecked();
+      await choice.check();
+      const name = newUsername('shown');
+      await page.getByRole('textbox', { name: t.username.label, exact: true }).fill(name);
+      await expect(page.getByTestId('username-status')).toHaveAttribute('data-status', 'available');
+      await page.getByRole('button', { name: t.welcome.submit }).click();
+      await expect(page).not.toHaveURL(/\/welcome/);
+      const user = userId(email);
+      expect(sql(`select show_in_activity from public.profiles where id = '${user}'`)).toBe('t');
+
+      // A visitor sees the name, and nothing but the name and the kind of event.
+      const visitor = await browser.newContext({
+        storageState: { cookies: [], origins: [] },
+        locale: locale === 'ar' ? 'ar-SA' : 'en-US',
+      });
+      const landing = await visitor.newPage();
+      await landing.goto(localized(locale, '/'));
+      const entry = landing
+        .getByTestId('recent-activity')
+        .getByRole('listitem')
+        .filter({
+          hasText: `@${name}`,
+        });
+      await expect(entry).toContainText(messages[locale].landing.activity.joined);
+
+      // Turned off in settings, the name leaves the list.
+      await page.goto(localized(locale, '/account/settings/profile'));
+      const toggle = page.getByTestId('activity-switch');
+      await expect(toggle).toBeChecked();
+      await toggle.uncheck();
+      await expect
+        .poll(() => sql(`select show_in_activity from public.profiles where id = '${user}'`))
+        .toBe('f');
+      await landing.reload();
+      await expect(landing.getByText(`@${name}`)).toHaveCount(0);
+      await visitor.close();
+    });
+
     test('a picture is cut, kept, replaced and removed', async ({ page, context }, testInfo) => {
       test.skip(testInfo.project.name === 'mobile-chromium', 'covered by the other two projects');
       await standInForGoogle(context);

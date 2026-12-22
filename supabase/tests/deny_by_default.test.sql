@@ -320,7 +320,12 @@ select is_empty(
             'public.admin_set_casino_kill(boolean, text, uuid)',
             'public.admin_set_casino_game(text, boolean, text, uuid)',
             'public.get_my_casino_seeds(text, integer)',
-            'public.rotate_my_casino_seed(text, text)'
+            'public.rotate_my_casino_seed(text, text)',
+            -- The landing page's activity list (task 1.13): a person's own opt-in, and the
+            -- list itself.
+            'public.get_my_activity_visibility()',
+            'public.set_my_activity_visibility(boolean)',
+            'public.get_recent_activity()'
           ]) as signature
           where to_regprocedure(signature) is not null
         )
@@ -336,7 +341,9 @@ select is_empty(
             'public.note_password_failure(text)',
             'public.get_published_house_rules()',
             -- The public check of an academy certificate (redesign step 8b-2).
-            'public.get_academy_certificate(text)'
+            'public.get_academy_certificate(text)',
+            -- The landing page's activity list: opted-in usernames only (task 1.13).
+            'public.get_recent_activity()'
           ]) as signature
           where to_regprocedure(signature) is not null
         )
