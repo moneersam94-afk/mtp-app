@@ -2921,6 +2921,16 @@
         "withdrawals_held": {
           "title": "السحب متوقف مؤقتًا",
           "body": "بعد تغيير أمني على حسابك، يتوقف السحب حتى <when></when>. أرصدتك وصفقاتك لم تتغير."
+        },
+        "message": {
+          "title": "{title}",
+          "body": "{body}"
+        }
+      },
+      "announcement": {
+        "broadcast": {
+          "title": "{title}",
+          "body": "{body}"
         }
       },
       "kyc": {

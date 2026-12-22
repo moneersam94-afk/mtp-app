@@ -2921,6 +2921,16 @@
         "withdrawals_held": {
           "title": "Withdrawals paused for now",
           "body": "After a security change on your account, withdrawals are paused until <when></when>. Your balances and trades did not change."
+        },
+        "message": {
+          "title": "{title}",
+          "body": "{body}"
+        }
+      },
+      "announcement": {
+        "broadcast": {
+          "title": "{title}",
+          "body": "{body}"
         }
       },
       "kyc": {

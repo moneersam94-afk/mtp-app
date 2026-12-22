@@ -33,6 +33,7 @@ const migration = [
   '20270210100000_admin_account_freeze.sql',
   '20270211100000_admin_account_security.sql',
   '20270212100000_admin_withdrawal_address.sql',
+  '20270213100000_admin_subscriber_overview.sql',
 ]
   .map((name) =>
     readFileSync(new URL(`../../supabase/migrations/${name}`, import.meta.url), 'utf8'),
@@ -40,7 +41,7 @@ const migration = [
   .join('\n');
 const seeded = [
   ...migration.matchAll(
-    /^ {2}\('([a-z_]+\.[a-z_]+)', '([a-z_]+)', (?:true|false), (?:true|false)\)/gm,
+    /^ {2}\('([a-z_]+\.[a-z_]+)', '([a-z_]+)', (?:true|false), (?:true|false)(?:, (?:true|false))?\)/gm,
   ),
 ];
 

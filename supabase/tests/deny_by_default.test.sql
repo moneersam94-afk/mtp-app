@@ -341,7 +341,16 @@ select is_empty(
             -- Admin powers part 3: withdrawals.address_override, and withdrawals.manage to read.
             'public.admin_set_withdrawal_address(uuid, text, bigint, text, uuid)',
             'public.admin_revoke_withdrawal_address(uuid, bigint, text, uuid)',
-            'public.admin_withdrawal_address(uuid)'
+            'public.admin_withdrawal_address(uuid)',
+            -- Admin powers part 4: subscribers.read (a fresh code to export), audit.read, and
+            -- subscribers.message (a fresh code to write to everyone).
+            'public.admin_list_subscribers(text, text, text, boolean, text, integer)',
+            'public.admin_export_subscribers(text, text, text, boolean, text)',
+            'public.admin_subscriber_audit(uuid, bigint)',
+            'public.admin_subscriber_activity(uuid)',
+            'public.admin_message_subscriber(uuid, text, text, text, text, uuid)',
+            'public.admin_broadcast(text, text, text, text, uuid)',
+            'public.admin_list_messages(uuid)'
           ]) as signature
           where to_regprocedure(signature) is not null
         )
