@@ -51,8 +51,17 @@ select throws_ok(
 insert into public.setting_versions (setting_key, value, effective_at, reason, request_id) values
   ('casino.roll_max_win_chance_percent', '"95"', now(), 'Test values', gen_random_uuid()),
   ('casino.max_bets_per_second', '"310"', now(), 'Test values', gen_random_uuid()),
+  ('casino.limit_raise_wait', '"P1D"', now(), 'Test values', gen_random_uuid()),
+  ('casino.reality_check_interval', '"PT1H"', now(), 'Test values', gen_random_uuid()),
+  ('casino.break_periods', '["P1D", "P7D"]', now(), 'Test values', gen_random_uuid()),
+  ('casino.exclusion_periods', '["P180D", "permanent"]', now(), 'Test values', gen_random_uuid()),
+  ('casino.session_gap', '"PT30M"', now(), 'Test values', gen_random_uuid()),
+  ('casino.min_age', '"18"', now(), 'Test values', gen_random_uuid()),
+  ('casino.demo_blocked_countries', '[]', now(), 'Test values', gen_random_uuid()),
   ('casino.demo_chips', '"1000"', now(), 'Test values', gen_random_uuid()),
   ('casino.demo_reset_period', '"P7D"', now(), 'Test values', gen_random_uuid());
+-- Age confirmation and the other safety tools are tested in casino_safety.test.sql.
+insert into public.casino_age_confirmations (user_id, min_age) values (pg_temp.u('a1'), 18), (pg_temp.u('a2'), 18);
 
 select throws_ok(
   $$ select * from public.play_casino_demo_roll('1', 4000, false, gen_random_uuid()) $$,

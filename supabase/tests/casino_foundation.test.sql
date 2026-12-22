@@ -51,22 +51,25 @@ insert into public.user_roles (user_id, role_key) values (pg_temp.u('f1'), 'casi
 select results_eq(
   $$ select key, private.setting_value(key) from public.settings
      where category = 'casino' and private.setting_value(key) is not null order by key $$,
-  $$ values ('casino.default_win_chance_percent', '"40"'::jsonb), ('casino.house_edge_percent', '"5"'),
-            ('casino.max_multiplier', '"50"'), ('casino.max_payout_reserve_percent', '"1"'),
+  $$ values ('casino.default_win_chance_percent', '"40"'::jsonb), ('casino.demo_blocked_countries', '[]'),
+            ('casino.house_edge_percent', '"5"'), ('casino.max_multiplier', '"50"'),
+            ('casino.max_payout_reserve_percent', '"1"'), ('casino.min_age', '"16"'),
             ('casino.min_bet', '"0.1"'), ('casino.reserve_alert_drop_percent', '"10"'),
             ('casino.reserve_pause_drop_percent', '"20"') $$,
-  'the casino holds exactly the values the owner approved (C1–C5, C7, C8)'
+  'the casino holds exactly the values the owner set (C1–C5, C7, C8, demo age and countries)'
 );
 select results_eq(
   $$ select private.missing_settings('casino_demo') $$,
-  $$ values ('casino.demo_chips'), ('casino.demo_reset_period'), ('casino.max_bets_per_second'),
-            ('casino.roll_max_win_chance_percent') $$,
-  'demo stays closed until the owner sets the four demo values'
+  $$ values ('casino.break_periods'), ('casino.demo_chips'),
+            ('casino.demo_reset_period'), ('casino.exclusion_periods'), ('casino.limit_raise_wait'),
+            ('casino.max_bets_per_second'), ('casino.reality_check_interval'),
+            ('casino.roll_max_win_chance_percent'), ('casino.session_gap') $$,
+  'demo stays closed until the owner sets the demo and safety values'
 );
 select is(
   (select count(*)::integer from public.feature_requirements where feature = 'casino_real'),
-  (select count(*)::integer from public.settings where category = 'casino') - 2,
-  'real money needs every casino value but the demo chips'
+  (select count(*)::integer from public.settings where category = 'casino') - 4,
+  'real money needs every casino value but the demo chips, the demo country list and the demo age'
 );
 select ok(
   exists (select 1 from public.role_permissions where role_key = 'owner' and permission_key = 'casino.manage'),
@@ -153,7 +156,14 @@ insert into public.setting_versions (setting_key, value, effective_at, reason, r
   ('casino.roll_max_win_chance_percent', '"95"', now(), 'Test values', gen_random_uuid()),
   ('casino.max_bets_per_second', '"5"', now(), 'Test values', gen_random_uuid()),
   ('casino.demo_chips', '"1000"', now(), 'Test values', gen_random_uuid()),
-  ('casino.demo_reset_period', '"P7D"', now(), 'Test values', gen_random_uuid());
+  ('casino.demo_reset_period', '"P7D"', now(), 'Test values', gen_random_uuid()),
+  ('casino.limit_raise_wait', '"P1D"', now(), 'Test values', gen_random_uuid()),
+  ('casino.reality_check_interval', '"PT1H"', now(), 'Test values', gen_random_uuid()),
+  ('casino.break_periods', '["P1D"]', now(), 'Test values', gen_random_uuid()),
+  ('casino.exclusion_periods', '["permanent"]', now(), 'Test values', gen_random_uuid()),
+  ('casino.session_gap', '"PT30M"', now(), 'Test values', gen_random_uuid()),
+  ('casino.min_age', '"18"', now(), 'Test values', gen_random_uuid()),
+  ('casino.demo_blocked_countries', '[]', now(), 'Test values', gen_random_uuid());
 
 select lives_ok(
   $$ select public.admin_set_casino_game('roll', true, 'Opening the demo', gen_random_uuid()) $$,
