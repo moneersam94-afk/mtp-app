@@ -190,7 +190,7 @@ stable
 security definer
 set search_path = ''
 as $$
-  select pg_catalog.greatest(1.01, pg_catalog.ceil(
+  select greatest(1.01, pg_catalog.ceil(
     (100 - private.setting_numeric('casino.house_edge_percent'))
     / private.setting_numeric('casino.roll_max_win_chance_percent') * 100) / 100);
 $$;
