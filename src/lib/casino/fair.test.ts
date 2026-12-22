@@ -166,14 +166,15 @@ describe('exact odds over all 2^52 draws', () => {
 });
 
 describe('the draws look uniform', () => {
-  it('20 equal buckets pass a chi-square test over 40,000 rounds', async () => {
+  // Node's synchronous HMAC (proven equal to WebCrypto above) keeps 40,000 rounds well inside the timeout.
+  it('20 equal buckets pass a chi-square test over 40,000 rounds', () => {
     const buckets = new Array<number>(20).fill(0);
     const rounds = 40_000;
     for (let nonce = 0; nonce < rounds; nonce++) {
-      const d = await draw(
-        '5f2b6c1a9e8d7c3b4a5f6e7d8c9b0a1f2e3d4c5b6a7f8e9d0c1b2a3f4e5d6c7b',
-        'uniformity',
-        nonce,
+      const d = drawFromHmac(
+        createHmac('sha256', '5f2b6c1a9e8d7c3b4a5f6e7d8c9b0a1f2e3d4c5b6a7f8e9d0c1b2a3f4e5d6c7b')
+          .update(`uniformity:${nonce}`)
+          .digest('hex'),
       );
       const bucket = Number((d * 20n) / DRAW_RANGE);
       buckets[bucket] = (buckets[bucket] ?? 0) + 1;
