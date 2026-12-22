@@ -2882,6 +2882,20 @@
           "body": "A {generation, select, second {second-generation} other {first-generation}} share was corrected by <n>{change}</n> USDT."
         }
       },
+      "level": {
+        "upgraded": {
+          "title": "Your level went up",
+          "body": "Your investment level is now {level, select, silver {Silver} gold {Gold} platinum {Platinum} diamond {Diamond} other {Bronze}}. Its fee, trade cap and weekly trades apply to the trades you join from now on."
+        },
+        "downgrade_notice": {
+          "title": "Your level is about to go down",
+          "body": "Your average capital has stayed below the {level, select, silver {Silver} gold {Gold} platinum {Platinum} diamond {Diamond} other {Bronze}} level. Unless it comes back up, your level becomes {toLevel, select, silver {Silver} gold {Gold} platinum {Platinum} diamond {Diamond} other {Bronze}} on <when></when>."
+        },
+        "downgraded": {
+          "title": "Your level went down",
+          "body": "Your investment level is now {level, select, silver {Silver} gold {Gold} platinum {Platinum} diamond {Diamond} other {Bronze}}. Trades you already joined keep the fee fixed when you joined them."
+        }
+      },
       "admin": {
         "withdrawal_problem": {
           "title": "Withdrawal needs attention",
