@@ -120,7 +120,7 @@ insert into public.settings (
   ('casino.session_gap', 'casino', 'duration', null, null, null, false, false,
     '[V13] A pause in play this long ends a session; the next bet starts a new one.'),
   ('casino.min_age', 'casino', 'integer', 'count', 1, 120, false, false,
-    '[L3] The minimum age to play. The demo asks the person to confirm it.'),
+    '[L3] The minimum age to play the demo casino; the demo asks the person to confirm it. Real money gets its own minimum age in 5c-5.'),
   ('casino.demo_blocked_countries', 'casino', 'country_list', null, null, null, false, false,
     '[L2] Countries of connection where the demo casino is not offered.');
 
@@ -134,8 +134,17 @@ insert into public.feature_requirements (feature, setting_key) values
   ('casino_demo', 'casino.demo_blocked_countries'),
   ('casino_real', 'casino.break_periods'),
   ('casino_real', 'casino.exclusion_periods'),
-  ('casino_real', 'casino.session_gap'),
-  ('casino_real', 'casino.min_age');
+  ('casino_real', 'casino.session_gap');
+
+-- The owner set these on 2026-12-22: 16 for the demo, with virtual chips only, and no blocked
+-- countries for the demo. Real money waits for the lawyer (L2, L3) and its own values.
+insert into public.setting_versions (setting_key, value, effective_at, reason, request_id)
+values
+  ('casino.min_age', '"16"', pg_catalog.now(),
+    'Set by the owner on 2026-12-22 for the demo casino: L3', '3a0e5f0c-0000-4000-8000-0000000c0401'),
+  ('casino.demo_blocked_countries', '[]', pg_catalog.now(),
+    'Set by the owner on 2026-12-22: no blocked countries for the demo casino (L2)',
+    '3a0e5f0c-0000-4000-8000-0000000c0402');
 
 -- 2. Limits ----------------------------------------------------------------------------------
 

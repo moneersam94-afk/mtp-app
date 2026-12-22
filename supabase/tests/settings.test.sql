@@ -174,9 +174,9 @@ select results_eq(
       -- The demo, its competitions and boards (step 9): every value is the admin's to set.
       ('boards.academy_min'), ('boards.referral_min'),
       -- The casino (step 5c-1): the values the owner sets from the panel.
-      ('casino.break_periods'), ('casino.correction_window'), ('casino.demo_blocked_countries'),
+      ('casino.break_periods'), ('casino.correction_window'),
       ('casino.demo_chips'), ('casino.demo_reset_period'), ('casino.exclusion_periods'),
-      ('casino.limit_raise_wait'), ('casino.max_bets_per_second'), ('casino.min_age'),
+      ('casino.limit_raise_wait'), ('casino.max_bets_per_second'),
       ('casino.reality_check_interval'), ('casino.roll_max_win_chance_percent'),
       ('casino.rtp_alert_drift_percent'), ('casino.session_gap'),
       ('casino.user_daily_bet_limit'), ('casino.user_daily_loss_limit'),
