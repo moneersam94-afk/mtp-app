@@ -355,8 +355,7 @@
   overflow: hidden;
   background: var(--hero);
   color: var(--on-hero);
-
-  backdrop-filter: blur(20px) saturate(140%);
+  /* No blur: it is a content card, and blur is for floating bars only (direction A). */
 
   &::before {
     content: '';
