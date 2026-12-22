@@ -693,6 +693,83 @@ export type Database = {
         };
         Relationships: [];
       };
+      casino_actions: {
+        Row: {
+          action: string;
+          actor: string | null;
+          created_at: string;
+          detail: Json;
+          game: string | null;
+          id: number;
+          reason: string;
+          request_id: string | null;
+        };
+        Insert: {
+          action: string;
+          actor?: string | null;
+          created_at?: string;
+          detail?: Json;
+          game?: string | null;
+          id?: never;
+          reason: string;
+          request_id?: string | null;
+        };
+        Update: {
+          action?: string;
+          actor?: string | null;
+          created_at?: string;
+          detail?: Json;
+          game?: string | null;
+          id?: never;
+          reason?: string;
+          request_id?: string | null;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'casino_actions_game_fkey';
+            columns: ['game'];
+            isOneToOne: false;
+            referencedRelation: 'casino_games';
+            referencedColumns: ['key'];
+          },
+        ];
+      };
+      casino_games: {
+        Row: {
+          enabled: boolean;
+          key: string;
+          updated_at: string;
+        };
+        Insert: {
+          enabled?: boolean;
+          key: string;
+          updated_at?: string;
+        };
+        Update: {
+          enabled?: boolean;
+          key?: string;
+          updated_at?: string;
+        };
+        Relationships: [];
+      };
+      casino_state: {
+        Row: {
+          id: boolean;
+          kill_on: boolean;
+          updated_at: string;
+        };
+        Insert: {
+          id?: boolean;
+          kill_on?: boolean;
+          updated_at?: string;
+        };
+        Update: {
+          id?: boolean;
+          kill_on?: boolean;
+          updated_at?: string;
+        };
+        Relationships: [];
+      };
       chain_scan_state: {
         Row: {
           chain: string;
@@ -5410,6 +5487,19 @@ export type Database = {
           username: string;
         }[];
       };
+      admin_set_casino_game: {
+        Args: {
+          p_game: string;
+          p_on: boolean;
+          p_reason: string;
+          p_request_id: string;
+        };
+        Returns: undefined;
+      };
+      admin_set_casino_kill: {
+        Args: { p_on: boolean; p_reason: string; p_request_id: string };
+        Returns: undefined;
+      };
       admin_set_challenge_status: {
         Args: {
           p_action: string;
@@ -5954,6 +6044,18 @@ export type Database = {
           pending_rewards: string;
           pending_withdrawal: string;
           total: string;
+        }[];
+      };
+      get_my_casino_seeds: {
+        Args: { p_limit?: number; p_space: string };
+        Returns: {
+          client_seed: string;
+          created_at: string;
+          id: number;
+          next_nonce: number;
+          revealed_at: string;
+          server_seed: string;
+          server_seed_hash: string;
         }[];
       };
       get_my_challenge_prizes: {
@@ -6753,6 +6855,15 @@ export type Database = {
           p_submission_id: number;
         };
         Returns: string;
+      };
+      rotate_my_casino_seed: {
+        Args: { p_client_seed: string; p_space: string };
+        Returns: {
+          new_id: number;
+          new_server_seed_hash: string;
+          revealed_id: number;
+          revealed_server_seed: string;
+        }[];
       };
       save_lesson_progress: {
         Args: {
