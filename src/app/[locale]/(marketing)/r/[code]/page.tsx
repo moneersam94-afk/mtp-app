@@ -1,14 +1,16 @@
+import { ArrowDown, Play } from 'lucide-react';
 import type { Metadata } from 'next';
 import { getTranslations } from 'next-intl/server';
 
 import { Avatar } from '@/components/account/avatar';
-import { buttonStyles } from '@/components/ui/button-styles';
+import { buttonStyles, ctaButton as cta } from '@/components/ui/button-styles';
 import { Link, redirect } from '@/i18n/navigation';
 import { avatarUrl } from '@/lib/avatar';
 import { landingMetadata } from '@/lib/landing-seo';
 import { readLocale } from '@/lib/read-locale';
 import { supabaseUrl } from '@/lib/supabase/env';
 import { supabaseServer } from '@/lib/supabase/server';
+import { cn } from '@/lib/utils';
 
 type Props = PageProps<'/[locale]/r/[code]'>;
 
@@ -55,10 +57,12 @@ export default async function Invitation({ params }: Props) {
       </h1>
       <p className="max-w-xl text-lg text-pretty text-muted-foreground">{t('invite.text')}</p>
       <div className="flex flex-wrap justify-center gap-3">
-        <Link href="/sign-up" className={buttonStyles()}>
+        <Link href="/sign-up" className={cn(buttonStyles(), cta)}>
+          <Play aria-hidden="true" className="size-5 shrink-0" />
           {t('tryDemo')}
         </Link>
-        <Link href="/#how" className={buttonStyles({ variant: 'secondary' })}>
+        <Link href="/#how" className={cn(buttonStyles({ variant: 'secondary' }), cta)}>
+          <ArrowDown aria-hidden="true" className="size-5 shrink-0" />
           {t('howItWorks')}
         </Link>
       </div>

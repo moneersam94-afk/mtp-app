@@ -1,14 +1,16 @@
+import { ArrowDown, Play } from 'lucide-react';
 import type { Metadata } from 'next';
 import { getTranslations } from 'next-intl/server';
 
 import { Crown } from '@/components/landing/crown';
 import { HowSteps } from '@/components/landing/how-steps';
 import { Rows } from '@/components/landing/rows';
-import { buttonStyles } from '@/components/ui/button-styles';
+import { buttonStyles, ctaButton as cta } from '@/components/ui/button-styles';
 import { SpaceBadge } from '@/components/ui/display';
 import { Link } from '@/i18n/navigation';
 import { landingMetadata } from '@/lib/landing-seo';
 import { readLocale } from '@/lib/read-locale';
+import { cn } from '@/lib/utils';
 
 const steps = ['one', 'two', 'three'] as const;
 const features = ['managed', 'demo', 'academy', 'challenges', 'team', 'levels'] as const;
@@ -52,10 +54,12 @@ export default async function LandingPage({ params }: PageProps<'/[locale]'>) {
         </h1>
         <p className="mt-5 max-w-2xl text-lg text-pretty text-muted-foreground">{t('subline')}</p>
         <div className="mt-8 flex flex-wrap justify-center gap-3">
-          <Link href="/sign-up" className={buttonStyles()}>
+          <Link href="/sign-up" className={cn(buttonStyles(), cta)}>
+            <Play aria-hidden="true" className="size-5 shrink-0" />
             {t('tryDemo')}
           </Link>
-          <a href="#how" className={buttonStyles({ variant: 'secondary' })}>
+          <a href="#how" className={cn(buttonStyles({ variant: 'secondary' }), cta)}>
+            <ArrowDown aria-hidden="true" className="size-5 shrink-0" />
             {t('howItWorks')}
           </a>
         </div>
@@ -161,7 +165,8 @@ export default async function LandingPage({ params }: PageProps<'/[locale]'>) {
           <h2 id="cta-title" className="display-title text-balance">
             {t('cta')}
           </h2>
-          <Link href="/sign-up" className={buttonStyles()}>
+          <Link href="/sign-up" className={cn(buttonStyles(), cta)}>
+            <Play aria-hidden="true" className="size-5 shrink-0" />
             {t('tryDemo')}
           </Link>
         </div>
