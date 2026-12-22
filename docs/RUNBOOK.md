@@ -52,7 +52,7 @@
    bash tools/backup/verify.sh backup
    ```
 
-   الاستعادة كلها في معاملة واحدة: إما كاملة أو لا شيء. ويجب أن ينتهي `verify.sh` بلا أي `::error::`. المهام المجدولة كلها **موقوفة** بعد الاستعادة، وقائمة ما كان يعمل منها في `private.cron_paused_by_restore`.
+   الاستعادة كلها في معاملة واحدة: إما كاملة أو لا شيء. ويجب أن ينتهي `verify.sh` بلا أي `::error::`. المهام المجدولة **لا تُستعاد** في هذه الخطوة، فلا يعمل شيء على البيانات قبل التحقق. تعريفاتها محفوظة في `backup/cron.sql`.
 5. **سجل الترحيلات** لا تحمله النسخة. علّم كل ترحيلات المستودع كمطبقة حتى لا يحاول تكامل GitHub تطبيقها من جديد:
 
    ```bash
@@ -77,12 +77,10 @@
    - **الإعدادات** في Auth (المزوّدون، Google، القوالب، النطاقات، SMTP) حسب `docs/AUTH_SETUP.md` و`docs/PASSKEYS_SETUP.md`.
    - **Edge Functions:** انشرها من المستودع (`supabase functions deploy`)، أو اربط المشروع بتكامل GitHub.
 8. **وجّه التطبيق للمشروع الجديد:** في Vercel غيّر `NEXT_PUBLIC_SUPABASE_URL` و`NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` ثم Redeploy. وحدّث أسرار النسخ الاحتياطي (`BACKUP_DB_URL` ومفاتيح Storage) في GitHub.
-9. **شغّل المهام المجدولة** بعد إدخال الأسرار والتحقق:
+9. **أعد المهام المجدولة** بعد إدخال الأسرار والتحقق (بنفس متغيرات الخطوة 4). كل مهمة تعود كما كانت، مفعّلة أو موقوفة:
 
-   ```sql
-   update cron.job set active = true
-   where jobid in (select jobid from private.cron_paused_by_restore);
-   drop table private.cron_paused_by_restore;
+   ```bash
+   BACKUP_DIR="$PWD/backup" bash tools/backup/psql.sh -f /backup/cron.sql
    ```
 
 10. **المطابقة قبل فتح السحوبات:** ما بين وقت النسخة ووقت الحادث قد يكون فيه إيداعات على الشبكة أو سحوبات أُرسلت. مراقب الشبكة يلتقط الإيداعات من الكتل الفائتة. أما السحوبات المرسلة فقارن قائمة `withdrawals` بسجل المعاملات في محفظة الدفع، وسجّل ما أُرسل ولم يُسجل. أبقِ السحوبات موقوفة حتى تتطابق الأرقام.

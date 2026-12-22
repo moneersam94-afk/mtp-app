@@ -28,3 +28,7 @@ export PGPASSWORD=postgres # The fixed password of the throwaway local database.
 bash "$here/restore.sh" "$work/backup"
 echo "Restored into the scratch database"
 bash "$here/verify.sh" "$work/backup"
+# The jobs file must apply cleanly; rolled back, so no job runs in the scratch database.
+grep -q 'cron.schedule' "$work/backup/cron.sql" || { echo "::error::The backup holds no scheduled job"; exit 1; }
+BACKUP_DIR="$work/backup" bash "$here/psql.sh" --quiet -c begin -f /backup/cron.sql -c rollback > /dev/null
+echo "Scheduled jobs checked"

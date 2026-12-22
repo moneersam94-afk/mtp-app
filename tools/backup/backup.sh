@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# One encrypted backup (task 1.20): the database (roles, schema, data) and every Storage file,
+# One encrypted backup (task 1.20): the database (roles, schema, data, scheduled jobs) and every Storage file,
 # in one tar archive encrypted with age to the public keys in BACKUP_AGE_RECIPIENTS. Nothing
 # is written unencrypted outside a temporary folder that is removed on exit, and nothing
 # about the content is printed. Setup: docs/BACKUP_SETUP.md
@@ -35,8 +35,18 @@ mkdir "$work/backup"
 # without its file.
 supabase db dump --db-url "$BACKUP_DB_URL" --role-only -f "$work/backup/roles.sql"
 supabase db dump --db-url "$BACKUP_DB_URL" -f "$work/backup/schema.sql"
+# The scheduler's and pg_net's own tables are left out: only their owner may write them back.
+# The jobs are kept instead as the cron.schedule calls that recreate them (cron.sql).
 supabase db dump --db-url "$BACKUP_DB_URL" --data-only --use-copy -f "$work/backup/data.sql" \
-  -x storage.buckets_vectors -x storage.vector_indexes
+  -x storage.buckets_vectors -x storage.vector_indexes \
+  -x cron.job -x cron.job_run_details -x net.http_request_queue -x net._http_response
+bash "$(dirname "$0")/psql.sh" -At "$BACKUP_DB_URL" > "$work/backup/cron.sql" <<'SQL'
+-- cron.schedule returns the new job's id, so a job that was off is switched off again.
+select format(case when active then 'select %s;' else 'select cron.alter_job(%s, active => false);' end,
+  case when jobname is null then format('cron.schedule(%L, %L)', schedule, command)
+  else format('cron.schedule(%L, %L, %L)', jobname, schedule, command) end)
+from cron.job order by jobid;
+SQL
 
 # Every bucket, through Supabase Storage's S3 protocol. rclone reads its remote from these.
 export RCLONE_CONFIG_SB_TYPE=s3

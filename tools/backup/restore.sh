@@ -6,9 +6,8 @@
 #
 # Triggers stay off while the data loads (session_replication_role = replica): the rows were
 # already checked when they were first written, and verify.sh checks them again after.
-# Every scheduled job is paused before the transaction commits, so nothing runs on restored
-# data before it is checked. The jobs that were on are listed in private.cron_paused_by_restore;
-# docs/RUNBOOK.md says how to switch them back on.
+# The scheduled jobs are not restored here: backup/cron.sql recreates them once the secrets
+# they need are back (docs/RUNBOOK.md), so nothing runs on restored data before it is checked.
 set -euo pipefail
 
 dir=$(cd "${1:?Usage: restore.sh <folder>}" && pwd)
@@ -18,6 +17,4 @@ BACKUP_DIR=$dir bash "$here/psql.sh" --quiet --single-transaction \
   -f /backup/roles.sql \
   -f /backup/schema.sql \
   -c 'set session_replication_role = replica' \
-  -f /backup/data.sql \
-  -c 'create table private.cron_paused_by_restore as select jobid, jobname from cron.job where active' \
-  -c 'update cron.job set active = false' > /dev/null
+  -f /backup/data.sql > /dev/null
