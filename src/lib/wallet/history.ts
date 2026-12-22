@@ -18,6 +18,8 @@ export const historyCategories = [
   'joining_reward',
   'challenge_reward',
   'correction',
+  'casino_transfer',
+  'casino_round',
 ] as const;
 export type HistoryCategory = (typeof historyCategories)[number];
 
@@ -25,6 +27,7 @@ export const walletAccounts = [
   'available',
   'in_trades',
   'in_positions',
+  'casino',
   'pending_withdrawal',
   'pending_rewards',
 ] as const;
