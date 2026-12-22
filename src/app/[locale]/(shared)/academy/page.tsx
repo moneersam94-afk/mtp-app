@@ -1,4 +1,4 @@
-import { Award, ChevronRight, CircleCheck, GraduationCap } from 'lucide-react';
+import { Award, BookOpen, ChevronRight, CircleCheck, GraduationCap } from 'lucide-react';
 import { getTranslations } from 'next-intl/server';
 
 import { MonthlyBoard } from '@/components/boards/monthly-board';
@@ -6,6 +6,7 @@ import { PathLock } from '@/components/academy/path-lock';
 import { screenMetadata } from '@/components/shell/placeholder-screen';
 import { EmptyState, Notice, Progress } from '@/components/ui/display';
 import { Link } from '@/i18n/navigation';
+import { cn } from '@/lib/utils';
 import { textOf, titleOf, type Academy } from '@/lib/academy';
 import { readLocale } from '@/lib/read-locale';
 import { supabaseServer } from '@/lib/supabase/server';
@@ -47,7 +48,7 @@ export default async function Page({ params, searchParams }: PageProps<'/[locale
                 data-testid="academy-path"
               >
                 <div className="flex flex-col gap-1">
-                  <h2 id={`path-${path.id}`} className="text-lg font-semibold">
+                  <h2 id={`path-${path.id}`} className="font-display text-lg font-semibold">
                     {titleOf(path, locale)}
                   </h2>
                   {description && <p className="text-muted-foreground">{description}</p>}
@@ -84,6 +85,7 @@ export default async function Page({ params, searchParams }: PageProps<'/[locale
                 <ul className="flex flex-col gap-3">
                   {path.courses.map((course) => {
                     const about = textOf(course, 'description', locale);
+                    const CourseIcon = course.finished ? CircleCheck : BookOpen;
                     return (
                       <li key={course.id}>
                         <Link
@@ -91,6 +93,15 @@ export default async function Page({ params, searchParams }: PageProps<'/[locale
                           className="flex pressable items-center gap-3 rounded-2xl bg-card p-4"
                           data-testid="academy-course"
                         >
+                          <span
+                            aria-hidden="true"
+                            className={cn(
+                              'inline-flex size-11 shrink-0 items-center justify-center rounded-xl',
+                              course.finished ? 'bg-profit/15 text-profit' : 'bg-tint/15 text-tint',
+                            )}
+                          >
+                            <CourseIcon className="size-5" />
+                          </span>
                           <span className="flex min-w-0 flex-1 flex-col gap-1">
                             <span className="font-semibold">{titleOf(course, locale)}</span>
                             {about && (
