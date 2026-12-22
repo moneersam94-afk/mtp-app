@@ -132,8 +132,6 @@ for (const locale of locales) {
       await lift.getByRole('button', { name: s.suspension.lift }).click();
       await expect(admin.getByText(s.done.lifted)).toBeVisible({ timeout: 15_000 });
       await expect(admin.getByTestId('subscriber-not-suspended')).toBeVisible();
-      // Signing in works again after the lift.
-      await signInWithEmail(page, locale, email);
       await expect(admin.getByTestId('suspension-history')).toContainText('Reviewed, all clear');
       await page.reload();
       await expect(page.getByText(trades.status.suspendedTitle)).toHaveCount(0);
@@ -214,6 +212,8 @@ for (const locale of locales) {
       await lift.getByRole('button', { name: s.suspension.lift }).click();
       await expect(admin.getByText(s.done.lifted)).toBeVisible({ timeout: 15_000 });
       await expect(admin.getByTestId('subscriber-not-suspended')).toBeVisible();
+      // Signing in works again after the lift.
+      await signInWithEmail(page, locale, email);
 
       // Signed out everywhere: recorded, and the subscriber's session is gone.
       const signOut = admin.getByTestId('sign-out-form');

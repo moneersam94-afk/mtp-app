@@ -125,10 +125,10 @@ $$;
 insert into auth.users (id, email) values
   (pg_temp.u('a1'), 'a@example.test'), (pg_temp.u('b1'), 'b@example.test'),
   (pg_temp.u('c1'), 'c@example.test'), (pg_temp.u('d1'), 'd@example.test'),
-  (pg_temp.u('s1'), 'staff@example.test'),
+  (pg_temp.u('f1'), 'staff@example.test'),
   ('00000000-0000-4000-8000-0000000000f0', 'owner@example.test');
 select private.bootstrap_owner('00000000-0000-4000-8000-0000000000f0', 'Test owner');
-insert into public.user_roles (user_id, role_key) values (pg_temp.u('s1'), 'owner');
+insert into public.user_roles (user_id, role_key) values (pg_temp.u('f1'), 'owner');
 
 insert into auth.sessions (id, user_id) values
   (pg_temp.s(1), pg_temp.u('a1')), (pg_temp.s(2), pg_temp.u('a1')),
@@ -187,9 +187,9 @@ select is(pg_temp.hint(format('select public.freeze_account(%L, ''Takeover'', no
 select is(pg_temp.hint(format('select public.freeze_account(%L, ''Takeover'', null, gen_random_uuid())',
   '00000000-0000-4000-8000-0000000000f0')), 'PT409:self', 'never the admin''s own account');
 select is(pg_temp.hint(format('select public.freeze_account(%L, ''Takeover'', null, gen_random_uuid())',
-  pg_temp.u('s1'))), 'PT409:staff', 'never an account with a role');
+  pg_temp.u('f1'))), 'PT409:staff', 'never an account with a role');
 select is(pg_temp.hint(format('select public.admin_sign_out_everywhere(%L, ''Takeover'', gen_random_uuid())',
-  pg_temp.u('s1'))), 'PT409:staff', 'nor signing out an account with a role');
+  pg_temp.u('f1'))), 'PT409:staff', 'nor signing out an account with a role');
 select is(pg_temp.hint(format('select public.freeze_account(%L, ''Takeover'', null, gen_random_uuid())',
   '00000000-0000-4000-8000-0000000000ee')), 'P0002:', 'an unknown account is refused');
 

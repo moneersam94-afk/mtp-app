@@ -72,7 +72,9 @@ async function readSession(request: NextRequest, refreshed: Cookie[]) {
   // authenticator app is asked of Supabase Auth, not read from the cookie, which the
   // visitor could edit.
   const { data: verified } = await supabase.auth.getUser();
-  if (!verified.user) return { signedIn: false, needsSecondFactor: false, supabase };
+  // A session the admin ended (admin powers, part 1) still names its account until the
+  // token expires, so a frozen account can be shown why; it is never treated as signed in.
+  if (!verified.user) return { signedIn: false, needsSecondFactor: false, userId, supabase };
   const hasApp = (verified.user.factors ?? []).some((factor) => factor.status === 'verified');
   return { signedIn: true, needsSecondFactor: hasApp, userId, supabase };
 }
@@ -212,6 +214,13 @@ export default async function proxy(request: NextRequest) {
               safeNextPath(searchParams.get('next')) ?? withLocale(locale, AFTER_SIGN_IN_PATH),
             )
           : handleLocale(request);
+    } else if (
+      !session.signedIn &&
+      isOpening(request) &&
+      (await standing(request, session, Date.now())).state === 'frozen'
+    ) {
+      await session.supabase.auth.signOut({ scope: 'local' });
+      response = redirect(request, withLocale(locale, SUSPENDED_PATH));
     } else if (!session.signedIn || session.needsSecondFactor) {
       // The invitation code is already kept in its cookie; carried on in the address, it
       // would set the cookie again after the sign-up has used it.
