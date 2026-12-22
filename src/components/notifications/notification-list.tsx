@@ -4,6 +4,7 @@ import {
   Bell,
   BellOff,
   CandlestickChart,
+  CheckCheck,
   Crown,
   GraduationCap,
   LifeBuoy,
@@ -220,6 +221,7 @@ export function NotificationList({
             data-testid="mark-all-read"
             onClick={() => markRead(null)}
           >
+            <CheckCheck aria-hidden="true" className="size-4 shrink-0" />
             {t('markAll')}
           </Button>
         </div>
