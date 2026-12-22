@@ -32,8 +32,10 @@ export type SupportTicket = {
   created_at: string;
   closed_at: string | null;
   trade: { id: number; instrument: string; code: string } | null;
+  house_position: DisputePosition | null;
   messages: SupportMessage[];
 };
 
 /** A closed trade the account joined, for a dispute. */
 export type DisputeTrade = { id: number; label: string };
+export type DisputePosition = { id: number; symbol: string; opened_at: string };

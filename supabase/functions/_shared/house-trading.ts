@@ -7,6 +7,11 @@
  */
 import { isHouseSymbol, type HouseSymbol, type SourcePrices } from './house-prices.ts';
 
+/** A close cannot choose a cheaper or more expensive market by changing the request. */
+export function matchesPosition(symbol: HouseSymbol, stored: unknown): boolean {
+  return isHouseSymbol(stored) && stored === symbol;
+}
+
 export type HouseCommand =
   | {
       action: 'open';
@@ -96,7 +101,11 @@ export function parseHouseCommand(body: unknown): HouseCommand {
     };
   }
   if (input.action === 'close') {
-    if (typeof input.position !== 'number' || !Number.isSafeInteger(input.position)) {
+    if (
+      typeof input.position !== 'number' ||
+      !Number.isSafeInteger(input.position) ||
+      input.position < 1
+    ) {
       throw new Error('bad_input');
     }
     if (typeof input.percent !== 'string' || !DECIMAL.test(input.percent)) {
@@ -175,6 +184,8 @@ export const houseErrors = [
   'paused',
   'maintenance',
   'reduce_only',
+  'solvency',
+  'exposure_cap',
   'not_eligible',
   'instrument_closed',
   'bad_leverage',
@@ -198,7 +209,13 @@ export function houseErrorOf(body: unknown): HouseError {
   const error = (typeof body === 'object' && body !== null ? body : {}) as {
     code?: unknown;
     hint?: unknown;
+    details?: unknown;
   };
+  if (error.hint === 'reduce_only') {
+    if (error.details === 'solvency') return 'solvency';
+    if (error.details === 'exposure_cap' || error.details === 'total_exposure_cap')
+      return 'exposure_cap';
+  }
   if (typeof error.hint === 'string' && (houseErrors as readonly string[]).includes(error.hint)) {
     return error.hint as HouseError;
   }

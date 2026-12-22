@@ -3,13 +3,15 @@
  * CSV file. The rows themselves come from public.get_my_wallet_history, exact.
  */
 
-/** What a user can filter by: every category of public.ledger_transaction_types but "platform". */
+/** What a user can filter by: categories that have subscriber ledger entries. */
 export const historyCategories = [
   'deposit',
   'withdrawal',
   'withdrawal_fee',
   'trade',
   'trade_result',
+  'position',
+  'position_result',
   'performance_fee',
   'referral_reward_gen1',
   'referral_reward_gen2',
@@ -22,6 +24,7 @@ export type HistoryCategory = (typeof historyCategories)[number];
 export const walletAccounts = [
   'available',
   'in_trades',
+  'in_positions',
   'pending_withdrawal',
   'pending_rewards',
 ] as const;

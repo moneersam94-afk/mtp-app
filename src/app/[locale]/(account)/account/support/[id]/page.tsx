@@ -104,6 +104,15 @@ export default async function TicketPage({ params }: Props) {
           </p>
         )}
 
+        {ticket.house_position && (
+          <p className="rounded-xl bg-card px-5 py-4" data-testid="support-house-position-line">
+            <span className="text-muted-foreground">{t('ticket.housePosition')} </span>
+            <bdi dir="ltr" className="font-semibold">
+              {ticket.house_position.symbol} · #{ticket.house_position.id}
+            </bdi>
+          </p>
+        )}
+
         <ol className="flex flex-col gap-3" data-testid="support-thread">
           {ticket.messages.map((message) => (
             <li
