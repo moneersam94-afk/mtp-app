@@ -1,13 +1,12 @@
 import type { MetadataRoute } from 'next';
 
-import { SITE_ORIGIN } from '@/lib/landing-seo';
+import { searchIndexing, SITE_ORIGIN } from '@/lib/landing-seo';
 
 /**
- * Only production may be crawled, as with the X-Robots-Tag header in next.config.ts. Until
- * launch every page also carries robots noindex (src/app/[locale]/layout.tsx): that is the
- * switch to turn at launch, together with this file.
+ * Closed to crawlers until SEARCH_INDEXING is on, as with the X-Robots-Tag header in
+ * next.config.ts. Once open, each page's robots tag still keeps the app pages out.
  */
 export default function robots(): MetadataRoute.Robots {
-  if (process.env.APP_ENV !== 'production') return { rules: { userAgent: '*', disallow: '/' } };
+  if (!searchIndexing()) return { rules: { userAgent: '*', disallow: '/' } };
   return { rules: { userAgent: '*', allow: '/' }, sitemap: `${SITE_ORIGIN}/sitemap.xml` };
 }

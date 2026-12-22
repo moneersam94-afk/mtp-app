@@ -27,7 +27,12 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const found = await inviter(code);
   if (!found) return {};
   const title = t('title', { username: found.username });
-  return { ...landingMetadata(locale, `/r/${code}`, title, t('text')), title: { absolute: title } };
+  return {
+    ...landingMetadata(locale, `/r/${code}`, title, t('text')),
+    title: { absolute: title },
+    // A personal link: shared by its owner, never listed by search engines.
+    robots: { index: false, follow: false },
+  };
 }
 
 /**

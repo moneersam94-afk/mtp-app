@@ -31,8 +31,9 @@ const nextConfig: NextConfig = {
     );
   },
   headers() {
-    // Only production may ever appear in search engines.
-    return env.APP_ENV === 'production'
+    // Hidden from search engines until the owner turns SEARCH_INDEXING on. Then each page's
+    // own robots tag decides: only the landing and trust pages are indexable.
+    return env.SEARCH_INDEXING === 'on'
       ? []
       : [{ source: '/:path*', headers: [{ key: 'X-Robots-Tag', value: 'noindex, nofollow' }] }];
   },

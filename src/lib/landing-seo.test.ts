@@ -28,10 +28,14 @@ describe('landing search setup', () => {
     expect(entries[0]?.alternates?.languages).toMatchObject({ en: 'https://king4trade.com/en' });
   });
 
-  it('closes every environment but production to crawlers', () => {
-    vi.stubEnv('APP_ENV', 'staging');
-    expect(robots().rules).toEqual({ userAgent: '*', disallow: '/' });
+  it('stays closed to crawlers until the owner turns indexing on', () => {
     vi.stubEnv('APP_ENV', 'production');
+    vi.stubEnv('SEARCH_INDEXING', '');
+    expect(robots().rules).toEqual({ userAgent: '*', disallow: '/' });
+    expect(landingMetadata('ar', '/', 't', 'd').robots).toEqual({ index: false, follow: false });
+    vi.stubEnv('APP_ENV', 'staging');
+    vi.stubEnv('SEARCH_INDEXING', 'on');
     expect(robots()).toMatchObject({ sitemap: 'https://king4trade.com/sitemap.xml' });
+    expect(landingMetadata('ar', '/', 't', 'd').robots).toEqual({ index: true, follow: true });
   });
 });
