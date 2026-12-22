@@ -175,6 +175,12 @@ function WithdrawalCard({
           <Tag>{t(`status.${row.status as 'pending'}`)}</Tag>
           {row.kyc_status !== 'approved' && <Tag>{t('row.kycMissing')}</Tag>}
           {row.user_paused && <Tag>{t('row.userPaused')}</Tag>}
+          {row.user_frozen && <Tag>{t('row.userFrozen')}</Tag>}
+          {row.address_set_by_admin && (
+            <span data-testid="address-set-by-admin">
+              <Tag>{t('row.setByAdmin')}</Tag>
+            </span>
+          )}
           {row.batch_id !== null && <Tag>{t('row.batch', { id: row.batch_id })}</Tag>}
         </span>
       </div>

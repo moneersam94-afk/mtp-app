@@ -28,7 +28,9 @@ type Done =
   | 'flagReviewed'
   | 'twoFactorReset'
   | 'emailChanged'
-  | 'usernameChanged';
+  | 'usernameChanged'
+  | 'addressSet'
+  | 'addressRevoked';
 type Problem = SubscriberErrorKey | 'wrongAppCode' | 'tooMany';
 type Outcome = { kind: 'done'; key: Done } | { kind: 'error'; key: Problem };
 type CallError = { code?: string; message?: string; hint?: string } | null;
@@ -304,8 +306,10 @@ function SecurityForm({
   valid,
   call,
   onDone,
+  reasonLabel,
   children,
 }: {
+  reasonLabel?: string;
   testId: string;
   explain: string;
   button: string;
@@ -341,7 +345,7 @@ function SecurityForm({
       <ActionNotice outcome={action.outcome} />
       {fields && children}
       <Reason
-        label={t('security.reason')}
+        label={reasonLabel ?? t('security.reason')}
         value={reason}
         onChange={setReason}
         error={problems.reason}
@@ -462,6 +466,93 @@ export function ChangeUsernameForm({ userId }: { userId: string }) {
         autoCorrect="off"
         spellCheck={false}
       />
+    </SecurityForm>
+  );
+}
+
+/** The number of the subscriber's own support ticket that asks for the change. */
+function TicketField({ value, onChange }: { value: string; onChange: (value: string) => void }) {
+  const t = useTranslations('admin.subscribers.address');
+  return (
+    <TextField
+      dir="ltr"
+      inputMode="numeric"
+      label={t('ticket')}
+      value={value}
+      onChange={(event) => onChange(event.target.value)}
+      {...(value !== '' && !/^\d+$/.test(value.trim()) && { error: t('ticketInvalid') })}
+    />
+  );
+}
+
+/** Sets the withdrawal address on the subscriber's own ticket: approved now, frozen 48 hours. */
+export function SetAddressForm({ userId }: { userId: string }) {
+  const t = useTranslations('admin.subscribers.address');
+  const [address, setAddress] = useState('');
+  const [ticket, setTicket] = useState('');
+  const addressOk = /^0x[0-9a-fA-F]{40}$/.test(address.trim());
+  return (
+    <SecurityForm
+      testId="set-address-form"
+      explain={t('set.explain')}
+      button={t('set.button')}
+      done="addressSet"
+      fields
+      valid={addressOk && /^\d+$/.test(ticket.trim())}
+      reasonLabel={t('reason')}
+      call={(requestId, reason) =>
+        supabaseBrowser().rpc('admin_set_withdrawal_address', {
+          p_user: userId,
+          p_address: address.trim(),
+          p_ticket_id: Number(ticket.trim()),
+          p_reason: reason,
+          p_request_id: requestId,
+        })
+      }
+      onDone={() => {
+        setAddress('');
+        setTicket('');
+      }}
+    >
+      <TextField
+        dir="ltr"
+        label={t('set.address')}
+        value={address}
+        onChange={(event) => setAddress(event.target.value)}
+        autoCapitalize="none"
+        autoCorrect="off"
+        spellCheck={false}
+        {...(address !== '' && !addressOk && { error: t('addressInvalid') })}
+      />
+      <TicketField value={ticket} onChange={setTicket} />
+    </SecurityForm>
+  );
+}
+
+/** Removes the approved withdrawal address on the subscriber's own ticket. */
+export function RevokeAddressForm({ userId }: { userId: string }) {
+  const t = useTranslations('admin.subscribers.address');
+  const [ticket, setTicket] = useState('');
+  return (
+    <SecurityForm
+      testId="revoke-address-form"
+      explain={t('revoke.explain')}
+      button={t('revoke.button')}
+      done="addressRevoked"
+      fields
+      valid={/^\d+$/.test(ticket.trim())}
+      reasonLabel={t('reason')}
+      call={(requestId, reason) =>
+        supabaseBrowser().rpc('admin_revoke_withdrawal_address', {
+          p_user: userId,
+          p_ticket_id: Number(ticket.trim()),
+          p_reason: reason,
+          p_request_id: requestId,
+        })
+      }
+      onDone={() => setTicket('')}
+    >
+      <TicketField value={ticket} onChange={setTicket} />
     </SecurityForm>
   );
 }

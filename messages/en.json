@@ -885,7 +885,9 @@
         "userPaused": "Withdrawals paused for this user",
         "batch": "Batch {id}",
         "txid": "TxID",
-        "viewTx": "View on BscScan"
+        "viewTx": "View on BscScan",
+        "setByAdmin": "Address set by admin",
+        "userFrozen": "Account frozen"
       },
       "problem": {
         "failed": "Failed on chain",
@@ -1170,7 +1172,8 @@
         "addresses": "Addresses",
         "history": "Ledger history",
         "sessions": "Sessions",
-        "security": "Sign-in and security"
+        "security": "Sign-in and security",
+        "address": "Withdrawal address"
       },
       "account": {
         "email": "Email",
@@ -1277,7 +1280,9 @@
         "signedOut": "The account is signed out of every device.",
         "twoFactorReset": "Two-factor reset. Withdrawals are held for 48 hours.",
         "emailChanged": "Email changed. Withdrawals are held for 48 hours.",
-        "usernameChanged": "Username changed."
+        "usernameChanged": "Username changed.",
+        "addressSet": "Address set. Withdrawals to it open in 48 hours.",
+        "addressRevoked": "Address removed."
       },
       "errors": {
         "generic": "Something went wrong. Reload the page and try again.",
@@ -1300,7 +1305,14 @@
         "usernameInvalid": "A username has 3 to 20 lowercase letters, digits, _ or ., starting with a letter.",
         "usernameTaken": "Another account holds this username.",
         "usernameReserved": "This username is reserved.",
-        "sameUsername": "This is already the account's username."
+        "sameUsername": "This is already the account's username.",
+        "ticket": "Enter a support ticket of this subscriber.",
+        "addressLocked": "The address is locked. Unlock it first.",
+        "sameAddress": "This is already the approved address.",
+        "noAddress": "This account has no approved address.",
+        "addressFormat": "An address is 0x followed by 40 hexadecimal characters.",
+        "addressRefused": "This address cannot receive withdrawals.",
+        "addressBlocked": "This address is on the blocked list."
       },
       "depositStatus": {
         "credited": "Credited",
@@ -1369,7 +1381,9 @@
           "sign_out": "Signed out everywhere",
           "reset_two_factor": "Two-factor reset",
           "change_email": "Email changed",
-          "change_username": "Username changed"
+          "change_username": "Username changed",
+          "set_address": "Withdrawal address set",
+          "revoke_address": "Withdrawal address removed"
         }
       },
       "security": {
@@ -1397,6 +1411,29 @@
           "label": "New username",
           "button": "Change the username"
         }
+      },
+      "address": {
+        "title": "Withdrawal address",
+        "none": "No approved address.",
+        "current": "Approved address",
+        "setByAdmin": "Set by admin",
+        "locked": "The address is locked. Unlock it in the withdrawal controls first.",
+        "frozenUntil": "Withdrawals to it open on <when></when>.",
+        "set": {
+          "title": "Set the address",
+          "explain": "Only on the subscriber's own support ticket, after checking it is them. The address is approved at once, withdrawals to it wait 48 hours, and the subscriber is told by email and in the app. It is marked \"set by admin\" in the withdrawal queue.",
+          "address": "New address (BEP20)",
+          "button": "Set the address"
+        },
+        "revoke": {
+          "title": "Remove the address",
+          "explain": "Only on the subscriber's own support ticket. The subscriber then adds a new address the usual way, and is told.",
+          "button": "Remove the address"
+        },
+        "ticket": "Support ticket number",
+        "reason": "Reason (internal, the subscriber does not see it)",
+        "ticketInvalid": "A ticket number is digits only.",
+        "addressInvalid": "An address is 0x followed by 40 hexadecimal characters."
       }
     },
     "challenges": {
@@ -2924,6 +2961,14 @@
         "sent": {
           "title": "Withdrawal sent",
           "body": "<n>{net}</n> USDT was sent to your address."
+        },
+        "address_set": {
+          "title": "Withdrawal address set by support",
+          "body": "At your request, support set your withdrawal address to {address}. You can withdraw to it from <when></when>. If you did not ask for this, contact support now."
+        },
+        "address_revoked": {
+          "title": "Withdrawal address removed by support",
+          "body": "At your request, support removed your withdrawal address {address}. Add a new one to withdraw. If you did not ask for this, contact support now."
         }
       },
       "deposit": {
