@@ -736,7 +736,7 @@ begin
   end if;
   select * into done from public.rank_changes c where c.request_id = p_request_id;
   if found then
-    if done.user_id <> p_user or done.kind <> case when p_suspend then 'suspend' else 'resume' end then
+    if done.user_id <> p_user or done.kind <> (case when p_suspend then 'suspend' else 'resume' end) then
       raise exception 'This request id was used for another change' using errcode = 'PT409';
     end if;
     return done.id;
