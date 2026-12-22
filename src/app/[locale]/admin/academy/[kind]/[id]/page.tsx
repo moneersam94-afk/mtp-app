@@ -64,7 +64,9 @@ export default async function Page({
           {trail.map((item) => titleOf(item, locale)).join(' › ')}
         </p>
       )}
-      <h1 className="min-w-0 text-xl font-semibold wrap-anywhere">{isNew ? t(`new.${kind}`) : t(`edit.${kind}`)}</h1>
+      <h1 className="min-w-0 text-xl font-semibold wrap-anywhere">
+        {isNew ? t(`new.${kind}`) : t(`edit.${kind}`)}
+      </h1>
       {failed ? (
         <Notice kind="error" title={t('loadFailed')} />
       ) : (
