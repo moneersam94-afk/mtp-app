@@ -40,6 +40,8 @@ describe('isOpenPath', () => {
     for (const page of ['/about', '/risks', '/terms', '/privacy'])
       expect(isOpenPath(page)).toBe(true);
     expect(isOpenPath('/about/team')).toBe(false);
+    expect(isOpenPath('/r/ABCD2345')).toBe(true);
+    expect(isOpenPath('/r/ABCD2345/more')).toBe(false);
     expect(isOpenPath('/trading-rules/private')).toBe(false);
     expect(isOpenPath('/certificate/ABCDE-23456')).toBe(true);
     expect(isOpenPath('/certificate/ABCDE-23456/image')).toBe(true);

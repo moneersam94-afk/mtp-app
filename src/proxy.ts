@@ -15,6 +15,7 @@ import {
   withLocale,
 } from '@/lib/auth/paths';
 import {
+  inviteCode,
   parseReferralCode,
   REFERRAL_COOKIE,
   REFERRAL_COOKIE_MAX_AGE_SECONDS,
@@ -165,7 +166,9 @@ export default async function proxy(request: NextRequest) {
     process.env.VERCEL === '1',
   );
   const { pathname, search, searchParams } = request.nextUrl;
-  const referralCode = parseReferralCode(searchParams.get('ref'));
+  // From ?ref=... on any page, or from an invitation page's own address (task 1.13).
+  const referralCode =
+    parseReferralCode(searchParams.get('ref')) ?? inviteCode(splitLocale(pathname).path);
   const refreshed: Cookie[] = [];
   let response: NextResponse;
   // The signed-in account a page is being opened for, if any.

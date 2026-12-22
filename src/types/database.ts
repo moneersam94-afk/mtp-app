@@ -5877,6 +5877,13 @@ export type Database = {
           key: string;
         }[];
       };
+      get_inviter: {
+        Args: { p_code: string };
+        Returns: {
+          avatar_path: string;
+          username: string;
+        }[];
+      };
       get_lesson_task: { Args: { p_lesson_id: number }; Returns: Json };
       get_level_rules: {
         Args: never;

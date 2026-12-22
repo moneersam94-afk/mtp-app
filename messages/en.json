@@ -4363,6 +4363,11 @@
         "body": "This document is under legal review and will be published here before launch.",
         "ask": "For any question, write to"
       }
+    },
+    "invite": {
+      "title": "{username} invited you to King4Trade",
+      "titleRich": "<name>{username}</name> invited you to King4Trade",
+      "text": "Start with the academy and the free demo account."
     }
   }
 }
