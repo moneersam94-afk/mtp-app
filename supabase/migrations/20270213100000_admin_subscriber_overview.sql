@@ -32,16 +32,27 @@ insert into public.notification_events (event, category, locked, in_app, in_app_
   ('announcement.broadcast', 'announcements', false, true, true);
 alter table public.notification_events enable trigger guard;
 
+-- As 20270117100000_notification_push.sql left it (the digest included), plus in_app_only.
 create or replace function private.queue_notification_email()
 returns trigger language plpgsql security definer set search_path = '' as $$
+declare recipient record;
 begin
-  insert into private.notification_email_deliveries (outbox_id, recipient, language)
-  select new.id, u.email, p.language
-  from auth.users u join public.profiles p on p.id = u.id
-  join public.notification_events ev on ev.event = new.event
-  where u.id = new.user_id and u.email is not null and u.email_confirmed_at is not null
-    and u.deleted_at is null and not ev.in_app_only
-    and private.email_notification_enabled(u.id, ev.category, ev.locked);
+  select u.id,u.email,p.language,ev.category,ev.locked,s.timezone,s.digest_time into recipient
+    from auth.users u join public.profiles p on p.id=u.id
+    join public.notification_events ev on ev.event=new.event
+    left join private.notification_delivery_schedules s on s.user_id=u.id
+    where u.id=new.user_id and u.email is not null and u.email_confirmed_at is not null and u.deleted_at is null
+      and not ev.in_app_only
+      and private.email_notification_enabled(u.id,ev.category,ev.locked);
+  if recipient.id is null then return new; end if;
+  if recipient.digest_time is not null and not recipient.locked
+    and recipient.category not in ('security','money','trades','support','admin') then
+    insert into private.notification_digest_items(outbox_id,user_id,recipient,due_at)
+      values(new.id,recipient.id,recipient.email,private.next_digest_at(now(),recipient.timezone,recipient.digest_time));
+  else
+    insert into private.notification_email_deliveries(outbox_id,recipient,language)
+      values(new.id,recipient.email,recipient.language);
+  end if;
   return new;
 end;
 $$;
