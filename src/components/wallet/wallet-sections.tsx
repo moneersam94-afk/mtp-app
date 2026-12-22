@@ -296,7 +296,7 @@ async function HistoryList({ locale, rows }: { locale: Locale; rows: HistoryRow[
         return (
           <li
             key={row.entry_id}
-            className="flex flex-col gap-1 rounded-xl bg-card p-3"
+            className="flex flex-col gap-1 rounded-2xl bg-card p-3 sm:p-4"
             data-entry={row.entry_id}
           >
             {/* At large text sizes the amount moves under the words instead of off the screen. */}
@@ -304,7 +304,7 @@ async function HistoryList({ locale, rows }: { locale: Locale; rows: HistoryRow[
               <span
                 aria-hidden="true"
                 className={cn(
-                  'inline-flex size-10 shrink-0 items-center justify-center rounded-xl',
+                  'inline-flex size-11 shrink-0 items-center justify-center rounded-full',
                   out ? 'bg-loss/15 text-loss' : 'bg-profit/15 text-profit',
                 )}
               >
@@ -327,7 +327,10 @@ async function HistoryList({ locale, rows }: { locale: Locale; rows: HistoryRow[
               </div>
               <span
                 data-testid="history-amount"
-                className={cn('ms-auto shrink-0 font-display font-semibold', !out && 'text-profit')}
+                className={cn(
+                  'ms-auto shrink-0 font-display text-lg font-semibold',
+                  !out && 'text-profit',
+                )}
               >
                 <Masked label={t('privacy.hidden')}>
                   <bdi dir="ltr" className="tabular-nums">

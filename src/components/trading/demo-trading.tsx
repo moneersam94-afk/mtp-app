@@ -338,7 +338,7 @@ function CloseSheet({ position }: { position: DemoPosition }) {
       open={open}
       onOpenChange={setOpen}
       trigger={
-        <Button variant="secondary">
+        <Button variant="secondary" className="max-w-full px-4 wrap-anywhere">
           <X aria-hidden="true" className="size-4 shrink-0" />
           {t('positions.close')}
         </Button>
@@ -418,7 +418,7 @@ function LevelsSheet({ position }: { position: DemoPosition }) {
       open={open}
       onOpenChange={setOpen}
       trigger={
-        <Button variant="secondary">
+        <Button variant="secondary" className="max-w-full px-4 wrap-anywhere">
           <Crosshair aria-hidden="true" className="size-4 shrink-0" />
           {t('positions.edit')}
         </Button>
@@ -487,7 +487,11 @@ function NoteSheet({ position }: { position: DemoPosition }) {
       open={open}
       onOpenChange={setOpen}
       trigger={
-        <Button variant="secondary" data-testid="note-open">
+        <Button
+          variant="secondary"
+          className="max-w-full px-4 wrap-anywhere"
+          data-testid="note-open"
+        >
           <NotebookPen aria-hidden="true" className="size-5 shrink-0" />
           {t(position.note ? 'notes.edit' : 'notes.add')}
         </Button>

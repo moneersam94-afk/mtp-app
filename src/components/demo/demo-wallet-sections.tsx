@@ -176,7 +176,7 @@ export async function DemoSummaryCard({
           <p className="text-muted-foreground">
             {t('text', { amount: formatUsdt(parseUsdt(summary.amount), 'short').text })}
           </p>
-          <p data-testid="demo-if-real" className="text-2xl">
+          <p data-testid="demo-if-real" className="font-display text-2xl">
             <ProfitLoss value={parseUsdt(summary.if_real_net)} />
           </p>
           <p className="text-sm text-muted-foreground">
@@ -250,12 +250,12 @@ export async function DemoHistory({ locale, rows }: { locale: Locale; rows: Demo
             return (
               <li
                 key={row.id}
-                className="flex flex-wrap items-start gap-x-3 gap-y-1 rounded-xl bg-card p-3"
+                className="flex flex-wrap items-start gap-x-3 gap-y-1 rounded-2xl bg-card p-3 sm:p-4"
               >
                 <span
                   aria-hidden="true"
                   className={cn(
-                    'inline-flex size-10 shrink-0 items-center justify-center rounded-xl',
+                    'inline-flex size-11 shrink-0 items-center justify-center rounded-full',
                     move
                       ? 'bg-muted text-muted-foreground'
                       : change.isNegative()
@@ -276,7 +276,10 @@ export async function DemoHistory({ locale, rows }: { locale: Locale; rows: Demo
                     <LocalTime iso={row.created_at} locale={locale} />
                   </span>
                 </div>
-                <span data-testid="demo-history-amount" className="ms-auto shrink-0 font-semibold">
+                <span
+                  data-testid="demo-history-amount"
+                  className="ms-auto shrink-0 font-display text-lg font-semibold"
+                >
                   {move ? (
                     <span className="flex flex-col items-end">
                       <Amount value={change} />
