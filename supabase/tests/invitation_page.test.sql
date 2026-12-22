@@ -54,12 +54,9 @@ insert into public.user_suspensions (user_id, request_id, reason, created_by)
 values (pg_temp.u('c1'), gen_random_uuid(), 'Test suspension', pg_temp.u('f0'));
 select is(pg_temp.inviter(pg_temp.code(pg_temp.u('c1'))), '', 'a suspended account shows nothing');
 
-select results_eq(
-  $$ select string_agg(a.parameter_name::text, ',' order by a.ordinal_position)
-     from information_schema.parameters a
-     join information_schema.routines r on r.specific_name = a.specific_name
-     where r.routine_schema = 'public' and r.routine_name = 'get_inviter' and a.parameter_mode = 'OUT' $$,
-  $$ values ('username,avatar_path') $$,
+select is(
+  pg_get_function_result('public.get_inviter(text)'::regprocedure),
+  'TABLE(username text, avatar_path text)',
   'only the name and the picture leave the database'
 );
 select ok(
