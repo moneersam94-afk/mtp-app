@@ -21,8 +21,10 @@ insert into public.permissions (key, description) values
 
 -- Notifications ---------------------------------------------------------------------------
 
+alter table public.notification_events disable trigger guard;
 insert into public.notification_events (event, category, locked, in_app) values
   ('account.signed_out', 'security', true, true);
+alter table public.notification_events enable trigger guard;
 
 -- Tables ----------------------------------------------------------------------------------
 
