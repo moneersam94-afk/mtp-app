@@ -307,7 +307,7 @@ function DemoTicket({
                 className={cn(
                   'flex min-h-touch min-w-touch shrink-0 pressable items-center justify-center rounded-full px-3 text-sm font-semibold',
                   leverage.trim() === String(step)
-                    ? 'bg-tint/15 text-tint ring-1 ring-tint/30'
+                    ? 'bg-primary text-primary-foreground'
                     : 'bg-muted text-muted-foreground hover:text-foreground',
                 )}
               >

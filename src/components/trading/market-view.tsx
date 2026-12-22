@@ -60,7 +60,7 @@ function Segmented<T extends string>({
           className={cn(
             'flex min-h-touch min-w-touch shrink-0 pressable items-center justify-center rounded-full px-3 text-sm font-semibold',
             option === value
-              ? 'bg-tint/15 text-tint ring-1 ring-tint/30'
+              ? 'bg-primary text-primary-foreground'
               : 'text-muted-foreground hover:bg-muted hover:text-foreground',
           )}
         >
