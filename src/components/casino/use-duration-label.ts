@@ -8,7 +8,11 @@ export function useDurationLabel() {
   const locale = useLocale();
   const list = new Intl.ListFormat(locale, { style: 'long', type: 'conjunction' });
   const fromParts = (parts: DurationPart[]) =>
-    list.format(parts.map(({ unit, count }) => t(unit, { count })));
+    list.format(
+      // `#` would print the count in the locale's own digits (Arabic-Indic in Safari); the app
+      // always shows Western digits, so the number is passed as plain text.
+      parts.map(({ unit, count }) => t(unit, { count, n: String(count) })),
+    );
   return {
     /** 'P1D' → "1 day"; 'permanent' (or anything unknown) → "permanently". */
     iso: (iso: string) => {
