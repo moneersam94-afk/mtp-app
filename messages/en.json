@@ -4393,12 +4393,12 @@
     },
     "safety": {
       "duration": {
-        "years": "{count, plural, one {# year} other {# years}}",
-        "months": "{count, plural, one {# month} other {# months}}",
-        "weeks": "{count, plural, one {# week} other {# weeks}}",
-        "days": "{count, plural, one {# day} other {# days}}",
-        "hours": "{count, plural, one {# hour} other {# hours}}",
-        "minutes": "{count, plural, one {# minute} other {# minutes}}",
+        "years": "{count, plural, one {{n} year} other {{n} years}}",
+        "months": "{count, plural, one {{n} month} other {{n} months}}",
+        "weeks": "{count, plural, one {{n} week} other {{n} weeks}}",
+        "days": "{count, plural, one {{n} day} other {{n} days}}",
+        "hours": "{count, plural, one {{n} hour} other {{n} hours}}",
+        "minutes": "{count, plural, one {{n} minute} other {{n} minutes}}",
         "permanent": "permanently"
       },
       "limitsLink": "My limits",
