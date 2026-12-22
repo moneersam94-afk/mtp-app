@@ -6198,7 +6198,11 @@ export type Database = {
       };
       get_my_support_house_positions: {
         Args: never;
-        Returns: { id: number; opened_at: string; symbol: string }[];
+        Returns: {
+          id: number;
+          opened_at: string;
+          symbol: string;
+        }[];
       };
       get_my_support_ticket: { Args: { p_ticket_id: number }; Returns: Json };
       get_my_support_tickets: {

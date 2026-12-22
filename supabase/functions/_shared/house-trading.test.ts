@@ -163,6 +163,9 @@ describe('a pending order', () => {
 
 describe('houseErrorOf', () => {
   it.each([
+    [{ code: 'PT409', hint: 'reduce_only', details: 'solvency' }, 'solvency'],
+    [{ code: 'PT409', hint: 'reduce_only', details: 'total_exposure_cap' }, 'exposure_cap'],
+    [{ code: 'PT409', hint: 'reduce_only', details: 'exposure_cap' }, 'exposure_cap'],
     [{ code: 'PT409', hint: 'price_unavailable' }, 'price_unavailable'],
     [{ code: 'PT503', hint: 'paused' }, 'paused'],
     [{ code: 'PT503', hint: 'maintenance' }, 'maintenance'],

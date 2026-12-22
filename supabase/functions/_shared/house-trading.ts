@@ -184,6 +184,8 @@ export const houseErrors = [
   'paused',
   'maintenance',
   'reduce_only',
+  'solvency',
+  'exposure_cap',
   'not_eligible',
   'instrument_closed',
   'bad_leverage',
@@ -207,7 +209,13 @@ export function houseErrorOf(body: unknown): HouseError {
   const error = (typeof body === 'object' && body !== null ? body : {}) as {
     code?: unknown;
     hint?: unknown;
+    details?: unknown;
   };
+  if (error.hint === 'reduce_only') {
+    if (error.details === 'solvency') return 'solvency';
+    if (error.details === 'exposure_cap' || error.details === 'total_exposure_cap')
+      return 'exposure_cap';
+  }
   if (typeof error.hint === 'string' && (houseErrors as readonly string[]).includes(error.hint)) {
     return error.hint as HouseError;
   }

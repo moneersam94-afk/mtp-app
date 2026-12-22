@@ -3361,7 +3361,9 @@
         "order_closed": "The order is no longer pending.",
         "not_latest": "The disclosure changed. Read the latest version.",
         "part_too_small": "Choose a larger portion or close in full.",
-        "failed": "Could not confirm the change. Refresh and check your activity."
+        "failed": "Could not confirm the change. Refresh and check your activity.",
+        "solvency": "The reserve check failed. No position was opened.",
+        "exposure_cap": "This position would exceed the exposure limit. No position was opened."
       },
       "ticket": {
         "title": "New order",
