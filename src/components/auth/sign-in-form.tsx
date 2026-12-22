@@ -1,7 +1,19 @@
 'use client';
 
 import type { AuthError } from '@supabase/supabase-js';
-import { KeyRound, LockKeyhole, Mail, MailCheck, ShieldCheck, type LucideIcon } from 'lucide-react';
+import {
+  Check,
+  KeyRound,
+  LockKeyhole,
+  LogIn,
+  Mail,
+  MailCheck,
+  Send,
+  ShieldCheck,
+  Ticket,
+  UserPlus,
+  type LucideIcon,
+} from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useEffect, useState, type FormEvent, type ReactNode } from 'react';
 
@@ -442,17 +454,23 @@ export function SignInForm({
 
   const errorNotice = error && <Notice kind="error" title={t(`errors.${error}`)} />;
   const sendable = ready && captcha.ready && !busy;
-  const sendButton = (label: string) => (
+  const sendButton = (label: string, Icon: LucideIcon) => (
     <Button
       type={ready ? 'submit' : 'button'}
+      size="large"
       disabled={!sendable && pending !== 'submit'}
       busy={pending === 'submit'}
     >
+      {pending !== 'submit' && (
+        // Arrows point the way the reading goes.
+        <Icon aria-hidden="true" className="size-5 shrink-0 rtl:-scale-x-100" />
+      )}
       {label}
     </Button>
   );
   const emailField = (
     <TextField
+      icon={Mail}
       label={t('signIn.email')}
       name="email"
       readOnly={!ready}
@@ -566,8 +584,10 @@ export function SignInForm({
         <Button
           type={ready ? 'submit' : 'button'}
           disabled={!ready || pending === 'resend'}
+          size="large"
           busy={pending === 'submit'}
         >
+          {pending !== 'submit' && <Check aria-hidden="true" className="size-5 shrink-0" />}
           {t('signIn.verify')}
         </Button>
       </form>
@@ -590,8 +610,10 @@ export function SignInForm({
         <Button
           type={ready ? 'submit' : 'button'}
           disabled={!ready || pending === 'resend'}
+          size="large"
           busy={pending === 'submit'}
         >
+          {pending !== 'submit' && <Check aria-hidden="true" className="size-5 shrink-0" />}
           {t('reset.save')}
         </Button>
       </form>
@@ -612,8 +634,10 @@ export function SignInForm({
         <Button
           type={ready ? 'submit' : 'button'}
           disabled={!ready || pending === 'resend'}
+          size="large"
           busy={pending === 'submit'}
         >
+          {pending !== 'submit' && <Check aria-hidden="true" className="size-5 shrink-0" />}
           {t('signIn.verify')}
         </Button>
         <Button
@@ -646,7 +670,7 @@ export function SignInForm({
           {emailField}
           {errorNotice}
           {captcha.widget}
-          {sendButton(t('signIn.sendCode'))}
+          {sendButton(t('signIn.sendCode'), Send)}
         </form>
         <Button variant="plain" disabled={busy} onClick={() => go('password')}>
           {t('emailCode.back')}
@@ -669,6 +693,7 @@ export function SignInForm({
             problem={problem}
           />
           <CodeField
+            icon={Ticket}
             label={t('signIn.referralCode')}
             hint={t('signIn.referralHint')}
             name="referral"
@@ -680,7 +705,7 @@ export function SignInForm({
           />
           {errorNotice}
           {captcha.widget}
-          {sendButton(t('signUp.submit'))}
+          {sendButton(t('signUp.submit'), UserPlus)}
         </form>
         {walletButton}
         {pending === 'google' && <p role="status">{t('check.google')}</p>}
@@ -714,7 +739,7 @@ export function SignInForm({
           </Button>
         )}
         {captcha.widget}
-        {sendButton(t('signIn.submit'))}
+        {sendButton(t('signIn.submit'), LogIn)}
         {ready && isPasskeyOrigin(passkeyOrigins) && supportsPasskeys() && (
           <Button
             variant="secondary"
