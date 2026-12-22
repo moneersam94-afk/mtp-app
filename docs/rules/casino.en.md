@@ -421,6 +421,7 @@ C1 to C8, in section 4.1.
 | D14 | Publishing return changes | Yes |
 | D15 | Where the games come from | Built in-house, with no outside game provider. To revisit after a licence if the owner wants complex games |
 | D16 | Testing the rates | A simulation in 5c-1 with a report for the owner, then demo play data, before any real money |
+| D17 | The staging acceptance checklist (2026-12-22) | Cancelled by the owner. Acceptance is the automated tests and CI only. No e2e test covers real money switched on; turning the switch on stays the owner's decision |
 
 ### 14.4 Questions for the lawyer
 | Code | Question |
@@ -452,4 +453,4 @@ Each part is approved on its own, on its own branch and pull request. Nothing is
 | 5c-4 | Responsible play and eligibility | pgTAP: no raise before the waiting period, no lifting a self-exclusion; e2e | Opus, Sonnet for the UI |
 | 5c-5 | The real path, switched off, in three parts: 5c-5a database and money, 5c-5b admin oversight, 5c-5c player screens (updated D1) | Full pgTAP: zero sums, nothing negative, refusal above the reserve, concurrency, idempotency | Opus |
 | 5c-6 | The admin panel | pgTAP for permissions and audit; e2e | Opus for SQL, Sonnet for the UI |
-| 5c-7 | Acceptance: full CI, a return-simulation report and a walkthrough with the owner on staging | — | Opus |
+| 5c-7 | Acceptance: full CI and a return-simulation report. The owner cancelled the written staging walkthrough (D17) | — | Opus |
