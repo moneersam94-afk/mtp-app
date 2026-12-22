@@ -24,7 +24,7 @@ const priceFormat = new Intl.NumberFormat('en-US', {
   maximumFractionDigits: 2,
 });
 
-/** A row of choices that look like one control; the chosen one is pressed. */
+/** A row of chips inside the chart card; the chosen one is pressed. It scrolls when they do not fit. */
 function Segmented<T extends string>({
   label,
   options,
@@ -45,7 +45,11 @@ function Segmented<T extends string>({
   ltr?: boolean;
 }) {
   return (
-    <div role="group" aria-label={label} className="flex flex-wrap rounded-xl bg-muted p-1">
+    <div
+      role="group"
+      aria-label={label}
+      className="scrollbar-none flex min-w-0 gap-1 overflow-x-auto"
+    >
       {options.map((option) => (
         <button
           key={option}
@@ -54,10 +58,10 @@ function Segmented<T extends string>({
           aria-label={spoken?.(option)}
           onClick={() => onChange(option)}
           className={cn(
-            'flex min-h-touch flex-auto pressable items-center justify-center rounded-lg px-2 text-sm font-semibold',
+            'flex min-h-touch min-w-touch shrink-0 pressable items-center justify-center rounded-full px-3 text-sm font-semibold',
             option === value
-              ? 'bg-card text-foreground shadow-floating'
-              : 'text-muted-foreground hover:text-foreground',
+              ? 'bg-tint/15 text-tint ring-1 ring-tint/30'
+              : 'text-muted-foreground hover:bg-muted hover:text-foreground',
           )}
         >
           {ltr ? <bdi dir="ltr">{name(option)}</bdi> : name(option)}
@@ -130,25 +134,34 @@ export function MarketView({
       <h2 id="market-title" className="sr-only">
         {t('title')}
       </h2>
-      <Segmented
-        label={t('symbol')}
-        options={marketSymbols}
-        value={symbol}
-        onChange={choose}
-        name={(option) => option}
-        ltr
-      />
       <div className="flex flex-col gap-3 rounded-2xl bg-card p-4">
-        <div className="flex flex-wrap items-start justify-between gap-x-4 gap-y-2">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <Segmented
+            label={t('symbol')}
+            options={marketSymbols}
+            value={symbol}
+            onChange={choose}
+            name={(option) => option}
+            ltr
+          />
+          <span
+            data-testid="market-status"
+            className="inline-flex items-center gap-2 rounded-full bg-muted px-3 py-1 text-sm"
+          >
+            <span aria-hidden="true" className={cn('size-2 rounded-full', statusDot[status])} />
+            {t(`status.${status}`)}
+          </span>
+        </div>
+        <div className="flex flex-wrap items-end justify-between gap-x-4 gap-y-2">
           <div className="flex min-w-0 flex-col">
-            <span className="text-sm text-muted-foreground">
+            <span className="sr-only">
               <bdi dir="ltr">{symbol}</bdi>
             </span>
             <p aria-live="off" className="flex flex-wrap items-baseline gap-x-3">
               <bdi
                 dir="ltr"
                 data-testid="market-price"
-                className="text-2xl font-semibold wrap-anywhere tabular-nums"
+                className="font-display text-2xl font-semibold wrap-anywhere tabular-nums"
               >
                 {quote ? priceFormat.format(Number(quote.last)) : '—'}
               </bdi>
@@ -160,13 +173,14 @@ export function MarketView({
               )}
             </p>
           </div>
-          <span
-            data-testid="market-status"
-            className="inline-flex items-center gap-2 rounded-full bg-muted px-3 py-1 text-sm"
-          >
-            <span aria-hidden="true" className={cn('size-2 rounded-full', statusDot[status])} />
-            {t(`status.${status}`)}
-          </span>
+          <Segmented
+            label={t('interval')}
+            options={candleIntervals}
+            value={interval}
+            onChange={setSpan}
+            name={(option) => t(`intervalsShort.${option}`)}
+            spoken={(option) => t(`intervals.${option}`)}
+          />
         </div>
 
         {failed ? (
@@ -185,15 +199,6 @@ export function MarketView({
             onHistoryFailed={() => setFailed(true)}
           />
         )}
-
-        <Segmented
-          label={t('interval')}
-          options={candleIntervals}
-          value={interval}
-          onChange={setSpan}
-          name={(option) => t(`intervalsShort.${option}`)}
-          spoken={(option) => t(`intervals.${option}`)}
-        />
       </div>
       <p className="px-1 text-sm text-muted-foreground">
         {t('displayOnly', { source: binancePrices.name })}{' '}

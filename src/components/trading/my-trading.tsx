@@ -220,10 +220,15 @@ export async function MyTrading({
   }
   return (
     <NextIntlClientProvider messages={{ trading, money }}>
-      <div className="flex rise-stagger flex-col gap-6">
-        <MarketView />
-        <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
+      {/* Wide screens: the chart and the positions on one side, the ticket beside them. */}
+      <div data-wide className="grid rise-stagger grid-cols-1 gap-6 lg:grid-cols-3 lg:items-start">
+        <div className="min-w-0 lg:col-span-2">
+          <MarketView />
+        </div>
+        <div className="min-w-0 lg:sticky lg:top-24 lg:col-start-3 lg:row-span-2 lg:row-start-1">
           <OrderTicket space={space} />
+        </div>
+        <div className="min-w-0 lg:col-span-2">
           <OpenPositions locale={locale} space={space} />
         </div>
       </div>

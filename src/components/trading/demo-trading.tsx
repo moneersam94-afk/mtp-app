@@ -1,6 +1,14 @@
 'use client';
 
-import { ArrowDownRight, ArrowUpRight, Crosshair, Layers, NotebookPen, X } from 'lucide-react';
+import {
+  ArrowDownRight,
+  ArrowUpRight,
+  Crosshair,
+  Layers,
+  NotebookPen,
+  Plus,
+  X,
+} from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 import { useState, type FormEvent } from 'react';
 
@@ -9,7 +17,7 @@ import { Button } from '@/components/ui/button';
 import { buttonStyles } from '@/components/ui/button-styles';
 import { EmptyState, Notice } from '@/components/ui/display';
 import { CodeField, TextAreaField } from '@/components/ui/field';
-import { Sheet } from '@/components/ui/overlay';
+import { InfoTip, Sheet } from '@/components/ui/overlay';
 import { LocalTime } from '@/components/wallet/local-time';
 import { Link, useRouter } from '@/i18n/navigation';
 import type { Locale } from '@/i18n/routing';
@@ -31,11 +39,15 @@ import {
   type DemoStats,
   type DemoTradingError,
 } from './demo-types';
+import { marginShare } from './margin-share';
 import { MarketView } from './market-view';
 
 type Side = 'buy' | 'sell';
 type Kind = 'market' | 'limit' | 'stop';
 
+/** Quick shares of the available balance for the margin field. */
+const SHARES = [25, 50, 75, 100] as const;
+const LEVERAGE_STEPS = [1, 2, 5, 10, 20, 50, 100];
 const MARGIN = /^(0|[1-9][0-9]{0,13})(\.[0-9]{1,6})?$/;
 
 /**
@@ -65,6 +77,7 @@ function DemoTicket({
   const [leverage, setLeverage] = useState('1');
   const [stopLoss, setStopLoss] = useState('');
   const [takeProfit, setTakeProfit] = useState('');
+  const [showLevels, setShowLevels] = useState(false);
   const [requestId, setRequestId] = useState(() => crypto.randomUUID());
   const [busy, setBusy] = useState(false);
   const [problems, setProblems] = useState<{
@@ -83,6 +96,17 @@ function DemoTicket({
     { key: 'buy', Icon: ArrowUpRight, tone: 'text-profit' },
     { key: 'sell', Icon: ArrowDownRight, tone: 'text-loss' },
   ] as const;
+
+  const levelsShown = showLevels || stopLoss !== '' || takeProfit !== '' || !!problems.levels;
+  // The usual steps up to the instrument's own maximum, which is always offered.
+  const leverageSteps = instrument
+    ? [
+        ...new Set([
+          ...LEVERAGE_STEPS.filter((step) => step < instrument.max_leverage),
+          instrument.max_leverage,
+        ]),
+      ]
+    : [];
 
   // Display only: margin × leverage. The database works out the real size at the price it gets.
   const marginValue = MARGIN.test(margin.trim()) ? usdt(margin.trim()) : null;
@@ -136,9 +160,28 @@ function DemoTicket({
 
   return (
     <section aria-labelledby="ticket-title" className="flex flex-col gap-3">
-      <h2 id="ticket-title" className="text-lg font-semibold">
-        {t('ticket.title')}
-      </h2>
+      <div className="flex items-center justify-between gap-2">
+        <h2 id="ticket-title" className="text-lg font-semibold">
+          {t('ticket.title')}
+        </h2>
+        {instrument && (
+          <InfoTip label={t('ticket.notes')}>
+            <ul className="flex list-disc flex-col gap-1 ps-4">
+              {pending ? (
+                <li>
+                  {orderRules.days === null
+                    ? t('orders.heldUntilCancelled')
+                    : t('orders.heldDays', { days: orderRules.days })}
+                </li>
+              ) : (
+                <li>{t('demo.priceNote')}</li>
+              )}
+              <li>{t('demo.spread', { spread: priceShown(instrument.spread_percent) })}</li>
+              <li>{t('demo.stopOutNote', { percent: priceShown(instrument.stop_out_percent) })}</li>
+            </ul>
+          </InfoTip>
+        )}
+      </div>
       {!instrument ? (
         <Notice title={t('demo.marketClosed')} />
       ) : (
@@ -225,6 +268,22 @@ function DemoTicket({
             onChange={(event) => setMargin(event.target.value)}
             {...(problems.margin && { error: t('demo.errors.bad_input') })}
           />
+          <div
+            role="group"
+            aria-label={t('ticket.shareLabel')}
+            className="-mt-2 flex flex-wrap gap-2"
+          >
+            {SHARES.map((percent) => (
+              <button
+                key={percent}
+                type="button"
+                onClick={() => setMargin(marginShare(available, instrument.max_margin, percent))}
+                className="flex min-h-touch min-w-touch flex-1 pressable items-center justify-center rounded-full bg-muted px-3 text-sm font-semibold text-muted-foreground hover:text-foreground"
+              >
+                {percent === 100 ? t('ticket.shareAll') : <bdi dir="ltr">{`${percent}%`}</bdi>}
+              </button>
+            ))}
+          </div>
           <CodeField
             label={t('ticket.leverage')}
             hint={t('demo.leverageHint', { max: instrument.max_leverage })}
@@ -234,6 +293,28 @@ function DemoTicket({
             onChange={(event) => setLeverage(event.target.value)}
             {...(problems.leverage && { error: t('demo.errors.bad_leverage') })}
           />
+          <div
+            role="group"
+            aria-label={t('ticket.leverage')}
+            className="-mt-2 scrollbar-none flex gap-2 overflow-x-auto"
+          >
+            {leverageSteps.map((step) => (
+              <button
+                key={step}
+                type="button"
+                aria-pressed={leverage.trim() === String(step)}
+                onClick={() => setLeverage(String(step))}
+                className={cn(
+                  'flex min-h-touch min-w-touch shrink-0 pressable items-center justify-center rounded-full px-3 text-sm font-semibold',
+                  leverage.trim() === String(step)
+                    ? 'bg-tint/15 text-tint ring-1 ring-tint/30'
+                    : 'bg-muted text-muted-foreground hover:text-foreground',
+                )}
+              >
+                <bdi dir="ltr">{`×${step}`}</bdi>
+              </button>
+            ))}
+          </div>
           <p className="flex flex-wrap items-baseline justify-between gap-2" aria-live="polite">
             <span className="text-muted-foreground">{t('demo.value')}</span>
             <span className="font-semibold">
@@ -246,27 +327,39 @@ function DemoTicket({
               )}
             </span>
           </p>
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-            <CodeField
-              label={t('ticket.stopLoss')}
-              hint={t('ticket.optional')}
-              inputMode="decimal"
-              autoComplete="off"
-              className="min-w-0"
-              value={stopLoss}
-              onChange={(event) => setStopLoss(event.target.value)}
-              {...(problems.levels && { error: t('demo.errors.bad_input') })}
-            />
-            <CodeField
-              label={t('ticket.takeProfit')}
-              hint={t('ticket.optional')}
-              inputMode="decimal"
-              autoComplete="off"
-              className="min-w-0"
-              value={takeProfit}
-              onChange={(event) => setTakeProfit(event.target.value)}
-            />
-          </div>
+          {levelsShown ? (
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+              <CodeField
+                label={t('ticket.stopLoss')}
+                hint={t('ticket.optional')}
+                inputMode="decimal"
+                autoComplete="off"
+                className="min-w-0"
+                value={stopLoss}
+                onChange={(event) => setStopLoss(event.target.value)}
+                {...(problems.levels && { error: t('demo.errors.bad_input') })}
+              />
+              <CodeField
+                label={t('ticket.takeProfit')}
+                hint={t('ticket.optional')}
+                inputMode="decimal"
+                autoComplete="off"
+                className="min-w-0"
+                value={takeProfit}
+                onChange={(event) => setTakeProfit(event.target.value)}
+              />
+            </div>
+          ) : (
+            <Button
+              variant="secondary"
+              aria-expanded={false}
+              className="max-w-full self-start"
+              onClick={() => setShowLevels(true)}
+            >
+              <Plus aria-hidden="true" className="size-5 shrink-0" />
+              {t('ticket.addLevels')}
+            </Button>
+          )}
           {outcome &&
             ('price' in outcome ? (
               <Notice
@@ -284,19 +377,6 @@ function DemoTicket({
               ? t(side === 'buy' ? 'orders.submitBuy' : 'orders.submitSell')
               : t(side === 'buy' ? 'ticket.submitBuy' : 'ticket.submitSell')}
           </Button>
-          <ul className="flex list-disc flex-col gap-1 ps-5 text-sm text-muted-foreground">
-            {pending ? (
-              <li>
-                {orderRules.days === null
-                  ? t('orders.heldUntilCancelled')
-                  : t('orders.heldDays', { days: orderRules.days })}
-              </li>
-            ) : (
-              <li>{t('demo.priceNote')}</li>
-            )}
-            <li>{t('demo.spread', { spread: priceShown(instrument.spread_percent) })}</li>
-            <li>{t('demo.stopOutNote', { percent: priceShown(instrument.stop_out_percent) })}</li>
-          </ul>
         </form>
       )}
     </section>
@@ -701,9 +781,12 @@ export function DemoTrading({
   const instrument = instruments.find((item) => item.symbol === symbol) ?? null;
 
   return (
-    <div className="flex rise-stagger flex-col gap-6">
-      <MarketView symbol={symbol} onSymbolChange={setSymbol} />
-      <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
+    // Wide screens: the chart, orders and stats on one side, the ticket beside them.
+    <div data-wide className="grid rise-stagger grid-cols-1 gap-6 lg:grid-cols-3 lg:items-start">
+      <div className="min-w-0 lg:col-span-2">
+        <MarketView symbol={symbol} onSymbolChange={setSymbol} />
+      </div>
+      <div className="min-w-0 lg:sticky lg:top-24 lg:col-start-3 lg:row-span-3 lg:row-start-1">
         {competition && !competition.trading ? (
           <section aria-labelledby="ticket-title" className="flex flex-col gap-3">
             <h2 id="ticket-title" className="text-lg font-semibold">
@@ -742,12 +825,16 @@ export function DemoTrading({
             competition={competition?.id ?? null}
           />
         )}
-        <div className="flex flex-col gap-6">
-          <DemoOrders orders={orders} />
-          <DemoPositions positions={positions} />
-        </div>
       </div>
-      {stats && <DemoStatsSection stats={stats} />}
+      <div className="flex min-w-0 flex-col gap-6 lg:col-span-2">
+        <DemoOrders orders={orders} />
+        <DemoPositions positions={positions} />
+      </div>
+      {stats && (
+        <div className="min-w-0 lg:col-span-2">
+          <DemoStatsSection stats={stats} />
+        </div>
+      )}
     </div>
   );
 }

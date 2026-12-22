@@ -6,7 +6,13 @@ import { cn } from '@/lib/utils';
 const controlClass =
   'min-h-12 w-full rounded-md border border-input bg-card px-3 py-2 text-base text-foreground placeholder:text-muted-foreground disabled:opacity-50 aria-invalid:border-2 aria-invalid:border-destructive';
 
-type Described = { label: string; hint?: string; error?: string };
+type Described = {
+  label: string;
+  hint?: string;
+  error?: string;
+  /** The section heading already says what the field is: the label is spoken only. */
+  labelHidden?: boolean;
+};
 type ControlProps = { id: string; 'aria-describedby'?: string; 'aria-invalid'?: true };
 
 /** A label that stays, an optional hint, and an error next to the field that says how to fix it. */
@@ -14,6 +20,7 @@ function Field({
   label,
   hint,
   error,
+  labelHidden = false,
   children,
 }: Described & { children: (control: ControlProps) => ReactNode }) {
   const id = useId();
@@ -21,7 +28,7 @@ function Field({
 
   return (
     <div className="flex flex-col gap-1">
-      <label htmlFor={id} className="font-semibold">
+      <label htmlFor={id} className={cn('font-semibold', labelHidden && 'sr-only')}>
         {label}
       </label>
       {children({
@@ -46,9 +53,22 @@ function Field({
 
 type InputProps = Omit<ComponentProps<'input'>, 'id'> & Described & { icon?: LucideIcon };
 
-export function TextField({ label, hint, error, className, icon: Icon, ...props }: InputProps) {
+export function TextField({
+  label,
+  hint,
+  error,
+  labelHidden,
+  className,
+  icon: Icon,
+  ...props
+}: InputProps) {
   return (
-    <Field label={label} {...(hint && { hint })} {...(error && { error })}>
+    <Field
+      label={label}
+      labelHidden={labelHidden ?? false}
+      {...(hint && { hint })}
+      {...(error && { error })}
+    >
       {(control) =>
         Icon ? (
           <div className="relative">
