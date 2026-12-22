@@ -7,6 +7,7 @@ import { Rows } from '@/components/landing/rows';
 import { buttonStyles } from '@/components/ui/button-styles';
 import { SpaceBadge } from '@/components/ui/display';
 import { Link } from '@/i18n/navigation';
+import { landingMetadata } from '@/lib/landing-seo';
 import { readLocale } from '@/lib/read-locale';
 
 const steps = ['one', 'two', 'three'] as const;
@@ -17,7 +18,10 @@ const questions = ['deposit', 'withdraw', 'guaranteed', 'referral'] as const;
 export async function generateMetadata({ params }: PageProps<'/[locale]'>): Promise<Metadata> {
   const locale = await readLocale(params);
   const t = await getTranslations({ locale, namespace: 'landing' });
-  return { title: { absolute: t('metaTitle') } };
+  return {
+    ...landingMetadata(locale, '/', t('metaTitle'), t('subline')),
+    title: { absolute: t('metaTitle') },
+  };
 }
 
 export default async function LandingPage({ params }: PageProps<'/[locale]'>) {

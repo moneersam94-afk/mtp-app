@@ -2,13 +2,18 @@ import type { Metadata } from 'next';
 import { getTranslations } from 'next-intl/server';
 
 import { PendingDocument } from '@/components/landing/trust-page';
+import { landingMetadata } from '@/lib/landing-seo';
 import { readLocale } from '@/lib/read-locale';
 
 export async function generateMetadata({
   params,
 }: PageProps<'/[locale]/privacy'>): Promise<Metadata> {
-  const t = await getTranslations({ locale: await readLocale(params), namespace: 'landing.trust' });
-  return { title: t('links.privacy') };
+  const locale = await readLocale(params);
+  const t = await getTranslations({ locale, namespace: 'landing.trust' });
+  return {
+    ...landingMetadata(locale, '/privacy', t('links.privacy'), t('pending.body')),
+    title: t('links.privacy'),
+  };
 }
 
 export default async function Page({ params }: PageProps<'/[locale]/privacy'>) {

@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import { getTranslations } from 'next-intl/server';
 
 import { TrustPage } from '@/components/landing/trust-page';
+import { landingMetadata } from '@/lib/landing-seo';
 import { readLocale } from '@/lib/read-locale';
 
 const items = [
@@ -21,8 +22,12 @@ const items = [
 export async function generateMetadata({
   params,
 }: PageProps<'/[locale]/risks'>): Promise<Metadata> {
-  const t = await getTranslations({ locale: await readLocale(params), namespace: 'landing.trust' });
-  return { title: t('risks.title') };
+  const locale = await readLocale(params);
+  const t = await getTranslations({ locale, namespace: 'landing.trust' });
+  return {
+    ...landingMetadata(locale, '/risks', t('risks.title'), t('risks.intro')),
+    title: t('risks.title'),
+  };
 }
 
 /** The risk disclosure approved by the owner and the lawyer (2026-12-22). */

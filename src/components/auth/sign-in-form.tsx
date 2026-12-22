@@ -55,6 +55,8 @@ type CodeKind = 'email' | 'signup' | 'recovery';
 // Supabase Auth refuses a new code for the same address within this time (config.toml and
 // the dashboard, see docs/AUTH_SETUP.md).
 const RESEND_SECONDS = 60;
+// How long the check shows after a new account, before the code screen.
+const CONFIRMED_MS = 700;
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const SIX_DIGITS = /^[0-9]{6}$/;
 
@@ -124,6 +126,8 @@ export function SignInForm({
     'submit' | 'passkey' | 'google' | 'resend' | 'wallet' | null
   >(null);
   const busy = pending !== null;
+  // The server said yes: the button shows a check while the next screen opens (task 1.13).
+  const [confirmed, setConfirmed] = useState(false);
   const timedOut = useAuthTimeout(busy, pending === 'passkey' ? 120_000 : 35_000);
   const [resendAt, setResendAt] = useState(0);
   const [now, setNow] = useState(() => Date.now());
@@ -147,7 +151,9 @@ export function SignInForm({
     function visibility() {
       authMark(document.hidden ? 'background' : 'foreground');
     }
-    function shown() {
+    function shown(event: PageTransitionEvent) {
+      // Back from the next page: the form is usable again.
+      if (event.persisted) setConfirmed(false);
       authMark('pageshow');
     }
     document.addEventListener('visibilitychange', visibility);
@@ -185,7 +191,10 @@ export function SignInForm({
   };
 
   const address = email.trim();
-  const leave = () => window.location.assign(next);
+  const leave = () => {
+    setConfirmed(true);
+    window.location.assign(next);
+  };
 
   function go(to: Step) {
     setError(null);
@@ -292,8 +301,13 @@ export function SignInForm({
       else setError('emailNotSent');
       return;
     }
+    const sentAt = clock();
     setPassword('');
-    codeSent('signup', clock());
+    // The account is made: a moment of the check before the code screen.
+    setConfirmed(true);
+    await new Promise((resolve) => setTimeout(resolve, CONFIRMED_MS));
+    setConfirmed(false);
+    codeSent('signup', sentAt);
   }
 
   /** Sends a sign-in code (never creates an account) or a reset code. */
@@ -445,8 +459,9 @@ export function SignInForm({
   const sendButton = (label: string) => (
     <Button
       type={ready ? 'submit' : 'button'}
-      disabled={!sendable && pending !== 'submit'}
+      disabled={!sendable && pending !== 'submit' && !confirmed}
       busy={pending === 'submit'}
+      done={confirmed}
     >
       {label}
     </Button>
@@ -567,6 +582,7 @@ export function SignInForm({
           type={ready ? 'submit' : 'button'}
           disabled={!ready || pending === 'resend'}
           busy={pending === 'submit'}
+          done={confirmed}
         >
           {t('signIn.verify')}
         </Button>
@@ -613,6 +629,7 @@ export function SignInForm({
           type={ready ? 'submit' : 'button'}
           disabled={!ready || pending === 'resend'}
           busy={pending === 'submit'}
+          done={confirmed}
         >
           {t('signIn.verify')}
         </Button>

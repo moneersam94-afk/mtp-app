@@ -167,3 +167,22 @@ test.describe('trust pages', () => {
     ).toBeVisible();
   });
 });
+
+test.describe('search engines', () => {
+  test('each page names its two languages and its share picture', async ({ request }) => {
+    const html = await (await open(request, '/risks', 'ar')).text();
+    expect(html).toContain('hrefLang="en" href="https://king4trade.com/en/risks"');
+    expect(html).toContain('rel="canonical" href="https://king4trade.com/risks"');
+    expect(html).toContain('property="og:image" content="https://king4trade.com/og.png"');
+    expect((await request.get('/og.png')).headers()['content-type']).toBe('image/png');
+  });
+
+  test('the sitemap lists the public pages; crawlers stay out before production', async ({
+    request,
+  }) => {
+    const sitemap = await (await request.get('/sitemap.xml')).text();
+    expect(sitemap).toContain('<loc>https://king4trade.com/about</loc>');
+    expect(sitemap).not.toContain('/real');
+    expect(await (await request.get('/robots.txt')).text()).toContain('Disallow: /');
+  });
+});

@@ -2,13 +2,18 @@ import type { Metadata } from 'next';
 import { getTranslations } from 'next-intl/server';
 
 import { TrustPage } from '@/components/landing/trust-page';
+import { landingMetadata } from '@/lib/landing-seo';
 import { readLocale } from '@/lib/read-locale';
 
 export async function generateMetadata({
   params,
 }: PageProps<'/[locale]/about'>): Promise<Metadata> {
-  const t = await getTranslations({ locale: await readLocale(params), namespace: 'landing.trust' });
-  return { title: t('about.title') };
+  const locale = await readLocale(params);
+  const t = await getTranslations({ locale, namespace: 'landing.trust' });
+  return {
+    ...landingMetadata(locale, '/about', t('about.title'), t('about.p1')),
+    title: t('about.title'),
+  };
 }
 
 export default async function About({ params }: PageProps<'/[locale]/about'>) {
