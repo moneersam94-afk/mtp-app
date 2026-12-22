@@ -72,6 +72,7 @@ describe('withdrawalErrorKey', () => {
     [{ code: 'PT409', hint: 'kyc' }, 'kycMissing'],
     [{ code: 'PT409', hint: 'user_paused' }, 'userPaused'],
     [{ code: 'PT409', hint: 'frozen' }, 'frozen'],
+    [{ code: 'PT409', hint: 'security_hold' }, 'securityHold'],
     [{ code: 'PT409', hint: 'address_refused' }, 'addressRefused'],
     [{ code: 'PT409', hint: 'txid_used' }, 'txidUsed'],
     [{ code: 'PT409', hint: 'not_pending' }, 'withdrawalChanged'],

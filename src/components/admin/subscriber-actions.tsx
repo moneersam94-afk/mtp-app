@@ -6,7 +6,7 @@ import { useState, type FormEvent } from 'react';
 import { verifyAppCode } from '@/components/auth/verify-app-code';
 import { Button } from '@/components/ui/button';
 import { Notice } from '@/components/ui/display';
-import { ChoiceGroup, Radio, TextField } from '@/components/ui/field';
+import { Checkbox, ChoiceGroup, Radio, TextField } from '@/components/ui/field';
 import { useRouter } from '@/i18n/navigation';
 import {
   subscriberErrorKey,
@@ -19,7 +19,16 @@ import { supabaseBrowser } from '@/lib/supabase/browser';
 
 import { AppCodeField, SIX_DIGITS } from './trade-actions';
 
-type Done = 'suspended' | 'frozen' | 'signedOut' | 'lifted' | 'pictureRemoved' | 'flagReviewed';
+type Done =
+  | 'suspended'
+  | 'frozen'
+  | 'signedOut'
+  | 'lifted'
+  | 'pictureRemoved'
+  | 'flagReviewed'
+  | 'twoFactorReset'
+  | 'emailChanged'
+  | 'usernameChanged';
 type Problem = SubscriberErrorKey | 'wrongAppCode' | 'tooMany';
 type Outcome = { kind: 'done'; key: Done } | { kind: 'error'; key: Problem };
 type CallError = { code?: string; message?: string; hint?: string } | null;
@@ -278,6 +287,182 @@ export function SessionActions({ userId }: { userId: string }) {
         </Button>
       </div>
     </form>
+  );
+}
+
+/**
+ * One security action: a reason, a fresh code, and the database's own refusals. The fields
+ * of the action sit in between; `submit` returns the call, or null when a field is not
+ * filled in yet.
+ */
+function SecurityForm({
+  testId,
+  explain,
+  button,
+  done,
+  fields,
+  valid,
+  call,
+  onDone,
+  children,
+}: {
+  testId: string;
+  explain: string;
+  button: string;
+  done: Done;
+  fields: boolean;
+  valid: boolean;
+  call: (requestId: string, reason: string) => PromiseLike<{ error: CallError }>;
+  onDone: () => void;
+  children?: React.ReactNode;
+}) {
+  const t = useTranslations('admin.subscribers');
+  const action = useSubscriberAction();
+  const [reason, setReason] = useState('');
+  const [code, setCode] = useState('');
+  const [problems, setProblems] = useState({ reason: false, field: false, code: false });
+
+  async function submit(event: FormEvent) {
+    event.preventDefault();
+    const found = { reason: !isReason(reason), field: !valid, code: !SIX_DIGITS.test(code) };
+    setProblems(found);
+    if (found.reason || found.field || found.code) return;
+    const ok = await action.run(code, (requestId) => call(requestId, reason.trim()), done);
+    setCode('');
+    if (ok) {
+      setReason('');
+      onDone();
+    }
+  }
+
+  return (
+    <form className="flex flex-col gap-3" onSubmit={submit} noValidate data-testid={testId}>
+      <p className="text-sm text-muted-foreground">{explain}</p>
+      <ActionNotice outcome={action.outcome} />
+      {fields && children}
+      <Reason
+        label={t('security.reason')}
+        value={reason}
+        onChange={setReason}
+        error={problems.reason}
+      />
+      <AppCodeField value={code} onChange={setCode} error={problems.code} />
+      <div>
+        <Button type="submit" variant="secondary" busy={action.busy}>
+          {button}
+        </Button>
+      </div>
+    </form>
+  );
+}
+
+/** Removes the authenticator app (and the passkeys when asked), signs out, holds withdrawals. */
+export function ResetTwoFactorForm({ userId }: { userId: string }) {
+  const t = useTranslations('admin.subscribers.security');
+  const [passkeys, setPasskeys] = useState(false);
+  return (
+    <SecurityForm
+      testId="reset-two-factor-form"
+      explain={t('reset.explain')}
+      button={t('reset.button')}
+      done="twoFactorReset"
+      fields
+      valid
+      call={(requestId, reason) =>
+        supabaseBrowser().rpc('admin_reset_two_factor', {
+          p_user: userId,
+          p_passkeys: passkeys,
+          p_reason: reason,
+          p_request_id: requestId,
+        })
+      }
+      onDone={() => setPasskeys(false)}
+    >
+      <Checkbox
+        label={t('reset.passkeys')}
+        checked={passkeys}
+        onChange={(event) => setPasskeys(event.target.checked)}
+        data-testid="reset-passkeys"
+      />
+    </SecurityForm>
+  );
+}
+
+/** The new address counts as confirmed; the admin checks the person's identity first. */
+export function ChangeEmailForm({ userId }: { userId: string }) {
+  const t = useTranslations('admin.subscribers.security');
+  const [email, setEmail] = useState('');
+  const [touched, setTouched] = useState(false);
+  const valid = /^\S+@\S+$/.test(email.trim());
+  return (
+    <SecurityForm
+      testId="change-email-form"
+      explain={t('email.explain')}
+      button={t('email.button')}
+      done="emailChanged"
+      fields
+      valid={valid}
+      call={(requestId, reason) =>
+        supabaseBrowser().rpc('admin_change_email', {
+          p_user: userId,
+          p_email: email.trim(),
+          p_reason: reason,
+          p_request_id: requestId,
+        })
+      }
+      onDone={() => {
+        setEmail('');
+        setTouched(false);
+      }}
+    >
+      <TextField
+        type="email"
+        dir="ltr"
+        label={t('email.label')}
+        value={email}
+        onChange={(event) => {
+          setEmail(event.target.value);
+          setTouched(true);
+        }}
+        {...(touched && !valid && { error: t('email.invalid') })}
+      />
+    </SecurityForm>
+  );
+}
+
+/** Same form rules as the user's own choice; the database checks them. */
+export function ChangeUsernameForm({ userId }: { userId: string }) {
+  const t = useTranslations('admin.subscribers.security');
+  const [username, setUsername] = useState('');
+  return (
+    <SecurityForm
+      testId="change-username-form"
+      explain={t('username.explain')}
+      button={t('username.button')}
+      done="usernameChanged"
+      fields
+      valid={username.trim().length > 0}
+      call={(requestId, reason) =>
+        supabaseBrowser().rpc('admin_change_username', {
+          p_user: userId,
+          p_username: username.trim(),
+          p_reason: reason,
+          p_request_id: requestId,
+        })
+      }
+      onDone={() => setUsername('')}
+    >
+      <TextField
+        dir="ltr"
+        label={t('username.label')}
+        value={username}
+        onChange={(event) => setUsername(event.target.value)}
+        maxLength={20}
+        autoCapitalize="none"
+        autoCorrect="off"
+        spellCheck={false}
+      />
+    </SecurityForm>
   );
 }
 

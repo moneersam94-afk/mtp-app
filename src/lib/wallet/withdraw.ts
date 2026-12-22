@@ -18,6 +18,7 @@ export type WithdrawErrorKey =
   | 'kyc'
   | 'no_address'
   | 'frozen'
+  | 'security_hold'
   | 'below_min'
   | 'daily_count'
   | 'daily_amount'
@@ -43,6 +44,7 @@ const HINTS = new Set<WithdrawErrorKey>([
   'kyc',
   'no_address',
   'frozen',
+  'security_hold',
   'below_min',
   'daily_count',
   'daily_amount',

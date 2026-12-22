@@ -656,7 +656,8 @@
         "wrongAppCode": "That code is not right. Enter the code your authenticator app shows now.",
         "tooMany": "Too many tries. Wait a minute and try again.",
         "sixDigits": "Enter the six digits.",
-        "review_changed": "The amount or destination changed. Go back and review again."
+        "review_changed": "The amount or destination changed. Go back and review again.",
+        "security_hold": "Withdrawals are paused for 48 hours after a security change on your account. Your balances did not change."
       }
     },
     "withdrawLink": "Withdraw",
@@ -984,7 +985,8 @@
         "address": "Enter an address of 0x and 40 characters.",
         "label": "Write a name of 2 to 100 characters.",
         "count": "Enter a whole number of at least 1, or leave it empty.",
-        "frozen": "One of these withdrawals belongs to a frozen account. Reject it, or lift the freeze first."
+        "frozen": "One of these withdrawals belongs to a frozen account. Reject it, or lift the freeze first.",
+        "securityHold": "This account's withdrawals are held after a security change. Approve after the hold ends, or reject."
       },
       "nav": {
         "queue": "Requests and batches",
@@ -1167,7 +1169,8 @@
         "withdrawals": "Withdrawals",
         "addresses": "Addresses",
         "history": "Ledger history",
-        "sessions": "Sessions"
+        "sessions": "Sessions",
+        "security": "Sign-in and security"
       },
       "account": {
         "email": "Email",
@@ -1271,7 +1274,10 @@
         "pictureRemoved": "The picture is removed.",
         "flagReviewed": "The flag is marked reviewed.",
         "frozen": "The account is frozen and signed out everywhere.",
-        "signedOut": "The account is signed out of every device."
+        "signedOut": "The account is signed out of every device.",
+        "twoFactorReset": "Two-factor reset. Withdrawals are held for 48 hours.",
+        "emailChanged": "Email changed. Withdrawals are held for 48 hours.",
+        "usernameChanged": "Username changed."
       },
       "errors": {
         "generic": "Something went wrong. Reload the page and try again.",
@@ -1286,7 +1292,15 @@
         "tooMany": "Too many attempts. Wait a little and try again.",
         "noFlag": "This flag is no longer raised. Reload the page.",
         "self": "You cannot do this to your own account.",
-        "staff": "This account has a staff role. Remove the role first."
+        "staff": "This account has a staff role. Remove the role first.",
+        "nothingToReset": "This account has no authenticator app (or passkey, if ticked) to remove.",
+        "emailInvalid": "This is not an email address.",
+        "emailTaken": "Another account uses this email.",
+        "sameEmail": "This is already the account's email.",
+        "usernameInvalid": "A username has 3 to 20 lowercase letters, digits, _ or ., starting with a letter.",
+        "usernameTaken": "Another account holds this username.",
+        "usernameReserved": "This username is reserved.",
+        "sameUsername": "This is already the account's username."
       },
       "depositStatus": {
         "credited": "Credited",
@@ -1350,7 +1364,39 @@
         "unknown": "The number of sessions could not be loaded.",
         "reason": "Reason (internal, the subscriber does not see it)",
         "signOut": "Sign out of every device",
-        "history": "Past account actions"
+        "history": "Past account actions",
+        "actions": {
+          "sign_out": "Signed out everywhere",
+          "reset_two_factor": "Two-factor reset",
+          "change_email": "Email changed",
+          "change_username": "Username changed"
+        }
+      },
+      "security": {
+        "appOn": "Authenticator app: on",
+        "appOff": "Authenticator app: off",
+        "passkeys": "Passkeys: {count}",
+        "heldUntil": "Withdrawals held until <when></when> after a security change.",
+        "reason": "Reason and ticket number (internal, the subscriber does not see it)",
+        "reset": {
+          "title": "Reset two-factor",
+          "explain": "Removes the authenticator app, and the passkeys if ticked. Ends every session and holds withdrawals for 48 hours. The subscriber is told.",
+          "passkeys": "Also remove the passkeys",
+          "button": "Reset two-factor"
+        },
+        "email": {
+          "title": "Change the email",
+          "explain": "Check the person first, for example against their approved identity documents. The new address counts as confirmed. Both addresses are told, every session ends and withdrawals are held for 48 hours.",
+          "label": "New email",
+          "invalid": "Enter an email address.",
+          "button": "Change the email"
+        },
+        "username": {
+          "title": "Change the username",
+          "explain": "3 to 20 lowercase letters, digits, _ or ., starting with a letter. Reserved names are refused. The old name stays this subscriber's. The subscriber is told.",
+          "label": "New username",
+          "button": "Change the username"
+        }
       }
     },
     "challenges": {
@@ -2822,6 +2868,22 @@
         "signed_out": {
           "title": "Signed out of every device",
           "body": "Support ended every session of your account. Sign in again. If you did not ask for this, contact support."
+        },
+        "email_changed": {
+          "title": "Your account email changed",
+          "body": "Support changed your account email to {email}. Every session was ended. If you did not ask for this, contact support now."
+        },
+        "email_changed_old": {
+          "title": "Your account email changed",
+          "body": "Support changed your account email from this address to {email}. If you did not ask for this, contact support now."
+        },
+        "username_changed": {
+          "title": "Your username changed",
+          "body": "Support changed your account's username to {username}."
+        },
+        "withdrawals_held": {
+          "title": "Withdrawals paused for now",
+          "body": "After a security change on your account, withdrawals are paused until <when></when>. Your balances and trades did not change."
         }
       },
       "kyc": {

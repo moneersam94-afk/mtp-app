@@ -17,6 +17,7 @@ describe('withdrawErrorKey', () => {
       'too_many_requests',
     );
     expect(withdrawErrorKey({ code: '42501', hint: 'fresh_code' })).toBe('fresh_code');
+    expect(withdrawErrorKey({ code: 'PT409', hint: 'security_hold' })).toBe('security_hold');
     expect(withdrawErrorKey({ code: 'PT503', hint: 'user_paused' })).toBe('user_paused');
   });
 

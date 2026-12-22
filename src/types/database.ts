@@ -5002,6 +5002,45 @@ export type Database = {
         };
         Relationships: [];
       };
+      withdrawal_holds: {
+        Row: {
+          action_id: number;
+          created_at: string;
+          id: number;
+          until: string;
+          user_id: string;
+        };
+        Insert: {
+          action_id: number;
+          created_at?: string;
+          id?: never;
+          until: string;
+          user_id: string;
+        };
+        Update: {
+          action_id?: number;
+          created_at?: string;
+          id?: never;
+          until?: string;
+          user_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'withdrawal_holds_action_id_fkey';
+            columns: ['action_id'];
+            isOneToOne: true;
+            referencedRelation: 'admin_account_actions';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'withdrawal_holds_user_id_fkey';
+            columns: ['user_id'];
+            isOneToOne: false;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
       withdrawal_senders: {
         Row: {
           address: string;
@@ -5257,6 +5296,14 @@ export type Database = {
       admin_cancel_leaderboard_prize: {
         Args: { p_prize_id: number; p_reason: string; p_request_id: string };
         Returns: undefined;
+      };
+      admin_change_email: {
+        Args: { p_email: string; p_reason: string; p_request_id: string; p_user: string };
+        Returns: number;
+      };
+      admin_change_username: {
+        Args: { p_reason: string; p_request_id: string; p_user: string; p_username: string };
+        Returns: number;
       };
       admin_close_support_ticket: {
         Args: { p_ticket_id: number };
@@ -5611,6 +5658,10 @@ export type Database = {
           p_request_id: string;
           p_ticket_id: number;
         };
+        Returns: number;
+      };
+      admin_reset_two_factor: {
+        Args: { p_passkeys: boolean; p_reason: string; p_request_id: string; p_user: string };
         Returns: number;
       };
       admin_save_academy_item: {

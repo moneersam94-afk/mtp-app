@@ -41,6 +41,14 @@ describe('a refusal from the database', () => {
     [{ code: 'PT409', hint: 'no_flag' }, 'noFlag'],
     [{ code: 'PT409', hint: 'self' }, 'self'],
     [{ code: 'PT409', hint: 'staff' }, 'staff'],
+    [{ code: 'PT409', hint: 'nothing_to_reset' }, 'nothingToReset'],
+    [{ code: 'PT409', hint: 'email_taken' }, 'emailTaken'],
+    [{ code: 'PT409', hint: 'same_email' }, 'sameEmail'],
+    [{ code: 'PT409', hint: 'taken' }, 'usernameTaken'],
+    [{ code: 'PT409', hint: 'reserved' }, 'usernameReserved'],
+    [{ code: 'PT409', hint: 'same_username' }, 'sameUsername'],
+    [{ code: '22023', hint: 'email' }, 'emailInvalid'],
+    [{ code: '22023', hint: 'invalid' }, 'usernameInvalid'],
     [{ code: 'PT409', hint: 'something_else' }, 'generic'],
     [{ code: '22023', hint: 'reason' }, 'reason'],
     [{ code: '22023', hint: 'ends_at' }, 'endsAt'],
@@ -130,5 +138,25 @@ describe('the account standing', () => {
     expect(readStanding({ ...standing, frozen: 'yes' })).toBeNull();
     expect(readStanding({ ...standing, sessions: '2' })).toBeNull();
     expect(readStanding({ ...standing, actions: null })).toBeNull();
+  });
+
+  it('reads the security fields, and drops them when they do not fit', () => {
+    const held = '2027-03-01T10:00:00Z';
+    const full = readStanding({
+      ...standing,
+      two_factor_apps: 1,
+      passkeys: 2,
+      withdrawals_held_until: held,
+    });
+    expect([full?.two_factor_apps, full?.passkeys, full?.withdrawals_held_until]).toEqual([
+      1,
+      2,
+      held,
+    ]);
+    expect(readStanding({ ...standing })?.passkeys).toBeUndefined();
+    const odd = readStanding({ ...standing, passkeys: 'two', withdrawals_held_until: 5 });
+    expect(odd).not.toBeNull();
+    expect(odd?.passkeys).toBeUndefined();
+    expect(odd?.withdrawals_held_until).toBeUndefined();
   });
 });

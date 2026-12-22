@@ -227,5 +227,60 @@ for (const locale of locales) {
       await expect(page).toHaveURL(/sign-in/);
       await adminContext.close();
     });
+
+    test('change the username and the email', async ({ page, context, browser }, testInfo) => {
+      test.skip(testInfo.project.name === 'mobile-chromium', 'covered by the other two projects');
+      test.setTimeout(300_000);
+
+      await standInForGoogle(context);
+      const email = newEmail('moved');
+      await signInWithEmail(page, locale, email);
+      const user = userId(email);
+
+      const adminContext = await browser.newContext({
+        storageState: { cookies: [], origins: [] },
+        locale: locale === 'ar' ? 'ar-SA' : 'en-US',
+      });
+      await standInForGoogle(adminContext);
+      const admin = await adminContext.newPage();
+      const adminEmail = newEmail('security-admin');
+      await signInWithEmail(admin, locale, adminEmail);
+      sql(
+        `insert into public.user_roles (user_id, role_key) values ('${userId(adminEmail)}', 'owner')`,
+      );
+      const totp = await addAuthenticator(admin, locale);
+      await admin.goto(localized(locale, `/admin/subscribers/${user}`));
+
+      // A new username: shown on the profile, the subscriber is told.
+      const name = `${locale}x${Date.now().toString(36)}`;
+      const rename = admin.getByTestId('change-username-form');
+      await rename.getByLabel(s.security.username.label).fill(name);
+      await rename.getByLabel(s.security.reason).fill('Rude name, ticket 7');
+      await rename.getByLabel(appCode, { exact: true }).fill(await freshCode(totp));
+      await rename.getByRole('button', { name: s.security.username.button }).click();
+      await expect(admin.getByText(s.done.usernameChanged)).toBeVisible({ timeout: 15_000 });
+      await admin.reload();
+      await expect(admin.getByText(name).first()).toBeVisible();
+
+      // A new email: recorded, both addresses told, withdrawals held.
+      const moved = newEmail('moved-to');
+      const change = admin.getByTestId('change-email-form');
+      await change.getByLabel(s.security.email.label).fill(moved);
+      await change.getByLabel(s.security.reason).fill('Lost mailbox, ticket 8');
+      await change.getByLabel(appCode, { exact: true }).fill(await freshCode(totp));
+      await change.getByRole('button', { name: s.security.email.button }).click();
+      await expect(admin.getByText(s.done.emailChanged)).toBeVisible({ timeout: 15_000 });
+      await admin.reload();
+      await expect(admin.getByTestId('account-actions')).toContainText(
+        s.sessions.actions.change_email,
+      );
+      await expect(admin.getByTestId('withdrawals-held')).toBeVisible();
+      expect(sql(`select email from auth.users where id = '${user}'`)).toBe(moved.toLowerCase());
+      expect(
+        sql(`select count(*) from public.notification_outbox
+          where user_id = '${user}' and event in ('account.email_changed', 'account.email_changed_old')`),
+      ).toBe('2');
+      await adminContext.close();
+    });
   });
 }
