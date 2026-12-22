@@ -325,7 +325,13 @@ select is_empty(
             -- list itself.
             'public.get_my_activity_visibility()',
             'public.set_my_activity_visibility(boolean)',
-            'public.get_recent_activity()'
+            'public.get_recent_activity()',
+            -- Step 5c-2: a person's own demo chips and Crown Roll bets.
+            'public.get_my_casino_demo_wallet()',
+            'public.get_casino_demo_roll_terms()',
+            'public.reset_my_casino_demo(uuid)',
+            'public.play_casino_demo_roll(text, integer, boolean, uuid)',
+            'public.get_my_casino_demo_rounds(integer, bigint)'
           ]) as signature
           where to_regprocedure(signature) is not null
         )

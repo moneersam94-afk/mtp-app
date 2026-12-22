@@ -1,17 +1,91 @@
 import { Spade } from 'lucide-react';
+import { NextIntlClientProvider } from 'next-intl';
+import { getMessages, getTranslations } from 'next-intl/server';
 
+import { CasinoReset } from '@/components/casino/casino-reset';
+import { CrownRoll } from '@/components/casino/crown-roll';
+import { RecentRounds, type CasinoRound } from '@/components/casino/recent-rounds';
+import { SeedsPanel } from '@/components/casino/seeds-panel';
 import { ComingSoon } from '@/components/shell/coming-soon';
 import { screenMetadata } from '@/components/shell/placeholder-screen';
+import { Notice } from '@/components/ui/display';
+import { chipsText, type RollTerms } from '@/lib/casino/roll';
 import { readLocale } from '@/lib/read-locale';
+import { supabaseServer } from '@/lib/supabase/server';
 
 export const generateMetadata = screenMetadata('demoCasino');
 
+const RECENT = 10;
+
+// Virtual chips only (docs/rules/casino.md §1.4). Every number comes from the database as text.
 export default async function Page({ params }: PageProps<'/[locale]/demo/casino'>) {
   const locale = await readLocale(params);
+  const t = await getTranslations({ locale });
+  const supabase = await supabaseServer();
+  const { casino } = await getMessages();
+
+  // The wallet opens the account on the first visit, so it is read before the rest.
+  const wallet = await supabase.rpc('get_my_casino_demo_wallet');
+  // Until the owner has set the demo casino's values the screen stays as it was.
+  if (wallet.error?.code === 'PT503') {
+    return <ComingSoon locale={locale} screen="demoCasino" copy="casino" icon={Spade} casino />;
+  }
+  const [terms, seeds, rounds] = await Promise.all([
+    supabase.rpc('get_casino_demo_roll_terms'),
+    supabase.rpc('get_my_casino_seeds', { p_space: 'demo', p_limit: 5 }),
+    supabase.rpc('get_my_casino_demo_rounds', { p_limit: RECENT }),
+  ]);
+  const mine = wallet.data?.[0];
+  const rules = terms.data?.[0] as RollTerms | undefined;
 
   return (
     <>
-      <ComingSoon locale={locale} screen="demoCasino" copy="casino" icon={Spade} casino />
+      <h1 className="text-2xl font-semibold">{t('screens.demoCasino.title')}</h1>
+      {wallet.error || terms.error || seeds.error || rounds.error || !mine || !rules ? (
+        <Notice kind="error" title={t('casino.loadFailed')} />
+      ) : (
+        <NextIntlClientProvider messages={{ casino }}>
+          <div className="flex flex-col gap-2">
+            <section
+              aria-labelledby="casino-chips-title"
+              className="hero-card flex flex-col gap-4 rounded-2xl p-5 shadow-floating sm:p-6"
+            >
+              <h2 id="casino-chips-title" className="relative text-sm text-on-hero-secondary">
+                {t('casino.chips.title')}
+              </h2>
+              <p className="relative flex flex-wrap items-baseline gap-x-2">
+                <bdi
+                  dir="ltr"
+                  data-testid="casino-chips"
+                  className="amount-hero font-semibold wrap-anywhere tabular-nums"
+                >
+                  {chipsText(mine.chips, 'short')}
+                </bdi>
+                <span className="text-base text-on-hero-secondary">{t('casino.unit')}</span>
+              </p>
+              <p className="relative text-sm text-on-hero-secondary">
+                {t('casino.chips.result')}:{' '}
+                <bdi
+                  dir="ltr"
+                  data-testid="casino-period-result"
+                  className="font-semibold tabular-nums"
+                >
+                  {chipsText(mine.period_result, 'short')}
+                </bdi>
+              </p>
+            </section>
+            <p className="px-1 text-sm text-muted-foreground">{t('casino.virtualNote')}</p>
+          </div>
+          <CrownRoll terms={rules} chips={mine.chips} />
+          <SeedsPanel active={seeds.data?.find((seed) => !seed.revealed_at) ?? null} />
+          <RecentRounds locale={locale} rows={(rounds.data ?? []) as CasinoRound[]} />
+          <CasinoReset
+            startingChips={mine.starting_chips}
+            nextResetAt={mine.next_reset_at}
+            allowed={new Date(mine.next_reset_at) <= new Date()}
+          />
+        </NextIntlClientProvider>
+      )}
     </>
   );
 }
