@@ -10,10 +10,12 @@ import { ChoiceGroup, CodeField, Radio } from '@/components/ui/field';
 import { useRouter } from '@/i18n/navigation';
 import { betProblem, chipsText } from '@/lib/casino/roll';
 import { wheelPayouts, type WheelTable } from '@/lib/casino/rise-wheel';
+import { realHint } from '@/lib/casino/real';
 import { supabaseBrowser } from '@/lib/supabase/browser';
 import { cn } from '@/lib/utils';
 
 import { useSafetyHints } from './safety-hints';
+import type { Space } from './space';
 
 type Round = { multiplier: string; won: boolean; payout: string; chips: string };
 
@@ -30,16 +32,24 @@ const KNOWN = [
  * Royal Wheel in the demo. The segments and what each would pay are display only; the segment
  * that comes up, the win and the payout come from the database.
  */
-export function RoyalWheel({ tables, chips }: { tables: WheelTable[]; chips: string }) {
+export function RoyalWheel({
+  tables,
+  chips,
+  space = 'demo',
+}: {
+  tables: WheelTable[];
+  chips: string;
+  space?: Space;
+}) {
   const t = useTranslations('casino.wheel');
+  const g = useTranslations('casino.real.game');
+  const real = space === 'real';
   const router = useRouter();
-  const safety = useSafetyHints();
+  const safety = useSafetyHints(space);
   const [bet, setBet] = useState('');
   const [busy, setBusy] = useState(false);
   const [round, setRound] = useState<Round | null>(null);
-  const [problem, setProblem] = useState<(typeof KNOWN)[number] | 'betNumber' | 'error' | null>(
-    null,
-  );
+  const [problem, setProblem] = useState<string | null>(null);
   const attempt = useRef<{ key: string; id: string } | null>(null);
   const [chosen, setChosen] = useState<number | null>(null);
 
@@ -70,16 +80,16 @@ export function RoyalWheel({ tables, chips }: { tables: WheelTable[]; chips: str
     safety.reset();
     const key = `${bet}|${table.table_id}`;
     if (attempt.current?.key !== key) attempt.current = { key, id: crypto.randomUUID() };
-    const { data, error } = await supabaseBrowser().rpc('play_casino_demo_wheel', {
-      p_bet: bet,
-      p_table: table.table_id,
-      p_request_id: attempt.current.id,
-    });
+    const args = { p_bet: bet, p_table: table.table_id, p_request_id: attempt.current.id };
+    const client = supabaseBrowser();
+    const { data, error } = real
+      ? await client.rpc('play_casino_real_wheel', args)
+      : await client.rpc('play_casino_demo_wheel', args);
     setBusy(false);
     const played = data?.[0];
     if (error || !played) {
       if (safety.handle(error?.hint)) return;
-      const hint = KNOWN.find((known) => known === error?.hint);
+      const hint = real ? realHint(error?.hint) : KNOWN.find((known) => known === error?.hint);
       setProblem(hint ?? (error?.message === 'The bet is a number' ? 'betNumber' : 'error'));
       return;
     }
@@ -88,7 +98,7 @@ export function RoyalWheel({ tables, chips }: { tables: WheelTable[]; chips: str
       multiplier: played.multiplier,
       won: played.won,
       payout: played.payout,
-      chips: played.chips,
+      chips: 'balance' in played ? played.balance : played.chips,
     });
     router.refresh();
   }
@@ -141,11 +151,11 @@ export function RoyalWheel({ tables, chips }: { tables: WheelTable[]; chips: str
 
         <CodeField
           label={t('bet')}
-          hint={t('betHint', { min: chipsText(table.min_bet) })}
+          hint={(real ? g : t)('betHint', { min: chipsText(table.min_bet) })}
           inputMode="decimal"
           value={bet}
           onChange={(event) => setBet(event.target.value.trim())}
-          {...(betError && { error: t(`betErrors.${betError}`) })}
+          {...(betError && { error: (real ? g : t)(`betErrors.${betError}`) })}
         />
 
         <div className="flex flex-col gap-2 rounded-xl bg-muted p-4" data-testid="wheel-preview">
@@ -171,7 +181,12 @@ export function RoyalWheel({ tables, chips }: { tables: WheelTable[]; chips: str
         </div>
 
         {safety.ui}
-        {problem && <Notice kind="error" title={t(`errors.${problem}`)} />}
+        {problem && (
+          <Notice
+            kind="error"
+            title={real ? g(`errors.${problem as 'error'}`) : t(`errors.${problem as 'error'}`)}
+          />
+        )}
 
         <Button type="submit" size="large" busy={busy} disabled={!ready}>
           {t('spin')}
@@ -203,7 +218,7 @@ export function RoyalWheel({ tables, chips }: { tables: WheelTable[]; chips: str
               </bdi>
             </p>
             <p>
-              {t('chipsNow')}:{' '}
+              {real ? g('balanceNow') : t('chipsNow')}:{' '}
               <bdi dir="ltr" className="tabular-nums" data-testid="wheel-chips">
                 {chipsText(round.chips)}
               </bdi>

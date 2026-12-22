@@ -459,13 +459,14 @@
     "balances": {
       "title": "Your balance",
       "total": "Total balance",
-      "totalNote": "Available + managed trades + held margin + pending withdrawal",
+      "totalNote": "Available + managed trades + held margin + casino balance + pending withdrawal",
       "available": "Available",
       "in_trades": "In trades",
       "pending_withdrawal": "Pending withdrawal",
       "pending_rewards": "Pending rewards",
       "pendingRewardsNote": "Not withdrawable until approved, and not part of the total.",
-      "in_positions": "Personal trading margin"
+      "in_positions": "Personal trading margin",
+      "casino": "Casino"
     },
     "stats": {
       "title": "Statistics",
@@ -520,7 +521,9 @@
       "challenge_reward": "Challenge and competition prizes",
       "correction": "Correction",
       "position": "Personal margin held or released",
-      "position_result": "Personal settlement including margin"
+      "position_result": "Personal settlement including margin",
+      "casino_transfer": "Moved to or from the casino",
+      "casino_round": "Casino round result or correction"
     },
     "statement": {
       "title": "Statement",
@@ -4942,6 +4945,153 @@
             "name": "BetBlocker",
             "text": "A free tool that blocks gambling sites on your phone and computer."
           }
+        }
+      }
+    },
+    "real": {
+      "badge": "Real money",
+      "unit": "USDT",
+      "note": "This is real USDT. Whatever you bet can be lost. You can move your casino balance back to your wallet at any time.",
+      "balance": {
+        "title": "Your casino balance",
+        "available": "Available in your wallet",
+        "maxPayout": "Largest payout for one bet now"
+      },
+      "closed": {
+        "off": "Real money is off right now.",
+        "paused": "The casino is paused right now.",
+        "kill": "The casino is closed right now.",
+        "text": "You cannot place bets now. Moving your balance back to your wallet always works."
+      },
+      "blockers": {
+        "title": "What is needed before you can play",
+        "kyc": {
+          "title": "Identity verification",
+          "text": "Real-money play needs an approved identity check.",
+          "action": "Verify my identity"
+        },
+        "age": {
+          "title": "Age",
+          "text": "Your age on the approved identity check is below the minimum for real-money play. Nothing can be done here."
+        },
+        "country": {
+          "title": "Country",
+          "text": "The real-money casino is not offered in your country of residence."
+        },
+        "connection": {
+          "title": "Connection",
+          "text": "The real-money casino is not offered from the country you are connecting from."
+        },
+        "suspended": {
+          "title": "Account",
+          "text": "Your account is suspended. Contact support."
+        },
+        "acknowledgement": {
+          "title": "Risk text",
+          "text": "Read and accept the risk text below."
+        },
+        "locked": {
+          "title": "Break or self-exclusion",
+          "text": "The casino is closed for you."
+        }
+      },
+      "disclosure": {
+        "title": "Before you play with real money",
+        "intro": "Read this text. Accepting it is needed before real-money play.",
+        "accept": "I read it and accept",
+        "error": "Something went wrong. Try again."
+      },
+      "move": {
+        "title": "Move money",
+        "intro": "The casino keeps its own balance, apart from your wallet. Only what you move in can be bet.",
+        "in": {
+          "label": "Amount to move into the casino (USDT)",
+          "hint": "Up to 6 decimals. Taken from your available balance.",
+          "button": "Move to the casino"
+        },
+        "out": {
+          "label": "Amount to move back to your wallet (USDT)",
+          "hint": "Up to 6 decimals. Always possible, even when the casino is closed.",
+          "button": "Move back to the wallet"
+        },
+        "amountError": "Enter an amount above 0 with up to 6 decimals.",
+        "done": "Done. Your balances are updated."
+      },
+      "limits": {
+        "title": "Money limits",
+        "intro": "Limits you set for yourself on money moved in and on net losses. A tighter limit applies at once. A higher limit, or removing one, applies after {wait}.",
+        "periodsNote": "Periods are in UTC: a day from 00:00, a week from Monday, a month from the 1st.",
+        "kinds": {
+          "transfer_day": "Money moved in: per day",
+          "transfer_week": "Money moved in: per week",
+          "transfer_month": "Money moved in: per month",
+          "loss_day": "Net loss: per day",
+          "loss_week": "Net loss: per week",
+          "loss_month": "Net loss: per month"
+        },
+        "current": "Current limit",
+        "none": "No limit",
+        "unit": "USDT",
+        "used": "Used this period",
+        "since": "This period started on <date></date>.",
+        "pendingTo": "Changes to {amount} USDT on <date></date>.",
+        "pendingRemoval": "The limit is removed on <date></date>.",
+        "amount": "New limit (USDT)",
+        "amountHint": "Above 0, up to 6 decimals.",
+        "amountError": "Enter an amount above 0 with up to 6 decimals.",
+        "save": "Save limit",
+        "remove": "Remove the limit",
+        "saved": "Saved.",
+        "savedLater": "Saved. It applies on {date}.",
+        "error": "Something went wrong. Try again."
+      },
+      "errors": {
+        "above_max_payout": "This bet could pay more than the casino allows right now. Lower the bet or the target.",
+        "bet_too_small": "The bet is below the minimum.",
+        "casino_closed": "The real-money casino is closed right now.",
+        "daily_bet_limit": "You reached the daily limit on bets. Try again after 00:00 UTC.",
+        "daily_loss_limit": "You reached the daily limit on losses. Try again after 00:00 UTC.",
+        "loss_limit": "This bet is above one of your own loss limits. You can change your limits on the limits page.",
+        "missing": "This item was not found.",
+        "not_eligible": "You cannot use the real-money casino yet. The page shows what is still needed.",
+        "not_enough_available": "The amount is more than your available balance.",
+        "not_enough_casino": "The amount is more than your casino balance.",
+        "not_enough_reserve": "The casino cannot cover this bet right now.",
+        "not_latest": "The risk text changed. Read it again and accept it.",
+        "table_unavailable": "This wheel is not available right now.",
+        "too_fast": "Too many bets in a second. Wait a moment.",
+        "transfer_limit": "This is above one of your own transfer limits. You can change your limits on the limits page.",
+        "locked": "The casino is closed for you during a break or self-exclusion. You can still move your balance back.",
+        "betNumber": "The bet must be a number.",
+        "error": "It did not go through. Check your connection and try again."
+      },
+      "game": {
+        "betHint": "At least {min} USDT.",
+        "betErrors": {
+          "format": "Enter a number with up to 6 decimals.",
+          "min": "The bet is below the minimum.",
+          "chips": "The bet is more than your casino balance."
+        },
+        "balanceNow": "Casino balance now",
+        "errors": {
+          "above_max_payout": "This bet could pay more than the casino allows right now. Lower the bet or the target.",
+          "bet_too_small": "The bet is below the minimum.",
+          "casino_closed": "The real-money casino is closed right now.",
+          "daily_bet_limit": "You reached the daily limit on bets. Try again after 00:00 UTC.",
+          "daily_loss_limit": "You reached the daily limit on losses. Try again after 00:00 UTC.",
+          "loss_limit": "This bet is above one of your own loss limits. You can change your limits on the limits page.",
+          "missing": "This item was not found.",
+          "not_eligible": "You cannot use the real-money casino yet. The page shows what is still needed.",
+          "not_enough_available": "The amount is more than your available balance.",
+          "not_enough_casino": "The amount is more than your casino balance.",
+          "not_enough_reserve": "The casino cannot cover this bet right now.",
+          "not_latest": "The risk text changed. Read it again and accept it.",
+          "table_unavailable": "This wheel is not available right now.",
+          "too_fast": "Too many bets in a second. Wait a moment.",
+          "transfer_limit": "This is above one of your own transfer limits. You can change your limits on the limits page.",
+          "locked": "The casino is closed for you during a break or self-exclusion. You can still move your balance back.",
+          "betNumber": "The bet must be a number.",
+          "error": "It did not go through. Check your connection and try again."
         }
       }
     }
