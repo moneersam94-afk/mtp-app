@@ -5298,11 +5298,21 @@ export type Database = {
         Returns: undefined;
       };
       admin_change_email: {
-        Args: { p_email: string; p_reason: string; p_request_id: string; p_user: string };
+        Args: {
+          p_email: string;
+          p_reason: string;
+          p_request_id: string;
+          p_user: string;
+        };
         Returns: number;
       };
       admin_change_username: {
-        Args: { p_reason: string; p_request_id: string; p_user: string; p_username: string };
+        Args: {
+          p_reason: string;
+          p_request_id: string;
+          p_user: string;
+          p_username: string;
+        };
         Returns: number;
       };
       admin_close_support_ticket: {
@@ -5663,11 +5673,21 @@ export type Database = {
         Returns: number;
       };
       admin_reset_two_factor: {
-        Args: { p_passkeys: boolean; p_reason: string; p_request_id: string; p_user: string };
+        Args: {
+          p_passkeys: boolean;
+          p_reason: string;
+          p_request_id: string;
+          p_user: string;
+        };
         Returns: number;
       };
       admin_revoke_withdrawal_address: {
-        Args: { p_reason: string; p_request_id: string; p_ticket_id: number; p_user: string };
+        Args: {
+          p_reason: string;
+          p_request_id: string;
+          p_ticket_id: number;
+          p_user: string;
+        };
         Returns: number;
       };
       admin_save_academy_item: {
