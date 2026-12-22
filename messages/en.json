@@ -855,7 +855,9 @@
       "tooLate": "The time for correcting this close has passed.",
       "alreadyCorrected": "This close was already corrected.",
       "noDifference": "These prices give the same result: there is nothing to correct.",
-      "solvency": "The reserve would no longer cover the stress test after this."
+      "solvency": "The reserve would no longer cover the stress test after this.",
+      "missingValues": "A value the demo casino needs is still empty. Set the values listed at the top first.",
+      "wheelInvalid": "The wheel must return exactly 100 minus the house edge, have a segment above 1x and none above the max multiplier."
     },
     "withdrawals": {
       "title": "Withdrawals",
