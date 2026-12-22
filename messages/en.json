@@ -3288,6 +3288,10 @@
           "title": "Casino daily check",
           "body": "{game, select, roll {Crown Roll} rise {Crown Rise} wheel {Royal Wheel} other {A game}} has returned {rtp}% over all time to the end of {day}, against an expected {expected}%. Check its rounds and settings."
         },
+        "casino_flag": {
+          "title": "Casino suspicion flag",
+          "body": "{kind, select, luck {Wins far above chance} bot {Machine-like betting} wash {Money moved through the casino with little play} shared_device {A browser shared with other accounts} other {A flag}} for {username}. Review it in the casino page; it blocks nothing by itself."
+        },
         "support_ticket": {
           "title": "New support ticket",
           "body": "“{subject}” is waiting for a reply."

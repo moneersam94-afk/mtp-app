@@ -2,7 +2,7 @@ begin;
 
 create extension if not exists pgtap with schema extensions;
 
-select plan(41);
+select plan(54);
 
 create function pg_temp.sign_in(user_id uuid, aal text, code_seconds_ago integer)
 returns void
@@ -74,15 +74,18 @@ $$;
 insert into auth.users (id, email) values
   (pg_temp.u('f0'), 'casino-oversight-owner@example.test'),
   (pg_temp.u('a1'), 'casino-oversight-a1@example.test'),
-  (pg_temp.u('a2'), 'casino-oversight-a2@example.test');
+  (pg_temp.u('a2'), 'casino-oversight-a2@example.test'),
+  (pg_temp.u('a3'), 'casino-oversight-a3@example.test'),
+  (pg_temp.u('a4'), 'casino-oversight-a4@example.test');
 select private.bootstrap_owner(pg_temp.u('f0'), 'Test owner');
 
-insert into public.kyc_status (user_id, status) values (pg_temp.u('a1'), 'approved'), (pg_temp.u('a2'), 'approved');
+insert into public.kyc_status (user_id, status) values
+  (pg_temp.u('a1'), 'approved'), (pg_temp.u('a2'), 'approved'), (pg_temp.u('a4'), 'approved');
 insert into public.kyc_submissions (user_id, request_id, folder, document_type, full_name, birth_date, country,
   id_number_last4, id_number_hash, status, reviewed_at, reviewed_by)
 select pg_temp.u(n), gen_random_uuid(), gen_random_uuid(), 'passport', 'Player ' || n, '1990-01-01', 'JO',
   'CD' || upper(right(n, 2)), sha256(convert_to('oversight-' || n, 'UTF8')), 'approved', now(), pg_temp.u('f0')
-from unnest(array['a1', 'a2']) n;
+from unnest(array['a1', 'a2', 'a4']) n;
 
 insert into public.setting_versions (setting_key, value, effective_at, reason, request_id) values
   ('casino.roll_max_win_chance_percent', '"95"', now(), 'Test values', gen_random_uuid()),
@@ -293,6 +296,104 @@ select is(
 );
 select throws_ok($$ update public.casino_daily_checks set problems = '{}' $$,
   null, null, 'a daily check is never changed');
+
+-- Suspicion flags ------------------------------------------------------------------------------
+
+-- A round written directly, at a chosen time, settled by its own ledger transaction (bet 1 at 50%).
+create function pg_temp.round_at(p_user uuid, p_won boolean, p_at timestamptz) returns void language plpgsql as $$
+declare
+  key text := 'test-round:' || gen_random_uuid();
+  tx bigint;
+begin
+  tx := private.post_transaction('casino_round', key, case when p_won then jsonb_build_array(
+      jsonb_build_object('account', private.ledger_account('casino_reserve'), 'amount', '0.9'),
+      jsonb_build_object('account', private.ledger_account('casino', p_user), 'amount', '-0.9'))
+    else jsonb_build_array(
+      jsonb_build_object('account', private.ledger_account('casino', p_user), 'amount', '1'),
+      jsonb_build_object('account', private.ledger_account('casino_reserve'), 'amount', '-1')) end);
+  insert into public.casino_rounds (user_id, game, seed_id, nonce, bet, threshold, roll_over, win_chance, multiplier,
+    result, won, payout, ledger_transaction_id, request_id, created_at)
+  select p_user, 'roll', r.seed_id, 1000000 + (select count(*) from public.casino_rounds), 1, 4999, true, 50, 1.9,
+    case when p_won then 6000 else 1000 end, p_won, case when p_won then 1.9 else 0 end, tx, gen_random_uuid(), p_at
+  from public.casino_rounds r where r.id = pg_temp.round('a1_win');
+end;
+$$;
+
+-- a1: 30 losing bets exactly 2 seconds apart (machine-like).
+select pg_temp.round_at(pg_temp.u('a1'), false, now() - interval '30 minutes' + i * interval '2 seconds')
+from generate_series(1, 30) i;
+-- a3: 200 wins in 200 bets at 50%, at uneven times.
+select pg_temp.round_at(pg_temp.u('a3'), true,
+  now() - interval '3 hours' + i * interval '1 second' + (i % 5) * interval '137 milliseconds')
+from generate_series(1, 200) i;
+-- a4: moves 600 in and 590 out without betting.
+select pg_temp.fund(pg_temp.u('a4'), '600');
+select pg_temp.as_user(pg_temp.u('a4'));
+select public.accept_casino_disclosure(1);
+select public.transfer_to_casino('600', gen_random_uuid());
+select public.transfer_from_casino('590', gen_random_uuid());
+-- a2 and a3 were seen on the same browser.
+insert into public.devices (device_hash) values (sha256('oversight-device'::bytea));
+insert into public.device_sightings (user_id, device_id, seen_on)
+select pg_temp.u(n), (select id from public.devices where device_hash = sha256('oversight-device'::bytea)), current_date
+from unnest(array['a2', 'a3']) n;
+
+select is(private.casino_flag_scan(now() - interval '1 day'), 5, 'the scan raises five flags');
+select results_eq(
+  $$ select p.username = pr.username, f.kind, f.subject = '' from public.casino_flags f
+     join public.profiles p on p.id = f.user_id
+     join public.profiles pr on pr.id = case f.kind when 'luck' then pg_temp.u('a3') when 'bot' then pg_temp.u('a1')
+       when 'wash' then pg_temp.u('a4') else f.user_id end
+     order by f.kind, p.username $$,
+  $$ values (true, 'bot', true), (true, 'luck', true), (true, 'shared_device', false), (true, 'shared_device', false),
+            (true, 'wash', true) $$,
+  'machine-like timing for a1, luck for a3, money passed through for a4, and the shared browser for a2 and a3'
+);
+select results_eq(
+  $$ select detail ->> 'rounds', detail ->> 'wins', detail ->> 'expected' from public.casino_flags where kind = 'luck' $$,
+  $$ values ('200', '200', '100.00') $$, 'the luck flag shows the rounds, the wins and what chance expects'
+);
+select is(
+  (select count(*)::integer from public.notification_outbox where event = 'admin.casino_flag' and user_id = pg_temp.u('f0')),
+  5, 'the owner is told of each flag'
+);
+select is(private.casino_flag_scan(now() - interval '1 day'), 0, 'the next scan does not raise them again');
+
+select pg_temp.as_user(pg_temp.u('a1'));
+select throws_ok($$ select * from public.admin_get_casino_flags(false, 10) $$, '42501', null,
+  'a player cannot read the flags');
+
+select pg_temp.owner();
+create temporary table bot_flag as select id from public.casino_flags where kind = 'bot';
+grant select on bot_flag to authenticated;
+select throws_ok(
+  $$ select public.admin_review_casino_flag((select id from bot_flag), 'ignored', 'Looked at it', gen_random_uuid()) $$,
+  '22023', 'The decision is cleared or confirmed', 'the decision is cleared or confirmed'
+);
+select lives_ok(
+  $$ select public.admin_review_casino_flag((select id from bot_flag), 'cleared', 'Test rounds, not a bot',
+       '5c5b0000-0000-4000-8000-0000000000f1') $$,
+  'the admin records a conclusion'
+);
+select lives_ok(
+  $$ select public.admin_review_casino_flag((select id from bot_flag), 'cleared', 'Test rounds, not a bot',
+       '5c5b0000-0000-4000-8000-0000000000f1') $$,
+  'the same request again changes nothing'
+);
+select throws_ok(
+  $$ select public.admin_review_casino_flag((select id from bot_flag), 'confirmed', 'Second look', gen_random_uuid()) $$,
+  'PT409', 'This flag was already reviewed', 'one conclusion per flag'
+);
+select results_eq(
+  $$ select count(*)::integer, count(*) filter (where kind = 'bot')::integer
+     from public.admin_get_casino_flags(true, 50) $$,
+  $$ values (4, 0) $$, 'the reviewed flag leaves the open list'
+);
+select is(
+  (select count(*)::integer from public.casino_actions where action = 'flag_reviewed'), 1,
+  'the review is in the casino actions log'
+);
+select throws_ok($$ delete from public.casino_flags $$, null, null, 'a flag is never deleted');
 
 -- What must always be true ---------------------------------------------------------------------
 

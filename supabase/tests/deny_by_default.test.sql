@@ -369,7 +369,9 @@ select is_empty(
             'public.admin_get_casino_top_wins(integer)',
             'public.admin_get_casino_round(bigint)',
             'public.admin_get_casino_corrections(integer, bigint)',
-            'public.admin_get_casino_daily_checks(integer)'
+            'public.admin_get_casino_daily_checks(integer)',
+            'public.admin_get_casino_flags(boolean, integer)',
+            'public.admin_review_casino_flag(bigint, text, text, uuid)'
           ]) as signature
           where to_regprocedure(signature) is not null
         )
