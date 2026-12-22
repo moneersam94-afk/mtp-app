@@ -176,7 +176,7 @@ export async function DemoSummaryCard({
           <p className="text-muted-foreground">
             {t('text', { amount: formatUsdt(parseUsdt(summary.amount), 'short').text })}
           </p>
-          <p data-testid="demo-if-real" className="font-display text-2xl">
+          <p data-testid="demo-if-real" className="font-display text-lg sm:text-2xl">
             <ProfitLoss value={parseUsdt(summary.if_real_net)} />
           </p>
           <p className="text-sm text-muted-foreground">

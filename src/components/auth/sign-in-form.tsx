@@ -526,7 +526,6 @@ export function SignInForm({
     <li>
       <Button
         variant="secondary"
-        aria-label={label}
         title={label}
         className="size-11 min-h-11 px-0 py-0"
         disabled={disabled}
@@ -534,6 +533,8 @@ export function SignInForm({
         onClick={onClick}
       >
         {pending !== key && <Icon aria-hidden="true" className="size-5" />}
+        {/* Spoken text, not aria-label: a label would also match "Email" as a field name. */}
+        <span className="sr-only">{label}</span>
       </Button>
     </li>
   );
