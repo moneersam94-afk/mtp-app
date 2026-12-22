@@ -20,13 +20,14 @@
 | ب | التداول يبدأ بالفهم، لا بالمخاطرة. | Trading starts with understanding, not risk. |
 | ج | صفقات مُدارة بشفافية، وأكاديمية وحساب تجريبي لتتعلّم قبل أن تبدأ. | Managed trades in the open, with an academy and a demo account to learn first. |
 
-**جملة التوضيح:**
+**جملة التوضيح:** اعتمدها المالك في 2026-12-22.
 - AR: أكاديمية تعلّمك خطوة بخطوة، وحساب تجريبي برصيد افتراضي تتدرّب فيه بلا مال حقيقي، وصفقات مُدارة تُنشر نتائجها كلها، الرابحة والخاسرة.
 - EN: An academy that teaches you step by step, a demo account with virtual money to practice risk-free, and managed trades whose every result is published, wins and losses alike.
 
-**الأزرار (بعد الإطلاق):**
-- AR: «جرّب مجانًا بالحساب التجريبي» · «أنشئ حسابًا»
-- EN: "Try the free demo" · "Create account"
+**الزرّان:** اعتمدهما المالك في 2026-12-22.
+- AR: «جرّب مجانًا بالحساب التجريبي» (رئيسي) · «كيف تعمل» (ثانوي، ينزل إلى قسم التاج)
+- EN: "Try the free demo" (primary) · "How it works" (secondary, scrolls to the crown section)
+- «إنشاء حساب» و«تسجيل الدخول» في الشريط العلوي فقط.
 
 **سطر المخاطر تحت الأزرار ⚖️:**
 - AR: التداول ينطوي على مخاطرة، وقد تخسر جزءًا من المبلغ الذي تشارك به أو كله. لا توجد عوائد مضمونة.
