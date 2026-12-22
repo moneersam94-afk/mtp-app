@@ -12,11 +12,11 @@
 
 ## 1. الواجهة
 
-**العنوان، ثلاثة بدائل ليختار المالك واحدًا:**
+**العنوان:** اختار المالك البديل أ في 2026-12-22.
 
 | | العربية | English |
 |---|---|---|
-| أ | تعلّم. جرّب مجانًا. ثم قرّر بنفسك. | Learn. Practice free. Then decide. |
+| أ ✅ | تعلّم. جرّب مجانًا. ثم قرّر بنفسك. | Learn. Practice free. Then decide. |
 | ب | التداول يبدأ بالفهم، لا بالمخاطرة. | Trading starts with understanding, not risk. |
 | ج | صفقات مُدارة بشفافية، وأكاديمية وحساب تجريبي لتتعلّم قبل أن تبدأ. | Managed trades in the open, with an academy and a demo account to learn first. |
 
