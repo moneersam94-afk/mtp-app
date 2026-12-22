@@ -144,12 +144,9 @@ select is(pg_temp.list(), 'went_real:alice,joined:bob_b,joined:alice',
   'only the first deposit counts, never each one');
 
 -- What leaves the database: kind, name, picture, minute. Never an amount or an id.
-select results_eq(
-  $$ select string_agg(a.parameter_name::text, ',' order by a.ordinal_position)
-     from information_schema.parameters a
-     join information_schema.routines r on r.specific_name = a.specific_name
-     where r.routine_schema = 'public' and r.routine_name = 'get_recent_activity' and a.parameter_mode = 'OUT' $$,
-  $$ values ('kind,username,avatar_path,happened_at') $$,
+select is(
+  pg_get_function_result('public.get_recent_activity()'::regprocedure),
+  'TABLE(kind text, username text, avatar_path text, happened_at timestamp with time zone)',
   'the list returns only the kind, the username, the picture and the time'
 );
 select pg_temp.nobody();
