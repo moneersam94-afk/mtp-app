@@ -38,7 +38,7 @@ export function AdminNav() {
                 className={cn(
                   'inline-flex min-h-11 pressable items-center rounded-full px-3 text-sm whitespace-nowrap',
                   active
-                    ? 'bg-tint/15 font-semibold text-tint'
+                    ? 'bg-muted font-semibold text-foreground ring-1 ring-tint/50'
                     : 'text-muted-foreground hover:bg-muted hover:text-foreground',
                 )}
               >
