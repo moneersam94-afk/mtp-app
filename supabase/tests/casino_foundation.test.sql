@@ -244,6 +244,8 @@ select is(
   (select count(*)::integer from private.casino_seeds where user_id = pg_temp.u('a1') and revealed_at is null),
   1, 'one active pair per person and space'
 );
+-- One round on the new pair, so its nonce is 1 and setting it to 0 is a step back.
+create temporary table new_pair_round as select * from private.casino_take_draw(pg_temp.u('a1'), 'demo');
 select throws_ok(
   $$ update private.casino_seeds set next_nonce = 0 where user_id = pg_temp.u('a1') and revealed_at is null $$,
   '23001', 'A seed pair only moves forward', 'a nonce never goes back'
