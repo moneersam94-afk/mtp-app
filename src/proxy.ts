@@ -71,10 +71,15 @@ async function readSession(request: NextRequest, refreshed: Cookie[]) {
   // Signed in with the email code or Google only. Whether the account also has an
   // authenticator app is asked of Supabase Auth, not read from the cookie, which the
   // visitor could edit.
+  const { data: stored } = await supabase.auth.getSession();
   const { data: verified } = await supabase.auth.getUser();
   // A session the admin ended (admin powers, part 1) still names its account until the
   // token expires, so a frozen account can be shown why; it is never treated as signed in.
-  if (!verified.user) return { signedIn: false, needsSecondFactor: false, userId, supabase };
+  // Supabase Auth forgets the ended session, so its token is kept to ask the database.
+  if (!verified.user) {
+    const endedToken = stored.session?.access_token;
+    return { signedIn: false, needsSecondFactor: false, userId, endedToken, supabase };
+  }
   const hasApp = (verified.user.factors ?? []).some((factor) => factor.status === 'verified');
   return { signedIn: true, needsSecondFactor: hasApp, userId, supabase };
 }
@@ -95,6 +100,20 @@ const STANDING_COOKIE = 'mtp-standing';
 async function standing(request: NextRequest, session: Session, now: number) {
   const mark = `${session.userId}:${Math.floor(now / 60_000)}`;
   if (!session.userId || request.cookies.get(STANDING_COOKIE)?.value === mark) return { mark };
+  if ('endedToken' in session && session.endedToken) {
+    // The database checks the token's signature itself.
+    const answer = await fetch(`${supabaseUrl}/rest/v1/rpc/get_my_standing`, {
+      method: 'POST',
+      headers: {
+        apikey: supabasePublishableKey,
+        authorization: `Bearer ${session.endedToken}`,
+        'content-type': 'application/json',
+      },
+      body: '{}',
+    }).catch(() => null);
+    const state: unknown = answer?.ok ? await answer.json().catch(() => 'ok') : 'ok';
+    return { mark, asked: true, state };
+  }
   const { data, error } = await session.supabase.rpc('get_my_standing');
   return { mark, asked: true, state: error ? 'ok' : data };
 }
