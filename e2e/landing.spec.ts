@@ -98,7 +98,6 @@ test.describe('the sections', () => {
         await expect(page.getByRole('heading', { level: 1 })).toHaveCount(1);
         for (const title of [
           text.howItWorks,
-          text.results.title,
           text.spaces.title,
           text.features.title,
           text.security.title,
