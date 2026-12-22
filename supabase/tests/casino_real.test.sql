@@ -127,6 +127,8 @@ insert into public.role_permissions (role_key, permission_key) values ('casino_s
 insert into public.user_roles (user_id, role_key) values (pg_temp.u('f1'), 'casino_staff');
 
 -- Approved identities: a2 has none; a3 turns 18 tomorrow; a4 lives in a country not offered.
+insert into public.kyc_status (user_id, status)
+select pg_temp.u(n), 'approved' from unnest(array['a1', 'a3', 'a4', 'a5', 'a6', 'a7', 'a8', 'a9']) n;
 insert into public.kyc_submissions (user_id, request_id, folder, document_type, full_name, birth_date, country,
   id_number_last4, id_number_hash, status, reviewed_at, reviewed_by)
 select pg_temp.u(n), gen_random_uuid(), gen_random_uuid(), 'passport', 'Player ' || n,
