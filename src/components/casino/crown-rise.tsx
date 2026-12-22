@@ -13,6 +13,8 @@ import { allowedTarget, previewRise, type RiseTerms } from '@/lib/casino/rise-wh
 import { supabaseBrowser } from '@/lib/supabase/browser';
 import { cn } from '@/lib/utils';
 
+import { useSafetyHints } from './safety-hints';
+
 type Round = { stop: string; target: string; won: boolean; payout: string; chips: string };
 
 /** What the database says went wrong, by its hint. */
@@ -31,6 +33,7 @@ const KNOWN = [
 export function CrownRise({ terms, chips }: { terms: RiseTerms; chips: string }) {
   const t = useTranslations('casino.rise');
   const router = useRouter();
+  const safety = useSafetyHints();
   const [bet, setBet] = useState('');
   const [target, setTarget] = useState(terms.default_target);
   const [busy, setBusy] = useState(false);
@@ -50,6 +53,7 @@ export function CrownRise({ terms, chips }: { terms: RiseTerms; chips: string })
     if (busy || !ready || aim === null) return;
     setBusy(true);
     setProblem(null);
+    safety.reset();
     const key = `${bet}|${aim}`;
     if (attempt.current?.key !== key) attempt.current = { key, id: crypto.randomUUID() };
     const { data, error } = await supabaseBrowser().rpc('play_casino_demo_rise', {
@@ -60,6 +64,7 @@ export function CrownRise({ terms, chips }: { terms: RiseTerms; chips: string })
     setBusy(false);
     const played = data?.[0];
     if (error || !played) {
+      if (safety.handle(error?.hint)) return;
       const hint = KNOWN.find((known) => known === error?.hint);
       setProblem(hint ?? (error?.message === 'The bet is a number' ? 'betNumber' : 'error'));
       return;
@@ -152,6 +157,7 @@ export function CrownRise({ terms, chips }: { terms: RiseTerms; chips: string })
           </dl>
         )}
 
+        {safety.ui}
         {problem && <Notice kind="error" title={t(`errors.${problem}`)} />}
 
         <Button type="submit" size="large" busy={busy} disabled={!ready}>

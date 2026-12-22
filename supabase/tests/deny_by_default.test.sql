@@ -328,6 +328,12 @@ select is_empty(
             'public.play_casino_demo_rise(text, text, uuid)',
             'public.get_casino_demo_wheel_terms()',
             'public.play_casino_demo_wheel(text, bigint, uuid)',
+            'public.get_my_casino_safety()',
+            'public.confirm_my_casino_age(integer)',
+            'public.set_my_casino_limit(text, integer, uuid)',
+            'public.start_my_casino_block(text, text, uuid)',
+            'public.request_my_casino_reopen(uuid)',
+            'public.continue_my_casino_session()',
             'public.reset_my_casino_demo(uuid)',
             'public.play_casino_demo_roll(text, integer, boolean, uuid)',
             'public.get_my_casino_demo_rounds(integer, bigint)'

@@ -734,6 +734,70 @@ export type Database = {
           },
         ];
       };
+      casino_age_confirmations: {
+        Row: {
+          confirmed_at: string;
+          min_age: number;
+          user_id: string;
+        };
+        Insert: {
+          confirmed_at?: string;
+          min_age: number;
+          user_id: string;
+        };
+        Update: {
+          confirmed_at?: string;
+          min_age?: number;
+          user_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'casino_age_confirmations_user_id_fkey';
+            columns: ['user_id'];
+            isOneToOne: false;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+      casino_blocks: {
+        Row: {
+          ends_at: string | null;
+          id: number;
+          kind: string;
+          period: string;
+          request_id: string;
+          starts_at: string;
+          user_id: string;
+        };
+        Insert: {
+          ends_at?: string | null;
+          id?: never;
+          kind: string;
+          period: string;
+          request_id: string;
+          starts_at?: string;
+          user_id: string;
+        };
+        Update: {
+          ends_at?: string | null;
+          id?: never;
+          kind?: string;
+          period?: string;
+          request_id?: string;
+          starts_at?: string;
+          user_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'casino_blocks_user_id_fkey';
+            columns: ['user_id'];
+            isOneToOne: false;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
       casino_demo_accounts: {
         Row: {
           chips: number;
@@ -915,6 +979,105 @@ export type Database = {
           updated_at?: string;
         };
         Relationships: [];
+      };
+      casino_limit_changes: {
+        Row: {
+          created_at: string;
+          effective_at: string;
+          id: number;
+          kind: string;
+          minutes: number | null;
+          request_id: string;
+          user_id: string;
+        };
+        Insert: {
+          created_at?: string;
+          effective_at: string;
+          id?: never;
+          kind: string;
+          minutes?: number | null;
+          request_id: string;
+          user_id: string;
+        };
+        Update: {
+          created_at?: string;
+          effective_at?: string;
+          id?: never;
+          kind?: string;
+          minutes?: number | null;
+          request_id?: string;
+          user_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'casino_limit_changes_user_id_fkey';
+            columns: ['user_id'];
+            isOneToOne: false;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+      casino_reopen_requests: {
+        Row: {
+          block_id: number;
+          effective_at: string;
+          request_id: string;
+          requested_at: string;
+        };
+        Insert: {
+          block_id: number;
+          effective_at: string;
+          request_id: string;
+          requested_at?: string;
+        };
+        Update: {
+          block_id?: number;
+          effective_at?: string;
+          request_id?: string;
+          requested_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'casino_reopen_requests_block_id_fkey';
+            columns: ['block_id'];
+            isOneToOne: true;
+            referencedRelation: 'casino_blocks';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+      casino_sessions: {
+        Row: {
+          checked_at: string;
+          id: number;
+          last_bet_at: string;
+          started_at: string;
+          user_id: string;
+        };
+        Insert: {
+          checked_at?: string;
+          id?: never;
+          last_bet_at?: string;
+          started_at?: string;
+          user_id: string;
+        };
+        Update: {
+          checked_at?: string;
+          id?: never;
+          last_bet_at?: string;
+          started_at?: string;
+          user_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'casino_sessions_user_id_fkey';
+            columns: ['user_id'];
+            isOneToOne: false;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+        ];
       };
       casino_state: {
         Row: {
@@ -5933,10 +6096,12 @@ export type Database = {
         Args: { p_code: string; p_purpose: string; p_target_id: number };
         Returns: string;
       };
+      confirm_my_casino_age: { Args: { p_min_age: number }; Returns: undefined };
       consume_web3_challenge: {
         Args: { p_nonce: string; p_secret_hash: string; p_user: string };
         Returns: Json;
       };
+      continue_my_casino_session: { Args: never; Returns: undefined };
       correct_trade_result: {
         Args: {
           p_reason: string;
@@ -6299,6 +6464,33 @@ export type Database = {
           period_result: string;
           period_started_at: string;
           starting_chips: string;
+        }[];
+      };
+      get_my_casino_safety: {
+        Args: never;
+        Returns: {
+          age_confirmed: boolean;
+          break_periods: string[];
+          can_reopen: boolean;
+          country_blocked: boolean;
+          exclusion_periods: string[];
+          locked_kind: string;
+          locked_permanent: boolean;
+          locked_until: string;
+          min_age: number;
+          raise_wait: string;
+          reminder_default_minutes: number;
+          reminder_due: boolean;
+          reminder_minutes: number;
+          reminder_pending_at: string;
+          reminder_pending_minutes: number;
+          reopens_at: string;
+          session_minutes: number;
+          session_pending_at: string;
+          session_pending_minutes: number;
+          session_pending_removal: boolean;
+          session_result: string;
+          session_started_at: string;
         }[];
       };
       get_my_casino_seeds: {
@@ -7086,6 +7278,10 @@ export type Database = {
         };
         Returns: number;
       };
+      request_my_casino_reopen: {
+        Args: { p_request_id: string };
+        Returns: string;
+      };
       request_reviewed_withdrawal: {
         Args: {
           p_address: string;
@@ -7187,6 +7383,10 @@ export type Database = {
         Returns: undefined;
       };
       set_my_avatar: { Args: { p_path: string }; Returns: undefined };
+      set_my_casino_limit: {
+        Args: { p_kind: string; p_minutes: number; p_request_id: string };
+        Returns: string;
+      };
       set_my_delivery_schedule: {
         Args: {
           p_digest_time?: string;
@@ -7243,6 +7443,10 @@ export type Database = {
       };
       settle_referral: { Args: { p_code: string }; Returns: string };
       start_academy_quiz: { Args: { p_quiz_id: number }; Returns: number };
+      start_my_casino_block: {
+        Args: { p_kind: string; p_period: string; p_request_id: string };
+        Returns: string;
+      };
       submit_academy_quiz: {
         Args: { p_answers: Json; p_attempt_id: number };
         Returns: Json;

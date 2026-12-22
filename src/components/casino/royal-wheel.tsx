@@ -13,6 +13,8 @@ import { wheelPayouts, type WheelTable } from '@/lib/casino/rise-wheel';
 import { supabaseBrowser } from '@/lib/supabase/browser';
 import { cn } from '@/lib/utils';
 
+import { useSafetyHints } from './safety-hints';
+
 type Round = { multiplier: string; won: boolean; payout: string; chips: string };
 
 /** What the database says went wrong, by its hint. */
@@ -31,6 +33,7 @@ const KNOWN = [
 export function RoyalWheel({ tables, chips }: { tables: WheelTable[]; chips: string }) {
   const t = useTranslations('casino.wheel');
   const router = useRouter();
+  const safety = useSafetyHints();
   const [bet, setBet] = useState('');
   const [busy, setBusy] = useState(false);
   const [round, setRound] = useState<Round | null>(null);
@@ -63,6 +66,7 @@ export function RoyalWheel({ tables, chips }: { tables: WheelTable[]; chips: str
     if (busy || !ready || !table) return;
     setBusy(true);
     setProblem(null);
+    safety.reset();
     const key = `${bet}|${table.table_id}`;
     if (attempt.current?.key !== key) attempt.current = { key, id: crypto.randomUUID() };
     const { data, error } = await supabaseBrowser().rpc('play_casino_demo_wheel', {
@@ -73,6 +77,7 @@ export function RoyalWheel({ tables, chips }: { tables: WheelTable[]; chips: str
     setBusy(false);
     const played = data?.[0];
     if (error || !played) {
+      if (safety.handle(error?.hint)) return;
       const hint = KNOWN.find((known) => known === error?.hint);
       setProblem(hint ?? (error?.message === 'The bet is a number' ? 'betNumber' : 'error'));
       return;
@@ -147,6 +152,7 @@ export function RoyalWheel({ tables, chips }: { tables: WheelTable[]; chips: str
           <p className="text-sm text-muted-foreground">{t('winRule')}</p>
         </div>
 
+        {safety.ui}
         {problem && <Notice kind="error" title={t(`errors.${problem}`)} />}
 
         <Button type="submit" size="large" busy={busy} disabled={!ready}>

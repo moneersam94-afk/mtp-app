@@ -20,6 +20,8 @@ import {
 import { supabaseBrowser } from '@/lib/supabase/browser';
 import { cn } from '@/lib/utils';
 
+import { useSafetyHints } from './safety-hints';
+
 type Round = {
   result: number;
   won: boolean;
@@ -43,6 +45,7 @@ const KNOWN = [
 export function CrownRoll({ terms, chips }: { terms: RollTerms; chips: string }) {
   const t = useTranslations('casino.roll');
   const router = useRouter();
+  const safety = useSafetyHints();
   const [bet, setBet] = useState('');
   const [chance, setChance] = useState(terms.default_chance);
   const [over, setOver] = useState(false);
@@ -66,6 +69,7 @@ export function CrownRoll({ terms, chips }: { terms: RollTerms; chips: string })
     if (busy || !ready || hundredths === null || threshold === null) return;
     setBusy(true);
     setProblem(null);
+    safety.reset();
     const key = `${bet}|${threshold}|${over}`;
     if (attempt.current?.key !== key) attempt.current = { key, id: crypto.randomUUID() };
     const { data, error } = await supabaseBrowser().rpc('play_casino_demo_roll', {
@@ -77,6 +81,7 @@ export function CrownRoll({ terms, chips }: { terms: RollTerms; chips: string })
     setBusy(false);
     const played = data?.[0];
     if (error || !played) {
+      if (safety.handle(error?.hint)) return;
       const hint = KNOWN.find((known) => known === error?.hint);
       setProblem(hint ?? (error?.message === 'The bet is a number' ? 'betNumber' : 'error'));
       return;
@@ -172,6 +177,7 @@ export function CrownRoll({ terms, chips }: { terms: RollTerms; chips: string })
           </dl>
         )}
 
+        {safety.ui}
         {problem && <Notice kind="error" title={t(`errors.${problem}`)} />}
 
         <Button type="submit" size="large" busy={busy} disabled={!ready}>
