@@ -350,7 +350,10 @@ select is_empty(
             'public.admin_subscriber_activity(uuid)',
             'public.admin_message_subscriber(uuid, text, text, text, text, uuid)',
             'public.admin_broadcast(text, text, text, text, uuid)',
-            'public.admin_list_messages(uuid)'
+            'public.admin_list_messages(uuid)',
+            -- Admin powers part 5: balances.adjust with a fresh code, subscribers.read to list.
+            'public.admin_adjust_balance(uuid, text, text, text, text, uuid)',
+            'public.admin_list_balance_adjustments(uuid)'
           ]) as signature
           where to_regprocedure(signature) is not null
         )

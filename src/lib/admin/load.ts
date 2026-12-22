@@ -160,15 +160,17 @@ export async function loadBroadcasts() {
  */
 export async function loadSubscriber(userId: string) {
   const supabase = await supabaseServer();
-  const [opened, devices, standing, address, activity, audit, messages] = await Promise.all([
-    supabase.rpc('admin_open_subscriber', { p_user: userId }),
-    supabase.rpc('admin_subscriber_devices', { p_user: userId }),
-    supabase.rpc('admin_account_standing', { p_user: userId }),
-    supabase.rpc('admin_withdrawal_address', { p_user: userId }),
-    supabase.rpc('admin_subscriber_activity', { p_user: userId }),
-    supabase.rpc('admin_subscriber_audit', { p_user: userId }),
-    supabase.rpc('admin_list_messages', { p_user: userId }),
-  ]);
+  const [opened, devices, standing, address, activity, audit, messages, adjustments] =
+    await Promise.all([
+      supabase.rpc('admin_open_subscriber', { p_user: userId }),
+      supabase.rpc('admin_subscriber_devices', { p_user: userId }),
+      supabase.rpc('admin_account_standing', { p_user: userId }),
+      supabase.rpc('admin_withdrawal_address', { p_user: userId }),
+      supabase.rpc('admin_subscriber_activity', { p_user: userId }),
+      supabase.rpc('admin_subscriber_audit', { p_user: userId }),
+      supabase.rpc('admin_list_messages', { p_user: userId }),
+      supabase.rpc('admin_list_balance_adjustments', { p_user: userId }),
+    ]);
   if (opened.error?.code === '42501' || opened.error?.code === 'P0002') notFound();
   const profile = readProfile(opened.data);
   // The device section (task 1.9d) may fail on its own; the rest of the profile still shows.
@@ -182,6 +184,7 @@ export async function loadSubscriber(userId: string) {
     // Without audit.read the trail is left out, not the profile.
     audit: audit.error ? null : (audit.data ?? []),
     messages: readMessages(messages.data),
+    adjustments: adjustments.data ?? [],
     failed: Boolean(opened.error) || !profile,
   };
 }
