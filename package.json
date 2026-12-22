@@ -22,6 +22,7 @@
     "db:test": "supabase db start && supabase test db",
     "audit:apple": "node scripts/apple-audit.mjs",
     "check:production": "node scripts/check-production.mjs",
+    "casino:simulate": "node tools/casino/simulate.ts",
     "wallet": "node tools/wallet/cli.ts"
   },
   "dependencies": {

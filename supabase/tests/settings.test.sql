@@ -71,6 +71,14 @@ select results_eq(
       ('academy.quiz_retry_after', '"PT24H"'),
       ('auth.password_attempts', '"5"'),
       ('auth.password_window', '"PT15M"'),
+      -- The casino (step 5c-1): the values the owner approved on 2026-12-22.
+      ('casino.default_win_chance_percent', '"40"'),
+      ('casino.house_edge_percent', '"5"'),
+      ('casino.max_multiplier', '"50"'),
+      ('casino.max_payout_reserve_percent', '"1"'),
+      ('casino.min_bet', '"0.1"'),
+      ('casino.reserve_alert_drop_percent', '"10"'),
+      ('casino.reserve_pause_drop_percent', '"20"'),
       ('challenges.unverified_reward_window', '"P14D"'),
       ('demo.performance_fee', '"15"'),
       ('demo.reset_period', '"P7D"'),
@@ -164,7 +172,13 @@ select results_eq(
     values
       ('aml.blocked_countries'), ('aml.review_threshold'),
       -- The demo, its competitions and boards (step 9): every value is the admin's to set.
-      ('boards.academy_min'), ('boards.referral_min'), ('demo.challenge_min_hold_minutes'),
+      ('boards.academy_min'), ('boards.referral_min'),
+      -- The casino (step 5c-1): the values the owner sets from the panel.
+      ('casino.correction_window'), ('casino.demo_chips'), ('casino.demo_reset_period'),
+      ('casino.limit_raise_wait'), ('casino.max_bets_per_second'), ('casino.reality_check_interval'),
+      ('casino.roll_max_win_chance_percent'), ('casino.rtp_alert_drift_percent'),
+      ('casino.user_daily_bet_limit'), ('casino.user_daily_loss_limit'),
+      ('demo.challenge_min_hold_minutes'),
       ('demo.max_open_positions'), ('demo.pending_order_days'), ('demo.stop_out_percent'),
       ('demo.summary_after_trades'), ('demo.summary_amount'), ('deposits.confirmations'),
       ('fees.increase_notice'),
