@@ -146,7 +146,7 @@ export function Shell({ space, profile, notifications, children }: Props) {
           {/* Floats above the content as a glass island (direction A). */}
           <nav
             aria-label={t('shell.tabs')}
-            className="mx-3 float-bottom rounded-2xl glass p-1 shadow-floating glass-edge lg:hidden"
+            className="mx-3 float-bottom rounded-2xl glass-edge glass p-1 shadow-floating lg:hidden"
           >
             <TabBar space={space} variant="bar" labels={tabLabels} />
           </nav>
