@@ -50,7 +50,7 @@ export default async function NotificationsPage({ params, searchParams }: Props)
   return (
     <>
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h1 className="text-xl font-semibold">{t('center.title')}</h1>
+        <h1 className="min-w-0 text-xl font-semibold wrap-anywhere">{t('center.title')}</h1>
         <Link
           href="/account/settings/notifications"
           className="inline-flex min-h-11 pressable items-center gap-2 rounded-md px-2 hover:bg-muted"

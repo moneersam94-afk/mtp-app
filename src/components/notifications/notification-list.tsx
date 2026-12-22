@@ -70,7 +70,7 @@ function Item({
       data-testid="notification"
       data-event={row.event}
       data-read={unread ? 'false' : 'true'}
-      className="flex gap-3 py-4"
+      className="flex flex-wrap gap-x-3 gap-y-1 py-4"
     >
       <span
         aria-hidden="true"
@@ -94,31 +94,32 @@ function Item({
           <LocalTime iso={row.createdAt} locale={locale} />
           {isNotificationCategory(row.category) && <> · {t(`categories.${row.category}`)}</>}
         </p>
-        {(href || unread) && (
-          <div className="flex flex-wrap gap-2 pt-1">
-            {href && (
-              <Link
-                // The admin area and the app share the center; the path is from a fixed list.
-                href={href as '/real/wallet'}
-                className={buttonStyles({ variant: 'secondary' })}
-                onClick={() => unread && onRead([row.id])}
-              >
-                {t('center.open')}
-              </Link>
-            )}
-            {unread && (
-              <Button
-                variant="plain"
-                busy={busy}
-                data-testid="mark-read"
-                onClick={() => onRead([row.id])}
-              >
-                {t('center.markRead')}
-              </Button>
-            )}
-          </div>
-        )}
       </div>
+      {/* Under the text, not beside the icon: large text keeps the buttons on screen. */}
+      {(href || unread) && (
+        <div className="flex basis-full flex-wrap gap-2 pt-1 sm:ps-13">
+          {href && (
+            <Link
+              // The admin area and the app share the center; the path is from a fixed list.
+              href={href as '/real/wallet'}
+              className={buttonStyles({ variant: 'secondary' })}
+              onClick={() => unread && onRead([row.id])}
+            >
+              {t('center.open')}
+            </Link>
+          )}
+          {unread && (
+            <Button
+              variant="plain"
+              busy={busy}
+              data-testid="mark-read"
+              onClick={() => onRead([row.id])}
+            >
+              {t('center.markRead')}
+            </Button>
+          )}
+        </div>
+      )}
     </li>
   );
 }

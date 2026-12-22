@@ -65,7 +65,7 @@ export async function DemoWalletSummary({
           <span className="text-base text-on-hero-secondary">{money('unit')}</span>
         </p>
         <div className="relative flex flex-wrap items-center gap-x-3 gap-y-2 text-sm">
-          <p className="inline-flex items-center gap-2 rounded-full bg-on-hero/15 px-3 py-1">
+          <p className="inline-flex max-w-full flex-wrap items-center gap-x-2 rounded-2xl bg-on-hero/15 px-3 py-1">
             <PeriodIcon aria-hidden="true" className="size-4 shrink-0" />
             <span className="text-on-hero-secondary">{t('periodResult')}</span>
             <bdi dir="ltr" data-testid="demo-period-result" className="font-semibold tabular-nums">

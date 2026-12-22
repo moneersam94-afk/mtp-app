@@ -464,7 +464,7 @@ export async function RankLadder({
                   ).map(([generation, share]) => (
                     <div
                       key={generation}
-                      className="flex items-baseline gap-1 rounded-lg bg-muted px-2 py-1 text-sm"
+                      className="flex max-w-full flex-wrap items-baseline gap-x-1 rounded-lg bg-muted px-2 py-1 text-sm"
                     >
                       <dt className="text-xs text-muted-foreground">{t(`ladder.${generation}`)}</dt>
                       <dd className="font-display font-semibold tabular-nums">

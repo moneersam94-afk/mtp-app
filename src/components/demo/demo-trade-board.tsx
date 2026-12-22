@@ -72,8 +72,8 @@ function Card({ trade, onJoin }: { trade: DemoTradeCard; onJoin: () => void }) {
         label={t('card.chart', { instrument: trade.instrument })}
       />
 
-      <dl className="grid grid-cols-2 gap-2">
-        <div className="flex min-w-0 flex-col gap-1 rounded-xl bg-loss/10 p-3">
+      <dl className="flex flex-wrap gap-2">
+        <div className="flex min-w-0 flex-1 basis-36 flex-col gap-1 rounded-xl bg-loss/10 p-3">
           <dt className="flex items-center gap-1.5 text-xs text-muted-foreground">
             <TrendingDown aria-hidden="true" className="size-4 shrink-0" />
             {t('card.maxLoss')}
@@ -82,7 +82,7 @@ function Card({ trade, onJoin }: { trade: DemoTradeCard; onJoin: () => void }) {
             {t('card.maxLossValue', { percent: trade.max_loss_percent })}
           </dd>
         </div>
-        <div className="flex min-w-0 flex-col gap-1 rounded-xl bg-muted p-3">
+        <div className="flex min-w-0 flex-1 basis-36 flex-col gap-1 rounded-xl bg-muted p-3">
           <dt className="flex items-center gap-1.5 text-xs text-muted-foreground">
             <ShieldAlert aria-hidden="true" className="size-4 shrink-0" />
             {t('card.stopLoss')}

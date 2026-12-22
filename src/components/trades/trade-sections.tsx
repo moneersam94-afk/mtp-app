@@ -121,7 +121,7 @@ export async function LimitsSummary({ locale, limits }: { locale: Locale; limits
             >
               <Sparkles className="size-5" />
             </span>
-            <div className="flex flex-col gap-1">
+            <div className="flex min-w-0 flex-col gap-1">
               <p className="font-semibold">{t('status.quotaTitle')}</p>
               <p className="text-muted-foreground">{t('status.quotaText')}</p>
             </div>

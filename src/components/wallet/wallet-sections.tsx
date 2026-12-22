@@ -121,11 +121,11 @@ export async function WalletSummary({
         aria-labelledby="balances-title"
         className="hero-card flex flex-col gap-4 rounded-2xl p-5 shadow-floating sm:p-6"
       >
-        <div className="relative flex items-center justify-between gap-2">
-          <h2 id="balances-title" className="text-sm text-on-hero-secondary">
+        <div className="relative flex flex-wrap items-center justify-between gap-2">
+          <h2 id="balances-title" className="min-w-0 text-sm text-on-hero-secondary">
             {t('balances.total')}
           </h2>
-          <div className="flex items-center">
+          <div className="ms-auto flex items-center">
             <InfoTip label={shell('moreInfo')}>
               {t('balances.totalNote')}. {t('balances.pendingRewardsNote')}
             </InfoTip>
@@ -152,7 +152,7 @@ export async function WalletSummary({
           {week && (
             <p
               data-testid="wallet-week-result"
-              className="inline-flex items-center gap-2 rounded-full bg-on-hero/15 px-3 py-1"
+              className="inline-flex max-w-full flex-wrap items-center gap-x-2 rounded-2xl bg-on-hero/15 px-3 py-1"
             >
               <WeekIcon aria-hidden="true" className="size-4 shrink-0" />
               <span className="text-on-hero-secondary">{t('stats.tradeResultThisWeek')}</span>
@@ -164,7 +164,7 @@ export async function WalletSummary({
               </Masked>
             </p>
           )}
-          <p className="inline-flex items-center gap-2">
+          <p className="inline-flex flex-wrap items-center gap-x-2">
             <span className="text-on-hero-secondary">{t('balances.pending_rewards')}</span>
             <span data-testid="wallet-pending_rewards" className="font-semibold">
               <Masked label={hidden}>
@@ -214,7 +214,7 @@ export async function WalletActions({ locale }: { locale: Locale }) {
             href={href}
             className={cn(
               buttonStyles({ variant: main ? 'primary' : 'secondary' }),
-              'min-h-12 w-full gap-1.5 px-2',
+              'min-h-12 w-full gap-1.5 px-2 wrap-anywhere',
               !main && 'glass-edge',
             )}
           >

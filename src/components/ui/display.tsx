@@ -18,7 +18,7 @@ export function SpaceBadge({ className, ...props }: ComponentProps<'span'>) {
 /** A short status, for example "under review". */
 export function Tag({ children }: { children: ReactNode }) {
   return (
-    <span className="inline-flex rounded-sm bg-muted px-2 py-0.5 text-sm text-foreground">
+    <span className="inline-flex max-w-full rounded-sm bg-muted px-2 py-0.5 text-sm wrap-anywhere text-foreground">
       {children}
     </span>
   );
