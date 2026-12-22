@@ -271,7 +271,8 @@
       "weakPassword": "This password is too easy to guess. Choose another one.",
       "human": "We could not check that you are a person. Wait a moment, then try again.",
       "passkey": "Passkey sign-in could not be completed. Try again or use another sign-in method.",
-      "passkeyCancelled": "The passkey request was cancelled or expired. Try again."
+      "passkeyCancelled": "The passkey request was cancelled or expired. Try again.",
+      "banned": "This account is suspended and cannot be signed in to now."
     },
     "referral": {
       "invalidTitle": "We did not find that referral code",
@@ -982,7 +983,8 @@
         "notFound": "It no longer exists. Reload the page.",
         "address": "Enter an address of 0x and 40 characters.",
         "label": "Write a name of 2 to 100 characters.",
-        "count": "Enter a whole number of at least 1, or leave it empty."
+        "count": "Enter a whole number of at least 1, or leave it empty.",
+        "frozen": "One of these withdrawals belongs to a frozen account. Reject it, or lift the freeze first."
       },
       "nav": {
         "queue": "Requests and batches",
@@ -1164,7 +1166,8 @@
         "deposits": "Deposits",
         "withdrawals": "Withdrawals",
         "addresses": "Addresses",
-        "history": "Ledger history"
+        "history": "Ledger history",
+        "sessions": "Sessions"
       },
       "account": {
         "email": "Email",
@@ -1239,7 +1242,23 @@
         "liftReason": "Reason for lifting",
         "history": "History",
         "by": "By {email}",
-        "liftedAt": "Lifted"
+        "liftedAt": "Lifted",
+        "activeFrozen": "Account frozen",
+        "explainFreeze": "Freezing is stronger: the subscriber cannot sign in and is signed out of every device. No withdrawal is approved while frozen, deposits are still credited, and nothing is taken from the balance.",
+        "kind": "What to do",
+        "kinds": {
+          "trading": "Suspend from trading",
+          "freeze": "Freeze the account"
+        },
+        "kindHelp": {
+          "trading": "Stops new managed trades and new personal positions. Sign-in, deposits and withdrawals continue.",
+          "freeze": "The subscriber cannot sign in and is signed out everywhere. Withdrawals wait until you lift it. Open trades continue."
+        },
+        "freeze": "Freeze",
+        "scopes": {
+          "trading": "Suspended from trading",
+          "full": "Account frozen"
+        }
       },
       "picture": {
         "remove": "Remove picture",
@@ -1250,7 +1269,9 @@
         "suspended": "The account is suspended.",
         "lifted": "The suspension is lifted.",
         "pictureRemoved": "The picture is removed.",
-        "flagReviewed": "The flag is marked reviewed."
+        "flagReviewed": "The flag is marked reviewed.",
+        "frozen": "The account is frozen and signed out everywhere.",
+        "signedOut": "The account is signed out of every device."
       },
       "errors": {
         "generic": "Something went wrong. Reload the page and try again.",
@@ -1263,7 +1284,9 @@
         "notFound": "This account does not exist.",
         "wrongAppCode": "The code is wrong. Enter the current code from the authenticator app.",
         "tooMany": "Too many attempts. Wait a little and try again.",
-        "noFlag": "This flag is no longer raised. Reload the page."
+        "noFlag": "This flag is no longer raised. Reload the page.",
+        "self": "You cannot do this to your own account.",
+        "staff": "This account has a staff role. Remove the role first."
       },
       "depositStatus": {
         "credited": "Credited",
@@ -1319,6 +1342,15 @@
         "reviewed": "Reviewed by {email}",
         "review": "Mark reviewed",
         "reviewReason": "What you found"
+      },
+      "frozenTag": "Frozen",
+      "sessions": {
+        "explain": "Ends every session of this account. The subscriber can sign in again and gets a notice.",
+        "count": "Active sessions: {count}",
+        "unknown": "The number of sessions could not be loaded.",
+        "reason": "Reason (internal, the subscriber does not see it)",
+        "signOut": "Sign out of every device",
+        "history": "Past account actions"
       }
     },
     "challenges": {
@@ -4195,7 +4227,8 @@
     "reconnect": "Reconnect wallet",
     "proofTimeout": "The signature request timed out. Request a new message or reconnect your wallet.",
     "proofError": "Signing did not finish. Try again or reconnect your wallet.",
-    "human": "Security check failed. Wait for a fresh check, then try again."
+    "human": "Security check failed. Wait for a fresh check, then try again.",
+    "banned": "This account is suspended and cannot be signed in to now."
   },
   "casino": {
     "unit": "chips",
@@ -4309,5 +4342,12 @@
       "won": "The bet won",
       "lost": "The bet lost"
     }
+  },
+  "suspendedPage": {
+    "title": "Account suspended",
+    "notice": "This account is suspended and cannot be signed in to now.",
+    "email": "We sent you an email about it.",
+    "support": "If you have questions, contact support.",
+    "signIn": "Back to sign in"
   }
 }

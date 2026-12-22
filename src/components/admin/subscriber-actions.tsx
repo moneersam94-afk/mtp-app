@@ -6,7 +6,7 @@ import { useState, type FormEvent } from 'react';
 import { verifyAppCode } from '@/components/auth/verify-app-code';
 import { Button } from '@/components/ui/button';
 import { Notice } from '@/components/ui/display';
-import { TextField } from '@/components/ui/field';
+import { ChoiceGroup, Radio, TextField } from '@/components/ui/field';
 import { useRouter } from '@/i18n/navigation';
 import {
   subscriberErrorKey,
@@ -19,7 +19,7 @@ import { supabaseBrowser } from '@/lib/supabase/browser';
 
 import { AppCodeField, SIX_DIGITS } from './trade-actions';
 
-type Done = 'suspended' | 'lifted' | 'pictureRemoved' | 'flagReviewed';
+type Done = 'suspended' | 'frozen' | 'signedOut' | 'lifted' | 'pictureRemoved' | 'flagReviewed';
 type Problem = SubscriberErrorKey | 'wrongAppCode' | 'tooMany';
 type Outcome = { kind: 'done'; key: Done } | { kind: 'error'; key: Problem };
 type CallError = { code?: string; message?: string; hint?: string } | null;
@@ -117,6 +117,7 @@ function SuspendForm({ userId, action }: { userId: string; action: Action }) {
   const [reason, setReason] = useState('');
   const [endsAt, setEndsAt] = useState('');
   const [code, setCode] = useState('');
+  const [kind, setKind] = useState<'trading' | 'freeze'>('trading');
   const [problems, setProblems] = useState({ reason: false, endsAt: false, code: false });
 
   async function suspend(event: FormEvent) {
@@ -132,14 +133,14 @@ function SuspendForm({ userId, action }: { userId: string; action: Action }) {
     const ok = await action.run(
       code,
       (requestId) =>
-        supabaseBrowser().rpc('suspend_user', {
+        supabaseBrowser().rpc(kind === 'freeze' ? 'freeze_account' : 'suspend_user', {
           p_user: userId,
           p_reason: reason.trim(),
           // No end: suspended until lifted. The generated type lists a time only.
           p_ends_at: end ?? (null as unknown as string),
           p_request_id: requestId,
         }),
-      'suspended',
+      kind === 'freeze' ? 'frozen' : 'suspended',
     );
     setCode('');
     if (ok) {
@@ -150,6 +151,22 @@ function SuspendForm({ userId, action }: { userId: string; action: Action }) {
 
   return (
     <form className="flex flex-col gap-3" onSubmit={suspend} noValidate data-testid="suspend-form">
+      <ChoiceGroup legend={t('suspension.kind')}>
+        {(['trading', 'freeze'] as const).map((value) => (
+          <div key={value}>
+            <Radio
+              name="suspension-kind"
+              label={t(`suspension.kinds.${value}`)}
+              checked={kind === value}
+              onChange={() => setKind(value)}
+              data-testid={`suspension-kind-${value}`}
+            />
+            <p className="ps-9 text-sm text-muted-foreground">
+              {t(`suspension.kindHelp.${value}`)}
+            </p>
+          </div>
+        ))}
+      </ChoiceGroup>
       <Reason
         label={t('suspension.reason')}
         value={reason}
@@ -167,7 +184,7 @@ function SuspendForm({ userId, action }: { userId: string; action: Action }) {
       <AppCodeField value={code} onChange={setCode} error={problems.code} />
       <div>
         <Button type="submit" busy={action.busy}>
-          {t('suspension.suspend')}
+          {kind === 'freeze' ? t('suspension.freeze') : t('suspension.suspend')}
         </Button>
       </div>
     </form>
@@ -212,6 +229,52 @@ function LiftForm({ userId, action }: { userId: string; action: Action }) {
       <div>
         <Button type="submit" variant="secondary" busy={action.busy}>
           {t('suspension.lift')}
+        </Button>
+      </div>
+    </form>
+  );
+}
+
+/** Ends every session of the account. It can sign in again. A fresh code and a reason. */
+export function SessionActions({ userId }: { userId: string }) {
+  const t = useTranslations('admin.subscribers');
+  const action = useSubscriberAction();
+  const [reason, setReason] = useState('');
+  const [code, setCode] = useState('');
+  const [problems, setProblems] = useState({ reason: false, code: false });
+
+  async function signOut(event: FormEvent) {
+    event.preventDefault();
+    const found = { reason: !isReason(reason), code: !SIX_DIGITS.test(code) };
+    setProblems(found);
+    if (found.reason || found.code) return;
+    const ok = await action.run(
+      code,
+      (requestId) =>
+        supabaseBrowser().rpc('admin_sign_out_everywhere', {
+          p_user: userId,
+          p_reason: reason.trim(),
+          p_request_id: requestId,
+        }),
+      'signedOut',
+    );
+    setCode('');
+    if (ok) setReason('');
+  }
+
+  return (
+    <form className="flex flex-col gap-3" onSubmit={signOut} noValidate data-testid="sign-out-form">
+      <ActionNotice outcome={action.outcome} />
+      <Reason
+        label={t('sessions.reason')}
+        value={reason}
+        onChange={setReason}
+        error={problems.reason}
+      />
+      <AppCodeField value={code} onChange={setCode} error={problems.code} />
+      <div>
+        <Button type="submit" variant="secondary" busy={action.busy}>
+          {t('sessions.signOut')}
         </Button>
       </div>
     </form>

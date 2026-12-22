@@ -5,6 +5,7 @@ import {
   isShortSearch,
   readDeviceReport,
   readProfile,
+  readStanding,
   readSearch,
   readUserId,
   subscriberErrorKey,
@@ -38,6 +39,8 @@ describe('a refusal from the database', () => {
     [{ code: 'PT409', hint: 'not_suspended' }, 'notSuspended'],
     [{ code: 'PT409', hint: 'no_picture' }, 'noPicture'],
     [{ code: 'PT409', hint: 'no_flag' }, 'noFlag'],
+    [{ code: 'PT409', hint: 'self' }, 'self'],
+    [{ code: 'PT409', hint: 'staff' }, 'staff'],
     [{ code: 'PT409', hint: 'something_else' }, 'generic'],
     [{ code: '22023', hint: 'reason' }, 'reason'],
     [{ code: '22023', hint: 'ends_at' }, 'endsAt'],
@@ -112,5 +115,20 @@ describe('the device report', () => {
     expect(readDeviceReport(null)).toBeNull();
     expect(readDeviceReport({ ...report, devices: null })).toBeNull();
     expect(readDeviceReport({ ...report, flags: [{ kind: 'something_else' }] })).toBeNull();
+  });
+});
+
+describe('the account standing', () => {
+  const standing = { frozen: true, sessions: 2, scopes: { '1': 'full' }, actions: [] };
+
+  it('is read when its parts are there', () => {
+    expect(readStanding(standing)?.scopes['1']).toBe('full');
+  });
+
+  it('is refused otherwise', () => {
+    expect(readStanding(null)).toBeNull();
+    expect(readStanding({ ...standing, frozen: 'yes' })).toBeNull();
+    expect(readStanding({ ...standing, sessions: '2' })).toBeNull();
+    expect(readStanding({ ...standing, actions: null })).toBeNull();
   });
 });

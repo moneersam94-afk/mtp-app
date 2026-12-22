@@ -15,7 +15,8 @@ import { useCaptcha } from './turnstile';
 import { verifyAppCode } from './verify-app-code';
 
 type Step = 'wallet' | 'email' | 'otp' | 'totp' | 'link';
-type Problem = 'authError' | 'proofTimeout' | 'proofError' | 'human' | 'reauth' | 'collision';
+type Problem =
+  'authError' | 'banned' | 'proofTimeout' | 'proofError' | 'human' | 'reauth' | 'collision';
 
 export function Web3SignIn({
   locale,
@@ -138,7 +139,14 @@ export function Web3SignIn({
       email: email.trim(),
       options: { shouldCreateUser: mode === 'sign-up', captchaToken },
     });
-    if (error) setError(/captcha/.test(error.code ?? '') ? 'human' : 'authError');
+    if (error)
+      setError(
+        error.code === 'user_banned'
+          ? 'banned'
+          : /captcha/.test(error.code ?? '')
+            ? 'human'
+            : 'authError',
+      );
     else {
       setCode('');
       setStep('otp');
@@ -157,6 +165,10 @@ export function Web3SignIn({
       token: code,
       type: 'email',
     });
+    if (error?.code === 'user_banned') {
+      setError('banned');
+      return;
+    }
     if (error) throw error;
     const { data } = await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
     if (!data) throw new Error('assuranceUnavailable');

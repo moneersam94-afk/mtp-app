@@ -1,6 +1,6 @@
 import { notFound } from 'next/navigation';
 
-import { readDeviceReport, readProfile } from '@/lib/admin/subscribers';
+import { readDeviceReport, readProfile, readStanding } from '@/lib/admin/subscribers';
 import { supabaseServer } from '@/lib/supabase/server';
 import type { Database } from '@/types/database';
 
@@ -140,9 +140,10 @@ export async function loadSubscribers(query: string) {
  */
 export async function loadSubscriber(userId: string) {
   const supabase = await supabaseServer();
-  const [opened, devices] = await Promise.all([
+  const [opened, devices, standing] = await Promise.all([
     supabase.rpc('admin_open_subscriber', { p_user: userId }),
     supabase.rpc('admin_subscriber_devices', { p_user: userId }),
+    supabase.rpc('admin_account_standing', { p_user: userId }),
   ]);
   if (opened.error?.code === '42501' || opened.error?.code === 'P0002') notFound();
   const profile = readProfile(opened.data);
@@ -150,6 +151,7 @@ export async function loadSubscriber(userId: string) {
   return {
     profile,
     devices: readDeviceReport(devices.data),
+    standing: readStanding(standing.data),
     failed: Boolean(opened.error) || !profile,
   };
 }
