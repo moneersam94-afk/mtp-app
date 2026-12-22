@@ -78,11 +78,12 @@ begin
 end;
 $$;
 
--- Bets that win and lose in turn, starting with a win. Returns how many were placed.
+-- Two wins, then a loss and a win in turn (11 wins in 20), so the player's daily loss never nears
+-- V3 and the house's never nears C8. Returns how many were placed.
 create function pg_temp.alternate(p_user uuid, p_bet text, p_count integer) returns integer language plpgsql as $$
 begin
   for i in 1..p_count loop
-    perform pg_temp.roll(p_user, p_bet, i % 2 = 1);
+    perform pg_temp.roll(p_user, p_bet, i = 1 or i % 2 = 0);
   end loop;
   return p_count;
 end;
