@@ -2136,7 +2136,8 @@
           "integer": "A whole number from {min} to {max}. Unlimited allowed: {unlimited}.",
           "boolean": "true or false.",
           "duration": "A duration in ISO 8601, like P7D (7 days) or PT15M (15 minutes).",
-          "country_list": "Two-letter country codes, separated by commas."
+          "country_list": "Two-letter country codes, separated by commas.",
+          "duration_list": "Durations in ISO 8601 separated by commas, like P1D, P7D; \"permanent\" is allowed. At least one, none repeated."
         },
         "invalid": "This value is not accepted.",
         "nothing": "Nothing changed.",
@@ -2224,6 +2225,219 @@
         "evidenceError": "At least 10 characters.",
         "submit": "Book the correction",
         "done": "The correction was booked and the user was notified."
+      }
+    },
+    "casino": {
+      "title": "Casino",
+      "intro": "The demo casino: its switches, the games, the wheel tables, the demo numbers and the values. Every change needs a reason and a fresh code, and is recorded.",
+      "loadFailed": "The casino could not be loaded. Reload the page.",
+      "missing": "Values the demo still needs (the games stay closed until they are set):",
+      "on": "On",
+      "off": "Off",
+      "state": {
+        "title": "State",
+        "kill": "Casino kill switch",
+        "killNote": "On means new bets are stopped at once.",
+        "global": "Platform kill switch",
+        "globalNote": "Set elsewhere; read only here.",
+        "turnOn": "Turn the kill switch on",
+        "turnOff": "Turn the kill switch off",
+        "done": "Done."
+      },
+      "games": {
+        "title": "Games",
+        "intro": "A game opens only when every value the demo needs is set. Each switch needs a reason and a fresh code.",
+        "names": {
+          "roll": "Crown Roll",
+          "rise": "Crown Rise",
+          "wheel": "Royal Wheel"
+        },
+        "turnOn": "Switch on",
+        "turnOff": "Switch off",
+        "done": "Done."
+      },
+      "stats": {
+        "title": "Demo numbers",
+        "intro": "Virtual chips only, periods in UTC. The actual return is paid out divided by bets; the expected return is 100 minus the house edge.",
+        "periods": {
+          "today": "Today",
+          "month": "This month",
+          "all": "All time"
+        },
+        "game": "Game",
+        "rounds": "Rounds",
+        "players": "Players",
+        "bets": "Bets",
+        "paid": "Paid out",
+        "houseNet": "House result",
+        "actual": "Actual return",
+        "expected": "Expected return"
+      },
+      "wheel": {
+        "title": "Wheel tables",
+        "intro": "A table is a list of multipliers, one per equal segment. It must return exactly 100 minus the house edge, have a multiplier above 1 and none above the largest multiplier. A table never changes once added; switch it off instead.",
+        "none": "No tables yet.",
+        "table": "Table {id}",
+        "segments": "Multipliers",
+        "winChance": "Chance of winning",
+        "on": "On",
+        "off": "Off",
+        "usable": "Playable now",
+        "unusable": "On, but it no longer matches the house edge or the largest multiplier, so players cannot use it.",
+        "turnOn": "Switch on",
+        "turnOff": "Switch off",
+        "switched": "Done.",
+        "addTitle": "Add a table",
+        "segmentsField": "Multipliers",
+        "segmentsHint": "Comma separated, 2 to 100 numbers with up to 6 decimals, like 0, 1.5, 2.375.",
+        "segmentsError": "Enter 2 to 100 multipliers, separated by commas.",
+        "preview": "{count} segments · returns {returnPercent}% · wins {winChance}% of spins. The database makes the final check.",
+        "previewNone": "Type 2 to 100 multipliers to see what the wheel returns.",
+        "add": "Add the table",
+        "added": "The table was added."
+      },
+      "settings": {
+        "title": "Values",
+        "intro": "Change only what you need; each change is versioned and recorded.",
+        "groups": {
+          "game": {
+            "title": "Game values",
+            "intro": "What every game shares."
+          },
+          "reserve": {
+            "title": "Reserve (real money, later)",
+            "intro": "These do nothing until the real-money casino exists."
+          },
+          "safety": {
+            "title": "Responsible play",
+            "intro": "Waits, reminders, breaks, self-exclusion, sessions and the minimum age."
+          },
+          "demo": {
+            "title": "Demo",
+            "intro": "The demo chips and their reset."
+          },
+          "other": {
+            "title": "Other limits and alerts",
+            "intro": "The remaining limits, corrections and country list."
+          }
+        },
+        "types": {
+          "decimal": "A number from {min} to {max}. Unlimited allowed: {unlimited}.",
+          "integer": "A whole number from {min} to {max}. Unlimited allowed: {unlimited}.",
+          "boolean": "true or false.",
+          "duration": "A duration in ISO 8601, like P7D (7 days) or PT15M (15 minutes).",
+          "country_list": "Two-letter country codes, separated by commas.",
+          "duration_list": "Durations in ISO 8601 separated by commas, like P1D, P7D; \"permanent\" is allowed. At least one, none repeated."
+        },
+        "items": {
+          "house_edge_percent": {
+            "label": "House edge (%)",
+            "help": "The return to player is 100 minus this."
+          },
+          "default_win_chance_percent": {
+            "label": "Default win chance (%)",
+            "help": "The win chance a game starts with; its multiplier is (100 − edge) ÷ this."
+          },
+          "max_multiplier": {
+            "label": "Largest multiplier",
+            "help": "No bet may have a multiplier above this, in any game."
+          },
+          "max_payout_reserve_percent": {
+            "label": "Largest payout (% of the reserve)",
+            "help": "Real money, later: the most one bet may pay, as a percent of the casino reserve."
+          },
+          "min_bet": {
+            "label": "Smallest bet",
+            "help": "The smallest bet, in every game."
+          },
+          "reserve_alert_drop_percent": {
+            "label": "Reserve alert drop (%)",
+            "help": "Real money, later: you are alerted when the reserve drops this much within one UTC day."
+          },
+          "reserve_pause_drop_percent": {
+            "label": "Reserve pause drop (%)",
+            "help": "Real money, later: new bets pause when the reserve drops this much within one UTC day."
+          },
+          "limit_raise_wait": {
+            "label": "Wait before a raise",
+            "help": "How long a person waits before a raised limit or a reopening takes effect."
+          },
+          "reality_check_interval": {
+            "label": "Reality check interval",
+            "help": "How often a playing person is shown their time and net result, by default."
+          },
+          "break_periods": {
+            "label": "Break lengths",
+            "help": "The break lengths a person may choose. A break locks the casino until it ends."
+          },
+          "exclusion_periods": {
+            "label": "Self-exclusion lengths",
+            "help": "The lengths a person may choose, \"permanent\" included. Only the person can reopen, after it ends and after the wait."
+          },
+          "session_gap": {
+            "label": "Session gap",
+            "help": "A pause in play this long ends a session; the next bet starts a new one."
+          },
+          "min_age": {
+            "label": "Minimum age",
+            "help": "The demo asks the person to confirm it."
+          },
+          "demo_chips": {
+            "label": "Demo chips",
+            "help": "The chips each person starts with and gets back at each reset."
+          },
+          "demo_reset_period": {
+            "label": "Demo reset period",
+            "help": "How often demo chips go back to the starting amount."
+          },
+          "roll_max_win_chance_percent": {
+            "label": "Crown Roll largest win chance (%)",
+            "help": "The highest win chance a Crown Roll bet may pick."
+          },
+          "user_daily_bet_limit": {
+            "label": "Daily bet limit",
+            "help": "Real money, later: the most one person may bet in one UTC day."
+          },
+          "user_daily_loss_limit": {
+            "label": "Daily loss limit",
+            "help": "Real money, later: the most net loss one person may take in one UTC day."
+          },
+          "max_bets_per_second": {
+            "label": "Bets per second",
+            "help": "The most bets one person may place in one second."
+          },
+          "rtp_alert_drift_percent": {
+            "label": "Return drift alert (%)",
+            "help": "You are alerted when a game's actual return drifts this far from its expected return."
+          },
+          "correction_window": {
+            "label": "Correction window",
+            "help": "How long after a round a proven system error may still be corrected."
+          },
+          "demo_blocked_countries": {
+            "label": "Blocked countries (demo)",
+            "help": "Countries of connection where the demo casino is not offered."
+          }
+        },
+        "invalid": "This value is not accepted.",
+        "nothing": "Nothing changed.",
+        "submit": "Save the values",
+        "saved": "The values were saved."
+      },
+      "actions": {
+        "title": "Recent actions",
+        "intro": "The latest 20 changes to the casino, newest first.",
+        "none": "Nothing yet.",
+        "table": "table {id}",
+        "kinds": {
+          "kill_on": "Kill switch turned on",
+          "kill_off": "Kill switch turned off",
+          "game_on": "Game switched on",
+          "game_off": "Game switched off",
+          "wheel_add": "Wheel table added",
+          "wheel_on": "Wheel table switched on",
+          "wheel_off": "Wheel table switched off"
+        }
       }
     },
     "support": {
@@ -4389,7 +4603,9 @@
         "table_unavailable": "This wheel is not available right now.",
         "betNumber": "The bet must be a number.",
         "error": "The bet did not go through. Check your connection and try again."
-      }
+      },
+      "tables": "Choose a wheel",
+      "tableOption": "{segments}. Chance of winning: {chance}%."
     },
     "safety": {
       "duration": {
