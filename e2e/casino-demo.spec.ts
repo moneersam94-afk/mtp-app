@@ -1,0 +1,78 @@
+import { expect, test } from '@playwright/test';
+
+import { addUsdt, parseUsdt, subtractUsdt } from '../src/lib/money';
+import { formatUsdt } from '../src/lib/money/format';
+import { newEmail, openCasinoDemo, signInWithEmail, standInForGoogle } from './auth-support';
+import { localized, locales, messages } from './support';
+
+const exact = (amount: string) => formatUsdt(parseUsdt(amount)).text;
+const short = (amount: string) => formatUsdt(parseUsdt(amount), 'short').text;
+
+for (const locale of locales) {
+  const t = messages[locale].casino;
+
+  test.describe(`${locale}: the demo casino`, () => {
+    test.use({
+      storageState: { cookies: [], origins: [] },
+      locale: locale === 'ar' ? 'ar-SA' : 'en-US',
+    });
+
+    test('play Crown Roll, change seeds, check the round', async ({ page, context }, testInfo) => {
+      test.skip(testInfo.project.name === 'mobile-chromium', 'covered by the other two projects');
+      test.setTimeout(120_000);
+      await standInForGoogle(context);
+      await signInWithEmail(page, locale, newEmail('casino'));
+      openCasinoDemo();
+
+      await page.goto(localized(locale, '/demo/casino'));
+      await expect(
+        page.getByRole('heading', { level: 1, name: messages[locale].screens.demoCasino.title }),
+      ).toBeVisible();
+      const chips = page.getByTestId('casino-chips');
+      await expect(chips).toBeVisible();
+      const before = parseUsdt((await chips.innerText()).replaceAll(',', ''));
+
+      // The preview follows the pick: 40% pays 2.375 times at the owner's default chance.
+      await page.getByLabel(t.roll.bet, { exact: true }).fill('10');
+      await expect(page.getByTestId('roll-preview')).toBeVisible();
+      await testInfo.attach('casino', {
+        body: await page.screenshot({ fullPage: true }),
+        contentType: 'image/png',
+      });
+
+      await page.getByRole('button', { name: t.roll.roll, exact: true }).click();
+      await expect(page.getByTestId('roll-number')).toBeVisible();
+      const payout = parseUsdt(
+        (await page.getByTestId('roll-payout').innerText()).replaceAll(',', ''),
+      );
+      const after = addUsdt(subtractUsdt(before, parseUsdt('10')), payout);
+      await expect(page.getByTestId('roll-chips')).toHaveText(exact(after.toString()));
+      await expect(page.getByTestId('casino-chips')).toHaveText(short(after.toString()));
+      await expect(page.getByTestId('casino-rounds').getByRole('listitem')).toHaveCount(1);
+
+      // Changing the client seed reveals the server seed of the pair the round used.
+      const hash = await page.getByTestId('seed-hash').innerText();
+      await page.getByLabel(t.seeds.newClientSeed, { exact: true }).fill('e2e-seed');
+      await page.getByRole('button', { name: t.seeds.change, exact: true }).click();
+      await expect(page.getByTestId('seed-revealed')).toBeVisible();
+      await expect(page.getByTestId('seed-client')).toHaveText('e2e-seed');
+      await expect(page.getByTestId('seed-hash')).not.toHaveText(hash);
+
+      // The round checks out in the browser: the hash, the result and the outcome.
+      await page
+        .getByTestId('casino-rounds')
+        .getByRole('link', { name: t.rounds.verify, exact: true })
+        .click();
+      await expect(
+        page.getByRole('heading', { level: 1, name: t.verify.title, exact: true }),
+      ).toBeVisible();
+      await page.getByRole('button', { name: t.verify.check, exact: true }).click();
+      await expect(page.getByTestId('verify-hash')).toHaveAttribute('data-ok', 'true');
+      await expect(page.getByTestId('verify-match')).toHaveAttribute('data-ok', 'true');
+      await testInfo.attach('casino-verify', {
+        body: await page.screenshot({ fullPage: true }),
+        contentType: 'image/png',
+      });
+    });
+  });
+}
