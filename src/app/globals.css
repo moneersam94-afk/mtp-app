@@ -240,6 +240,14 @@
 
 /* The floating tab bar's active pill slides between the five tabs (put tab-pos-N next to it).
    Logical start, so it moves the right way in Arabic and in English. */
+/* A row that scrolls sideways by touch or trackpad, without a visible bar. */
+@utility scrollbar-none {
+  scrollbar-width: none;
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
 @utility tab-indicator {
   position: absolute;
   inset-block: 0;

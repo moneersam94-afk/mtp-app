@@ -1,6 +1,18 @@
 'use client';
 
-import { BellOff } from 'lucide-react';
+import {
+  Bell,
+  BellOff,
+  CandlestickChart,
+  Crown,
+  GraduationCap,
+  LifeBuoy,
+  Megaphone,
+  ShieldCheck,
+  Users,
+  Wallet,
+  type LucideIcon,
+} from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 import { useEffect, useState } from 'react';
 
@@ -16,6 +28,18 @@ import { cn } from '@/lib/utils';
 
 import { useNotificationText } from './notification-text';
 import { NOTIFICATIONS_CHANGED, NOTIFICATIONS_READ } from './use-notification-changes';
+
+/** Each category's icon; anything else gets the bell. */
+const categoryIcon: Record<string, LucideIcon> = {
+  security: ShieldCheck,
+  money: Wallet,
+  support: LifeBuoy,
+  trades: CandlestickChart,
+  team: Users,
+  levels: Crown,
+  academy: GraduationCap,
+  announcements: Megaphone,
+};
 
 export type NotificationRow = {
   id: number;
@@ -39,6 +63,7 @@ function Item({
   const locale = useLocale() as Locale;
   const { title, body, href } = useNotificationText(row.event, row.payload);
   const unread = !row.readAt;
+  const Icon = categoryIcon[row.category] ?? Bell;
 
   return (
     <li
@@ -49,8 +74,16 @@ function Item({
     >
       <span
         aria-hidden="true"
-        className={cn('mt-2 size-2.5 shrink-0 rounded-full', unread ? 'bg-tint' : 'bg-transparent')}
-      />
+        className={cn(
+          'relative inline-flex size-10 shrink-0 items-center justify-center rounded-xl',
+          unread ? 'bg-tint/15 text-tint' : 'bg-muted text-muted-foreground',
+        )}
+      >
+        <Icon className="size-5" />
+        {unread && (
+          <span className="absolute -end-0.5 -top-0.5 size-2.5 rounded-full bg-tint ring-2 ring-background" />
+        )}
+      </span>
       <div className="flex min-w-0 flex-1 flex-col gap-1">
         <p className={cn('wrap-anywhere', unread && 'font-semibold')}>
           {unread && <span className="sr-only">{t('center.unread')}: </span>}

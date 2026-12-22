@@ -60,7 +60,7 @@ export default async function NotificationsPage({ params, searchParams }: Props)
           {t('center.preferences')}
         </Link>
       </div>
-      <nav aria-label={t('center.filter')} className="-mx-4 overflow-x-auto px-4">
+      <nav aria-label={t('center.filter')} className="-mx-4 scrollbar-none overflow-x-auto px-4">
         <ul className="flex gap-1">
           {[null, ...notificationCategories].map((item) => (
             <li key={item ?? 'all'}>
