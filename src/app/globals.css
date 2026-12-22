@@ -235,6 +235,60 @@
 
 @utility glass-edge {
   border: 1px solid var(--glass-edge);
+  border-top-color: var(--glass-rim);
+}
+
+/* The floating tab bar's active pill slides between the five tabs (put tab-pos-N next to it).
+   Logical start, so it moves the right way in Arabic and in English. */
+@utility tab-indicator {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: 0;
+  width: 20%;
+  border-radius: var(--radius-xl);
+  background-color: var(--fill);
+  transition: translate 320ms var(--ease-out);
+  pointer-events: none;
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+  }
+}
+
+@utility tab-pos-0 {
+  translate: 0 0;
+}
+
+@utility tab-pos-1 {
+  translate: 100% 0;
+
+  &:dir(rtl) {
+    translate: -100% 0;
+  }
+}
+
+@utility tab-pos-2 {
+  translate: 200% 0;
+
+  &:dir(rtl) {
+    translate: -200% 0;
+  }
+}
+
+@utility tab-pos-3 {
+  translate: 300% 0;
+
+  &:dir(rtl) {
+    translate: -300% 0;
+  }
+}
+
+@utility tab-pos-4 {
+  translate: 400% 0;
+
+  &:dir(rtl) {
+    translate: -400% 0;
+  }
 }
 
 /* The floating tab bar keeps clear of the home indicator. */
@@ -255,12 +309,22 @@
   }
 }
 
-/* The wallet card: the brand gradient with a slow light passing over it every few seconds. */
+/* The wallet card: the brand gradient with a slow light passing over it every few seconds,
+   and a bright rim along its top edge. */
 @utility hero-card {
   position: relative;
   overflow: hidden;
   background: var(--hero);
   color: var(--on-hero);
+
+  &::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    box-shadow: var(--hero-rim);
+    pointer-events: none;
+  }
 
   &::after {
     content: '';

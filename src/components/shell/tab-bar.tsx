@@ -21,6 +21,9 @@ const icons: Record<Tab, LucideIcon> = {
   academy: GraduationCap,
 };
 
+// Written out so Tailwind finds each class.
+const indicatorPositions = ['tab-pos-0', 'tab-pos-1', 'tab-pos-2', 'tab-pos-3', 'tab-pos-4'];
+
 type Props = {
   space: Space;
   variant: 'bar' | 'sidebar';
@@ -30,9 +33,10 @@ type Props = {
 /** The five tabs: a bar at the bottom of a phone, a sidebar on a large screen. */
 export function TabBar({ space, variant, labels }: Props) {
   const current = currentTab(space, usePathname());
+  const index = current ? tabNames.indexOf(current) : -1;
 
-  return (
-    <ul className={variant === 'bar' ? 'grid grid-cols-5' : 'flex flex-col gap-1'}>
+  const list = (
+    <ul className={variant === 'bar' ? 'relative grid grid-cols-5' : 'flex flex-col gap-1'}>
       {tabNames.map((tab) => {
         const Icon = icons[tab];
         const active = tab === current;
@@ -49,7 +53,7 @@ export function TabBar({ space, variant, labels }: Props) {
                   : 'min-h-11 gap-3 rounded-lg px-3 hover:bg-muted',
                 active
                   ? variant === 'bar'
-                    ? 'rounded-xl bg-muted text-primary'
+                    ? 'text-primary'
                     : 'bg-muted font-semibold text-primary'
                   : 'text-muted-foreground',
               )}
@@ -67,5 +71,17 @@ export function TabBar({ space, variant, labels }: Props) {
         );
       })}
     </ul>
+  );
+
+  if (variant !== 'bar') return list;
+
+  // The active pill slides under the tabs instead of jumping (direction A).
+  return (
+    <div className="relative">
+      {index >= 0 && (
+        <span aria-hidden="true" className={cn('tab-indicator', indicatorPositions[index])} />
+      )}
+      {list}
+    </div>
   );
 }
