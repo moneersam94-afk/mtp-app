@@ -329,13 +329,16 @@ declare
   cur_session public.casino_sessions;
   session_limit integer := (private.casino_limit(p_user, 'session_minutes')).minutes;
   reminder integer := (private.casino_limit(p_user, 'reminder_minutes')).minutes;
+  need_age integer;
 begin
   if block.id is not null then
     raise exception 'The casino is locked for you until %', coalesce(block.ends_at::text, 'you reopen it')
       using errcode = 'PT409', hint = 'locked';
   end if;
+  -- Read before the query: a setting inside a WHERE clause would be evaluated when it is planned.
+  need_age := private.setting_numeric('casino.min_age');
   if not exists (select 1 from public.casino_age_confirmations a
-                 where a.user_id = p_user and a.min_age >= private.setting_numeric('casino.min_age')) then
+                 where a.user_id = p_user and a.min_age >= need_age) then
     raise exception 'Confirm your age first' using errcode = 'PT409', hint = 'age_required';
   end if;
   if private.request_country() <> '' and private.setting_value('casino.demo_blocked_countries')
@@ -475,8 +478,10 @@ declare
   limit_reminder record;
   cur_session public.casino_sessions;
   live boolean;
+  need_age integer;
 begin
   perform private.require_feature('casino_demo');
+  need_age := private.setting_numeric('casino.min_age');
   block := private.casino_active_block(me);
   if block.id is not null then
     select * into reopen from public.casino_reopen_requests r where r.block_id = block.id;
@@ -488,9 +493,8 @@ begin
     and cur_session.last_bet_at > pg_catalog.now() - private.setting_duration('casino.session_gap');
 
   return query select
-    exists (select 1 from public.casino_age_confirmations a
-            where a.user_id = me and a.min_age >= private.setting_numeric('casino.min_age')),
-    private.setting_numeric('casino.min_age')::integer,
+    exists (select 1 from public.casino_age_confirmations a where a.user_id = me and a.min_age >= need_age),
+    need_age,
     block.kind, block.ends_at, block.id is not null and block.ends_at is null,
     coalesce(block.kind = 'exclusion' and block.ends_at <= pg_catalog.now() and reopen.block_id is null, false),
     reopen.effective_at,
