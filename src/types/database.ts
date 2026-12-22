@@ -7278,7 +7278,10 @@ export type Database = {
         };
         Returns: number;
       };
-      request_my_casino_reopen: { Args: { p_request_id: string }; Returns: string };
+      request_my_casino_reopen: {
+        Args: { p_request_id: string };
+        Returns: string;
+      };
       request_reviewed_withdrawal: {
         Args: {
           p_address: string;
