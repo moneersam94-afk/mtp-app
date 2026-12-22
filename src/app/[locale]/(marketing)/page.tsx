@@ -12,7 +12,7 @@ import { readLocale } from '@/lib/read-locale';
 
 const steps = ['one', 'two', 'three'] as const;
 const features = ['managed', 'demo', 'academy', 'challenges', 'team', 'levels'] as const;
-const facts = ['published', 'stopLoss', 'deposit', 'withdrawal'] as const;
+const facts = ['stopLoss', 'deposit', 'withdrawal'] as const;
 const questions = ['deposit', 'withdraw', 'guaranteed', 'referral'] as const;
 
 export async function generateMetadata({ params }: PageProps<'/[locale]'>): Promise<Metadata> {
@@ -80,15 +80,6 @@ export default async function LandingPage({ params }: PageProps<'/[locale]'>) {
             text: t(`steps.${id}.text`),
           }))}
         />
-      </section>
-
-      <section aria-labelledby="results-title" className="bg-background px-4 py-20 text-foreground">
-        <div className="mx-auto flex w-full max-w-3xl flex-col gap-4 text-center">
-          <h2 id="results-title" className="display-title text-balance">
-            {t('results.title')}
-          </h2>
-          <p className="text-lg text-pretty text-muted-foreground">{t('results.text')}</p>
-        </div>
       </section>
 
       <section aria-labelledby="spaces-title" className="bg-background px-4 py-20 text-foreground">

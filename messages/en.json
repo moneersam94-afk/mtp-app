@@ -4208,7 +4208,7 @@
     "howItWorks": "How it works",
     "headline": "Learn. Practice free.",
     "headlineAccent": "Then decide.",
-    "subline": "An academy that teaches you step by step, a demo account with virtual money to practice risk-free, and managed trades whose every result is published, wins and losses alike.",
+    "subline": "An academy that teaches you step by step, a demo account with virtual money to practice risk-free, and managed trades you join with the amount you choose.",
     "tryDemo": "Try the free demo",
     "risk": "Trading involves risk. You may lose some or all of the amount you put in. Returns are never guaranteed.",
     "steps": {
@@ -4224,10 +4224,6 @@
         "title": "Join trades.",
         "text": "With the trade's code while it is open, or automatically with a share you choose. You see the stop-loss before you join."
       }
-    },
-    "results": {
-      "title": "Every result, published",
-      "text": "When a managed trade closes, we publish its result, profit or loss, with its proof. You won't see numbers here until the first trade closes."
     },
     "spaces": {
       "title": "Two spaces",
@@ -4260,7 +4256,7 @@
       },
       "team": {
         "title": "Team and referral",
-        "text": "Invite friends and earn a share of the platform's fee on their profits, two generations only. Nothing on deposits."
+        "text": "Invite friends and get rewarded when they profit in managed trades, two generations only. Nothing on deposits."
       },
       "levels": {
         "title": "Levels",
@@ -4269,7 +4265,6 @@
     },
     "security": {
       "title": "Security and transparency",
-      "published": "Every closed trade is published, wins and losses.",
       "stopLoss": "You see the planned stop-loss before you join any trade.",
       "deposit": "A deposit reaches your balance only after the blockchain confirms it.",
       "withdrawal": "No withdrawal without two-factor authentication and identity verification."
@@ -4286,11 +4281,11 @@
       },
       "guaranteed": {
         "question": "Are profits guaranteed?",
-        "answer": "No. A trade can win or lose, and you may lose some or all of what you put in. That's why we publish every result and show the stop-loss before you join."
+        "answer": "No. A trade can win or lose, and you may lose some or all of what you put in. That's why we show the stop-loss before you join."
       },
       "referral": {
         "question": "How does referral work?",
-        "answer": "You earn a share of the platform's fee on the profits of the people you invite and the people they invite, two generations only. Nothing on deposits or capital."
+        "answer": "You get rewarded when the people you invite profit, and when the people they invite do, two generations only. Nothing on deposits or capital."
       }
     },
     "cta": "Start learning today, for free.",
