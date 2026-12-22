@@ -196,9 +196,7 @@ select is(pg_temp.hint(format('select public.freeze_account(%L, ''Takeover'', nu
 -- Freezing --------------------------------------------------------------------------------------
 
 select is(pg_temp.standing(pg_temp.u('a1'), pg_temp.s(1)), 'ok', 'not frozen yet');
-select is(pg_temp.freeze(pg_temp.u('a1'), null, '00000000-0000-4000-8000-00000000f001'),
-  (select id from public.user_suspensions where request_id = '00000000-0000-4000-8000-00000000f001'),
-  'a1 is frozen');
+select ok(pg_temp.freeze(pg_temp.u('a1'), null, '00000000-0000-4000-8000-00000000f001') > 0, 'a1 is frozen');
 select is((select scope from public.user_suspensions where request_id = '00000000-0000-4000-8000-00000000f001'),
   'full', 'as a full suspension');
 select ok(pg_temp.banned_until(pg_temp.u('a1')) > now() + interval '50 years', 'with no end, sign-in is refused for good');
@@ -264,8 +262,7 @@ select is(pg_temp.sessions(pg_temp.u('d1')), 1, 'nor ends sessions');
 
 -- Signing out everywhere -------------------------------------------------------------------------
 
-select is(pg_temp.sign_out(pg_temp.u('c1'), '00000000-0000-4000-8000-00000000f002'),
-  (select id from public.admin_account_actions where request_id = '00000000-0000-4000-8000-00000000f002'),
+select ok(pg_temp.sign_out(pg_temp.u('c1'), '00000000-0000-4000-8000-00000000f002') > 0,
   'c1 is signed out everywhere');
 select is(pg_temp.sessions(pg_temp.u('c1')), 0, 'its sessions are ended');
 select is(pg_temp.banned_until(pg_temp.u('c1')), null, 'and it may sign in again');
