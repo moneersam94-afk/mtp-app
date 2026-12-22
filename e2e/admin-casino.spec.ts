@@ -26,6 +26,8 @@ for (const locale of locales) {
 
     test('see the sections and add a wheel table', async ({ page, context }, testInfo) => {
       test.skip(testInfo.project.name === 'mobile-chromium', 'covered by the other two projects');
+      // WebKit cannot capture an image taller than 32767 px, and this page on a phone is taller.
+      const fullPage = testInfo.project.name !== 'mobile-webkit';
       // Long: the add waits for a new authenticator code.
       test.setTimeout(180_000);
       await standInForGoogle(context);
@@ -63,7 +65,7 @@ for (const locale of locales) {
       // One row per game in each period.
       await expect(page.getByTestId('casino-stats-all').getByRole('row')).toHaveCount(4);
       await testInfo.attach('casino-admin', {
-        body: await page.screenshot({ fullPage: true }),
+        body: await page.screenshot({ fullPage }),
         contentType: 'image/png',
       });
 
@@ -96,7 +98,7 @@ for (const locale of locales) {
           where action = 'wheel_add' and reason = 'End-to-end wheel table'`),
       ).not.toBe('0');
       await testInfo.attach('casino-admin-added', {
-        body: await page.screenshot({ fullPage: true }),
+        body: await page.screenshot({ fullPage }),
         contentType: 'image/png',
       });
     });
