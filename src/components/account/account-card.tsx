@@ -1,7 +1,7 @@
 import { BadgeCheck, Crown, Gauge, UsersRound } from 'lucide-react';
 import { getTranslations } from 'next-intl/server';
 
-import { knownLevel, levelColor } from '@/components/levels/levels';
+import { knownLevel, levelMetal } from '@/components/levels/levels';
 import { Link } from '@/i18n/navigation';
 import type { Locale } from '@/i18n/routing';
 import type { AccountSummary } from '@/lib/account-summary';
@@ -81,8 +81,10 @@ export async function AccountCard({
                 icon={<RowIcon icon={Gauge} />}
                 label={t('accountHub.level')}
                 value={
-                  <span className="inline-flex items-center gap-1.5">
-                    <Crown aria-hidden="true" className={`size-4 shrink-0 ${levelColor[level]}`} />
+                  <span
+                    className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-sm font-semibold ${levelMetal[level]}`}
+                  >
+                    <Crown aria-hidden="true" className="size-3.5 shrink-0" />
                     {t(`trades.limits.levels.${level}`)}
                   </span>
                 }

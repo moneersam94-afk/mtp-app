@@ -11,7 +11,7 @@ import type { Locale } from '@/i18n/routing';
 import { parseUsdt } from '@/lib/money';
 import { cn } from '@/lib/utils';
 
-import { knownLevel, levelColor, type LevelRow, type LevelRules } from './levels';
+import { knownLevel, levelMetal, type LevelRow, type LevelRules } from './levels';
 
 /**
  * The account's level on the brand card: this week's trades, and the fee and limit joining
@@ -43,9 +43,12 @@ export async function LevelHero({ locale, limits }: { locale: Locale; limits: Tr
           {level && (
             <span
               aria-hidden="true"
-              className="inline-flex size-9 shrink-0 items-center justify-center rounded-full bg-on-hero/15"
+              className={cn(
+                'inline-flex size-10 shrink-0 items-center justify-center rounded-full shadow-floating',
+                levelMetal[level],
+              )}
             >
-              <Crown className={cn('size-5', levelColor[level])} />
+              <Crown className="size-5" />
             </span>
           )}
           <span data-testid="level-name">
@@ -180,11 +183,12 @@ export async function LevelLadder({
                 <span
                   aria-hidden="true"
                   className={cn(
-                    'inline-flex size-10 shrink-0 items-center justify-center rounded-full bg-muted',
-                    mine && 'ring-2 ring-primary',
+                    'inline-flex size-10 shrink-0 items-center justify-center rounded-full',
+                    level ? levelMetal[level] : 'bg-muted',
+                    mine && 'ring-2 ring-primary ring-offset-2 ring-offset-card',
                   )}
                 >
-                  {level && <Crown className={cn('size-5', levelColor[level])} />}
+                  {level && <Crown className="size-5" />}
                 </span>
                 <div className="flex min-w-0 grow basis-40 flex-col">
                   <span className="flex flex-wrap items-center gap-2 font-semibold">
