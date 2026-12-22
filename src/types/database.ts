@@ -693,6 +693,24 @@ export type Database = {
         };
         Relationships: [];
       };
+      casino_acknowledgements: {
+        Row: {
+          accepted_at: string;
+          user_id: string;
+          version: number;
+        };
+        Insert: {
+          accepted_at?: string;
+          user_id: string;
+          version: number;
+        };
+        Update: {
+          accepted_at?: string;
+          user_id?: string;
+          version?: number;
+        };
+        Relationships: [];
+      };
       casino_actions: {
         Row: {
           action: string;
@@ -829,6 +847,33 @@ export type Database = {
             referencedColumns: ['id'];
           },
         ];
+      };
+      casino_disclosures: {
+        Row: {
+          body_ar: string;
+          body_en: string;
+          published_at: string;
+          published_by: string;
+          request_id: string;
+          version: number;
+        };
+        Insert: {
+          body_ar: string;
+          body_en: string;
+          published_at?: string;
+          published_by: string;
+          request_id: string;
+          version: number;
+        };
+        Update: {
+          body_ar?: string;
+          body_en?: string;
+          published_at?: string;
+          published_by?: string;
+          request_id?: string;
+          version?: number;
+        };
+        Relationships: [];
       };
       casino_demo_rounds: {
         Row: {
@@ -982,6 +1027,7 @@ export type Database = {
       };
       casino_limit_changes: {
         Row: {
+          amount: number | null;
           created_at: string;
           effective_at: string;
           id: number;
@@ -991,6 +1037,7 @@ export type Database = {
           user_id: string;
         };
         Insert: {
+          amount?: number | null;
           created_at?: string;
           effective_at: string;
           id?: never;
@@ -1000,6 +1047,7 @@ export type Database = {
           user_id: string;
         };
         Update: {
+          amount?: number | null;
           created_at?: string;
           effective_at?: string;
           id?: never;
@@ -1079,20 +1127,101 @@ export type Database = {
           },
         ];
       };
+      casino_rounds: {
+        Row: {
+          bet: number;
+          created_at: string;
+          game: string;
+          id: number;
+          ledger_transaction_id: number | null;
+          multiplier: number;
+          nonce: number;
+          payout: number;
+          request_id: string;
+          result: number | null;
+          rise_edge: number | null;
+          rise_stop: number | null;
+          rise_target: number | null;
+          roll_over: boolean | null;
+          seed_id: number;
+          threshold: number | null;
+          user_id: string;
+          wheel_segment: number | null;
+          wheel_table_id: number | null;
+          win_chance: number;
+          won: boolean;
+        };
+        Insert: {
+          bet: number;
+          created_at?: string;
+          game: string;
+          id?: never;
+          ledger_transaction_id?: number | null;
+          multiplier: number;
+          nonce: number;
+          payout: number;
+          request_id: string;
+          result?: number | null;
+          rise_edge?: number | null;
+          rise_stop?: number | null;
+          rise_target?: number | null;
+          roll_over?: boolean | null;
+          seed_id: number;
+          threshold?: number | null;
+          user_id: string;
+          wheel_segment?: number | null;
+          wheel_table_id?: number | null;
+          win_chance: number;
+          won: boolean;
+        };
+        Update: {
+          bet?: number;
+          created_at?: string;
+          game?: string;
+          id?: never;
+          ledger_transaction_id?: number | null;
+          multiplier?: number;
+          nonce?: number;
+          payout?: number;
+          request_id?: string;
+          result?: number | null;
+          rise_edge?: number | null;
+          rise_stop?: number | null;
+          rise_target?: number | null;
+          roll_over?: boolean | null;
+          seed_id?: number;
+          threshold?: number | null;
+          user_id?: string;
+          wheel_segment?: number | null;
+          wheel_table_id?: number | null;
+          win_chance?: number;
+          won?: boolean;
+        };
+        Relationships: [];
+      };
       casino_state: {
         Row: {
           id: boolean;
           kill_on: boolean;
+          real_on: boolean;
+          real_paused_at: string | null;
+          real_resumed_at: string | null;
           updated_at: string;
         };
         Insert: {
           id?: boolean;
           kill_on?: boolean;
+          real_on?: boolean;
+          real_paused_at?: string | null;
+          real_resumed_at?: string | null;
           updated_at?: string;
         };
         Update: {
           id?: boolean;
           kill_on?: boolean;
+          real_on?: boolean;
+          real_paused_at?: string | null;
+          real_resumed_at?: string | null;
           updated_at?: string;
         };
         Relationships: [];
@@ -5367,6 +5496,7 @@ export type Database = {
       [_ in never]: never;
     };
     Functions: {
+      accept_casino_disclosure: { Args: { p_version: number }; Returns: string };
       accept_house_disclosure: { Args: { p_version: number }; Returns: string };
       add_withdrawal_sender: {
         Args: { p_address: string; p_label: string };
@@ -5468,6 +5598,26 @@ export type Database = {
           symbol: string;
           updated_at: string;
         }[];
+      };
+      admin_fund_casino_reserve: {
+        Args: { p_amount: string; p_reason: string; p_request_id: string };
+        Returns: number;
+      };
+      admin_publish_casino_disclosure: {
+        Args: { p_body_ar: string; p_body_en: string; p_reason: string; p_request_id: string };
+        Returns: number;
+      };
+      admin_resume_casino_real: {
+        Args: { p_reason: string; p_request_id: string };
+        Returns: undefined;
+      };
+      admin_set_casino_real: {
+        Args: { p_on: boolean; p_reason: string; p_request_id: string };
+        Returns: undefined;
+      };
+      admin_withdraw_casino_reserve: {
+        Args: { p_amount: string; p_reason: string; p_request_id: string };
+        Returns: number;
       };
       admin_fund_house_reserve: {
         Args: { p_amount: string; p_reason: string; p_request_id: string };
@@ -6398,6 +6548,16 @@ export type Database = {
           stop_loss_level: string;
         }[];
       };
+      get_casino_disclosure: {
+        Args: never;
+        Returns: {
+          accepted_at: string;
+          body_ar: string;
+          body_en: string;
+          published_at: string;
+          version: number;
+        }[];
+      };
       get_house_disclosure: {
         Args: never;
         Returns: {
@@ -6488,6 +6648,7 @@ export type Database = {
         Args: never;
         Returns: {
           available: string;
+          casino: string;
           in_positions: string;
           in_trades: string;
           pending_rewards: string;
@@ -6530,6 +6691,57 @@ export type Database = {
           period_result: string;
           period_started_at: string;
           starting_chips: string;
+        }[];
+      };
+      get_my_casino_money_limits: {
+        Args: never;
+        Returns: {
+          amount: string;
+          kind: string;
+          pending_amount: string;
+          pending_at: string;
+          pending_removal: boolean;
+          period_started_at: string;
+          used: string;
+        }[];
+      };
+      get_my_casino_real_rounds: {
+        Args: { p_before?: number; p_limit: number };
+        Returns: {
+          bet: string;
+          client_seed: string;
+          created_at: string;
+          game: string;
+          id: number;
+          multiplier: string;
+          nonce: number;
+          payout: string;
+          result: number;
+          rise_edge: string;
+          rise_stop: string;
+          rise_target: string;
+          roll_over: boolean;
+          seed_id: number;
+          server_seed: string;
+          server_seed_hash: string;
+          threshold: number;
+          wheel_segment: number;
+          wheel_segments: string[];
+          wheel_table_id: number;
+          win_chance: string;
+          won: boolean;
+        }[];
+      };
+      get_my_casino_real_status: {
+        Args: never;
+        Returns: {
+          available: string;
+          blockers: string[];
+          casino: string;
+          closed_reason: string;
+          max_payout: string;
+          open: boolean;
+          open_games: string[];
         }[];
       };
       get_my_casino_safety: {
@@ -7224,6 +7436,52 @@ export type Database = {
           won: boolean;
         }[];
       };
+      play_casino_real_rise: {
+        Args: { p_bet: string; p_request_id: string; p_target: string };
+        Returns: {
+          balance: string;
+          nonce: number;
+          payout: string;
+          round_id: number;
+          seed_id: number;
+          stop: string;
+          target: string;
+          win_chance: string;
+          won: boolean;
+        }[];
+      };
+      play_casino_real_roll: {
+        Args: {
+          p_bet: string;
+          p_over: boolean;
+          p_request_id: string;
+          p_threshold: number;
+        };
+        Returns: {
+          balance: string;
+          multiplier: string;
+          nonce: number;
+          payout: string;
+          result: number;
+          round_id: number;
+          seed_id: number;
+          win_chance: string;
+          won: boolean;
+        }[];
+      };
+      play_casino_real_wheel: {
+        Args: { p_bet: string; p_request_id: string; p_table: number };
+        Returns: {
+          balance: string;
+          multiplier: string;
+          nonce: number;
+          payout: string;
+          round_id: number;
+          seed_id: number;
+          segment: number;
+          won: boolean;
+        }[];
+      };
       preview_reviewed_withdrawal: {
         Args: { p_amount: string };
         Returns: {
@@ -7449,6 +7707,10 @@ export type Database = {
         Returns: undefined;
       };
       set_my_avatar: { Args: { p_path: string }; Returns: undefined };
+      set_my_casino_money_limit: {
+        Args: { p_amount: string; p_kind: string; p_request_id: string };
+        Returns: string;
+      };
       set_my_casino_limit: {
         Args: { p_kind: string; p_minutes: number; p_request_id: string };
         Returns: string;
@@ -7539,6 +7801,14 @@ export type Database = {
           p_user: string;
         };
         Returns: number;
+      };
+      transfer_from_casino: {
+        Args: { p_amount: string; p_request_id: string };
+        Returns: { available: string; casino: string; transaction_id: number }[];
+      };
+      transfer_to_casino: {
+        Args: { p_amount: string; p_request_id: string };
+        Returns: { available: string; casino: string; transaction_id: number }[];
       };
       unblock_withdrawal_address: {
         Args: { p_address: string };

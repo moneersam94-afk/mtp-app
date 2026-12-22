@@ -72,6 +72,7 @@ export const notificationEvents = [
   'admin.house_outage',
   'admin.house_limit',
   'admin.house_check',
+  'admin.casino_reserve',
   'house.position_closed',
   'house.margin_call',
   'house.order_filled',
@@ -233,17 +234,19 @@ export function notificationParts(event: string, raw: unknown): NotificationPart
               event === 'admin.house_limit' ||
               event === 'admin.house_check'
             ? '/admin/house'
-            : event === 'academy.task_done'
-              ? lessonLink(payload.lesson_id)
-              : event.startsWith('board.')
-                ? boardOf(payload.board) === 'referral'
-                  ? '/account/team'
-                  : '/academy'
-                : event === 'demo.position_closed' ||
-                    event === 'demo.order_filled' ||
-                    event === 'demo.order_expired'
-                  ? '/demo/trading'
-                  : (links[event.split('.')[0] ?? ''] ?? null));
+            : event === 'admin.casino_reserve'
+              ? '/admin/casino'
+              : event === 'academy.task_done'
+                ? lessonLink(payload.lesson_id)
+                : event.startsWith('board.')
+                  ? boardOf(payload.board) === 'referral'
+                    ? '/account/team'
+                    : '/academy'
+                  : event === 'demo.position_closed' ||
+                      event === 'demo.order_filled' ||
+                      event === 'demo.order_expired'
+                    ? '/demo/trading'
+                    : (links[event.split('.')[0] ?? ''] ?? null));
   const parts = (values: NotificationParts['values'], when: unknown = null): NotificationParts => ({
     values,
     when: moment(when),
@@ -427,6 +430,11 @@ export function notificationParts(event: string, raw: unknown): NotificationPart
         day: text(payload, 'day') || '—',
       });
     }
+    case 'admin.casino_reserve':
+      return parts({
+        drop: text(payload, 'drop_percent') || '—',
+        paused: payload.paused === true ? 'yes' : 'no',
+      });
     case 'house.correction': {
       const difference = text(payload, 'difference');
       const moved = text(payload, 'moved');

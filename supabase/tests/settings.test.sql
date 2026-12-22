@@ -179,6 +179,7 @@ select results_eq(
       ('casino.break_periods'), ('casino.correction_window'),
       ('casino.demo_chips'), ('casino.demo_reset_period'), ('casino.exclusion_periods'),
       ('casino.limit_raise_wait'), ('casino.max_bets_per_second'),
+      ('casino.real_age_min'), ('casino.real_allowed_countries'),
       ('casino.reality_check_interval'), ('casino.roll_max_win_chance_percent'),
       ('casino.rtp_alert_drift_percent'), ('casino.session_gap'),
       ('casino.user_daily_bet_limit'), ('casino.user_daily_loss_limit'),
