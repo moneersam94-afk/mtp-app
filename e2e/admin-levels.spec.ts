@@ -37,7 +37,9 @@ for (const locale of locales) {
 
       // The owner's own profile shows the level group and its actions.
       await page.goto(localized(locale, `/admin/subscribers/${userId(email)}`));
-      await expect(page.getByRole('heading', { name: l.standing.title, exact: true })).toBeVisible();
+      await expect(
+        page.getByRole('heading', { name: l.standing.title, exact: true }),
+      ).toBeVisible();
       await expect(page.getByTestId('standing-level')).toHaveText(l.levelNames.bronze);
       await expect(page.getByTestId('level-pin-form')).toBeVisible();
       await expect(page.getByTestId('rank-pin-form')).toBeVisible();
