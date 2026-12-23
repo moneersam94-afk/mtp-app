@@ -21,6 +21,7 @@ import { Link } from '@/i18n/navigation';
 import { hasCasinoBalance, isBlocker, realView } from '@/lib/casino/real';
 import type { RiseTerms, WheelTable } from '@/lib/casino/rise-wheel';
 import { chipsText, type RollTerms } from '@/lib/casino/roll';
+import { gameOf } from '@/lib/casino/round-headline';
 import { readLocale } from '@/lib/read-locale';
 import { supabaseServer } from '@/lib/supabase/server';
 
@@ -88,6 +89,8 @@ export default async function Page({ params, searchParams }: PageProps<'/[locale
   // real bets now comes from the real status.
   const gameOpen = status.open_games.includes(game);
   const rules = terms?.data?.[0];
+  // This game's own rounds, for the latest-results strip.
+  const recent = ((rounds?.data ?? []) as CasinoRound[]).filter((row) => gameOf(row) === game);
   const termsReady = !!terms && !terms.error && (!!rules || game === 'wheel');
   const failed =
     (needsSafety && (!safetyRead || safetyRead.error || !safety)) ||
@@ -234,11 +237,13 @@ export default async function Page({ params, searchParams }: PageProps<'/[locale
                     <CrownRise
                       space="real"
                       terms={{ ...(rules as RiseTerms), open: gameOpen }}
+                      recent={recent}
                       chips={status.casino}
                     />
                   ) : game === 'wheel' ? (
                     <RoyalWheel
                       space="real"
+                      recent={recent}
                       tables={((terms?.data ?? []) as WheelTable[]).map((table) => ({
                         ...table,
                         open: gameOpen,
@@ -249,6 +254,7 @@ export default async function Page({ params, searchParams }: PageProps<'/[locale
                     <CrownRoll
                       space="real"
                       terms={{ ...(rules as RollTerms), open: gameOpen }}
+                      recent={recent}
                       chips={status.casino}
                     />
                   )}
