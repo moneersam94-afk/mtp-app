@@ -4,6 +4,12 @@ create extension if not exists pgtap with schema extensions;
 
 select plan(60);
 
+-- The owner's seven days are taken away inside this test, so the empty case is tested first.
+alter table public.setting_versions disable trigger user;
+delete from public.setting_versions where setting_key = 'levels.downgrade_notice';
+alter table public.setting_versions enable trigger user;
+
+
 create function pg_temp.sign_in(user_id uuid, aal text, code_seconds_ago integer)
 returns void
 language sql
