@@ -77,10 +77,17 @@ function ReminderBody({ onDone, space }: { onDone: () => void; space: Space }) {
         </div>
         <div className="flex min-w-0 flex-col">
           <dt className="text-sm text-muted-foreground">{t('result')}</dt>
-          <dd className="font-semibold wrap-anywhere tabular-nums" dir="ltr">
-            {session.result === null
-              ? '—'
-              : `${chipsText(session.result)} ${space === 'real' ? real('unit') : t('unit')}`}
+          <dd className="font-semibold wrap-anywhere">
+            {session.result === null ? (
+              '—'
+            ) : (
+              <>
+                <bdi dir="ltr" className="tabular-nums">
+                  {chipsText(session.result)}
+                </bdi>{' '}
+                {space === 'real' ? real('unit') : t('unit')}
+              </>
+            )}
           </dd>
         </div>
       </dl>

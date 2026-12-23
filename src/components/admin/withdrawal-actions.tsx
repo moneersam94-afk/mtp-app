@@ -158,6 +158,7 @@ function WithdrawalCard({
   aside?: ReactNode;
 }) {
   const t = useTranslations('admin.withdrawals');
+  const levels = useTranslations('admin.levels.levelNames');
   const locale = useLocale() as Locale;
   return (
     <li
@@ -173,6 +174,8 @@ function WithdrawalCard({
         </span>
         <span className="inline-flex flex-wrap gap-1">
           <Tag>{t(`status.${row.status as 'pending'}`)}</Tag>
+          <Tag>{levels(row.user_level as 'bronze')}</Tag>
+          {row.priority && <Tag>{t('row.priority')}</Tag>}
           {row.kyc_status !== 'approved' && <Tag>{t('row.kycMissing')}</Tag>}
           {row.user_paused && <Tag>{t('row.userPaused')}</Tag>}
           {row.user_frozen && <Tag>{t('row.userFrozen')}</Tag>}

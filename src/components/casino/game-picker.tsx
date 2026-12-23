@@ -20,7 +20,7 @@ export function GamePicker({ current, space = 'demo' }: { current: Game; space?:
           aria-current={game === current ? 'page' : undefined}
           data-testid={`game-${game}`}
           className={cn(
-            'inline-flex min-h-11 flex-1 pressable items-center justify-center rounded-lg px-3 text-center hover:bg-muted',
+            'inline-flex min-h-11 flex-1 pressable items-center justify-center rounded-lg px-3 text-center whitespace-nowrap hover:bg-muted',
             game === current && 'bg-muted font-semibold',
           )}
         >
