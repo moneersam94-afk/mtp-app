@@ -344,7 +344,13 @@ for (const locale of locales) {
       await rename.getByLabel(s.security.reason).fill('Rude name, ticket 7');
       await rename.getByLabel(appCode, { exact: true }).fill(await freshCode(totp));
       await rename.getByRole('button', { name: s.security.username.button }).click();
-      await expect(admin.getByText(s.done.usernameChanged)).toBeVisible({ timeout: 15_000 });
+      // On a refusal, fail with what the screen said. Only alerts with text: Next.js keeps an
+      // empty one for its route announcer.
+      const refusal = admin.getByRole('alert').filter({ hasText: /\S/ });
+      await expect(admin.getByText(s.done.usernameChanged).or(refusal)).toBeVisible({
+        timeout: 15_000,
+      });
+      expect(await refusal.allInnerTexts()).toEqual([]);
       await admin.reload();
       await expect(admin.getByText(name).first()).toBeVisible();
 
