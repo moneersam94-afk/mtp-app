@@ -71,6 +71,7 @@ insert into auth.users (id, email, email_confirmed_at, phone, raw_user_meta_data
 select private.bootstrap_owner('00000000-0000-4000-8000-0000000000f0', 'Test owner');
 
 -- a1: no money left, a username, a picture, every way in, a device with its address.
+insert into public.username_claims (username, user_id) values ('alpha_one', pg_temp.u('a1'));
 update public.profiles set username = 'alpha_one', avatar_path = pg_temp.u('a1') || '/' || pg_temp.u('c8') || '.webp'
   where id = pg_temp.u('a1');
 create temp table tree_before as
