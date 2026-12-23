@@ -60,23 +60,28 @@ export default async function Page({ params }: PageProps<'/[locale]/real/wallet'
       {failed || !balances.data?.[0] || !stats.data?.[0] ? (
         <Notice kind="error" title={t('wallet.deposit.error')} />
       ) : (
-        <>
-          <WalletSummary
-            locale={locale}
-            balances={balances.data[0] as Balances}
-            weekResult={week.error ? null : week.data}
-            trend={trend.error ? null : (trend.data ?? []).map((row) => row.total)}
-          />
-          <WalletActions locale={locale} />
-          {external && !external.error && (
-            <ExternalWallet
-              address={external.data?.[0]?.address ?? null}
-              projectId={walletConnectProject()}
+        // Wide screens: the balance and its actions on one side, movements and stats on the other.
+        <div data-wide className="grid grid-cols-1 gap-4 lg:grid-cols-2 lg:items-start lg:gap-6">
+          <div className="flex min-w-0 flex-col gap-4 lg:sticky lg:top-24">
+            <WalletSummary
+              locale={locale}
+              balances={balances.data[0] as Balances}
+              weekResult={week.error ? null : week.data}
+              trend={trend.error ? null : (trend.data ?? []).map((row) => row.total)}
             />
-          )}
-          <WalletRecent locale={locale} rows={(history.data ?? []) as HistoryRow[]} />
-          <WalletStats locale={locale} stats={stats.data[0] as Stats} />
-        </>
+            <WalletActions locale={locale} />
+            {external && !external.error && (
+              <ExternalWallet
+                address={external.data?.[0]?.address ?? null}
+                projectId={walletConnectProject()}
+              />
+            )}
+          </div>
+          <div className="flex min-w-0 flex-col gap-4">
+            <WalletRecent locale={locale} rows={(history.data ?? []) as HistoryRow[]} />
+            <WalletStats locale={locale} stats={stats.data[0] as Stats} />
+          </div>
+        </div>
       )}
     </>
   );
