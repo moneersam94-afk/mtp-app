@@ -68,7 +68,7 @@ begin
 end;
 $$;
 
--- Whether a level puts its withdrawals first. An empty value means no.
+-- Whether a level puts its withdrawals first. An empty value, or no such level, means no.
 create function private.level_withdrawal_priority(p_level text)
 returns boolean
 language sql
@@ -76,7 +76,9 @@ stable
 security definer
 set search_path = ''
 as $$
-  select coalesce((private.setting_value('levels.' || p_level || '.withdrawal_priority'))::boolean, false);
+  select case when p_level in ('bronze', 'silver', 'gold', 'platinum', 'diamond')
+    then coalesce((private.setting_value('levels.' || p_level || '.withdrawal_priority'))::boolean, false)
+    else false end;
 $$;
 
 -- The admin's queue, now with the subscriber's level and priority: waiting requests with

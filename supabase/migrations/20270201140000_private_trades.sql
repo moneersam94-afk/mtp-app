@@ -7,7 +7,8 @@
 --  - Joining checks the level the participation records, in the same transaction.
 --  - Below the level, the trade card shows the trade locked, without its code or an amount
 --    (someone who joined and later moved down still sees their trade).
---    Auto-participation passes over those subscribers without a notice for each trade.
+--    Auto-participation passes over those subscribers without a notice for each trade, and
+--    the new-trade notice, which carries the code, goes only to the levels that may join.
 --  - The demo mirror keeps the trade, but hides its code below the level too.
 
 alter table public.trades
@@ -34,6 +35,27 @@ $$;
 
 create trigger check_min_level before insert on public.trade_participations
   for each row execute function private.check_trade_min_level();
+
+-- A new trade and its code, to every account that may join it.
+create or replace function private.notify_new_trade()
+returns trigger
+language plpgsql
+security definer
+set search_path = ''
+as $$
+begin
+  insert into public.notification_outbox (user_id, event, payload, dedupe_key)
+  select p.id, 'trade.new',
+    pg_catalog.jsonb_build_object('trade_id', new.id, 'code', new.code, 'instrument', new.instrument,
+      'closes_at', new.entry_closes_at),
+    'trade.new:' || new.id::text || ':' || p.id::text
+  from public.profiles p
+  where new.min_level is null
+    or private.level_rank(private.user_level(p.id)) >= private.level_rank(new.min_level)
+  on conflict (dedupe_key) do nothing;
+  return new;
+end;
+$$;
 
 drop function public.create_trade(
   text, text, timestamptz, timestamptz, text, text, text, text, text, boolean, boolean, text, text, uuid);

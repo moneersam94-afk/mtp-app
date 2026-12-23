@@ -2,7 +2,7 @@ begin;
 
 create extension if not exists pgtap with schema extensions;
 
-select plan(19);
+select plan(20);
 
 create function pg_temp.sign_in(user_id uuid, aal text, code_seconds_ago integer)
 returns void
@@ -144,7 +144,9 @@ select is((select count(*)::integer from public.trade_participations
   'the private trade was not joined');
 select is((select count(*)::integer from public.notification_outbox
   where user_id = pg_temp.u('b1') and payload->>'trade_id' = (select id from t where name = 'private')::text), 0,
-  'and the subscriber is not told about it');
+  'and the subscriber is not told about it, nor given its code');
+select is((select count(*)::integer from public.notification_outbox where event = 'trade.new'
+  and user_id = pg_temp.u('a1') and payload->>'code' = 'PRIV1'), 1, 'the level is told, with the code');
 
 select is_empty($$ select * from private.ledger_problems() $$, 'the ledger still balances');
 
