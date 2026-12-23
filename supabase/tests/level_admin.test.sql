@@ -190,8 +190,8 @@ select is((select joining_rewards_earned from public.admin_get_member_standing(p
 select is((select joining_reward_status from public.admin_get_member_standing(pg_temp.u('d2'))), 'review',
   'the referee''s standing shows their reward');
 alter table public.profiles disable trigger user;
-update public.profiles set referrer_id = pg_temp.u('a1') where id = pg_temp.u('b1');
-update public.profiles set referrer_id = pg_temp.u('b1') where id = pg_temp.u('d2');
+update public.profiles set referrer_id = pg_temp.u('a1'), referral_settled_at = now() where id = pg_temp.u('b1');
+update public.profiles set referrer_id = pg_temp.u('b1'), referral_settled_at = now() where id = pg_temp.u('d2');
 alter table public.profiles enable trigger user;
 select is((select second_referrer from public.admin_get_member_standing(pg_temp.u('d2'))), pg_temp.u('a1'),
   'the standing names the second generation');
