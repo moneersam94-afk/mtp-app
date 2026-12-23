@@ -248,6 +248,61 @@ for (const locale of locales) {
       await adminContext.close();
     });
 
+    test("close an account at the subscriber's request", async ({
+      page,
+      context,
+      browser,
+    }, testInfo) => {
+      test.skip(testInfo.project.name === 'mobile-chromium', 'covered by the other two projects');
+      test.setTimeout(300_000);
+
+      await standInForGoogle(context);
+      const email = newEmail('closing');
+      await signInWithEmail(page, locale, email);
+      const user = userId(email);
+
+      const adminContext = await browser.newContext({
+        storageState: { cookies: [], origins: [] },
+        locale: locale === 'ar' ? 'ar-SA' : 'en-US',
+      });
+      await standInForGoogle(adminContext);
+      const admin = await adminContext.newPage();
+      const adminEmail = newEmail('close-admin');
+      await signInWithEmail(admin, locale, adminEmail);
+      sql(
+        `insert into public.user_roles (user_id, role_key) values ('${userId(adminEmail)}', 'owner')`,
+      );
+      const totp = await addAuthenticator(admin, locale);
+      const ticket =
+        sql(`insert into public.support_tickets (user_id, request_id, category, subject)
+        values ('${user}', gen_random_uuid(), 'account', 'Please close my account') returning id`);
+      await admin.goto(localized(locale, `/admin/subscribers/${user}`));
+
+      // Closed on the subscriber's ticket: recorded on the profile, the address removed.
+      const close = admin.getByTestId('close-account-form');
+      await close.getByLabel(s.address.ticket).fill(ticket);
+      await close.getByLabel(s.close.reason).fill('Asked in their ticket');
+      await close.getByLabel(appCode, { exact: true }).fill(await freshCode(totp));
+      await close.getByRole('button', { name: s.close.submit }).click();
+      await expect(admin.getByText(s.done.closed)).toBeVisible({ timeout: 15_000 });
+      await admin.reload();
+      await expect(admin.getByTestId('subscriber-closed')).toHaveText(s.closedTag);
+      await expect(admin.getByTestId('account-closure')).toContainText('Asked in their ticket');
+      expect(sql(`select coalesce(email, 'none') from auth.users where id = '${user}'`)).toBe(
+        'none',
+      );
+      expect(
+        sql(`select count(*) from public.notification_outbox
+          where user_id = '${user}' and event = 'account.closed'`),
+      ).toBe('1');
+
+      // The subscriber's browser is signed out.
+      await context.clearCookies({ name: 'mtp-standing' });
+      await page.goto(localized(locale, '/real/trades'));
+      await expect(page).toHaveURL(/sign-in/);
+      await adminContext.close();
+    });
+
     test('change the username, the email and the withdrawal address', async ({
       page,
       context,

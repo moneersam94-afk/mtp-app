@@ -39,7 +39,8 @@ type Done =
   | 'messageSent'
   | 'broadcastSent'
   | 'exported'
-  | 'adjusted';
+  | 'adjusted'
+  | 'closed';
 type Problem = SubscriberErrorKey | 'wrongAppCode' | 'tooMany';
 type Outcome = { kind: 'done'; key: Done } | { kind: 'error'; key: Problem };
 type CallError = { code?: string; message?: string; hint?: string } | null;
@@ -549,6 +550,42 @@ export function AdjustBalanceForm({ userId }: { userId: string }) {
           />
         ))}
       </ChoiceGroup>
+    </SecurityForm>
+  );
+}
+
+/**
+ * Closes the account on the subscriber's own ticket. The database refuses while any balance
+ * is above zero; the picture's file is deleted once the profile no longer names it.
+ */
+export function CloseAccountForm({ userId }: { userId: string }) {
+  const t = useTranslations('admin.subscribers.close');
+  const [ticket, setTicket] = useState('');
+  return (
+    <SecurityForm
+      testId="close-account-form"
+      explain={t('explain')}
+      button={t('submit')}
+      done="closed"
+      fields
+      valid={/^\d+$/.test(ticket.trim())}
+      reasonLabel={t('reason')}
+      call={async (requestId, reason) => {
+        const supabase = supabaseBrowser();
+        const closed = await supabase.rpc('admin_close_account', {
+          p_user: userId,
+          p_ticket_id: Number(ticket.trim()),
+          p_reason: reason,
+          p_request_id: requestId,
+        });
+        if (!closed.error && closed.data) {
+          await supabase.storage.from(AVATAR_BUCKET).remove([closed.data]);
+        }
+        return closed;
+      }}
+      onDone={() => setTicket('')}
+    >
+      <TicketField value={ticket} onChange={setTicket} />
     </SecurityForm>
   );
 }

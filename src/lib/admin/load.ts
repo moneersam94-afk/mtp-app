@@ -3,6 +3,7 @@ import { notFound } from 'next/navigation';
 import {
   listArgs,
   readActivity,
+  readClosure,
   readDeviceReport,
   readMessages,
   readProfile,
@@ -160,7 +161,7 @@ export async function loadBroadcasts() {
  */
 export async function loadSubscriber(userId: string) {
   const supabase = await supabaseServer();
-  const [opened, devices, standing, address, activity, audit, messages, adjustments] =
+  const [opened, devices, standing, address, activity, audit, messages, adjustments, closure] =
     await Promise.all([
       supabase.rpc('admin_open_subscriber', { p_user: userId }),
       supabase.rpc('admin_subscriber_devices', { p_user: userId }),
@@ -170,6 +171,7 @@ export async function loadSubscriber(userId: string) {
       supabase.rpc('admin_subscriber_audit', { p_user: userId }),
       supabase.rpc('admin_list_messages', { p_user: userId }),
       supabase.rpc('admin_list_balance_adjustments', { p_user: userId }),
+      supabase.rpc('admin_account_closure', { p_user: userId }),
     ]);
   if (opened.error?.code === '42501' || opened.error?.code === 'P0002') notFound();
   const profile = readProfile(opened.data);
@@ -185,6 +187,7 @@ export async function loadSubscriber(userId: string) {
     audit: audit.error ? null : (audit.data ?? []),
     messages: readMessages(messages.data),
     adjustments: adjustments.data ?? [],
+    closure: readClosure(closure.data),
     failed: Boolean(opened.error) || !profile,
   };
 }

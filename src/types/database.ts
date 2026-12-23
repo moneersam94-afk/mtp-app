@@ -555,6 +555,51 @@ export type Database = {
           },
         ];
       };
+      account_closures: {
+        Row: {
+          avatar_path: string | null;
+          closed_at: string;
+          closed_by: string;
+          reason: string;
+          request_id: string;
+          ticket_id: number;
+          user_id: string;
+        };
+        Insert: {
+          avatar_path?: string | null;
+          closed_at?: string;
+          closed_by: string;
+          reason: string;
+          request_id: string;
+          ticket_id: number;
+          user_id: string;
+        };
+        Update: {
+          avatar_path?: string | null;
+          closed_at?: string;
+          closed_by?: string;
+          reason?: string;
+          request_id?: string;
+          ticket_id?: number;
+          user_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'account_closures_ticket_id_fkey';
+            columns: ['ticket_id'];
+            isOneToOne: false;
+            referencedRelation: 'support_tickets';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'account_closures_user_id_fkey';
+            columns: ['user_id'];
+            isOneToOne: true;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
       admin_account_actions: {
         Row: {
           action: string;
@@ -5319,6 +5364,7 @@ export type Database = {
         Returns: undefined;
       };
       admin_academy_tree: { Args: never; Returns: Json };
+      admin_account_closure: { Args: { p_user: string }; Returns: Json };
       admin_account_standing: { Args: { p_user: string }; Returns: Json };
       admin_add_house_maintenance: {
         Args: {
@@ -5379,6 +5425,15 @@ export type Database = {
           p_username: string;
         };
         Returns: number;
+      };
+      admin_close_account: {
+        Args: {
+          p_reason: string;
+          p_request_id: string;
+          p_ticket_id: number;
+          p_user: string;
+        };
+        Returns: string;
       };
       admin_close_support_ticket: {
         Args: { p_ticket_id: number };

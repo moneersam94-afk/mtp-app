@@ -1178,7 +1178,8 @@
         "tickets": "Support tickets",
         "messages": "Messages from the admin",
         "audit": "Audit trail",
-        "adjust": "Balance adjustment"
+        "adjust": "Balance adjustment",
+        "close": "Close the account"
       },
       "account": {
         "email": "Email",
@@ -1299,7 +1300,8 @@
         "messageSent": "The message was sent.",
         "broadcastSent": "The message was sent to everyone.",
         "exported": "The file was downloaded.",
-        "adjusted": "The balance was adjusted and the subscriber was notified."
+        "adjusted": "The balance was adjusted and the subscriber was notified.",
+        "closed": "The account is closed."
       },
       "errors": {
         "generic": "Something went wrong. Reload the page and try again.",
@@ -1334,7 +1336,10 @@
         "messageBody": "Write the message in Arabic or English, up to 2,000 characters.",
         "adjustAmount": "Enter an amount above zero, with at most six decimals.",
         "adjustBalance": "The subscriber’s available balance is not enough.",
-        "adjustBudget": "The marketing budget is not enough."
+        "adjustBudget": "The marketing budget is not enough.",
+        "notEmpty": "A balance of this account is not zero. Ask the subscriber to withdraw first, and wait for open trades to close.",
+        "heldDeposit": "A deposit of this account is held for review. Settle it first.",
+        "alreadyClosed": "This account is already closed. Reload the page."
       },
       "depositStatus": {
         "credited": "Credited",
@@ -1536,7 +1541,17 @@
         },
         "reason": "Reason (the subscriber sees it)",
         "submit": "Adjust the balance"
-      }
+      },
+      "close": {
+        "explain": "Only at the subscriber’s request, on their own support ticket, once every balance is zero and no deposit of theirs is held. It signs them out, removes every way to sign in and their personal data (email, phone, username, picture, device addresses). Financial records, identity documents and their place in the referral tree stay. This cannot be undone.",
+        "reason": "Reason",
+        "submit": "Close the account",
+        "closed": "This account is closed.",
+        "closedAt": "Closed on",
+        "closedBy": "By",
+        "ticket": "Ticket"
+      },
+      "closedTag": "Closed"
     },
     "challenges": {
       "title": "Challenges",
@@ -3031,6 +3046,10 @@
         "balance_adjusted": {
           "title": "Your balance was adjusted",
           "body": "{direction, select, debit {<n>{amount}</n> USDT was taken from your available balance.} other {<n>{amount}</n> USDT was added to your available balance.}} Reason: {reason}. You can ask about it through support."
+        },
+        "closed": {
+          "title": "Your account is closed",
+          "body": "Your account was closed as you asked. We removed your personal data, and keep financial records only for as long as the law requires. If you did not ask for this, contact us right away."
         }
       },
       "announcement": {
