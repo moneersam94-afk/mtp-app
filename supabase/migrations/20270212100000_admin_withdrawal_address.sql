@@ -165,8 +165,9 @@ $$;
 
 -- Reading ---------------------------------------------------------------------------------
 
--- The withdrawal queue, with two more columns: whether the address was set by the admin
--- (part 3) and whether the account is frozen (part 1).
+-- The withdrawal queue as the level work left it (the level and its priority), with two more
+-- columns: whether the address was set by the admin (part 3) and whether the account is
+-- frozen (part 1).
 drop function public.admin_list_withdrawals(text);
 create function public.admin_list_withdrawals(p_status text default null)
 returns table (
@@ -192,6 +193,8 @@ returns table (
   address_since timestamptz,
   sent_before integer,
   user_paused boolean,
+  user_level text,
+  priority boolean,
   address_set_by_admin boolean,
   user_frozen boolean
 )
@@ -203,6 +206,15 @@ as $$
 begin
   perform private.require_permission('withdrawals.manage');
   return query
+  with listed as (
+    select w.*, private.user_level(w.user_id) as level_now
+    from public.withdrawals w
+    where case when p_status is null
+      then w.status in ('pending', 'approved', 'in_batch', 'broadcast')
+      else w.status = p_status end
+    order by w.id desc
+    limit 200
+  )
   select w.id, w.user_id, u.email::text, w.address, w.amount::text, w.fee::text, w.net::text, w.status,
     w.created_at, w.email_confirmed_at, w.approved_at, w.batch_id, w.tx_hash, w.broadcast_at, w.problem,
     w.problem_detail, w.finished_at, w.end_reason,
@@ -210,19 +222,20 @@ begin
     (select count(*)::integer from public.withdrawals s
      where s.user_id = w.user_id and s.status = 'sent' and s.id < w.id),
     coalesce(c.paused, false),
+    w.level_now,
+    private.level_withdrawal_priority(w.level_now),
     exists (select 1 from public.admin_account_actions x
             where x.request_id = a.review_request_id and x.action = 'set_address'),
     private.is_frozen(w.user_id)
-  from public.withdrawals w
+  from listed w
   join auth.users u on u.id = w.user_id
   join public.withdrawal_addresses a on a.id = w.address_id
   left join public.kyc_status k on k.user_id = w.user_id
   left join public.withdrawal_user_controls c on c.user_id = w.user_id
-  where case when p_status is null
-    then w.status in ('pending', 'approved', 'in_batch', 'broadcast')
-    else w.status = p_status end
-  order by w.id desc
-  limit 200;
+  order by
+    w.status = 'pending'
+      and private.level_withdrawal_priority(w.level_now) desc,
+    w.id desc;
 end;
 $$;
 
