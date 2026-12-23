@@ -13,8 +13,12 @@ set -euo pipefail
 dir=$(cd "${1:?Usage: restore.sh <folder>}" && pwd)
 here=$(dirname "$0")
 
+# Grants on server parameters (GRANT SET ON PARAMETER ... TO supabase_realtime_admin) belong to
+# Supabase's own roles: only a superuser may give them, and every new project already has them.
+grep -Ev '^(GRANT|REVOKE) .* ON PARAMETER ' "$dir/roles.sql" > "$dir/roles.restore.sql" || true
+
 BACKUP_DIR=$dir bash "$here/psql.sh" --quiet --single-transaction \
-  -f /backup/roles.sql \
+  -f /backup/roles.restore.sql \
   -f /backup/schema.sql \
   -c 'set session_replication_role = replica' \
   -f /backup/data.sql > /dev/null
