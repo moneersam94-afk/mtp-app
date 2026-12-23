@@ -6408,10 +6408,6 @@ export type Database = {
         }[];
       };
       admin_export_contacts: { Args: never; Returns: Json };
-      admin_fund_casino_reserve: {
-        Args: { p_amount: string; p_reason: string; p_request_id: string };
-        Returns: number;
-      };
       admin_export_subscribers: {
         Args: {
           p_has_balance?: boolean;
@@ -6435,6 +6431,10 @@ export type Database = {
           state: string;
           username: string;
         }[];
+      };
+      admin_fund_casino_reserve: {
+        Args: { p_amount: string; p_reason: string; p_request_id: string };
+        Returns: number;
       };
       admin_fund_house_reserve: {
         Args: { p_amount: string; p_reason: string; p_request_id: string };
@@ -7072,15 +7072,6 @@ export type Database = {
 
         Returns: number;
       };
-      admin_revoke_withdrawal_address: {
-        Args: {
-          p_reason: string;
-          p_request_id: string;
-          p_ticket_id: number;
-          p_user: string;
-        };
-        Returns: number;
-      };
       admin_resume_casino_real: {
         Args: { p_reason: string; p_request_id: string };
         Returns: undefined;
@@ -7093,6 +7084,15 @@ export type Database = {
           p_request_id: string;
         };
         Returns: undefined;
+      };
+      admin_revoke_withdrawal_address: {
+        Args: {
+          p_reason: string;
+          p_request_id: string;
+          p_ticket_id: number;
+          p_user: string;
+        };
+        Returns: number;
       };
       admin_save_academy_item: {
         Args: {
