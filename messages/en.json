@@ -717,7 +717,11 @@
         "exempt": "Does not count in the weekly quota",
         "noteAr": "Note in Arabic (optional)",
         "noteEn": "Note in English (optional)",
-        "submit": "Create the trade"
+        "submit": "Create the trade",
+        "minLevel": "Who may join",
+        "minLevelHint": "A private trade is shown locked, without its code, to lower levels.",
+        "minLevelPublic": "Everyone (public trade)",
+        "minLevelFrom": "{level} and above"
       },
       "detail": {
         "terms": "Terms",
@@ -739,7 +743,8 @@
         "cancelled": "Cancelled",
         "cancelReason": "Reason for cancelling",
         "back": "All trades",
-        "actions": "Actions"
+        "actions": "Actions",
+        "minLevel": "Who may join"
       },
       "limits": {
         "title": "Change the cap or the stop-loss",
@@ -901,7 +906,8 @@
         "txid": "TxID",
         "viewTx": "View on BscScan",
         "setByAdmin": "Address set by admin",
-        "userFrozen": "Account frozen"
+        "userFrozen": "Account frozen",
+        "priority": "Priority"
       },
       "problem": {
         "failed": "Failed on chain",
@@ -2983,6 +2989,190 @@
         "updated": "Last edited",
         "loadFailed": "Canned replies could not be loaded. Try again in a moment."
       }
+    },
+    "levels": {
+      "title": "Levels, ranks & referral",
+      "intro": "Set what each level and rank gives, the referral values, and decide on joining rewards held for review. Every change is saved with a reason and recorded.",
+      "loadFailed": "This could not be loaded. Reload the page.",
+      "levelsTitle": "Levels",
+      "levelsIntro": "Capital for each level, its weekly trades, fee, per-trade cap and withdrawal extras, then the rules for moving between levels.",
+      "ranksTitle": "Team ranks",
+      "ranksIntro": "What each rank needs and the share of the platform's fee it earns, then the rules for moving between ranks.",
+      "levelNames": {
+        "bronze": "Bronze",
+        "silver": "Silver",
+        "gold": "Gold",
+        "platinum": "Platinum",
+        "diamond": "Diamond"
+      },
+      "rankNames": {
+        "member": "Member",
+        "ambassador": "Ambassador",
+        "gold_ambassador": "Gold Ambassador",
+        "partner": "Partner"
+      },
+      "levelRules": "Rules for moving between levels",
+      "rankRules": "Rules for moving between ranks",
+      "fields": {
+        "min_capital": "Capital where the level starts",
+        "weekly_trades": "Real trades per week",
+        "performance_fee": "Performance fee",
+        "trade_cap": "Most in one trade",
+        "daily_withdrawal_limit": "Daily withdrawal limit",
+        "withdrawal_priority": "Withdrawals come first in the queue",
+        "capital_average_period": "Capital is averaged over",
+        "downgrade_grace": "Time below the level before moving down",
+        "downgrade_notice": "Notice before moving down",
+        "direct_active": "Active direct members needed",
+        "gen2_active": "Active second-generation members needed",
+        "gen1_share": "Share of the fee: first generation",
+        "gen2_share": "Share of the fee: second generation",
+        "active_window": "A member counts as active if they joined a trade within",
+        "enabled": "Referral is on",
+        "cookie_lifetime": "Referral link is remembered for",
+        "join_reward": "Joining reward",
+        "join_reward_min_trade": "Least first trade for the joining reward",
+        "join_reward_hold": "Joining reward is held for",
+        "welcome_fee": "Welcome performance fee",
+        "welcome_period": "Welcome fee lasts",
+        "hold_on_flag": "Hold a joining reward for review when the two accounts share a device, identity or withdrawal address"
+      },
+      "hints": {
+        "performance_fee": "Raising a fee needs the notice period to be set first; lowering is immediate.",
+        "welcome_fee": "Raising a fee needs the notice period to be set first; lowering is immediate.",
+        "weekly_trades": "A number, or unlimited.",
+        "trade_cap": "A number of USDT, or no cap."
+      },
+      "notSet": "Not set",
+      "nothing": "No value was changed.",
+      "saved": "The values were saved.",
+      "save": "Save",
+      "invalid": "Check this value.",
+      "unit": "Unit",
+      "days": "Days",
+      "months": "Months",
+      "unlimited": "Unlimited",
+      "usesPlatformLimit": "No value: this level uses the platform's daily limit.",
+      "cannotClear": "Once set, a value cannot be removed, only changed.",
+      "durationHint": "The stored value cannot be shown as days or months; typing a number replaces it",
+      "effective": "Takes effect at (optional)",
+      "effectiveHint": "Empty: now. Raising a fee must take effect after the notice period.",
+      "errors": {
+        "conflict": "This value changed since the page opened, or the action no longer applies. Reload the page and look again.",
+        "noticeNeeded": "Raising a fee needs a notice period, and it must be set first in the fee notice setting. Or set a later time for it to take effect."
+      },
+      "referral": {
+        "title": "Referral",
+        "intro": "Referral values. Shares come from the platform's own fee only.",
+        "group": "Referral values",
+        "budgetLink": "The monthly marketing budget is set on the challenges page"
+      },
+      "rewards": {
+        "title": "Joining rewards",
+        "intro": "A reward for a referrer when the person they invited completes a first real trade. Rewards held for review wait for your decision.",
+        "filters": "Filter joining rewards",
+        "filter": {
+          "open": "Review and held",
+          "released": "Released",
+          "reversed": "Reversed",
+          "unpaid": "Unpaid"
+        },
+        "empty": "No joining rewards in this list.",
+        "referee": "Invited:",
+        "referrer": "Referrer:",
+        "unpaidReason": "Why no reward was paid",
+        "releaseAt": "Releases on",
+        "status": {
+          "held": "Held",
+          "review": "Needs review",
+          "released": "Released",
+          "reversed": "Reversed",
+          "unpaid": "Unpaid"
+        },
+        "flags": {
+          "shared_device": "Same device",
+          "shared_identity": "Same identity",
+          "shared_withdrawal_address": "Same withdrawal address"
+        },
+        "unpaid": {
+          "no_reward": "No reward amount was set",
+          "referral_off": "Referral was off",
+          "suspended": "The referrer's rewards were suspended",
+          "no_budget": "The marketing budget was used up"
+        },
+        "release": "Release the reward",
+        "reverse": "Reverse the reward",
+        "released": "The reward was released.",
+        "reversed": "The reward was reversed."
+      },
+      "standing": {
+        "title": "Level and rank",
+        "level": "Level now",
+        "capital": "Average capital",
+        "capitalNote": "Over the averaging period set for levels",
+        "levelPinned": "Level is pinned to",
+        "storedNote": "the level without the pin shown here",
+        "levelBelowSince": "Below the level since",
+        "rank": "Rank now",
+        "directActive": "Active direct members",
+        "secondActive": "Active second-generation members",
+        "rankPinned": "Rank is pinned to",
+        "rankBelowSince": "Below the rank since",
+        "rewardsSuspended": "Referral rewards stopped",
+        "joiningReward": "Joining reward as invited",
+        "rewardsEarned": "Joining rewards earned from invitations"
+      },
+      "actions": {
+        "title": "Level, rank and rewards actions",
+        "level": "Pin the level",
+        "rank": "Pin the rank",
+        "rewards": "Referral rewards"
+      },
+      "pin": {
+        "level": "Level",
+        "rank": "Rank",
+        "until": "Until (optional)",
+        "untilHint": "Empty: pinned until you lift it.",
+        "set": "Pin",
+        "lift": "Lift the pin",
+        "pinned": "The pin was set.",
+        "lifted": "The pin was lifted."
+      },
+      "suspend": {
+        "explain": "Stops this subscriber from earning referral shares and joining rewards. Money already paid stays.",
+        "suspend": "Stop referral rewards",
+        "resume": "Resume referral rewards",
+        "suspended": "Referral rewards were stopped.",
+        "resumed": "Referral rewards were resumed."
+      },
+      "shares": {
+        "title": "Take back referral shares",
+        "explain": "Takes back every fee share this referrer earned from this subscriber's trades:",
+        "noReferrer": "This subscriber has no referrer.",
+        "takeBack": "Take back the shares",
+        "done": "The shares were taken back. Total returned: {total} USDT.",
+        "explainSecond": "Takes back every fee share the second-generation referrer (who invited this subscriber's referrer) earned from this subscriber's trades:",
+        "openSecond": "open their page"
+      },
+      "history": {
+        "title": "Level and rank history",
+        "what": "What",
+        "change": "Change",
+        "reason": "Reason",
+        "scope": {
+          "level": "Level",
+          "rank": "Rank"
+        },
+        "kind": {
+          "upgrade": "Moved up",
+          "downgrade": "Moved down",
+          "pin": "Pinned",
+          "unpin": "Pin lifted",
+          "pin_ended": "Pin ended",
+          "suspend": "Rewards stopped",
+          "resume": "Rewards resumed"
+        }
+      }
     }
   },
   "trades": {
@@ -3539,6 +3729,50 @@
         "share_corrected": {
           "title": "Team share corrected",
           "body": "A {generation, select, second {second-generation} other {first-generation}} share was corrected by <n>{change}</n> USDT."
+        },
+        "join_reward": {
+          "title": "Joining reward earned",
+          "body": "A member you invited qualified, so you earned <n>{amount}</n> USDT. It waits in your pending rewards and is added to your available balance from <when></when>."
+        },
+        "join_reward_released": {
+          "title": "Joining reward added",
+          "body": "<n>{amount}</n> USDT from a joining reward was added to your available balance."
+        },
+        "join_reward_reversed": {
+          "title": "Joining reward reversed",
+          "body": "A joining reward of <n>{amount}</n> USDT was reversed after a review. Contact support if you have a question."
+        },
+        "share_reversed": {
+          "title": "Team shares taken back",
+          "body": "Team shares of <n>{amount}</n> USDT were taken back after a review. Contact support if you have a question."
+        }
+      },
+      "level": {
+        "upgraded": {
+          "title": "Your level went up",
+          "body": "Your investment level is now {level, select, silver {Silver} gold {Gold} platinum {Platinum} diamond {Diamond} other {Bronze}}. Its fee, trade cap and weekly trades apply to the trades you join from now on."
+        },
+        "downgrade_notice": {
+          "title": "Your level is about to go down",
+          "body": "Your average capital has stayed below the {level, select, silver {Silver} gold {Gold} platinum {Platinum} diamond {Diamond} other {Bronze}} level. Unless it comes back up, your level becomes {toLevel, select, silver {Silver} gold {Gold} platinum {Platinum} diamond {Diamond} other {Bronze}} on <when></when>."
+        },
+        "downgraded": {
+          "title": "Your level went down",
+          "body": "Your investment level is now {level, select, silver {Silver} gold {Gold} platinum {Platinum} diamond {Diamond} other {Bronze}}. Trades you already joined keep the fee fixed when you joined them."
+        }
+      },
+      "rank": {
+        "upgraded": {
+          "title": "Your team rank went up",
+          "body": "Your team rank is now {rank, select, ambassador {Ambassador} gold_ambassador {Gold Ambassador} partner {Partner} other {Member}}. Its referral shares apply to trades closed from now on."
+        },
+        "downgrade_notice": {
+          "title": "Your team rank is about to go down",
+          "body": "Your active team members have stayed below what the {rank, select, ambassador {Ambassador} gold_ambassador {Gold Ambassador} partner {Partner} other {Member}} rank needs. Unless they come back, your rank becomes {toRank, select, ambassador {Ambassador} gold_ambassador {Gold Ambassador} partner {Partner} other {Member}} on <when></when>."
+        },
+        "downgraded": {
+          "title": "Your team rank went down",
+          "body": "Your team rank is now {rank, select, ambassador {Ambassador} gold_ambassador {Gold Ambassador} partner {Partner} other {Member}}. Shares already paid stay yours."
         }
       },
       "admin": {

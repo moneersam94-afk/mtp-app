@@ -87,54 +87,56 @@ function StatsTables({
     <div key={period} className="flex flex-col gap-2">
       <h3 className="font-semibold">{t(`stats.periods.${period}`)}</h3>
       <ScrollRegion label={t(`stats.periods.${period}`)}>
-        <table className="w-full text-start" data-testid={`${testId}-${period}`}>
-          <thead>
-            <tr className="text-sm text-muted-foreground">
-              <th scope="col" className="py-2 pe-4 text-start font-normal">
-                {t('stats.game')}
-              </th>
-              {(
-                ['rounds', 'players', 'bets', 'paid', 'houseNet', 'actual', 'expected'] as const
-              ).map((column) => (
-                <th key={column} scope="col" className="px-2 py-2 text-end font-normal">
-                  {t(`stats.${column}`)}
+        <div className="overflow-x-auto">
+          <table className="w-full text-start" data-testid={`${testId}-${period}`}>
+            <thead>
+              <tr className="text-sm text-muted-foreground">
+                <th scope="col" className="py-2 pe-4 text-start font-normal">
+                  {t('stats.game')}
                 </th>
-              ))}
-            </tr>
-          </thead>
-          <tbody className="divide-y">
-            {rows
-              .filter((row) => row.period === period)
-              .map((row) => (
-                <tr key={row.game}>
-                  <th scope="row" className="py-2 pe-4 text-start font-normal">
-                    {t(`games.names.${row.game as GameKey}`)}
+                {(
+                  ['rounds', 'players', 'bets', 'paid', 'houseNet', 'actual', 'expected'] as const
+                ).map((column) => (
+                  <th key={column} scope="col" className="px-2 py-2 text-end font-normal">
+                    {t(`stats.${column}`)}
                   </th>
-                  <td className="px-2 py-2 text-end">
-                    <N value={String(row.rounds)} />
-                  </td>
-                  <td className="px-2 py-2 text-end">
-                    <N value={String(row.players)} />
-                  </td>
-                  <td className="px-2 py-2 text-end">
-                    <N value={row.bet_total} />
-                  </td>
-                  <td className="px-2 py-2 text-end">
-                    <N value={row.paid_total} />
-                  </td>
-                  <td className="px-2 py-2 text-end">
-                    <N value={row.house_net} />
-                  </td>
-                  <td className="px-2 py-2 text-end">
-                    <N value={row.rtp_percent} suffix="%" />
-                  </td>
-                  <td className="px-2 py-2 text-end">
-                    <N value={expected} suffix="%" />
-                  </td>
-                </tr>
-              ))}
-          </tbody>
-        </table>
+                ))}
+              </tr>
+            </thead>
+            <tbody className="divide-y">
+              {rows
+                .filter((row) => row.period === period)
+                .map((row) => (
+                  <tr key={row.game}>
+                    <th scope="row" className="py-2 pe-4 text-start font-normal">
+                      {t(`games.names.${row.game as GameKey}`)}
+                    </th>
+                    <td className="px-2 py-2 text-end">
+                      <N value={String(row.rounds)} />
+                    </td>
+                    <td className="px-2 py-2 text-end">
+                      <N value={String(row.players)} />
+                    </td>
+                    <td className="px-2 py-2 text-end">
+                      <N value={row.bet_total} />
+                    </td>
+                    <td className="px-2 py-2 text-end">
+                      <N value={row.paid_total} />
+                    </td>
+                    <td className="px-2 py-2 text-end">
+                      <N value={row.house_net} />
+                    </td>
+                    <td className="px-2 py-2 text-end">
+                      <N value={row.rtp_percent} suffix="%" />
+                    </td>
+                    <td className="px-2 py-2 text-end">
+                      <N value={expected} suffix="%" />
+                    </td>
+                  </tr>
+                ))}
+            </tbody>
+          </table>
+        </div>
       </ScrollRegion>
     </div>
   ));

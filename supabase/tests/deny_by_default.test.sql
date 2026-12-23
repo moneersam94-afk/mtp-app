@@ -59,7 +59,7 @@ select is_empty(
             'public.release_held_deposit(bigint, text, uuid, text, uuid)',
             'public.get_instruments()',
             'public.admin_list_trades(bigint)',
-            'public.create_trade(text, text, timestamptz, timestamptz, text, text, text, text, text, boolean, boolean, text, text, uuid)',
+            'public.create_trade(text, text, timestamptz, timestamptz, text, text, text, text, text, boolean, boolean, text, text, uuid, text)',
             'public.update_trade_limits(bigint, text, text, text, text, uuid)',
             'public.close_trade_entry(bigint, text, uuid)',
             'public.mark_trade_executed(bigint, uuid)',
@@ -265,6 +265,24 @@ select is_empty(
             -- the settings, read only.
             'public.get_level_table()',
             'public.get_level_rules()',
+            -- The level engine (task 2.1 part A): the caller's own level, and the admin's
+            -- pin, which checks subscribers.manage and a fresh code itself.
+            'public.get_my_level()',
+            'public.set_user_level_pin(uuid, text, timestamp with time zone, text, uuid)',
+            -- The rank engine (task 2.1 part B): the caller's own rank; the admin's pin and
+            -- reward suspension check subscribers.manage and a fresh code themselves.
+            'public.get_my_rank()',
+            'public.set_user_rank_pin(uuid, text, timestamp with time zone, text, uuid)',
+            'public.set_referral_rewards_suspended(uuid, boolean, text, uuid)',
+            -- The joining reward and share reversal (task 2.1 part C): both check
+            -- subscribers.manage and a fresh code themselves.
+            'public.review_joining_reward(bigint, boolean, text, uuid)',
+            'public.reverse_referral_shares(uuid, uuid, text, uuid)',
+            -- The admin's reads for levels, ranks and rewards (task 2.1 part D1): each checks
+            -- subscribers.read itself.
+            'public.admin_get_member_standing(uuid)',
+            'public.admin_list_member_changes(uuid)',
+            'public.admin_list_joining_rewards(text)',
             -- Support tickets (redesign step 10c-1): each reads or changes only the caller's
             -- own tickets; the storage checks let the owner and support staff open files.
             'public.support_can_upload(text)',
