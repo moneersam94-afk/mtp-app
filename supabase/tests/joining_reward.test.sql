@@ -71,12 +71,15 @@ $$;
 -- each time a little further, so a new one can follow it.
 create function pg_temp.make_room(p_key text) returns void language plpgsql as $$
 begin
+  -- The table cannot be altered while the commit-time check still waits on earlier rows.
+  set constraints public.consistency immediate;
   alter table public.setting_versions disable trigger user;
   update public.setting_versions
      set effective_at = now() - (select count(*) from public.setting_versions where setting_key = p_key)
        * interval '1 second'
    where setting_key = p_key and effective_at = now();
   alter table public.setting_versions enable trigger user;
+  set constraints public.consistency deferred;
 end;
 $$;
 
