@@ -289,9 +289,16 @@ for (const locale of locales) {
       // with what the screen said. Only alerts with text: Next.js keeps an empty one for its
       // route announcer.
       const refusal = admin.getByRole('alert').filter({ hasText: /\S/ });
-      await expect(
-        admin.getByText(s.done.closed).or(admin.getByTestId('account-closure')).or(refusal),
-      ).toBeVisible({ timeout: 15_000 });
+      try {
+        await expect(
+          admin.getByText(s.done.closed).or(admin.getByTestId('account-closure')).or(refusal),
+        ).toBeVisible({ timeout: 15_000 });
+      } catch (failure) {
+        // shortcut: prints what the screen showed when nothing came back; remove once the
+        // mobile Safari failure is understood.
+        console.error('closure screen:', admin.url(), await close.innerText().catch(() => 'gone'));
+        throw failure;
+      }
       expect(await refusal.allInnerTexts()).toEqual([]);
       await admin.reload();
       await expect(admin.getByTestId('subscriber-closed')).toHaveText(s.closedTag);
