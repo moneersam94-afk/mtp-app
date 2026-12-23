@@ -23,6 +23,8 @@ const bodyLatin = localFont({
   ],
   variable: '--font-body-latin',
   display: 'swap',
+  // No Arial stand-in: it has no unicode-range, so it would draw the Arabic too.
+  adjustFontFallback: false,
 });
 
 const bodyArabic = localFont({
@@ -42,6 +44,8 @@ const displayLatin = localFont({
   weight: '160 700',
   variable: '--font-display-latin',
   display: 'swap',
+  // No Arial stand-in: it has no unicode-range, so it would draw the Arabic too.
+  adjustFontFallback: false,
   preload: false,
 });
 

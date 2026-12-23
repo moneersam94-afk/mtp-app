@@ -30,7 +30,7 @@ export default async function Page({ params }: PageProps<'/[locale]/admin/withdr
   return (
     <>
       <div className="flex flex-col gap-2">
-        <h1 className="text-xl font-semibold">{t('title')}</h1>
+        <h1 className="min-w-0 text-xl font-semibold wrap-anywhere">{t('title')}</h1>
         <p className="text-muted-foreground">{t('intro')}</p>
         <WithdrawalNav current="queue" />
       </div>
