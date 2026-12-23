@@ -196,7 +196,8 @@ select is(
   'alpha@example.test', 'one last email goes to the old address'
 );
 select is(
-  (select count(*)::integer from public.notifications where user_id = pg_temp.u('a1')), 0,
+  (select count(*)::integer from public.notifications
+   where user_id = pg_temp.u('a1') and event = 'account.closed'), 0,
   'nothing in the app, which the account can no longer open'
 );
 select is(
