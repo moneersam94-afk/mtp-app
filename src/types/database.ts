@@ -5406,6 +5406,7 @@ export type Database = {
           instrument: string;
           max_loss_percent: number;
           max_per_user: number;
+          min_level: string | null;
           min_per_user: number;
           note_ar: string | null;
           note_en: string | null;
@@ -5433,6 +5434,7 @@ export type Database = {
           instrument: string;
           max_loss_percent: number;
           max_per_user: number;
+          min_level?: string | null;
           min_per_user: number;
           note_ar?: string | null;
           note_en?: string | null;
@@ -5460,6 +5462,7 @@ export type Database = {
           instrument?: string;
           max_loss_percent?: number;
           max_per_user?: number;
+          min_level?: string | null;
           min_per_user?: number;
           note_ar?: string | null;
           note_en?: string | null;
@@ -6359,6 +6362,31 @@ export type Database = {
         }[];
       };
       admin_get_house_position: { Args: { p_position: number }; Returns: Json };
+      admin_get_member_standing: {
+        Args: { p_user: string };
+        Returns: {
+          capital_average: string;
+          direct_active: number;
+          joining_reward_id: number;
+          joining_reward_status: string;
+          joining_rewards_earned: number;
+          level: string;
+          level_below_since: string;
+          level_notice_sent_at: string;
+          level_pinned: string;
+          level_pinned_until: string;
+          rank_below_since: string;
+          rank_notice_sent_at: string;
+          rank_pinned: string;
+          rank_pinned_until: string;
+          rewards_suspended: boolean;
+          second_active: number;
+          second_referrer: string;
+          stored_level: string;
+          stored_rank: string;
+          team_rank: string;
+        }[];
+      };
       admin_get_support_ticket: { Args: { p_ticket_id: number }; Returns: Json };
       admin_house_overview: { Args: never; Returns: Json };
       admin_house_setup: { Args: never; Returns: Json };
@@ -6438,6 +6466,27 @@ export type Database = {
           username: string;
         }[];
       };
+      admin_list_joining_rewards: {
+        Args: { p_status?: string };
+        Returns: {
+          amount: string;
+          created_at: string;
+          flags: string[];
+          id: number;
+          referee_email: string;
+          referee_id: string;
+          referrer_email: string;
+          referrer_id: string;
+          release_at: string;
+          review_decision: string;
+          review_reason: string;
+          reviewed_at: string;
+          settled_at: string;
+          status: string;
+          trade_id: number;
+          unpaid_reason: string;
+        }[];
+      };
       admin_list_kyc: {
         Args: { p_status?: string };
         Returns: {
@@ -6458,6 +6507,18 @@ export type Database = {
           same_number_users: number;
           status: string;
           user_id: string;
+        }[];
+      };
+      admin_list_member_changes: {
+        Args: { p_user: string };
+        Returns: {
+          created_at: string;
+          created_by: string;
+          from_value: string;
+          kind: string;
+          reason: string;
+          scope: string;
+          to_value: string;
         }[];
       };
       admin_list_monthly_boards: {
@@ -6526,6 +6587,7 @@ export type Database = {
           joined: string;
           max_loss_percent: string;
           max_per_user: string;
+          min_level: string;
           min_per_user: string;
           note_ar: string;
           note_en: string;
@@ -6584,12 +6646,14 @@ export type Database = {
           id: number;
           kyc_status: string;
           net: string;
+          priority: boolean;
           problem: string;
           problem_detail: string;
           sent_before: number;
           status: string;
           tx_hash: string;
           user_id: string;
+          user_level: string;
           user_paused: boolean;
         }[];
       };
@@ -7049,6 +7113,7 @@ export type Database = {
           p_instrument: string;
           p_max_loss_percent: string;
           p_max_per_user: string;
+          p_min_level?: string;
           p_min_per_user: string;
           p_note_ar: string;
           p_note_en: string;
@@ -7999,8 +8064,10 @@ export type Database = {
           entry_opens_at: string;
           id: number;
           instrument: string;
+          locked: boolean;
           max_loss_percent: string;
           max_per_user: string;
+          min_level: string;
           min_per_user: string;
           my_allowed: string;
           my_amount: string;

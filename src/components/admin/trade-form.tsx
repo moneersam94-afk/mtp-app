@@ -23,6 +23,9 @@ type Problem = { key: 'required' | 'amount'; decimals?: number };
 // How many decimals the database keeps for each number.
 const decimals: Partial<Record<FieldName, number>> = { cap: 6, min: 6, max: 6, level: 10, loss: 2 };
 
+// The levels a private trade may start from; Bronze would be everyone.
+const PRIVATE_LEVELS = ['silver', 'gold', 'platinum', 'diamond'] as const;
+
 /** Creates a trade. The database checks every rule again; this form only explains them. */
 export function TradeForm({ instruments }: { instruments: Instrument[] }) {
   const t = useTranslations('admin');
@@ -42,6 +45,8 @@ export function TradeForm({ instruments }: { instruments: Instrument[] }) {
   });
   const [allowAuto, setAllowAuto] = useState(true);
   const [quotaExempt, setQuotaExempt] = useState(false);
+  // Empty: a public trade. Otherwise the lowest level that may join it.
+  const [minLevel, setMinLevel] = useState('');
   const [noteAr, setNoteAr] = useState('');
   const [noteEn, setNoteEn] = useState('');
   const [problems, setProblems] = useState<Partial<Record<FieldName, Problem>>>({});
@@ -88,6 +93,7 @@ export function TradeForm({ instruments }: { instruments: Instrument[] }) {
       p_note_ar: noteAr,
       p_note_en: noteEn,
       p_request_id: requestId,
+      ...(minLevel && { p_min_level: minLevel }),
     });
     if (failed || data === null) {
       setBusy(false);
@@ -200,6 +206,19 @@ export function TradeForm({ instruments }: { instruments: Instrument[] }) {
           {...problem('loss')}
         />
       </div>
+      <SelectField
+        label={t('trades.form.minLevel')}
+        hint={t('trades.form.minLevelHint')}
+        value={minLevel}
+        onChange={(event) => setMinLevel(event.target.value)}
+      >
+        <option value="">{t('trades.form.minLevelPublic')}</option>
+        {PRIVATE_LEVELS.map((level) => (
+          <option key={level} value={level}>
+            {t('trades.form.minLevelFrom', { level: t(`academy.form.levels.${level}`) })}
+          </option>
+        ))}
+      </SelectField>
       <div className="flex flex-col">
         <Checkbox
           label={t('trades.form.auto')}
