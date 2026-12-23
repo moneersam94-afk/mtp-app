@@ -16,3 +16,5 @@ overrides:
   # GHSA-37g9-w4hg-h9qr, high: memory exhaustion through pong replies. Fixed in 8.23.0.
   # Comes with viem (WebSocket transport), which this project does not use.
   ws: 8.23.0
+  # GHSA-mc5p-3gj7-h877, high: code injection through compat template. Fixed in 1.53.1.
+  es-toolkit: 1.53.2
