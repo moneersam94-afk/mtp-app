@@ -1152,6 +1152,12 @@
       "suspendedTag": "Suspended",
       "joined": "Joined",
       "back": "Back to subscribers",
+      "export": {
+        "title": "Contact list",
+        "intro": "Download the email and language of every subscriber with a confirmed email, to reach them outside the site if it cannot be reached. Needs a new code each time. Every download is recorded in the audit log. Keep the file private and delete it when you no longer need it.",
+        "download": "Download the list",
+        "done": "The list is downloaded: {count, plural, one {# contact} other {# contacts}}."
+      },
       "sections": {
         "account": "Account",
         "balances": "Balances",

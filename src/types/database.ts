@@ -5465,6 +5465,7 @@ export type Database = {
           updated_at: string;
         }[];
       };
+      admin_export_contacts: { Args: never; Returns: Json };
       admin_fund_house_reserve: {
         Args: { p_amount: string; p_reason: string; p_request_id: string };
         Returns: number;
@@ -6996,6 +6997,7 @@ export type Database = {
         Args: { p_endpoint: string };
         Returns: boolean;
       };
+      health_check: { Args: never; Returns: boolean };
       house_apply_market: {
         Args: { p_candles: Json; p_prices: Json; p_symbol: string };
         Returns: string;

@@ -158,21 +158,30 @@ export function historySearch(filter: HistoryFilter, changes: Partial<HistoryFil
 }
 
 /**
- * A statement as CSV, for spreadsheets: UTF-8 with a byte-order mark, times in UTC, amounts
- * exactly as the ledger holds them. Every text field is quoted, and one that a spreadsheet
- * could read as a formula is prefixed so it stays text.
+ * A CSV file for spreadsheets: UTF-8 with a byte-order mark. Every text field is quoted, and
+ * one that a spreadsheet could read as a formula is prefixed so it stays text.
  */
-export function statementCsv(rows: HistoryRow[]): string {
+export function csvFile(header: string[], rows: (string | number | null)[][]): string {
   const cell = (value: string | number | null) => {
     let text = value === null ? '' : String(value);
     if (/^[=+\-@\t\r]/.test(text) && !/^-?\d+(\.\d+)?$/.test(text)) text = `'${text}`;
     return `"${text.replaceAll('"', '""')}"`;
   };
-  const header = ['time_utc', 'category', 'type', 'balance', 'amount_usdt', 'transaction'];
-  const lines = rows.map((row) =>
-    [row.created_at, row.category, row.type, row.account, row.amount, row.tx_hash]
-      .map(cell)
-      .join(','),
-  );
+  const lines = rows.map((row) => row.map(cell).join(','));
   return `﻿${[header.join(','), ...lines].join('\r\n')}\r\n`;
+}
+
+/** A statement as CSV: times in UTC, amounts exactly as the ledger holds them. */
+export function statementCsv(rows: HistoryRow[]): string {
+  return csvFile(
+    ['time_utc', 'category', 'type', 'balance', 'amount_usdt', 'transaction'],
+    rows.map((row) => [
+      row.created_at,
+      row.category,
+      row.type,
+      row.account,
+      row.amount,
+      row.tx_hash,
+    ]),
+  );
 }
