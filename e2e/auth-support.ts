@@ -345,7 +345,10 @@ export function openTrades() {
  * nothing is ever switched off, because other tests share the database.
  */
 export function openCasinoDemo() {
-  sql(`insert into public.setting_versions (setting_key, value, effective_at, reason, request_id)
+  // One psql call is one transaction: the lock makes a second worker wait for the first, then
+  // find nothing missing, instead of adding a second version at the same moment.
+  sql(`select pg_advisory_xact_lock(hashtext('e2e:open-casino-demo'));
+    insert into public.setting_versions (setting_key, value, effective_at, reason, request_id)
     select s.key,
       case s.key
         when 'casino.demo_chips' then '"1000"'::jsonb
