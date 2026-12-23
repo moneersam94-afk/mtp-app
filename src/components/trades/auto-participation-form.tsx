@@ -1,5 +1,6 @@
 'use client';
 
+import { ChevronDown } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useState, type FormEvent } from 'react';
 
@@ -9,6 +10,7 @@ import { Checkbox, ChoiceGroup, CodeField, Radio } from '@/components/ui/field';
 import { useRouter } from '@/i18n/navigation';
 import { parseUsdt } from '@/lib/money';
 import { supabaseBrowser } from '@/lib/supabase/browser';
+import { cn } from '@/lib/utils';
 import { isAutoPercent, joinErrorKey, type JoinErrorKey } from '@/lib/trades/join';
 
 import type { AutoSettings } from './types';
@@ -37,6 +39,8 @@ export function AutoParticipationForm({
   const [problems, setProblems] = useState({ percent: false, instruments: false });
   const [outcome, setOutcome] = useState<'saved' | JoinErrorKey | null>(null);
   const [busy, setBusy] = useState(false);
+  // Folded to one line until opened: most visits only need to see whether it is on.
+  const [open, setOpen] = useState(false);
 
   async function submit(event: FormEvent) {
     event.preventDefault();
@@ -73,74 +77,96 @@ export function AutoParticipationForm({
   return (
     <section aria-labelledby="auto-title" className="flex flex-col gap-3">
       <h2 id="auto-title" className="text-lg font-semibold">
-        {t('auto.title')}
+        <button
+          type="button"
+          aria-expanded={open}
+          aria-controls="auto-body"
+          onClick={() => setOpen((value) => !value)}
+          className="flex min-h-13 w-full pressable flex-wrap items-center gap-x-3 gap-y-1 rounded-2xl bg-card px-4 py-3 text-start"
+        >
+          <span className="me-auto min-w-0">{t('auto.title')}</span>
+          <span
+            className={cn(
+              'rounded-full px-3 py-0.5 text-sm',
+              settings?.enabled ? 'bg-profit/15 text-profit' : 'bg-muted text-muted-foreground',
+            )}
+          >
+            {t(settings?.enabled ? 'auto.on' : 'auto.off')}
+          </span>
+          <ChevronDown
+            aria-hidden="true"
+            className={cn('size-5 shrink-0 text-muted-foreground', open && 'rotate-180')}
+          />
+        </button>
       </h2>
-      <p className="text-muted-foreground">{t('auto.intro')}</p>
-      {outcome &&
-        (outcome === 'saved' ? (
-          <Notice title={t('auto.saved')} />
-        ) : (
-          <Notice kind="error" title={t(`errors.${outcome}`)} />
-        ))}
-      <form
-        className="flex flex-col gap-4 rounded-2xl bg-card p-4 sm:p-5"
-        onSubmit={submit}
-        noValidate
-      >
-        <Checkbox
-          label={t('auto.enabled')}
-          checked={enabled}
-          onChange={(event) => setEnabled(event.target.checked)}
-        />
-        <CodeField
-          label={t('auto.percent')}
-          hint={t('auto.percentHint')}
-          inputMode="decimal"
-          autoComplete="off"
-          value={percent}
-          onChange={(event) => setPercent(event.target.value)}
-          {...(problems.percent && { error: t('auto.percentError') })}
-        />
-        <ChoiceGroup legend={t('auto.instruments')}>
-          <Radio
-            name="auto-instruments"
-            label={t('auto.all')}
-            checked={!onlySome}
-            onChange={() => setOnlySome(false)}
+      <div id="auto-body" hidden={!open} className="flex flex-col gap-3">
+        <p className="text-muted-foreground">{t('auto.intro')}</p>
+        {outcome &&
+          (outcome === 'saved' ? (
+            <Notice title={t('auto.saved')} />
+          ) : (
+            <Notice kind="error" title={t(`errors.${outcome}`)} />
+          ))}
+        <form
+          className="flex flex-col gap-4 rounded-2xl bg-card p-4 sm:p-5"
+          onSubmit={submit}
+          noValidate
+        >
+          <Checkbox
+            label={t('auto.enabled')}
+            checked={enabled}
+            onChange={(event) => setEnabled(event.target.checked)}
           />
-          <Radio
-            name="auto-instruments"
-            label={t('auto.some')}
-            checked={onlySome}
-            onChange={() => setOnlySome(true)}
+          <CodeField
+            label={t('auto.percent')}
+            hint={t('auto.percentHint')}
+            inputMode="decimal"
+            autoComplete="off"
+            value={percent}
+            onChange={(event) => setPercent(event.target.value)}
+            {...(problems.percent && { error: t('auto.percentError') })}
           />
-        </ChoiceGroup>
-        {onlySome && (
-          <div className="grid gap-x-4 sm:grid-cols-2">
-            {instruments.map((key) => (
-              <Checkbox
-                key={key}
-                label={key}
-                checked={chosen.includes(key)}
-                onChange={(event) =>
-                  setChosen((current) =>
-                    event.target.checked
-                      ? [...current, key]
-                      : current.filter((other) => other !== key),
-                  )
-                }
-              />
-            ))}
+          <ChoiceGroup legend={t('auto.instruments')}>
+            <Radio
+              name="auto-instruments"
+              label={t('auto.all')}
+              checked={!onlySome}
+              onChange={() => setOnlySome(false)}
+            />
+            <Radio
+              name="auto-instruments"
+              label={t('auto.some')}
+              checked={onlySome}
+              onChange={() => setOnlySome(true)}
+            />
+          </ChoiceGroup>
+          {onlySome && (
+            <div className="grid gap-x-4 sm:grid-cols-2">
+              {instruments.map((key) => (
+                <Checkbox
+                  key={key}
+                  label={key}
+                  checked={chosen.includes(key)}
+                  onChange={(event) =>
+                    setChosen((current) =>
+                      event.target.checked
+                        ? [...current, key]
+                        : current.filter((other) => other !== key),
+                    )
+                  }
+                />
+              ))}
+            </div>
+          )}
+          {problems.instruments && <p className="text-sm text-destructive">{t('auto.pickOne')}</p>}
+          <p className="text-sm text-muted-foreground">{rules ?? t('auto.rules')}</p>
+          <div>
+            <Button type="submit" busy={busy}>
+              {t('auto.save')}
+            </Button>
           </div>
-        )}
-        {problems.instruments && <p className="text-sm text-destructive">{t('auto.pickOne')}</p>}
-        <p className="text-sm text-muted-foreground">{rules ?? t('auto.rules')}</p>
-        <div>
-          <Button type="submit" busy={busy}>
-            {t('auto.save')}
-          </Button>
-        </div>
-      </form>
+        </form>
+      </div>
     </section>
   );
 }
