@@ -54,6 +54,12 @@ describe('settingValue', () => {
     expect(settingValue(countries, '')).toEqual([]);
     expect(settingValue(countries, 'SA, SA')).toBeNull();
     expect(settingValue(countries, 'SAU')).toBeNull();
+    const periods = setting({ valueType: 'duration_list', unit: null, min: null, max: null });
+    expect(settingValue(periods, 'p1d, P7D  Permanent')).toEqual(['P1D', 'P7D', 'permanent']);
+    expect(settingValue(periods, '')).toBeNull();
+    expect(settingValue(periods, 'P1D, p1d')).toBeNull();
+    expect(settingValue(periods, 'P1D, 7 days')).toBeNull();
+    expect(settingValue(periods, 'P')).toBeNull();
   });
 });
 
@@ -62,6 +68,9 @@ describe('settingText', () => {
     expect(settingText(setting({ value: '12.5' }))).toBe('12.5');
     expect(settingText(setting({ value: null }))).toBe('');
     expect(settingText(setting({ valueType: 'country_list', value: ['SA', 'AE'] }))).toBe('SA, AE');
+    expect(settingText(setting({ valueType: 'duration_list', value: ['P1D', 'permanent'] }))).toBe(
+      'P1D, permanent',
+    );
     expect(settingText(setting({ valueType: 'boolean', value: false }))).toBe('false');
   });
 });

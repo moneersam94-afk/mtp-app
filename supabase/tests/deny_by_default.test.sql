@@ -321,6 +321,13 @@ select is_empty(
             -- own seed pairs.
             'public.admin_set_casino_kill(boolean, text, uuid)',
             'public.admin_set_casino_game(text, boolean, text, uuid)',
+            'public.admin_add_casino_wheel_table(text[], text, uuid)',
+            'public.admin_set_casino_wheel_table(bigint, boolean, text, uuid)',
+            'public.admin_get_casino_state()',
+            'public.admin_get_casino_games()',
+            'public.admin_get_casino_wheel_tables()',
+            'public.admin_get_casino_demo_stats()',
+            'public.admin_get_casino_actions(integer, bigint)',
             'public.get_my_casino_seeds(text, integer)',
             'public.rotate_my_casino_seed(text, text)',
             -- Step 5c-2: a person's own demo chips and Crown Roll bets.

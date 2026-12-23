@@ -5394,6 +5394,10 @@ export type Database = {
         Returns: undefined;
       };
       admin_academy_tree: { Args: never; Returns: Json };
+      admin_add_casino_wheel_table: {
+        Args: { p_reason: string; p_request_id: string; p_segments: string[] };
+        Returns: number;
+      };
       admin_add_house_maintenance: {
         Args: {
           p_ends_at: string;
@@ -5469,6 +5473,59 @@ export type Database = {
       admin_fund_house_reserve: {
         Args: { p_amount: string; p_reason: string; p_request_id: string };
         Returns: number;
+      };
+      admin_get_casino_actions: {
+        Args: { p_before?: number; p_limit: number };
+        Returns: {
+          action: string;
+          actor_username: string;
+          created_at: string;
+          detail: Json;
+          game: string;
+          id: number;
+          reason: string;
+        }[];
+      };
+      admin_get_casino_demo_stats: {
+        Args: never;
+        Returns: {
+          bet_total: string;
+          game: string;
+          house_net: string;
+          paid_total: string;
+          period: string;
+          players: number;
+          rounds: number;
+          rtp_percent: string;
+        }[];
+      };
+      admin_get_casino_games: {
+        Args: never;
+        Returns: {
+          enabled: boolean;
+          key: string;
+          updated_at: string;
+        }[];
+      };
+      admin_get_casino_state: {
+        Args: never;
+        Returns: {
+          global_kill_on: boolean;
+          kill_on: boolean;
+          missing_demo: string[];
+          missing_real: string[];
+        }[];
+      };
+      admin_get_casino_wheel_tables: {
+        Args: never;
+        Returns: {
+          active: boolean;
+          created_at: string;
+          id: number;
+          segments: string[];
+          usable: boolean;
+          win_chance: string;
+        }[];
       };
       admin_get_house_position: { Args: { p_position: number }; Returns: Json };
       admin_get_support_ticket: { Args: { p_ticket_id: number }; Returns: Json };
@@ -5847,6 +5904,15 @@ export type Database = {
       };
       admin_set_casino_kill: {
         Args: { p_on: boolean; p_reason: string; p_request_id: string };
+        Returns: undefined;
+      };
+      admin_set_casino_wheel_table: {
+        Args: {
+          p_on: boolean;
+          p_reason: string;
+          p_request_id: string;
+          p_table: number;
+        };
         Returns: undefined;
       };
       admin_set_challenge_status: {

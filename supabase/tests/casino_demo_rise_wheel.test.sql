@@ -164,14 +164,14 @@ select throws_ok(
 );
 insert into public.casino_wheel_tables (segments) values ('{2, 0}');
 select throws_ok(
-  $$ select * from public.play_casino_demo_wheel('1', 2, gen_random_uuid()) $$,
+  $$ select * from public.play_casino_demo_wheel('1', (select id from public.casino_wheel_tables where segments = '{2, 0}'), gen_random_uuid()) $$,
   '22023', 'This wheel is not available', 'a table returning 100% does not match the 5% edge and is refused'
 );
 -- 100 segments returning exactly 95%, one of them at 60x.
 insert into public.casino_wheel_tables (segments)
   select array[60, 35]::numeric[] || array_fill(0::numeric, array[98]);
 select throws_ok(
-  $$ select * from public.play_casino_demo_wheel('1', 3, gen_random_uuid()) $$,
+  $$ select * from public.play_casino_demo_wheel('1', (select max(id) from public.casino_wheel_tables), gen_random_uuid()) $$,
   '22023', 'This wheel is not available', 'a segment above 50x is refused even at the right return'
 );
 select is(
@@ -183,7 +183,7 @@ select throws_ok(
   '42501', 'A wheel table never changes; add a new one', 'a table''s segments never change'
 );
 select throws_ok(
-  $$ delete from public.casino_wheel_tables where id = 2 $$,
+  $$ delete from public.casino_wheel_tables where segments = '{2, 0}' $$,
   '42501', 'A wheel table never changes; add a new one', 'a table is never deleted'
 );
 

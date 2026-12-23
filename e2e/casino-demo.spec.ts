@@ -163,6 +163,7 @@ for (const locale of locales) {
       await expect(
         page.getByRole('heading', { level: 1, name: t.safety.limits.title, exact: true }),
       ).toBeVisible();
+      await expect(page.getByTestId('casino-help').getByRole('link')).toHaveCount(3);
       // A first limit has nothing to loosen, so it applies at once.
       const session = page.getByRole('region', { name: t.safety.limits.session.title });
       await session.getByLabel(t.safety.limits.session.minutes, { exact: true }).fill('30');
