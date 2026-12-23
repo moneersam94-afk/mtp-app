@@ -255,39 +255,75 @@ export async function WalletActions({ locale }: { locale: Locale }) {
 
 export async function WalletStats({ locale, stats }: { locale: Locale; stats: Stats }) {
   const t = await getTranslations({ locale, namespace: 'wallet' });
-  const rows = [
-    ['deposits', 'deposits'],
-    ['withdrawals', 'withdrawals'],
-    ['tradeResult', 'trade_result'],
-    ['tradeResultThisMonth', 'trade_result_this_month'],
-    ['performanceFees', 'performance_fees'],
-    ['withdrawalFees', 'withdrawal_fees'],
-    ['referralGen1', 'referral_rewards_gen1'],
-    ['referralGen2', 'referral_rewards_gen2'],
-    ['joiningRewards', 'joining_rewards'],
-    ['challengeRewards', 'challenge_rewards'],
+  const shell = await getTranslations({ locale, namespace: 'shell' });
+  // One card, four short groups: reading a column of figures beats ten equal tiles.
+  const groups = [
+    [
+      'money',
+      [
+        ['deposits', 'deposits'],
+        ['withdrawals', 'withdrawals'],
+      ],
+    ],
+    [
+      'results',
+      [
+        ['tradeResult', 'trade_result'],
+        ['tradeResultThisMonth', 'trade_result_this_month'],
+      ],
+    ],
+    [
+      'fees',
+      [
+        ['performanceFees', 'performance_fees'],
+        ['withdrawalFees', 'withdrawal_fees'],
+      ],
+    ],
+    [
+      'rewards',
+      [
+        ['referralGen1', 'referral_rewards_gen1'],
+        ['referralGen2', 'referral_rewards_gen2'],
+        ['joiningRewards', 'joining_rewards'],
+        ['challengeRewards', 'challenge_rewards'],
+      ],
+    ],
   ] as const;
   return (
     <section aria-labelledby="stats-title" className="flex flex-col gap-3">
-      <h2 id="stats-title" className="text-lg font-semibold">
-        {t('stats.title')}
-      </h2>
-      <ul className="flex flex-wrap gap-3">
-        {rows.map(([label, key]) => (
-          <li key={key} className="flex min-w-32 flex-1 flex-col gap-1 rounded-2xl bg-card p-4">
-            <span className="text-sm text-muted-foreground">{t(`stats.${label}`)}</span>
-            <span
-              data-testid={`stat-${key}`}
-              className="font-display text-lg font-semibold wrap-anywhere"
-            >
-              <Masked label={t('privacy.hidden')}>
-                <Amount value={parseUsdt(stats[key])} precision="short" />
-              </Masked>
-            </span>
-          </li>
+      <div className="flex flex-wrap items-center gap-1">
+        <h2 id="stats-title" className="text-lg font-semibold">
+          {t('stats.title')}
+        </h2>
+        <InfoTip label={shell('moreInfo')}>{t('stats.monthNote')}</InfoTip>
+      </div>
+      <div className="grid grid-cols-1 gap-x-8 gap-y-5 rounded-2xl bg-card p-4 sm:grid-cols-2 sm:p-5">
+        {groups.map(([group, rows]) => (
+          <div key={group} className="flex min-w-0 flex-col gap-1">
+            <h3 className="text-sm font-semibold text-muted-foreground">
+              {t(`stats.groups.${group}`)}
+            </h3>
+            <dl className="flex flex-col divide-y">
+              {rows.map(([label, key]) => (
+                <div
+                  key={key}
+                  className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-0.5 py-2.5"
+                >
+                  <dt className="min-w-0">{t(`stats.${label}`)}</dt>
+                  <dd
+                    data-testid={`stat-${key}`}
+                    className="ms-auto font-display font-semibold wrap-anywhere"
+                  >
+                    <Masked label={t('privacy.hidden')}>
+                      <Amount value={parseUsdt(stats[key])} precision="short" />
+                    </Masked>
+                  </dd>
+                </div>
+              ))}
+            </dl>
+          </div>
         ))}
-      </ul>
-      <p className="text-sm text-muted-foreground">{t('stats.monthNote')}</p>
+      </div>
     </section>
   );
 }
