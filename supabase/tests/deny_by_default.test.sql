@@ -345,7 +345,25 @@ select is_empty(
             'public.continue_my_casino_session()',
             'public.reset_my_casino_demo(uuid)',
             'public.play_casino_demo_roll(text, integer, boolean, uuid)',
-            'public.get_my_casino_demo_rounds(integer, bigint)'
+            'public.get_my_casino_demo_rounds(integer, bigint)',
+            -- Step 5c-5a: the casino with real money. The switch, the reserve and the risk text
+            -- check casino.manage or the owner inside; the rest is the person's own.
+            'public.admin_set_casino_real(boolean, text, uuid)',
+            'public.admin_resume_casino_real(text, uuid)',
+            'public.admin_fund_casino_reserve(text, text, uuid)',
+            'public.admin_withdraw_casino_reserve(text, text, uuid)',
+            'public.admin_publish_casino_disclosure(text, text, text, uuid)',
+            'public.get_casino_disclosure()',
+            'public.accept_casino_disclosure(integer)',
+            'public.set_my_casino_money_limit(text, text, uuid)',
+            'public.get_my_casino_money_limits()',
+            'public.transfer_to_casino(text, uuid)',
+            'public.transfer_from_casino(text, uuid)',
+            'public.play_casino_real_roll(text, integer, boolean, uuid)',
+            'public.play_casino_real_rise(text, text, uuid)',
+            'public.play_casino_real_wheel(text, bigint, uuid)',
+            'public.get_my_casino_real_status()',
+            'public.get_my_casino_real_rounds(integer, bigint)'
           ]) as signature
           where to_regprocedure(signature) is not null
         )

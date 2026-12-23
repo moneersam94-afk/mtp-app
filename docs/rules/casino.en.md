@@ -373,8 +373,8 @@ Not amended before the owner approves. Proposed wording:
 - **Even demo:** play without real money is usually not legal gambling, but it carries age ratings and restrictions in app stores and some countries (L6).
 
 ### 13.2 Launch options [owner decision: D1]
-1. **Demo only at launch; the real path (5c-5) is not built until the lawyer has answered or a licence exists. ← owner's decision.**
-2. Demo at launch, with the real path built and switched off.
+1. Demo only at launch; the real path (5c-5) is not built until the lawyer has answered or a licence exists. ← owner's first decision.
+2. **Demo at launch, with the real path built and switched off. ← owner's updated decision, 2026-12-22: the owner reports the lawyer approved, so 5c-5 is built now, behind a switch only the owner can turn on.**
 3. Real money behind the switch, turned on at launch. Not recommended.
 
 A suggestion for the lawyer: a separate brand or domain for the casino, to keep its effect away from the trading service (L8).
@@ -405,7 +405,7 @@ C1 to C8, in section 4.1.
 ### 14.3 Owner decisions (2026-12-22)
 | Code | Topic | Decision |
 | --- | --- | --- |
-| D1 | Launch option | Demo only; real money after the lawyer |
+| D1 | Launch option | Updated 2026-12-22: the lawyer approved (per the owner), so the real path is built now, switched off; only the owner opens it, after setting L2, L3 and the other values |
 | D2 | Game order | Crown Roll first |
 | D3 | Where a player bets from | A separate `casino` wallet, funded by transfer |
 | D4 | The reserve | `casino_reserve`, separate from `house_reserve` |
@@ -450,6 +450,6 @@ Each part is approved on its own, on its own branch and pull request. Nothing is
 | 5c-2 | Crown Roll in demo: chips, betting, history, verification page and UI | pgTAP for the invariants; Playwright in Arabic and English, mobile and desktop | Opus for SQL, Sonnet for the UI with Opus review |
 | 5c-3 | Crown Rise and Royal Wheel in demo | As above, plus a simulation for each wheel table | As above |
 | 5c-4 | Responsible play and eligibility | pgTAP: no raise before the waiting period, no lifting a self-exclusion; e2e | Opus, Sonnet for the UI |
-| 5c-5 | The real path, switched off. Not built before the lawyer's answer or a licence (D1) | Full pgTAP: zero sums, nothing negative, refusal above the reserve, concurrency, idempotency | Opus |
+| 5c-5 | The real path, switched off, in three parts: 5c-5a database and money, 5c-5b admin oversight, 5c-5c player screens (updated D1) | Full pgTAP: zero sums, nothing negative, refusal above the reserve, concurrency, idempotency | Opus |
 | 5c-6 | The admin panel | pgTAP for permissions and audit; e2e | Opus for SQL, Sonnet for the UI |
 | 5c-7 | Acceptance: full CI, a return-simulation report and a walkthrough with the owner on staging | — | Opus |

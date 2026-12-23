@@ -3141,6 +3141,10 @@
           "title": "Personal trading daily check",
           "body": "{problem, select, unrealised {The users' unrealised profit is above the house reserve} reserve_negative {The house reserve is below zero} other {The asset accounts are below the users' balances: users' money is covering the house}} (check of {day})."
         },
+        "casino_reserve": {
+          "title": "Casino reserve dropping",
+          "body": "The casino reserve is down {drop}% today from real rounds. {paused, select, yes {Real bets are paused until you resume them.} other {Real bets are still open.}}"
+        },
         "support_ticket": {
           "title": "New support ticket",
           "body": "“{subject}” is waiting for a reply."
