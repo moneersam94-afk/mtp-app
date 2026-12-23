@@ -142,6 +142,8 @@ select is_empty(
             'public.avatar_admin_can_remove(text)',
             'public.admin_search_subscribers(text)',
             'public.admin_open_subscriber(uuid)',
+            -- The contact export (production plan). Checks subscribers.export and a fresh code.
+            'public.admin_export_contacts()',
             -- Shared devices (task 1.9d). Both check subscribers.read or subscribers.manage.
             'public.admin_subscriber_devices(uuid)',
             'public.review_device_flag(uuid, text, text, text, uuid)',
@@ -324,6 +326,16 @@ select is_empty(
             -- Step 5c-2: a person's own demo chips and Crown Roll bets.
             'public.get_my_casino_demo_wallet()',
             'public.get_casino_demo_roll_terms()',
+            'public.get_casino_demo_rise_terms()',
+            'public.play_casino_demo_rise(text, text, uuid)',
+            'public.get_casino_demo_wheel_terms()',
+            'public.play_casino_demo_wheel(text, bigint, uuid)',
+            'public.get_my_casino_safety()',
+            'public.confirm_my_casino_age(integer)',
+            'public.set_my_casino_limit(text, integer, uuid)',
+            'public.start_my_casino_block(text, text, uuid)',
+            'public.request_my_casino_reopen(uuid)',
+            'public.continue_my_casino_session()',
             'public.reset_my_casino_demo(uuid)',
             'public.play_casino_demo_roll(text, integer, boolean, uuid)',
             'public.get_my_casino_demo_rounds(integer, bigint)'
@@ -342,7 +354,9 @@ select is_empty(
             'public.note_password_failure(text)',
             'public.get_published_house_rules()',
             -- The public check of an academy certificate (redesign step 8b-2).
-            'public.get_academy_certificate(text)'
+            'public.get_academy_certificate(text)',
+            -- The health probe behind /api/health (production plan). Reads nothing.
+            'public.health_check()'
           ]) as signature
           where to_regprocedure(signature) is not null
         )
