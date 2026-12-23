@@ -3,8 +3,8 @@
 -- a stored figure, and neither moves money.
 
 -- The caller's total at the end of each UTC day, oldest first, the last row being today. The
--- total is the same one get_my_balances shows: available, in trades, in positions and pending
--- withdrawal. Pending rewards are not in it.
+-- total is the same one get_my_balances shows: available, in trades, in positions, casino and
+-- pending withdrawal. Pending rewards are not in it.
 create function public.get_my_balance_trend(p_days integer default 30)
 returns table (day date, total text)
 language plpgsql
@@ -31,7 +31,7 @@ begin
     join public.ledger_accounts a on a.id = e.account_id
     join public.ledger_transactions t on t.id = e.transaction_id
     where a.owner_id = me
-      and a.code in ('available', 'in_trades', 'in_positions', 'pending_withdrawal')
+      and a.code in ('available', 'in_trades', 'in_positions', 'casino', 'pending_withdrawal')
   ),
   days as (
     select g::date as on_day

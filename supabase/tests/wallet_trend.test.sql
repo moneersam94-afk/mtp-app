@@ -38,6 +38,10 @@ select private.post_transaction('trend_join', 'trend-join-c1', jsonb_build_array
 select private.post_transaction('trend_result', 'trend-res-c1', jsonb_build_array(
   pg_temp.e(pg_temp.acct('owner_capital'), '2.500001'),
   pg_temp.e(pg_temp.acct('available', '00000000-0000-4000-8000-0000000000c1'), '-2.500001')));
+-- c1 also moves 10 into the casino: it stays in the total, as get_my_balances counts it.
+select private.post_transaction('trend_join', 'trend-casino-c1', jsonb_build_array(
+  pg_temp.e(pg_temp.acct('available', '00000000-0000-4000-8000-0000000000c1'), '10'),
+  pg_temp.e(pg_temp.acct('casino', '00000000-0000-4000-8000-0000000000c1'), '-10')));
 select private.post_transaction('deposit', 'trend-dep-c2', jsonb_build_array(
   pg_temp.e(pg_temp.acct('custody:self'), '7'),
   pg_temp.e(pg_temp.acct('available', '00000000-0000-4000-8000-0000000000c2'), '-7')),
@@ -84,7 +88,7 @@ select is(
 );
 select is(
   (select total from public.get_my_balance_trend() order by day desc limit 1), '102.500001',
-  'money moved into a trade stays in the total, every decimal kept'
+  'money moved into a trade or the casino stays in the total, every decimal kept'
 );
 select is(
   (select total from public.get_my_balance_trend() order by day limit 1), '0.000000',
