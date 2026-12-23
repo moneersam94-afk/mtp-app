@@ -13,11 +13,11 @@
 insert into public.settings (
   key, category, value_type, unit, min_value, max_value, allows_unlimited, increase_needs_notice, description
 )
-select 'levels.' || l.name || '.daily_withdrawal_limit', 'levels', 'decimal', 'usdt', 0, null, true, false,
+select 'levels.' || l.name || '.daily_withdrawal_limit', 'levels', 'decimal', 'usdt', 0::numeric, null::numeric, true, false,
   'Most a ' || l.name || ' subscriber may request to withdraw in one UTC day. Empty: the platform''s limit.'
 from unnest(array['bronze', 'silver', 'gold', 'platinum', 'diamond']) as l(name)
 union all
-select 'levels.' || l.name || '.withdrawal_priority', 'levels', 'boolean', null, null, null, false, false,
+select 'levels.' || l.name || '.withdrawal_priority', 'levels', 'boolean', null, null::numeric, null::numeric, false, false,
   'Whether a ' || l.name || ' subscriber''s withdrawals come first in the admin''s queue.'
 from unnest(array['bronze', 'silver', 'gold', 'platinum', 'diamond']) as l(name);
 
