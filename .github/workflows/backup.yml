@@ -1,0 +1,70 @@
+name: Backup
+
+# The daily encrypted off-site backup (CLAUDE.md §4c, task 1.20). Off until the owner sets
+# the repository variable BACKUP_ENABLED to true, after docs/BACKUP_SETUP.md. Nothing it
+# prints may reveal data: the logs of a public repository are public.
+on:
+  schedule:
+    - cron: '17 2 * * *' # 02:17 UTC, outside the busiest hours.
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: backup
+  cancel-in-progress: false
+
+jobs:
+  backup:
+    name: Encrypted backup to off-site storage
+    if: vars.BACKUP_ENABLED == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    # The secrets live in this environment, which only the main branch may use.
+    environment: backups
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 24
+          cache: pnpm
+      # The supabase CLI at the version the repository pins.
+      - run: pnpm install --frozen-lockfile
+      - run: echo "$PWD/node_modules/.bin" >> "$GITHUB_PATH"
+      - run: sudo apt-get update -q && sudo apt-get install -yq age rclone
+      - name: Back up
+        env:
+          BACKUP_DB_URL: ${{ secrets.BACKUP_DB_URL }}
+          BACKUP_AGE_RECIPIENTS: ${{ vars.BACKUP_AGE_RECIPIENTS }}
+          STORAGE_S3_ENDPOINT: ${{ vars.STORAGE_S3_ENDPOINT }}
+          STORAGE_S3_REGION: ${{ vars.STORAGE_S3_REGION }}
+          STORAGE_S3_ACCESS_KEY_ID: ${{ secrets.STORAGE_S3_ACCESS_KEY_ID }}
+          STORAGE_S3_SECRET_ACCESS_KEY: ${{ secrets.STORAGE_S3_SECRET_ACCESS_KEY }}
+        run: bash tools/backup/backup.sh "$RUNNER_TEMP/backup.tar.gz.age"
+      - name: Upload off-site
+        env:
+          AWS_ACCESS_KEY_ID: ${{ secrets.BACKUP_WRITE_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.BACKUP_WRITE_KEY }}
+          AWS_DEFAULT_REGION: ${{ vars.BACKUP_S3_REGION }}
+          ENDPOINT: ${{ vars.BACKUP_S3_ENDPOINT }}
+          BUCKET: ${{ vars.BACKUP_BUCKET }}
+        run: |
+          name="$(date -u +%Y-%m-%dT%H%M%SZ).tar.gz.age"
+          aws s3 cp --only-show-errors --endpoint-url "$ENDPOINT" \
+            "$RUNNER_TEMP/backup.tar.gz.age" "s3://$BUCKET/daily/$name"
+          # The first backup of each month is also kept longer (the bucket's rules say how long).
+          if [ "$(date -u +%d)" = 01 ]; then
+            aws s3 cp --only-show-errors --endpoint-url "$ENDPOINT" \
+              "$RUNNER_TEMP/backup.tar.gz.age" "s3://$BUCKET/monthly/$name"
+          fi
+          echo "Uploaded $name"
+      # The outside monitor alerts when this ping stops arriving.
+      - name: Report to the monitor
+        env:
+          HEARTBEAT_URL: ${{ secrets.BACKUP_HEARTBEAT_URL }}
+        run: |
+          if [ -n "$HEARTBEAT_URL" ]; then curl -fsS -m 10 --retry 3 -o /dev/null "$HEARTBEAT_URL"; fi
