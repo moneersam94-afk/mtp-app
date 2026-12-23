@@ -2,7 +2,7 @@ begin;
 
 create extension if not exists pgtap with schema extensions;
 
-select plan(24);
+select plan(25);
 
 create function pg_temp.sign_in(user_id uuid) returns void language sql as $$
   select set_config('request.jwt.claims', jsonb_build_object(
@@ -189,6 +189,12 @@ select is((select joining_rewards_earned from public.admin_get_member_standing(p
   'the referrer''s standing counts the rewards paid to them');
 select is((select joining_reward_status from public.admin_get_member_standing(pg_temp.u('d2'))), 'review',
   'the referee''s standing shows their reward');
+alter table public.profiles disable trigger user;
+update public.profiles set referrer_id = pg_temp.u('a1') where id = pg_temp.u('b1');
+update public.profiles set referrer_id = pg_temp.u('b1') where id = pg_temp.u('d2');
+alter table public.profiles enable trigger user;
+select is((select second_referrer from public.admin_get_member_standing(pg_temp.u('d2'))), pg_temp.u('a1'),
+  'the standing names the second generation');
 
 -- Nobody else reads any of it.
 

@@ -170,7 +170,9 @@ returns table (
   rewards_suspended boolean,
   joining_reward_id bigint,
   joining_reward_status text,
-  joining_rewards_earned integer
+  joining_rewards_earned integer,
+  -- Whoever invited this subscriber's referrer: the second generation, for taking back shares.
+  second_referrer uuid
 )
 language plpgsql
 stable
@@ -189,7 +191,8 @@ begin
     r.pinned_rank, r.pinned_until, r.below_since, r.notice_sent_at, coalesce(r.rewards_suspended, false),
     j.id, j.status,
     (select count(*)::integer from public.joining_rewards e
-     where e.referrer_id = p_user and e.status in ('held', 'review', 'released'))
+     where e.referrer_id = p_user and e.status in ('held', 'review', 'released')),
+    (select g.referrer_id from public.profiles p join public.profiles g on g.id = p.referrer_id where p.id = p_user)
   from private.team_active_counts(p_user) counts
   left join public.user_levels l on l.user_id = p_user
   left join public.user_ranks r on r.user_id = p_user

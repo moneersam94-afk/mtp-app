@@ -5840,6 +5840,7 @@ export type Database = {
           rank_pinned: string;
           rank_pinned_until: string;
           rewards_suspended: boolean;
+          second_referrer: string;
           second_active: number;
           stored_level: string;
           stored_rank: string;
