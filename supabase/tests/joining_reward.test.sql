@@ -67,9 +67,25 @@ begin
 end;
 $$;
 
-create function pg_temp.setting(p_key text, p_value jsonb) returns void language sql as $$
+-- A test runs in one moment: a version already taking effect now is moved a little back,
+-- each time a little further, so a new one can follow it.
+create function pg_temp.make_room(p_key text) returns void language plpgsql as $$
+begin
+  alter table public.setting_versions disable trigger user;
+  update public.setting_versions
+     set effective_at = now() - (select count(*) from public.setting_versions where setting_key = p_key)
+       * interval '1 second'
+   where setting_key = p_key and effective_at = now();
+  alter table public.setting_versions enable trigger user;
+end;
+$$;
+
+create function pg_temp.setting(p_key text, p_value jsonb) returns void language plpgsql as $$
+begin
+  perform pg_temp.make_room(p_key);
   insert into public.setting_versions (setting_key, value, effective_at, reason, request_id)
-  values (p_key, p_value, now(), 'Test', gen_random_uuid())
+  values (p_key, p_value, now(), 'Test', gen_random_uuid());
+end;
 $$;
 
 -- x invited r; r invited e1, e2, e3, e4, e6, e7 and e8; r2 invited e5.
@@ -184,6 +200,7 @@ select is(
   (select count(*)::integer from public.notification_outbox where event = 'referral.join_reward'), 2,
   'and is not told of a reward');
 
+select pg_temp.make_room('marketing.monthly_budget');
 select pg_temp.owner();
 select public.admin_set_marketing_budget('100', gen_random_uuid());
 select private.record_referral_qualifications();
