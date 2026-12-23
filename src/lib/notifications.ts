@@ -43,6 +43,9 @@ export const notificationEvents = [
   'trade.closed',
   'trade.cancelled',
   'referral.share',
+  'level.upgraded',
+  'level.downgrade_notice',
+  'level.downgraded',
   'admin.withdrawal_problem',
   'challenge.won',
   'challenge.prize_pending',
@@ -170,6 +173,12 @@ const placeOf = (value: unknown): string | number =>
 const boardOf = (value: unknown): 'referral' | 'academy' =>
   value === 'referral' ? 'referral' : 'academy';
 
+/** An investment level as the database names it; anything else reads as Bronze. */
+const levelOf = (value: unknown): string =>
+  value === 'silver' || value === 'gold' || value === 'platinum' || value === 'diamond'
+    ? value
+    : 'bronze';
+
 /** A board's month as the database sends it ("2026-12"), isolated left to right. */
 const monthOf = (value: unknown): string =>
   typeof value === 'string' && /^\d{4}-(0[1-9]|1[0-2])$/.test(value) ? `\u2066${value}\u2069` : '—';
@@ -201,6 +210,7 @@ const links: Partial<Record<string, string>> = {
   withdrawal: '/real/wallet',
   trade: '/real/trades',
   referral: '/account/team',
+  level: '/account/levels',
   challenge: '/challenges',
   demo: '/demo/trades',
   competition: '/demo/competition',
@@ -321,6 +331,14 @@ export function notificationParts(event: string, raw: unknown): NotificationPart
         generation: Number(payload.generation) === 2 ? 'second' : 'first',
         amount: amountText(payload.amount),
       });
+    case 'level.upgraded':
+    case 'level.downgraded':
+      return parts({ level: levelOf(payload.level) });
+    case 'level.downgrade_notice':
+      return parts(
+        { level: levelOf(payload.level), toLevel: levelOf(payload.to_level) },
+        payload.downgrade_at,
+      );
     case 'challenge.won':
     case 'challenge.prize_released':
       return parts({ amount: amountText(payload.amount) });

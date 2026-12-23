@@ -3309,6 +3309,20 @@
           "body": "صُحّحت حصة من {generation, select, second {الجيل الثاني} other {الجيل الأول}} بمقدار <n>{change}</n> USDT."
         }
       },
+      "level": {
+        "upgraded": {
+          "title": "ارتفع مستواك",
+          "body": "أصبح مستوى استثمارك {level, select, silver {الفضي} gold {الذهبي} platinum {البلاتيني} diamond {الماسي} other {البرونزي}}. تسري رسومه وحد مشاركته وصفقاته الأسبوعية على الصفقات التي تدخلها من الآن."
+        },
+        "downgrade_notice": {
+          "title": "مستواك على وشك النزول",
+          "body": "بقي متوسط رأس مالك تحت حد المستوى {level, select, silver {الفضي} gold {الذهبي} platinum {البلاتيني} diamond {الماسي} other {البرونزي}}. إذا لم يرتفع، يصبح مستواك {toLevel, select, silver {الفضي} gold {الذهبي} platinum {البلاتيني} diamond {الماسي} other {البرونزي}} في <when></when>."
+        },
+        "downgraded": {
+          "title": "نزل مستواك",
+          "body": "أصبح مستوى استثمارك {level, select, silver {الفضي} gold {الذهبي} platinum {البلاتيني} diamond {الماسي} other {البرونزي}}. الصفقات التي دخلتها تحتفظ بالرسوم التي ثُبّتت عند دخولك."
+        }
+      },
       "admin": {
         "withdrawal_problem": {
           "title": "سحب يحتاج انتباهك",

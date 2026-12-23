@@ -4075,6 +4075,53 @@ export type Database = {
           },
         ];
       };
+      level_changes: {
+        Row: {
+          capital_average: number;
+          created_at: string;
+          created_by: string | null;
+          from_level: string;
+          id: number;
+          kind: string;
+          reason: string | null;
+          request_id: string | null;
+          to_level: string;
+          user_id: string;
+        };
+        Insert: {
+          capital_average: number;
+          created_at?: string;
+          created_by?: string | null;
+          from_level: string;
+          id?: never;
+          kind: string;
+          reason?: string | null;
+          request_id?: string | null;
+          to_level: string;
+          user_id: string;
+        };
+        Update: {
+          capital_average?: number;
+          created_at?: string;
+          created_by?: string | null;
+          from_level?: string;
+          id?: never;
+          kind?: string;
+          reason?: string | null;
+          request_id?: string | null;
+          to_level?: string;
+          user_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'level_changes_user_id_fkey';
+            columns: ['user_id'];
+            isOneToOne: false;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
       monthly_board_actions: {
         Row: {
           action: string;
@@ -5208,6 +5255,44 @@ export type Database = {
             isOneToOne: false;
             referencedRelation: 'instruments';
             referencedColumns: ['key'];
+          },
+        ];
+      };
+      user_levels: {
+        Row: {
+          below_since: string | null;
+          changed_at: string;
+          level: string;
+          notice_sent_at: string | null;
+          pinned_level: string | null;
+          pinned_until: string | null;
+          user_id: string;
+        };
+        Insert: {
+          below_since?: string | null;
+          changed_at: string;
+          level: string;
+          notice_sent_at?: string | null;
+          pinned_level?: string | null;
+          pinned_until?: string | null;
+          user_id: string;
+        };
+        Update: {
+          below_since?: string | null;
+          changed_at?: string;
+          level?: string;
+          notice_sent_at?: string | null;
+          pinned_level?: string | null;
+          pinned_until?: string | null;
+          user_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'user_levels_user_id_fkey';
+            columns: ['user_id'];
+            isOneToOne: true;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
           },
         ];
       };
@@ -7350,6 +7435,19 @@ export type Database = {
           submitted_at: string;
         }[];
       };
+      get_my_level: {
+        Args: never;
+        Returns: {
+          capital_average: string;
+          downgrade_at: string;
+          downgrade_to: string;
+          level: string;
+          next_level: string;
+          next_min_capital: string;
+          pinned: boolean;
+          pinned_until: string;
+        }[];
+      };
       get_my_notification_preferences: {
         Args: never;
         Returns: {
@@ -8122,6 +8220,16 @@ export type Database = {
           p_request_id: string;
         };
         Returns: Json;
+      };
+      set_user_level_pin: {
+        Args: {
+          p_level: string;
+          p_reason: string;
+          p_request_id: string;
+          p_until: string;
+          p_user: string;
+        };
+        Returns: number;
       };
       set_withdrawal_user_controls: {
         Args: {
