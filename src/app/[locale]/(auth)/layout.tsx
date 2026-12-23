@@ -27,9 +27,11 @@ export default async function AuthLayout({ children, params }: LayoutProps<'/[lo
         <div className="flex justify-end px-2 pt-2 safe-top">
           <LanguageSwitch className="inline-flex min-h-touch min-w-touch pressable items-center justify-center rounded-full px-3 text-sm font-semibold text-muted-foreground hover:bg-muted hover:text-foreground" />
         </div>
+        {/* From the top, not centered: a line that appears late (the security check, its retry
+            button) would otherwise move everything above it. */}
         <main
           id="content"
-          className="mx-auto flex w-full max-w-md flex-1 rise-stagger flex-col justify-center gap-6 px-4 pt-2 pb-10"
+          className="mx-auto flex w-full max-w-md flex-1 rise-stagger flex-col gap-6 px-4 pt-2 pb-10 lg:pt-16"
         >
           {/* The brand on phones; the panel above shows it on large screens. */}
           <div className="flex flex-col items-center gap-3 text-center lg:hidden">

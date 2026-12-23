@@ -8,6 +8,7 @@ import { supabaseServer } from '@/lib/supabase/server';
 import { walletConnectProject, web3DirectDepositEnabled } from '@/lib/auth/web3-settings';
 import { DirectDeposit } from './direct-deposit';
 import { CopyText } from './copy-text';
+import { GroupedAddress } from './grouped-address';
 
 /**
  * The user's own deposit address (task 1.3). The database gives it only while deposits are
@@ -53,10 +54,10 @@ export async function DepositAddress({ locale }: { locale: Locale }) {
           </p>
           <p
             dir="ltr"
-            className="font-mono rounded-xl bg-muted p-3 text-center break-all select-all"
+            className="rounded-xl bg-muted p-3 text-center text-lg select-all"
             data-testid="deposit-address"
           >
-            {address}
+            <GroupedAddress address={address} />
           </p>
           <div className="flex flex-col">
             <CopyText value={address} label={t('copy')} done={t('copied')} />
