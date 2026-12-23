@@ -14,6 +14,7 @@ import type { Locale } from '@/i18n/routing';
 import { endsAt } from '@/lib/casino/safety';
 import { supabaseBrowser } from '@/lib/supabase/browser';
 
+import { casinoBase, type Space } from './space';
 import { useDurationLabel } from './use-duration-label';
 
 /** The part of get_my_casino_safety this screen reads. */
@@ -182,7 +183,15 @@ function MinutesLimit({
 }
 
 /** One button per period the owner offers; each asks for a confirmation that says it is final. */
-function BlockButtons({ kind, periods }: { kind: 'break' | 'exclusion'; periods: string[] }) {
+function BlockButtons({
+  kind,
+  periods,
+  space,
+}: {
+  kind: 'break' | 'exclusion';
+  periods: string[];
+  space: Space;
+}) {
   const t = useTranslations('casino.safety.limits');
   const locale = useLocale() as Locale;
   const duration = useDurationLabel();
@@ -207,7 +216,7 @@ function BlockButtons({ kind, periods }: { kind: 'break' | 'exclusion'; periods:
     }
     attempt.current = null;
     // The casino page now shows the closed card.
-    router.push('/demo/casino');
+    router.push(casinoBase(space));
   }
 
   return (
@@ -250,7 +259,15 @@ function BlockButtons({ kind, periods }: { kind: 'break' | 'exclusion'; periods:
 }
 
 /** The person's own limits, breaks and self-exclusion (docs/rules/casino.md §6). */
-export function LimitsForm({ limits, raiseWait }: { limits: Limits; raiseWait: string }) {
+export function LimitsForm({
+  limits,
+  raiseWait,
+  space = 'demo',
+}: {
+  limits: Limits;
+  raiseWait: string;
+  space?: Space;
+}) {
   const t = useTranslations('casino.safety.limits');
   const duration = useDurationLabel();
 
@@ -284,12 +301,12 @@ export function LimitsForm({ limits, raiseWait }: { limits: Limits; raiseWait: s
       </Section>
       <Section id="limit-break-title" icon={Coffee} title={t('break.title')}>
         <p className="text-muted-foreground">{t('break.text')}</p>
-        <BlockButtons kind="break" periods={limits.break_periods} />
+        <BlockButtons kind="break" periods={limits.break_periods} space={space} />
       </Section>
       <Section id="limit-exclusion-title" icon={ShieldAlert} title={t('exclusion.title')}>
         <p className="text-muted-foreground">{t('exclusion.text')}</p>
         <Notice kind="error" title={t('exclusion.warning')} />
-        <BlockButtons kind="exclusion" periods={limits.exclusion_periods} />
+        <BlockButtons kind="exclusion" periods={limits.exclusion_periods} space={space} />
       </Section>
     </>
   );

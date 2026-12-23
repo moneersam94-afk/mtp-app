@@ -10,10 +10,12 @@ import { CodeField } from '@/components/ui/field';
 import { useRouter } from '@/i18n/navigation';
 import { betProblem, chipsText } from '@/lib/casino/roll';
 import { allowedTarget, previewRise, type RiseTerms } from '@/lib/casino/rise-wheel';
+import { realHint } from '@/lib/casino/real';
 import { supabaseBrowser } from '@/lib/supabase/browser';
 import { cn } from '@/lib/utils';
 
 import { useSafetyHints } from './safety-hints';
+import type { Space } from './space';
 
 type Round = { stop: string; target: string; won: boolean; payout: string; chips: string };
 
@@ -30,17 +32,25 @@ const KNOWN = [
  * Crown Rise in the demo. The preview is display only; the stop, the win and the payout come
  * from the database. There is no cash-out: the round is decided by the target alone.
  */
-export function CrownRise({ terms, chips }: { terms: RiseTerms; chips: string }) {
+export function CrownRise({
+  terms,
+  chips,
+  space = 'demo',
+}: {
+  terms: RiseTerms;
+  chips: string;
+  space?: Space;
+}) {
   const t = useTranslations('casino.rise');
+  const g = useTranslations('casino.real.game');
+  const real = space === 'real';
   const router = useRouter();
-  const safety = useSafetyHints();
+  const safety = useSafetyHints(space);
   const [bet, setBet] = useState('');
   const [target, setTarget] = useState(terms.default_target);
   const [busy, setBusy] = useState(false);
   const [round, setRound] = useState<Round | null>(null);
-  const [problem, setProblem] = useState<(typeof KNOWN)[number] | 'betNumber' | 'error' | null>(
-    null,
-  );
+  const [problem, setProblem] = useState<string | null>(null);
   // The request id of a bet that may not have reached the database (same rule as Crown Roll).
   const attempt = useRef<{ key: string; id: string } | null>(null);
 
@@ -56,16 +66,16 @@ export function CrownRise({ terms, chips }: { terms: RiseTerms; chips: string })
     safety.reset();
     const key = `${bet}|${aim}`;
     if (attempt.current?.key !== key) attempt.current = { key, id: crypto.randomUUID() };
-    const { data, error } = await supabaseBrowser().rpc('play_casino_demo_rise', {
-      p_bet: bet,
-      p_target: aim,
-      p_request_id: attempt.current.id,
-    });
+    const args = { p_bet: bet, p_target: aim, p_request_id: attempt.current.id };
+    const client = supabaseBrowser();
+    const { data, error } = real
+      ? await client.rpc('play_casino_real_rise', args)
+      : await client.rpc('play_casino_demo_rise', args);
     setBusy(false);
     const played = data?.[0];
     if (error || !played) {
       if (safety.handle(error?.hint)) return;
-      const hint = KNOWN.find((known) => known === error?.hint);
+      const hint = real ? realHint(error?.hint) : KNOWN.find((known) => known === error?.hint);
       setProblem(hint ?? (error?.message === 'The bet is a number' ? 'betNumber' : 'error'));
       return;
     }
@@ -75,7 +85,7 @@ export function CrownRise({ terms, chips }: { terms: RiseTerms; chips: string })
       target: played.target,
       won: played.won,
       payout: played.payout,
-      chips: played.chips,
+      chips: 'balance' in played ? played.balance : played.chips,
     });
     router.refresh();
   }
@@ -111,11 +121,11 @@ export function CrownRise({ terms, chips }: { terms: RiseTerms; chips: string })
       >
         <CodeField
           label={t('bet')}
-          hint={t('betHint', { min: chipsText(terms.min_bet) })}
+          hint={(real ? g : t)('betHint', { min: chipsText(terms.min_bet) })}
           inputMode="decimal"
           value={bet}
           onChange={(event) => setBet(event.target.value.trim())}
-          {...(betError && { error: t(`betErrors.${betError}`) })}
+          {...(betError && { error: (real ? g : t)(`betErrors.${betError}`) })}
         />
         <CodeField
           label={t('target')}
@@ -158,7 +168,12 @@ export function CrownRise({ terms, chips }: { terms: RiseTerms; chips: string })
         )}
 
         {safety.ui}
-        {problem && <Notice kind="error" title={t(`errors.${problem}`)} />}
+        {problem && (
+          <Notice
+            kind="error"
+            title={real ? g(`errors.${problem as 'error'}`) : t(`errors.${problem as 'error'}`)}
+          />
+        )}
 
         <Button type="submit" size="large" busy={busy} disabled={!ready}>
           {t('play')}
@@ -189,7 +204,7 @@ export function CrownRise({ terms, chips }: { terms: RiseTerms; chips: string })
               </bdi>
             </p>
             <p>
-              {t('chipsNow')}:{' '}
+              {real ? g('balanceNow') : t('chipsNow')}:{' '}
               <bdi dir="ltr" className="tabular-nums" data-testid="rise-chips">
                 {chipsText(round.chips)}
               </bdi>
