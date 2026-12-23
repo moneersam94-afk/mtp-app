@@ -86,6 +86,13 @@ export default async function Page({ params }: PageProps<'/[locale]/admin/trades
             <Row label={t('trades.detail.quota')}>
               {t(trade.quota_exempt ? 'trades.detail.exempt' : 'trades.detail.counts')}
             </Row>
+            <Row label={t('trades.detail.minLevel')}>
+              {trade.min_level
+                ? t('trades.form.minLevelFrom', {
+                    level: t(`academy.form.levels.${trade.min_level as 'silver'}`),
+                  })
+                : t('trades.form.minLevelPublic')}
+            </Row>
             {(trade.note_ar || trade.note_en) && (
               <Row label={t('trades.detail.notes')}>
                 <div className="flex flex-col gap-1">
