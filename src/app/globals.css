@@ -11,7 +11,7 @@
   --color-transparent: transparent;
   --color-current: currentColor;
   --color-background: var(--background);
-  --color-card: var(--surface);
+  --color-card: var(--card-glass);
   --color-popover: var(--raised);
   --color-foreground: var(--text);
   --color-muted: var(--fill);
@@ -32,6 +32,8 @@
   --color-level-platinum: var(--level-platinum);
   --color-level-diamond: var(--level-diamond);
   --color-profit: var(--profit);
+  --color-profit-on-hero: var(--profit-on-hero);
+  --color-loss-on-hero: var(--loss-on-hero);
   --color-loss: var(--loss);
   --color-destructive: var(--loss);
   --color-destructive-foreground: var(--on-loss);
@@ -233,6 +235,28 @@
   }
 }
 
+/* The level chip in its own metal, with dark ink that reads on every metal. */
+@utility metal-bronze {
+  background: var(--metal-bronze);
+  color: var(--on-metal);
+}
+@utility metal-silver {
+  background: var(--metal-silver);
+  color: var(--on-metal);
+}
+@utility metal-gold {
+  background: var(--metal-gold);
+  color: var(--on-metal);
+}
+@utility metal-platinum {
+  background: var(--metal-platinum);
+  color: var(--on-metal);
+}
+@utility metal-diamond {
+  background: var(--metal-diamond);
+  color: var(--on-metal);
+}
+
 @utility glass-edge {
   border: 1px solid var(--glass-edge);
   border-top-color: var(--glass-rim);
@@ -240,6 +264,14 @@
 
 /* The floating tab bar's active pill slides between the five tabs (put tab-pos-N next to it).
    Logical start, so it moves the right way in Arabic and in English. */
+/* A row that scrolls sideways by touch or trackpad, without a visible bar. */
+@utility scrollbar-none {
+  scrollbar-width: none;
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
 @utility tab-indicator {
   position: absolute;
   inset-block: 0;
@@ -323,12 +355,14 @@
   overflow: hidden;
   background: var(--hero);
   color: var(--on-hero);
+  /* No blur: it is a content card, and blur is for floating bars only (direction A). */
 
   &::before {
     content: '';
     position: absolute;
     inset: 0;
     border-radius: inherit;
+    background: var(--hero-hairline) center top / 70% 1px no-repeat;
     box-shadow: var(--hero-rim);
     pointer-events: none;
   }
@@ -429,7 +463,9 @@
   .bg-card,
   .bg-popover {
     background-image: var(--surface-sheen);
-    box-shadow: inset 0 0 0 1px var(--surface-edge);
+    box-shadow:
+      inset 0 0 0 1px var(--surface-edge),
+      inset 0 1px 0 var(--card-rim);
   }
 
   ::selection {

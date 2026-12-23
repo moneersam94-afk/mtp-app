@@ -1,5 +1,5 @@
 import { createHash } from 'node:crypto';
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 
 import { keccak256, toHex } from 'viem';
 import { describe, expect, it } from 'vitest';
@@ -66,7 +66,13 @@ describe('the contract functions the tool knows', () => {
   });
 
   it('never include approve, permit or transferFrom anywhere in the tool', () => {
-    for (const file of ['tools/wallet/core.ts', 'tools/wallet/cli.ts']) {
+    const files = readdirSync('tools/wallet', { recursive: true, encoding: 'utf8' })
+      .filter((name) => /\.(ts|js)$/.test(name) && !name.endsWith('.test.ts'))
+      .map((name) => `tools/wallet/${name.replaceAll('\\', '/')}`);
+    expect(files).toEqual(
+      expect.arrayContaining(['tools/wallet/actions.ts', 'tools/wallet/ui/app.js']),
+    );
+    for (const file of files) {
       const source = readFileSync(file, 'utf8').replace(/^\s*(\*|\/\/).*$/gm, '');
       expect(source, file).not.toMatch(
         /\b(approve|permit|transferFrom|increaseAllowance|setApprovalForAll)\b/,

@@ -58,7 +58,7 @@ export function InstrumentSwitches({ instruments }: { instruments: Instrument[] 
               <bdi dir="ltr" className="font-semibold">
                 {instrument.key}
               </bdi>
-              <div className="flex items-center gap-3">
+              <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
                 <span className={instrument.is_enabled ? undefined : 'text-muted-foreground'}>
                   {t(instrument.is_enabled ? 'trades.instruments.on' : 'trades.instruments.off')}
                 </span>

@@ -6,12 +6,14 @@ import { web3Enabled, walletConnectProject } from '@/lib/auth/web3-settings';
 import { Notice } from '@/components/ui/display';
 import {
   WalletActions,
+  WalletGreeting,
   WalletRecent,
   WalletStats,
   WalletSummary,
   type Balances,
   type Stats,
 } from '@/components/wallet/wallet-sections';
+import { readMyProfile } from '@/lib/my-profile';
 import { readLocale } from '@/lib/read-locale';
 import { supabaseServer } from '@/lib/supabase/server';
 import { historyArguments, type HistoryRow } from '@/lib/wallet/history';
@@ -26,7 +28,7 @@ export default async function Page({ params }: PageProps<'/[locale]/real/wallet'
   const t = await getTranslations({ locale });
   const supabase = await supabaseServer();
 
-  const [balances, stats, history] = await Promise.all([
+  const [balances, stats, history, week, trend, limits, profile] = await Promise.all([
     supabase.rpc('get_my_balances'),
     supabase.rpc('get_my_wallet_stats'),
     supabase.rpc(
@@ -36,18 +38,35 @@ export default async function Page({ params }: PageProps<'/[locale]/real/wallet'
         RECENT,
       ),
     ),
+    // The card's extras: without them the card simply goes without.
+    supabase.rpc('get_my_trade_result_this_week'),
+    supabase.rpc('get_my_balance_trend', { p_days: 30 }),
+    supabase.rpc('get_my_trading_limits'),
+    readMyProfile(),
   ]);
   const external = web3Enabled() ? await supabase.rpc('get_my_web3_wallet') : null;
   const failed = balances.error || stats.error || history.error;
 
   return (
     <>
-      <h1 className="text-2xl font-semibold">{t('screens.wallet.title')}</h1>
+      <div className="flex flex-col gap-1">
+        <WalletGreeting
+          locale={locale}
+          name={profile?.username ?? null}
+          level={limits.data?.[0]?.level ?? null}
+        />
+        <h1 className="text-2xl font-semibold">{t('screens.wallet.title')}</h1>
+      </div>
       {failed || !balances.data?.[0] || !stats.data?.[0] ? (
         <Notice kind="error" title={t('wallet.deposit.error')} />
       ) : (
         <>
-          <WalletSummary locale={locale} balances={balances.data[0] as Balances} />
+          <WalletSummary
+            locale={locale}
+            balances={balances.data[0] as Balances}
+            weekResult={week.error ? null : week.data}
+            trend={trend.error ? null : (trend.data ?? []).map((row) => row.total)}
+          />
           <WalletActions locale={locale} />
           {external && !external.error && (
             <ExternalWallet

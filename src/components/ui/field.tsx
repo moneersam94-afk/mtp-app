@@ -1,4 +1,4 @@
-import { ChevronDown, CircleAlert } from 'lucide-react';
+import { ChevronDown, CircleAlert, type LucideIcon } from 'lucide-react';
 import { useId, type ComponentProps, type ReactNode } from 'react';
 
 import { cn } from '@/lib/utils';
@@ -44,12 +44,29 @@ function Field({
   );
 }
 
-type InputProps = Omit<ComponentProps<'input'>, 'id'> & Described;
+type InputProps = Omit<ComponentProps<'input'>, 'id'> & Described & { icon?: LucideIcon };
 
-export function TextField({ label, hint, error, className, ...props }: InputProps) {
+export function TextField({ label, hint, error, className, icon: Icon, ...props }: InputProps) {
   return (
     <Field label={label} {...(hint && { hint })} {...(error && { error })}>
-      {(control) => <input {...props} {...control} className={cn(controlClass, className)} />}
+      {(control) =>
+        Icon ? (
+          <div className="relative">
+            <Icon
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-s-3.5 top-1/2 size-5 -translate-y-1/2 text-muted-foreground"
+            />
+            {/* A left-to-right field in a right-to-left page keeps its own start, so it clears both sides. */}
+            <input
+              {...props}
+              {...control}
+              className={cn(controlClass, props.dir === 'ltr' ? 'px-11' : 'ps-11', className)}
+            />
+          </div>
+        ) : (
+          <input {...props} {...control} className={cn(controlClass, className)} />
+        )
+      }
     </Field>
   );
 }

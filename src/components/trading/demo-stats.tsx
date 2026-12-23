@@ -186,9 +186,9 @@ function BalanceCurve({ points }: { points: DemoCurvePoint[] }) {
 
 function Figure({ term, children }: { term: string; children: ReactNode }) {
   return (
-    <div className="flex flex-col gap-1 rounded-2xl bg-card p-4">
+    <div className="flex min-w-0 flex-1 basis-36 flex-col gap-1 rounded-2xl bg-card p-4 sm:basis-48">
       <dt className="text-sm text-muted-foreground">{term}</dt>
-      <dd className="text-lg font-semibold">{children}</dd>
+      <dd className="font-display text-lg font-semibold wrap-anywhere">{children}</dd>
     </div>
   );
 }
@@ -222,7 +222,7 @@ export function DemoStatsSection({ stats }: { stats: DemoStats }) {
         <p className="rounded-2xl bg-card p-4 text-muted-foreground">{t('empty')}</p>
       ) : (
         <>
-          <dl className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+          <dl className="flex flex-wrap gap-3">
             <Figure term={t('winRate')}>
               {stats.win_rate === null ? '—' : percentShown(stats.win_rate)}
               <span className="block text-sm font-normal text-muted-foreground">

@@ -1,9 +1,11 @@
-import { CandlestickChart, Sparkles } from 'lucide-react';
+import { CandlestickChart, Crown, Sparkles } from 'lucide-react';
 import { getTranslations } from 'next-intl/server';
 
+import { levelMetal } from '@/components/levels/levels';
 import { Amount, ProfitLoss } from '@/components/ui/amount';
 import { buttonStyles } from '@/components/ui/button-styles';
 import { Tag } from '@/components/ui/display';
+import { InfoTip } from '@/components/ui/overlay';
 import { LocalTime } from '@/components/wallet/local-time';
 import { Link } from '@/i18n/navigation';
 import type { Locale } from '@/i18n/routing';
@@ -14,14 +16,6 @@ import { cn } from '@/lib/utils';
 import type { MyTrade, TradingLimits } from './types';
 
 type Level = 'bronze' | 'silver' | 'gold' | 'platinum' | 'diamond';
-/** Level metals are for badges only, never for text. */
-const levelDot: Record<Level, string> = {
-  bronze: 'bg-level-bronze',
-  silver: 'bg-level-silver',
-  gold: 'bg-level-gold',
-  platinum: 'bg-level-platinum',
-  diamond: 'bg-level-diamond',
-};
 type Phase = 'scheduled' | 'accepting' | 'entry_closed' | 'executed' | 'closed' | 'cancelled';
 
 /**
@@ -30,6 +24,7 @@ type Phase = 'scheduled' | 'accepting' | 'entry_closed' | 'executed' | 'closed' 
  */
 export async function LimitsSummary({ locale, limits }: { locale: Locale; limits: TradingLimits }) {
   const t = await getTranslations({ locale, namespace: 'trades' });
+  const shell = await getTranslations({ locale, namespace: 'shell' });
   const total = limits.weekly_trades;
   const left = total === null ? null : Math.max(0, total - limits.used_this_week);
   const level = limits.level as Level;
@@ -38,28 +33,36 @@ export async function LimitsSummary({ locale, limits }: { locale: Locale; limits
     <div className="flex flex-col gap-3">
       <section
         aria-labelledby="limits-title"
-        className="hero-card flex flex-col gap-4 rounded-2xl p-5 shadow-floating sm:p-6"
+        className="flex flex-col gap-3 rounded-2xl bg-card p-4 sm:p-5"
       >
-        <div className="relative flex flex-wrap items-center justify-between gap-2">
-          <h2 id="limits-title" className="text-sm text-on-hero-secondary">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <h2 id="limits-title" className="flex items-center text-sm text-muted-foreground">
             {t('limits.title')}
+            <span className="-my-3">
+              <InfoTip label={shell('moreInfo')}>{t('limits.feeNote')}</InfoTip>
+            </span>
           </h2>
-          <span className="inline-flex items-center gap-2 rounded-full bg-on-hero/15 px-3 py-0.5 text-sm font-semibold">
-            <span aria-hidden="true" className={cn('size-2.5 rounded-full', levelDot[level])} />
+          <span
+            className={cn(
+              'inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-sm font-semibold',
+              levelMetal[level],
+            )}
+          >
+            <Crown aria-hidden="true" className="size-4 shrink-0" />
             <span className="sr-only">{t('limits.level')}: </span>
             <span data-testid="limits-level">{t(`limits.levels.${level}`)}</span>
           </span>
         </div>
-        <div className="relative flex flex-col gap-2">
+        <div className="flex flex-col gap-2">
           <p className="flex flex-wrap items-baseline gap-x-3">
             <bdi
               dir="ltr"
               data-testid="limits-left"
-              className="amount-hero font-semibold tabular-nums"
+              className="font-display text-2xl font-semibold tabular-nums"
             >
               {left === null ? '∞' : `${left}/${total}`}
             </bdi>
-            <span className="text-on-hero-secondary">
+            <span className="text-sm text-muted-foreground">
               {left === null ? t('limits.unlimitedCaption') : t('limits.leftCaption')}
             </span>
           </p>
@@ -69,19 +72,16 @@ export async function LimitsSummary({ locale, limits }: { locale: Locale; limits
               {Array.from({ length: total }, (_, index) => (
                 <span
                   key={index}
-                  className={cn(
-                    'h-1.5 flex-1 rounded-full',
-                    index < left ? 'bg-on-hero' : 'bg-on-hero/25',
-                  )}
+                  className={cn('h-1.5 flex-1 rounded-full', index < left ? 'bg-tint' : 'bg-muted')}
                 />
               ))}
             </div>
           )}
-          <p className="text-sm text-on-hero-secondary">{t('limits.quotaReset')}</p>
+          <p className="text-xs text-muted-foreground">{t('limits.quotaReset')}</p>
         </div>
-        <dl className="relative flex flex-wrap gap-x-6 gap-y-3 text-sm">
+        <dl className="flex flex-wrap gap-x-6 gap-y-3 border-t pt-3 text-sm">
           <div className="flex min-w-0 grow basis-24 flex-col">
-            <dt className="text-on-hero-secondary">{t('limits.fee')}</dt>
+            <dt className="text-muted-foreground">{t('limits.fee')}</dt>
             <dd className="font-semibold">
               <bdi className="tabular-nums" data-testid="limits-fee">
                 {`${limits.performance_fee}%`}
@@ -89,7 +89,7 @@ export async function LimitsSummary({ locale, limits }: { locale: Locale; limits
             </dd>
           </div>
           <div className="flex min-w-0 grow basis-24 flex-col">
-            <dt className="text-on-hero-secondary">{t('limits.levelCap')}</dt>
+            <dt className="text-muted-foreground">{t('limits.levelCap')}</dt>
             <dd className="font-semibold wrap-anywhere">
               {limits.level_trade_cap === null ? (
                 t('limits.noLevelCap')
@@ -99,14 +99,13 @@ export async function LimitsSummary({ locale, limits }: { locale: Locale; limits
             </dd>
           </div>
           <div className="flex min-w-0 grow basis-24 flex-col">
-            <dt className="text-on-hero-secondary">{t('limits.available')}</dt>
+            <dt className="text-muted-foreground">{t('limits.available')}</dt>
             <dd className="font-semibold wrap-anywhere">
               <Amount value={parseUsdt(limits.available)} precision="short" />
             </dd>
           </div>
         </dl>
       </section>
-      <p className="px-1 text-sm text-muted-foreground">{t('limits.feeNote')}</p>
       {left === 0 && (
         <div
           role="status"
@@ -120,7 +119,7 @@ export async function LimitsSummary({ locale, limits }: { locale: Locale; limits
             >
               <Sparkles className="size-5" />
             </span>
-            <div className="flex flex-col gap-1">
+            <div className="flex min-w-0 flex-col gap-1">
               <p className="font-semibold">{t('status.quotaTitle')}</p>
               <p className="text-muted-foreground">{t('status.quotaText')}</p>
             </div>
