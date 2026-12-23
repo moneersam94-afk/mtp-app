@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import { getTranslations } from 'next-intl/server';
 
 import { Avatar } from '@/components/account/avatar';
+import { ContactsExport } from '@/components/admin/contacts-export';
 import { Button } from '@/components/ui/button';
 import { BroadcastForm, ExportSubscribers } from '@/components/admin/subscriber-actions';
 import { Amount } from '@/components/ui/amount';
@@ -218,6 +219,7 @@ export default async function Page({ params, searchParams }: Props) {
           )}
         </div>
       </Disclosure>
+      <ContactsExport />
     </>
   );
 }

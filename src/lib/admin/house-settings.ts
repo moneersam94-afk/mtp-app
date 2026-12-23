@@ -2,10 +2,10 @@
 
 import type { Json } from '@/types/database';
 
-/** One personal trading value from public.get_settings (category "house"). */
+/** One value from public.get_settings (category "house" or "casino"). */
 export type HouseSetting = {
   key: string;
-  valueType: 'decimal' | 'integer' | 'boolean' | 'duration' | 'country_list';
+  valueType: 'decimal' | 'integer' | 'boolean' | 'duration' | 'country_list' | 'duration_list';
   unit: string | null;
   min: string | null;
   max: string | null;
@@ -28,6 +28,10 @@ export function settingText(setting: HouseSetting): string {
   return String(value);
 }
 
+// ISO 8601, like the database's own check: P7D, PT15M, P1DT12H.
+const DURATION =
+  /^P(?!$)([0-9]+Y)?([0-9]+M)?([0-9]+W)?([0-9]+D)?(T(?=[0-9])([0-9]+H)?([0-9]+M)?([0-9]+S)?)?$/;
+
 /**
  * The value to send for what the admin typed, or null when the database would refuse it. The
  * database checks every value again (type, range, format); this only spares a trip.
@@ -45,12 +49,16 @@ export function settingValue(setting: HouseSetting, typed: string): Json | null 
     case 'boolean':
       return text === 'true' ? true : text === 'false' ? false : null;
     case 'duration':
-      // ISO 8601, like the database's own check: P7D, PT15M, P1DT12H.
-      return /^P(?!$)([0-9]+Y)?([0-9]+M)?([0-9]+W)?([0-9]+D)?(T(?=[0-9])([0-9]+H)?([0-9]+M)?([0-9]+S)?)?$/.test(
-        text.toUpperCase(),
-      )
-        ? text.toUpperCase()
-        : null;
+      return DURATION.test(text.toUpperCase()) ? text.toUpperCase() : null;
+    case 'duration_list': {
+      // At least one, distinct: ISO 8601 durations or "permanent", like the database's own check.
+      const items = text
+        .split(/[\s,]+/)
+        .filter(Boolean)
+        .map((item) => (item.toLowerCase() === 'permanent' ? 'permanent' : item.toUpperCase()));
+      const valid = items.every((item) => item === 'permanent' || DURATION.test(item));
+      return items.length > 0 && valid && new Set(items).size === items.length ? items : null;
+    }
     case 'country_list': {
       const codes =
         text === ''
