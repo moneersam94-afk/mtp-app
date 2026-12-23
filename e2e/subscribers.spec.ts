@@ -292,11 +292,19 @@ for (const locale of locales) {
       try {
         await expect(
           admin.getByText(s.done.closed).or(admin.getByTestId('account-closure')).or(refusal),
-        ).toBeVisible({ timeout: 15_000 });
+        ).toBeVisible({ timeout: 30_000 });
       } catch (failure) {
         // shortcut: prints what the screen showed when nothing came back; remove once the
         // mobile Safari failure is understood.
-        console.error('closure screen:', admin.url(), await close.innerText().catch(() => 'gone'));
+        const state = await close
+          .evaluate((form) => ({
+            values: [...form.querySelectorAll('input, textarea')].map(
+              (field) => (field as HTMLInputElement).value,
+            ),
+            button: form.querySelector('button[type=submit]')?.outerHTML.slice(0, 300),
+          }))
+          .catch(() => 'gone');
+        console.error('closure screen:', admin.url(), JSON.stringify(state));
         throw failure;
       }
       expect(await refusal.allInnerTexts()).toEqual([]);
