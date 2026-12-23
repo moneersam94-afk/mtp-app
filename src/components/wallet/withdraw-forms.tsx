@@ -25,6 +25,7 @@ import {
 } from '@/lib/wallet/withdraw';
 
 import { LocalTime } from './local-time';
+import { GroupedAddress } from './grouped-address';
 
 type Preview = Database['public']['Functions']['preview_reviewed_withdrawal']['Returns'][number];
 
@@ -297,8 +298,8 @@ export function AddressSection({
       {approved ? (
         <div className="flex flex-col gap-1 rounded-2xl bg-card p-4">
           <p className="text-sm text-muted-foreground">{t('network')}</p>
-          <p dir="ltr" className="font-mono break-all" data-testid="withdraw-address">
-            {approved.address}
+          <p dir="ltr" className="text-start" data-testid="withdraw-address">
+            <GroupedAddress address={approved.address} />
           </p>
         </div>
       ) : (
@@ -602,11 +603,11 @@ export function MyWithdrawals({ rows }: { rows: WithdrawalRow[] }) {
                     href={`https://bscscan.com/tx/${row.tx_hash}`}
                     target="_blank"
                     rel="noreferrer noopener"
-                    className="inline-flex min-h-11 items-center gap-2 underline underline-offset-4"
+                    className="inline-flex min-h-11 max-w-full flex-wrap items-center gap-x-2 underline underline-offset-4"
                     data-testid="withdrawal-tx"
                   >
                     {t('txid')}:{' '}
-                    <bdi dir="ltr" className="font-mono text-sm">
+                    <bdi dir="ltr" className="font-mono text-sm wrap-anywhere">
                       {row.tx_hash.slice(0, 10)}…{row.tx_hash.slice(-8)}
                     </bdi>
                   </a>

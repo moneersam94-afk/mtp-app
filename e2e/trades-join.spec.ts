@@ -103,6 +103,7 @@ for (const locale of locales) {
 
       // Auto-participation: on, 10% of the available balance, gold only.
       const auto = page.getByRole('region', { name: t.auto.title });
+      await auto.getByRole('button', { name: t.auto.title }).click();
       await auto.getByLabel(t.auto.enabled).check();
       await auto.getByLabel(t.auto.percent, { exact: true }).fill('10');
       await auto.getByLabel(t.auto.some).check();
