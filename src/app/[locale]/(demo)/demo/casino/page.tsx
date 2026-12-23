@@ -7,6 +7,7 @@ import { CrownRise } from '@/components/casino/crown-rise';
 import { CrownRoll } from '@/components/casino/crown-roll';
 import { GAMES, GamePicker, type Game } from '@/components/casino/game-picker';
 import { RecentRounds, type CasinoRound } from '@/components/casino/recent-rounds';
+import { HelpCard } from '@/components/casino/help-card';
 import { AgeCard, LockedCard } from '@/components/casino/safety-cards';
 import { ReminderOnLoad } from '@/components/casino/safety-hints';
 import { RoyalWheel } from '@/components/casino/royal-wheel';
@@ -111,14 +112,17 @@ export default async function Page({ params, searchParams }: PageProps<'/[locale
           {!safety.age_confirmed ? (
             <AgeCard minAge={safety.min_age} />
           ) : safety.locked_kind ? (
-            <LockedCard
-              kind={safety.locked_kind as 'break' | 'exclusion'}
-              until={safety.locked_until}
-              permanent={safety.locked_permanent}
-              canReopen={safety.can_reopen}
-              reopensAt={safety.reopens_at}
-              raiseWait={safety.raise_wait}
-            />
+            <>
+              <LockedCard
+                kind={safety.locked_kind as 'break' | 'exclusion'}
+                until={safety.locked_until}
+                permanent={safety.locked_permanent}
+                canReopen={safety.can_reopen}
+                reopensAt={safety.reopens_at}
+                raiseWait={safety.raise_wait}
+              />
+              <HelpCard />
+            </>
           ) : (
             <>
               {safety.reminder_due && <ReminderOnLoad />}

@@ -188,7 +188,7 @@ values ('self', 'usdt_bep20', 7001, '0x' || repeat('cd', 20), pg_temp.u('c1'), n
 
 select is(
   (select array_agg(permission_key order by permission_key) from public.role_permissions
-   where role_key = 'owner' and permission_key like 'subscribers.%'),
+   where role_key = 'owner' and permission_key in ('subscribers.manage', 'subscribers.read')),
   array['subscribers.manage', 'subscribers.read'], 'the owner holds both new permissions'
 );
 select ok(

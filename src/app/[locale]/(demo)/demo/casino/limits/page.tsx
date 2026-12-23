@@ -3,6 +3,7 @@ import type { Metadata } from 'next';
 import { NextIntlClientProvider } from 'next-intl';
 import { getMessages, getTranslations } from 'next-intl/server';
 
+import { HelpCard } from '@/components/casino/help-card';
 import { LimitsForm } from '@/components/casino/limits-form';
 import { ComingSoon } from '@/components/shell/coming-soon';
 import { Notice } from '@/components/ui/display';
@@ -48,6 +49,7 @@ export default async function Page({ params }: Props) {
       ) : (
         <NextIntlClientProvider messages={{ casino }}>
           <LimitsForm limits={safety} raiseWait={safety.raise_wait} />
+          <HelpCard />
         </NextIntlClientProvider>
       )}
     </>
