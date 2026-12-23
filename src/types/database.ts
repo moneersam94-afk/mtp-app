@@ -6850,15 +6850,6 @@ export type Database = {
 
         Returns: number;
       };
-      admin_revoke_withdrawal_address: {
-        Args: {
-          p_reason: string;
-          p_request_id: string;
-          p_ticket_id: number;
-          p_user: string;
-        };
-        Returns: number;
-      };
       admin_resume_casino_real: {
         Args: { p_reason: string; p_request_id: string };
         Returns: undefined;
@@ -6871,6 +6862,15 @@ export type Database = {
           p_request_id: string;
         };
         Returns: undefined;
+      };
+      admin_revoke_withdrawal_address: {
+        Args: {
+          p_reason: string;
+          p_request_id: string;
+          p_ticket_id: number;
+          p_user: string;
+        };
+        Returns: number;
       };
       admin_save_academy_item: {
         Args: {
