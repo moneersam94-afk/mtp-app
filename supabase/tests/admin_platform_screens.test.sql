@@ -26,7 +26,7 @@ select private.bootstrap_owner('00000000-0000-4000-8000-0000000000f0', 'Test own
 insert into public.deposits (provider, provider_payment_id, address, user_id, currency, amount, fee,
   reported_amount, status, hold_reason, ledger_transaction_id)
 values ('self', 'held-b1', '0x' || repeat('b1', 20), pg_temp.u('a1'), 'usdt_bep20', 4, 0, '4', 'held',
-  'below_minimum', private.post_transaction('deposit_held', 'held-b1', jsonb_build_array(
+  'below_minimum', private.post_transaction('deposit_held', 'screens-held-b1', jsonb_build_array(
     jsonb_build_object('account', private.ledger_account('custody:self'), 'amount', '4'),
     jsonb_build_object('account', private.ledger_account('pending_deposits'), 'amount', '-4'))));
 insert into public.deposits (provider, provider_payment_id, address, currency, reported_amount, status, hold_reason)
