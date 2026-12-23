@@ -24,6 +24,6 @@ CI is `.github/workflows/ci.yml`. It runs on every push (never on `pull_request`
 
 ## Notes
 
-- The Supabase images come from `public.ecr.aws/supabase`, not Docker Hub, so Docker Hub limits do not apply. `supabase start` and `db start` are tried a second time if the first attempt fails; a broken migration fails both.
+- The Supabase images come from `public.ecr.aws/supabase`, not Docker Hub. That registry has its own anonymous limit (`toomanyrequests: Rate exceeded`), which refused the `postgres-meta` pull on 2026-12-23. `supabase start` and `db start` are tried a second time, and `gen types` up to four times with growing waits; a broken migration or a real type difference fails every time. If it keeps happening, the lasting fix is an authenticated pull (an AWS account with a token stored as a GitHub secret) and is the owner's decision.
 - `.next/cache` is cached per lockfile and source hash. Next keys its cache by content, so a stale cache cannot change what is built.
 - The `setup` Playwright project wakes the local Edge functions before any test needs one (`warmUpEdgeFunctions` in `e2e/auth-support.ts`).

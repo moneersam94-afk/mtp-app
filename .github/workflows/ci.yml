@@ -221,7 +221,15 @@ jobs:
       - run: pnpm exec supabase db lint --level warning --fail-on warning
       - name: The committed database types match the migrations
         run: |
-          pnpm exec supabase gen types --local --lang typescript --schema public > "$RUNNER_TEMP/database.ts"
+          # The generator starts the postgres-meta image, pulled from public.ecr.aws. Its
+          # anonymous rate limit ("toomanyrequests: Rate exceeded") can refuse a pull, so try
+          # again with growing waits. A real difference in the types is still a failure below.
+          for attempt in 1 2 3 4; do
+            pnpm exec supabase gen types --local --lang typescript --schema public > "$RUNNER_TEMP/database.ts" && break
+            echo "::warning::supabase gen types failed (attempt $attempt)"
+            [ "$attempt" -lt 4 ] || exit 1
+            sleep $((attempt * 30))
+          done
           pnpm exec prettier --stdin-filepath src/types/database.ts < "$RUNNER_TEMP/database.ts" > "$RUNNER_TEMP/database.formatted.ts"
           if ! diff -u src/types/database.ts "$RUNNER_TEMP/database.formatted.ts"; then
             echo "::error::src/types/database.ts is out of date. The expected file follows."
