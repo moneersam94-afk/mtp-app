@@ -2529,7 +2529,9 @@
         "explain": "Takes back every fee share this referrer earned from this subscriber's trades:",
         "noReferrer": "This subscriber has no referrer.",
         "takeBack": "Take back the shares",
-        "done": "The shares were taken back. Total returned: {total} USDT."
+        "done": "The shares were taken back. Total returned: {total} USDT.",
+        "explainSecond": "Takes back every fee share the second-generation referrer (who invited this subscriber's referrer) earned from this subscriber's trades:",
+        "openSecond": "open their page"
       },
       "history": {
         "title": "Level and rank history",

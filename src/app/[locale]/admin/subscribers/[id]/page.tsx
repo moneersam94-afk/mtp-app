@@ -576,6 +576,17 @@ async function Standing({
         ) : (
           <p className="text-muted-foreground">{lt('shares.noReferrer')}</p>
         )}
+        {standing.second_referrer && (
+          <>
+            <p className="text-muted-foreground">
+              {lt('shares.explainSecond')}{' '}
+              <Link href={`/admin/subscribers/${standing.second_referrer}`} className="underline">
+                {lt('shares.openSecond')}
+              </Link>
+            </p>
+            <TakeBackSharesForm referee={profile.account.id} referrer={standing.second_referrer} />
+          </>
+        )}
       </Card>
 
       <List title={lt('history.title')} empty={changes.length === 0} t={t}>
