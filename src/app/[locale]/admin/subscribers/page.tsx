@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import { getTranslations } from 'next-intl/server';
 
 import { Avatar } from '@/components/account/avatar';
+import { ContactsExport } from '@/components/admin/contacts-export';
 import { Button } from '@/components/ui/button';
 import { Notice, Tag } from '@/components/ui/display';
 import { TextField } from '@/components/ui/field';
@@ -36,7 +37,7 @@ export default async function Page({ params, searchParams }: Props) {
   return (
     <>
       <div className="flex flex-col gap-2">
-        <h1 className="text-xl font-semibold">{t('title')}</h1>
+        <h1 className="min-w-0 text-xl font-semibold wrap-anywhere">{t('title')}</h1>
         <p className="text-muted-foreground">{t('intro')}</p>
       </div>
       <form
@@ -105,6 +106,7 @@ export default async function Page({ params, searchParams }: Props) {
           ))}
         </ul>
       )}
+      <ContactsExport />
     </>
   );
 }
