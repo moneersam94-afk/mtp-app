@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test';
 
 import { newEmail, openCasinoDemo, signInWithEmail, standInForGoogle } from './auth-support';
-import { localized, locales, messages } from './support';
+import { attachLight, localized, locales, messages } from './support';
 
 // Real money is off by default, so these only look at what a signed-in person sees then. Switching
 // it on needs the owner's legal values and is covered by the database tests.
@@ -33,6 +33,11 @@ for (const locale of locales) {
         body: await page.screenshot({ fullPage: true }),
         contentType: 'image/png',
       });
+      await attachLight(
+        page,
+        (name, options) => testInfo.attach(name, options),
+        'casino-real-coming-soon',
+      );
 
       await page.goto(localized(locale, '/real/casino/limits'));
       await expect(
@@ -46,6 +51,11 @@ for (const locale of locales) {
         body: await page.screenshot({ fullPage: true }),
         contentType: 'image/png',
       });
+      await attachLight(
+        page,
+        (name, options) => testInfo.attach(name, options),
+        'casino-real-limits',
+      );
     });
   });
 }
