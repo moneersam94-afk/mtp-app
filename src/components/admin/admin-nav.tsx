@@ -17,6 +17,7 @@ const sections = [
   'academy',
   'demo',
   'house',
+  'casino',
 ] as const;
 
 /** The admin sections, with the open one marked as the app's tab bar marks it. */

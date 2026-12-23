@@ -2,7 +2,7 @@ begin;
 
 create extension if not exists pgtap with schema extensions;
 
-select plan(50);
+select plan(64);
 
 create function pg_temp.sign_in(user_id uuid, aal text, code_seconds_ago integer)
 returns void
@@ -215,6 +215,21 @@ select public.accept_house_disclosure(1);
 select pg_temp.nobody();
 select pg_temp.fund(pg_temp.u('a1'), '10000');
 
+-- Display and trading share the price guard. The browser cannot supply either source.
+select ok(not has_function_privilege('authenticated','public.house_quote(text,jsonb)','EXECUTE')
+  and not has_function_privilege('anon','public.get_my_house_desk(bigint,bigint)','EXECUTE'),
+  'only the pricing service may submit quotes, and anonymous visitors cannot read a desk');
+select is(public.house_quote('BTC/USDT',pg_temp.binance_only('100000')),null,'no one-sided quote');
+select is(public.house_quote('BTC/USDT',jsonb_set(pg_temp.at('100000'),'{okx,at}','1')),null,'no stale quote');
+select is(public.house_quote('BTC/USDT',jsonb_set(pg_temp.at('100000'),'{okx,price}','"110000"')),null,'no divergent quote');
+select is(public.house_quote('BTC/USDT',pg_temp.at('100000'))->>'ask','100050.0000000000','the displayed ask includes half the spread');
+select ok(not (public.get_published_house_rules() ?| array['user_id','published_by','request_id','accepted_at']),
+  'public rules do not disclose identity or acceptance');
+select pg_temp.as_user(pg_temp.u('a1'));
+select is(public.get_my_house_desk()->'eligibility','[]'::jsonb,'all required checks passed');
+select is(public.get_my_house_desk()->'disclosure'->>'version','1','desk carries the published acknowledgement');
+select pg_temp.nobody();
+
 -- The solvency test before each opening (7.3) ------------------------------------------------
 
 -- With a 10% stress move, each buy of 100 at 10x could win about 99.45 from a reserve of 250.
@@ -225,9 +240,27 @@ select is(
   'a third would let the stress loss pass the reserve: refused'
 );
 select is((pg_temp.pos(3)).id, null, 'and nothing was opened');
+select pg_temp.as_user(pg_temp.u('a1'));
+select is(public.get_my_house_desk()->>'held','200.000000','held is the exact ledger margin');
+select is(public.get_my_house_session((pg_temp.pos(1)).id)->>'symbol','BTC/USDT','close symbol comes from the position');
+select pg_temp.owner();
+select is(public.get_my_house_session((pg_temp.pos(1)).id)->>'symbol',null,'even an owner cannot close a subscriber position');
+select is(public.get_my_house_desk()->'positions','[]'::jsonb,'desk does not expose another account');
+select pg_temp.nobody();
+-- At this price the two existing buys have already earned more than the reserve.
+-- Neither a market sell nor a triggered sell limit may skip the stress test.
+select is(pg_temp.why('select pg_temp.open(31, ''sell'', ''120000'')'), 'reduce_only:solvency',
+  'reducing net exposure never bypasses solvency');
+select public.house_place_order(pg_temp.u('a1'),'BTC/USDT','sell','limit','120000','100',10,null,null,
+  pg_temp.at('100000'),pg_temp.r(32));
+select is(private.house_check_order(pg_temp.ord(32),121000,121000,121000,now(),null,null),false,
+  'an insolvent reducing fill stays pending');
+select pg_temp.as_user(pg_temp.u('a1'));
+select public.cancel_my_house_order((pg_temp.ord(32)).id);
+select pg_temp.nobody();
 select is(
   pg_temp.why('select pg_temp.open(4, ''sell'')'), null,
-  'a sell that lowers the net exposure is always taken'
+  'a solvent sell that lowers net exposure is taken'
 );
 
 -- The engine's look at the book (7.4) ---------------------------------------------------------

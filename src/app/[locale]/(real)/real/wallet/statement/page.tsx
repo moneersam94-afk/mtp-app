@@ -82,7 +82,7 @@ export default async function StatementPage({ params, searchParams }: Props) {
                   <td className="py-2 pe-2">
                     {t(`categories.${row.category as (typeof historyCategories)[number]}`)}
                     {row.account !== 'available' &&
-                      ` · ${t(`balances.${row.account as 'in_trades' | 'pending_withdrawal' | 'pending_rewards'}`)}`}
+                      ` · ${t(`balances.${row.account as 'in_trades' | 'in_positions' | 'casino' | 'pending_withdrawal' | 'pending_rewards'}`)}`}
                   </td>
                   <td className="py-2 pe-2">
                     <LocalTime iso={row.created_at} locale={locale} />
