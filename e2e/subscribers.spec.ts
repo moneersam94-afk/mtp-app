@@ -284,13 +284,14 @@ for (const locale of locales) {
       await close.getByLabel(s.close.reason).fill('Asked in their ticket');
       await close.getByLabel(appCode, { exact: true }).fill(await freshCode(totp));
       await close.getByRole('button', { name: s.close.submit }).click();
-      // The closure's record takes the form's place (and its passing success message with it).
-      // On a refusal, fail with what the screen said. Only alerts with text: Next.js keeps an
-      // empty one for its route announcer.
+      // The success message passes once the refreshed page puts the closure's record in the
+      // form's place, so either counts; the reload below checks the record. On a refusal, fail
+      // with what the screen said. Only alerts with text: Next.js keeps an empty one for its
+      // route announcer.
       const refusal = admin.getByRole('alert').filter({ hasText: /\S/ });
-      await expect(admin.getByTestId('account-closure').or(refusal)).toBeVisible({
-        timeout: 15_000,
-      });
+      await expect(
+        admin.getByText(s.done.closed).or(admin.getByTestId('account-closure')).or(refusal),
+      ).toBeVisible({ timeout: 15_000 });
       expect(await refusal.allInnerTexts()).toEqual([]);
       await admin.reload();
       await expect(admin.getByTestId('subscriber-closed')).toHaveText(s.closedTag);
