@@ -106,3 +106,25 @@ export const horizontalOverflow = (page: Page) =>
     const { scrollWidth, clientWidth } = document.documentElement;
     return scrollWidth - clientWidth;
   });
+
+/** A screenshot of the page in light mode for the design review, then back to how it was. */
+export async function attachLight(
+  page: Page,
+  attach: (name: string, options: { body: Buffer; contentType: string }) => Promise<void>,
+  name: string,
+  fullPage = true,
+) {
+  const before = await page.evaluate(() => {
+    const theme = document.documentElement.dataset.theme ?? null;
+    document.documentElement.dataset.theme = 'light';
+    return theme;
+  });
+  await attach(`${name}-light`, {
+    body: await page.screenshot({ fullPage }),
+    contentType: 'image/png',
+  });
+  await page.evaluate((theme) => {
+    if (theme === null) delete document.documentElement.dataset.theme;
+    else document.documentElement.dataset.theme = theme;
+  }, before);
+}
