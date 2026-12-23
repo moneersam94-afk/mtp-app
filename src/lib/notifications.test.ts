@@ -30,8 +30,10 @@ const migration = [
   '20270115100000_house_admin.sql',
   '20270118100000_passkeys.sql',
   '20270119100000_web3_wallets.sql',
-  '20270201100000_level_engine.sql',
-  '20270201110000_rank_engine.sql',
+  '20270130100000_casino_real.sql',
+  '20270131110000_casino_oversight.sql',
+  '20270202100000_level_engine.sql',
+  '20270202110000_rank_engine.sql',
 ]
   .map((name) =>
     readFileSync(new URL(`../../supabase/migrations/${name}`, import.meta.url), 'utf8'),

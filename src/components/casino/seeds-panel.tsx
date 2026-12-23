@@ -8,8 +8,9 @@ import { Button } from '@/components/ui/button';
 import { Notice } from '@/components/ui/display';
 import { CodeField } from '@/components/ui/field';
 import { Link, useRouter } from '@/i18n/navigation';
-import { screens } from '@/lib/navigation';
 import { supabaseBrowser } from '@/lib/supabase/browser';
+
+import { casinoBase, type Space } from './space';
 
 export type ActiveSeed = { server_seed_hash: string; client_seed: string; next_nonce: number };
 
@@ -18,7 +19,13 @@ export type ActiveSeed = { server_seed_hash: string; client_seed: string; next_n
  * seed and the next round number. Changing the client seed reveals the old server seed, so
  * every round of that pair can be checked.
  */
-export function SeedsPanel({ active }: { active: ActiveSeed | null }) {
+export function SeedsPanel({
+  active,
+  space = 'demo',
+}: {
+  active: ActiveSeed | null;
+  space?: Space;
+}) {
   const t = useTranslations('casino.seeds');
   const router = useRouter();
   const [clientSeed, setClientSeed] = useState('');
@@ -32,7 +39,7 @@ export function SeedsPanel({ active }: { active: ActiveSeed | null }) {
     setBusy(true);
     setError(false);
     const { data, error: failed } = await supabaseBrowser().rpc('rotate_my_casino_seed', {
-      p_space: 'demo',
+      p_space: space,
       p_client_seed: clientSeed,
     });
     setBusy(false);
@@ -126,7 +133,7 @@ export function SeedsPanel({ active }: { active: ActiveSeed | null }) {
           </p>
           <p className="text-sm text-muted-foreground">{t('revealedText')}</p>
           <Link
-            href={screens.demoCasino + '/verify'}
+            href={`${casinoBase(space)}/verify`}
             className="font-semibold underline underline-offset-4"
           >
             {t('toVerify')}
