@@ -185,11 +185,10 @@ export function useCaptcha(siteKey: string, locale: Locale, action: string | nul
     widget: action && (
       <div className="empty:hidden" data-testid="turnstile">
         <div ref={container} hidden={failed} />
-        {state !== 'ready' && (
-          <p role="status" className="text-center text-sm text-muted-foreground">
-            {t(state)}
-          </p>
-        )}
+        {/* Kept in place once the check passes, so the form does not jump when the line empties. */}
+        <p role="status" className="min-h-5 text-center text-sm text-muted-foreground">
+          {state !== 'ready' && t(state)}
+        </p>
         {failed && (
           <Button variant="plain" data-testid="captcha-retry" onClick={retry}>
             {t('retry')}
