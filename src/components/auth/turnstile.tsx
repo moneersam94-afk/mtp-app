@@ -185,9 +185,12 @@ export function useCaptcha(siteKey: string, locale: Locale, action: string | nul
     widget: action && (
       <div className="empty:hidden" data-testid="turnstile">
         <div ref={container} hidden={failed} />
-        {/* One fixed line height, with text or empty, so the form never moves when the check
-            finishes: the Arabic font's line is taller than text-sm's 20px. */}
-        <p role="status" className="min-h-6 text-center text-sm leading-6 text-muted-foreground">
+        {/* 24px with text or empty, so the form never moves when the check finishes: the
+            Arabic font's line (23.25px) is taller than text-sm's 20px. */}
+        <p
+          role="status"
+          className="flex min-h-6 items-center justify-center text-center text-sm text-muted-foreground"
+        >
           {state !== 'ready' && t(state)}
         </p>
         {failed && (
