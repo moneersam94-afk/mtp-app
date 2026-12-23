@@ -4,6 +4,12 @@ create extension if not exists pgtap with schema extensions;
 
 select plan(8);
 
+-- The owner's seven days are taken away inside this test, so the empty case is tested first.
+alter table public.setting_versions disable trigger user;
+delete from public.setting_versions where setting_key = 'levels.downgrade_notice';
+alter table public.setting_versions enable trigger user;
+
+
 create function pg_temp.as_user(p_user uuid) returns void language sql as $$
   select set_config('request.jwt.claims', jsonb_build_object(
     'sub', p_user, 'role', 'authenticated', 'aal', 'aal1',

@@ -242,11 +242,9 @@ function Line({ label, value, mono }: { label: string; value: string; mono?: boo
   return (
     <div className="flex min-w-0 flex-col">
       <dt className="text-sm text-muted-foreground">{label}</dt>
-      <dd
-        dir="ltr"
-        className={mono ? 'font-mono text-sm wrap-anywhere' : 'font-semibold wrap-anywhere'}
-      >
-        {value}
+      <dd className={mono ? 'font-mono text-sm wrap-anywhere' : 'font-semibold wrap-anywhere'}>
+        {/* Hashes run left to right; a result such as "won · ×3.07" takes the page's direction. */}
+        {mono ? <bdi dir="ltr">{value}</bdi> : <bdi>{value}</bdi>}
       </dd>
     </div>
   );
