@@ -7,13 +7,23 @@ import type { Locale } from '@/i18n/routing';
 import { chipsText, hundredthsText } from '@/lib/casino/roll';
 import { cn } from '@/lib/utils';
 import type { Database } from '@/types/database';
+
+import { casinoBase, type Space } from './space';
 import { Dices } from 'lucide-react';
 
 export type CasinoRound =
   Database['public']['Functions']['get_my_casino_demo_rounds']['Returns'][number];
 
 /** The player's last rounds, each with a link to check it. */
-export async function RecentRounds({ locale, rows }: { locale: Locale; rows: CasinoRound[] }) {
+export async function RecentRounds({
+  locale,
+  rows,
+  space = 'demo',
+}: {
+  locale: Locale;
+  rows: CasinoRound[];
+  space?: Space;
+}) {
   const t = await getTranslations({ locale, namespace: 'casino.rounds' });
   const game = (round: CasinoRound) =>
     round.game === 'rise' || round.game === 'wheel' ? round.game : 'roll';
@@ -61,7 +71,7 @@ export async function RecentRounds({ locale, rows }: { locale: Locale; rows: Cas
                 </span>
               </div>
               <Link
-                href={`/demo/casino/verify?round=${round.id}`}
+                href={`${casinoBase(space)}/verify?round=${round.id}`}
                 className="inline-flex min-h-touch items-center font-semibold underline underline-offset-4"
               >
                 {t('verify')}
