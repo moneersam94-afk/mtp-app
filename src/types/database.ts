@@ -3661,6 +3661,105 @@ export type Database = {
         };
         Relationships: [];
       };
+      joining_rewards: {
+        Row: {
+          amount: number;
+          created_at: string;
+          flags: string[];
+          id: number;
+          referee_id: string;
+          referrer_id: string;
+          release_at: string | null;
+          review_decision: string | null;
+          review_reason: string | null;
+          review_request_id: string | null;
+          reviewed_at: string | null;
+          reviewed_by: string | null;
+          settle_transaction_id: number | null;
+          settled_at: string | null;
+          status: string;
+          trade_id: number | null;
+          transaction_id: number | null;
+          unpaid_reason: string | null;
+        };
+        Insert: {
+          amount: number;
+          created_at?: string;
+          flags?: string[];
+          id?: never;
+          referee_id: string;
+          referrer_id: string;
+          release_at?: string | null;
+          review_decision?: string | null;
+          review_reason?: string | null;
+          review_request_id?: string | null;
+          reviewed_at?: string | null;
+          reviewed_by?: string | null;
+          settle_transaction_id?: number | null;
+          settled_at?: string | null;
+          status: string;
+          trade_id?: number | null;
+          transaction_id?: number | null;
+          unpaid_reason?: string | null;
+        };
+        Update: {
+          amount?: number;
+          created_at?: string;
+          flags?: string[];
+          id?: never;
+          referee_id?: string;
+          referrer_id?: string;
+          release_at?: string | null;
+          review_decision?: string | null;
+          review_reason?: string | null;
+          review_request_id?: string | null;
+          reviewed_at?: string | null;
+          reviewed_by?: string | null;
+          settle_transaction_id?: number | null;
+          settled_at?: string | null;
+          status?: string;
+          trade_id?: number | null;
+          transaction_id?: number | null;
+          unpaid_reason?: string | null;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'joining_rewards_referee_id_fkey';
+            columns: ['referee_id'];
+            isOneToOne: true;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'joining_rewards_referrer_id_fkey';
+            columns: ['referrer_id'];
+            isOneToOne: false;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'joining_rewards_settle_transaction_id_fkey';
+            columns: ['settle_transaction_id'];
+            isOneToOne: false;
+            referencedRelation: 'ledger_transactions';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'joining_rewards_trade_id_fkey';
+            columns: ['trade_id'];
+            isOneToOne: false;
+            referencedRelation: 'trades';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'joining_rewards_transaction_id_fkey';
+            columns: ['transaction_id'];
+            isOneToOne: false;
+            referencedRelation: 'ledger_transactions';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
       kyc_document_views: {
         Row: {
           document_id: number;
@@ -4582,6 +4681,80 @@ export type Database = {
           },
           {
             foreignKeyName: 'referral_qualifications_trade_id_fkey';
+            columns: ['trade_id'];
+            isOneToOne: false;
+            referencedRelation: 'trades';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+      referral_share_reversals: {
+        Row: {
+          amount: number;
+          created_at: string;
+          created_by: string | null;
+          generation: number;
+          id: number;
+          participation_id: number;
+          reason: string;
+          referee_id: string;
+          referrer_id: string;
+          request_id: string;
+          shortfall: number;
+          trade_id: number;
+        };
+        Insert: {
+          amount: number;
+          created_at?: string;
+          created_by?: string | null;
+          generation: number;
+          id?: never;
+          participation_id: number;
+          reason: string;
+          referee_id: string;
+          referrer_id: string;
+          request_id: string;
+          shortfall: number;
+          trade_id: number;
+        };
+        Update: {
+          amount?: number;
+          created_at?: string;
+          created_by?: string | null;
+          generation?: number;
+          id?: never;
+          participation_id?: number;
+          reason?: string;
+          referee_id?: string;
+          referrer_id?: string;
+          request_id?: string;
+          shortfall?: number;
+          trade_id?: number;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'referral_share_reversals_participation_id_fkey';
+            columns: ['participation_id'];
+            isOneToOne: false;
+            referencedRelation: 'trade_participations';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'referral_share_reversals_referee_id_fkey';
+            columns: ['referee_id'];
+            isOneToOne: false;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'referral_share_reversals_referrer_id_fkey';
+            columns: ['referrer_id'];
+            isOneToOne: false;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'referral_share_reversals_trade_id_fkey';
             columns: ['trade_id'];
             isOneToOne: false;
             referencedRelation: 'trades';
@@ -8206,6 +8379,15 @@ export type Database = {
         };
         Returns: undefined;
       };
+      reverse_referral_shares: {
+        Args: {
+          p_reason: string;
+          p_referee: string;
+          p_referrer: string;
+          p_request_id: string;
+        };
+        Returns: string;
+      };
       review_device_flag: {
         Args: {
           p_kind: string;
@@ -8215,6 +8397,15 @@ export type Database = {
           p_user: string;
         };
         Returns: number;
+      };
+      review_joining_reward: {
+        Args: {
+          p_id: number;
+          p_reason: string;
+          p_release: boolean;
+          p_request_id: string;
+        };
+        Returns: string;
       };
       review_kyc: {
         Args: {

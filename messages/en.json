@@ -3307,6 +3307,22 @@
         "share_corrected": {
           "title": "Team share corrected",
           "body": "A {generation, select, second {second-generation} other {first-generation}} share was corrected by <n>{change}</n> USDT."
+        },
+        "join_reward": {
+          "title": "Joining reward earned",
+          "body": "A member you invited qualified, so you earned <n>{amount}</n> USDT. It waits in your pending rewards and is added to your available balance from <when></when>."
+        },
+        "join_reward_released": {
+          "title": "Joining reward added",
+          "body": "<n>{amount}</n> USDT from a joining reward was added to your available balance."
+        },
+        "join_reward_reversed": {
+          "title": "Joining reward reversed",
+          "body": "A joining reward of <n>{amount}</n> USDT was reversed after a review. Contact support if you have a question."
+        },
+        "share_reversed": {
+          "title": "Team shares taken back",
+          "body": "Team shares of <n>{amount}</n> USDT were taken back after a review. Contact support if you have a question."
         }
       },
       "level": {

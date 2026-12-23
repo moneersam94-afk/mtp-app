@@ -274,6 +274,10 @@ select is_empty(
             'public.get_my_rank()',
             'public.set_user_rank_pin(uuid, text, timestamp with time zone, text, uuid)',
             'public.set_referral_rewards_suspended(uuid, boolean, text, uuid)',
+            -- The joining reward and share reversal (task 2.1 part C): both check
+            -- subscribers.manage and a fresh code themselves.
+            'public.review_joining_reward(bigint, boolean, text, uuid)',
+            'public.reverse_referral_shares(uuid, uuid, text, uuid)',
             -- Support tickets (redesign step 10c-1): each reads or changes only the caller's
             -- own tickets; the storage checks let the owner and support staff open files.
             'public.support_can_upload(text)',

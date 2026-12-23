@@ -149,6 +149,7 @@ select results_eq(
       ('ranks.partner.gen2_share', '"10"'),
       ('referral.cookie_lifetime', '"P30D"'),
       ('referral.enabled', 'false'),
+      ('referral.hold_on_flag', 'true'),
       ('referral.join_reward', '"5"'),
       ('referral.join_reward_hold', '"P7D"'),
       ('referral.join_reward_min_trade', '"50"'),

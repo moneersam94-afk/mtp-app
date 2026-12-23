@@ -49,6 +49,10 @@ export const notificationEvents = [
   'rank.upgraded',
   'rank.downgrade_notice',
   'rank.downgraded',
+  'referral.join_reward',
+  'referral.join_reward_released',
+  'referral.join_reward_reversed',
+  'referral.share_reversed',
   'admin.withdrawal_problem',
   'challenge.won',
   'challenge.prize_pending',
@@ -355,6 +359,12 @@ export function notificationParts(event: string, raw: unknown): NotificationPart
         { rank: rankOf(payload.rank), toRank: rankOf(payload.to_rank) },
         payload.downgrade_at,
       );
+    case 'referral.join_reward':
+      return parts({ amount: amountText(payload.amount) }, payload.release_at);
+    case 'referral.join_reward_released':
+    case 'referral.join_reward_reversed':
+    case 'referral.share_reversed':
+      return parts({ amount: amountText(payload.amount) });
     case 'challenge.won':
     case 'challenge.prize_released':
       return parts({ amount: amountText(payload.amount) });
