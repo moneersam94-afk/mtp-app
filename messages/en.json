@@ -25,6 +25,10 @@
       "verification": "Verification",
       "settings": "Settings & security",
       "admin": "Admin panel"
+    },
+    "maintenance": {
+      "title": "Maintenance in progress",
+      "body": "Some features may be unavailable for a while. Sign-in and withdrawals keep working."
     }
   },
   "language": {
@@ -2593,6 +2597,76 @@
         "empty": "No canned replies yet. Add the first one with the form below.",
         "updated": "Last edited",
         "loadFailed": "Canned replies could not be loaded. Try again in a moment."
+      }
+    },
+    "platform": {
+      "title": "Platform",
+      "lead": "Switches that act on the whole platform at once. Each change needs a reason and a fresh code, and is kept in the settings history and the audit log.",
+      "loadFailed": "The switches could not be read. Reload the page.",
+      "change": "Change a switch",
+      "which": "Switch",
+      "state": "New state",
+      "on": "On",
+      "off": "Off",
+      "submit": "Apply",
+      "done": "The switch was changed.",
+      "switches": {
+        "kill": {
+          "title": "Emergency stop",
+          "explain": "Stops new trades and auto-participation at once, including personal trading. Open trades, closing and withdrawals keep working."
+        },
+        "maintenance": {
+          "title": "Maintenance",
+          "explain": "Shows a maintenance banner on every screen of the app. Sign-in and withdrawals keep working."
+        },
+        "withdrawals": {
+          "title": "Withdrawal pause",
+          "explain": "Pauses every new withdrawal request on the platform. Requests already made stay as they are."
+        }
+      }
+    },
+    "deposits": {
+      "title": "Held deposits",
+      "lead": "Deposits the chain watcher did not credit by itself: too small, another coin, an unknown address, above the review amount, or while deposits were closed. Releasing one credits it to the account with a reason and a fresh code.",
+      "loadFailed": "The held deposits could not be read. Reload the page.",
+      "empty": "No deposit is held.",
+      "account": "Account",
+      "unknownAccount": "Unknown address",
+      "address": "Address",
+      "tx": "Transaction",
+      "received": "Received",
+      "user": "Account id it belongs to",
+      "userInvalid": "Enter the account id from the subscriber’s profile.",
+      "amount": "USDT value that reached custody",
+      "amountInvalid": "Enter an amount above zero, with at most six decimals.",
+      "release": "Release to the account",
+      "released": "The deposit was released.",
+      "reasons": {
+        "below_minimum": "Below the minimum",
+        "wrong_asset": "Another coin",
+        "unknown_address": "Unknown address",
+        "review_threshold": "Above the review amount",
+        "deposits_closed": "Deposits were closed"
+      }
+    },
+    "audit": {
+      "title": "Audit log",
+      "lead": "Every admin action, newest first. Nothing here can be changed or deleted.",
+      "filter": "Action starts with",
+      "filterHint": "For example subscriber. or deposit.release",
+      "apply": "Show",
+      "loadFailed": "The audit log could not be read. Reload the page.",
+      "empty": "No entry matches.",
+      "system": "The database",
+      "show": "Show",
+      "older": "Older entries",
+      "columns": {
+        "time": "Time",
+        "actor": "By",
+        "action": "Action",
+        "target": "On",
+        "reason": "Reason",
+        "change": "Change"
       }
     }
   },

@@ -5518,6 +5518,20 @@ export type Database = {
       admin_house_overview: { Args: never; Returns: Json };
       admin_house_setup: { Args: never; Returns: Json };
       admin_lesson_task: { Args: { p_lesson_id: number }; Returns: Json };
+      admin_list_audit: {
+        Args: { p_action?: string; p_before?: number };
+        Returns: {
+          action: string;
+          actor_email: string;
+          after: Json;
+          before: Json;
+          id: number;
+          occurred_at: string;
+          reason: string;
+          target_id: string;
+          target_type: string;
+        }[];
+      };
       admin_list_balance_adjustments: {
         Args: { p_user: string };
         Returns: {
@@ -5569,6 +5583,22 @@ export type Database = {
           status: string;
           title_ar: string;
           title_en: string;
+        }[];
+      };
+      admin_list_held_deposits: {
+        Args: never;
+        Returns: {
+          address: string;
+          amount: string;
+          created_at: string;
+          currency: string;
+          hold_reason: string;
+          id: number;
+          reported_amount: string;
+          tx_hash: string;
+          user_email: string;
+          user_id: string;
+          username: string;
         }[];
       };
       admin_list_house_actions: {
@@ -7022,6 +7052,7 @@ export type Database = {
           tx_hash: string;
         }[];
       };
+      get_platform_notice: { Args: never; Returns: Json };
       get_published_house_rules: { Args: never; Returns: Json };
       get_settings: {
         Args: never;

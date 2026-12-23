@@ -63,6 +63,15 @@ export function AdminShell({ children }: { children: ReactNode }) {
             <Link href="/admin/house" className={controlClass}>
               {t('admin.house.title')}
             </Link>
+            <Link href="/admin/deposits" className={controlClass}>
+              {t('admin.deposits.title')}
+            </Link>
+            <Link href="/admin/platform" className={controlClass}>
+              {t('admin.platform.title')}
+            </Link>
+            <Link href="/admin/audit" className={controlClass}>
+              {t('admin.audit.title')}
+            </Link>
           </nav>
           <div className="ms-auto flex flex-wrap items-center justify-end gap-1">
             <LanguageSwitch className={controlClass} />
