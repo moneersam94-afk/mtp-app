@@ -1150,7 +1150,7 @@
       "intro": "Find a subscriber and open their profile. Every opening is recorded in the audit log.",
       "search": "Search",
       "searchLabel": "Username, email, referral code, deposit address or the name on an identity document",
-      "searchHint": "At least 3 characters. Without a search, the newest 50 accounts show.",
+      "searchHint": "At least 3 characters. Without a search, every account shows, 50 per page.",
       "short": "Type at least 3 characters.",
       "empty": "No subscriber matches the search.",
       "loadFailed": "The subscribers could not be loaded. Reload the page.",
@@ -1173,7 +1173,11 @@
         "history": "Ledger history",
         "sessions": "Sessions",
         "security": "Sign-in and security",
-        "address": "Withdrawal address"
+        "address": "Withdrawal address",
+        "positions": "Personal trading positions",
+        "tickets": "Support tickets",
+        "messages": "Messages from the admin",
+        "audit": "Audit trail"
       },
       "account": {
         "email": "Email",
@@ -1194,7 +1198,8 @@
         "available": "Available",
         "in_trades": "In trades",
         "pending_withdrawal": "Pending withdrawal",
-        "pending_rewards": "Pending rewards"
+        "pending_rewards": "Pending rewards",
+        "in_positions": "In positions"
       },
       "kyc": {
         "status": "Status",
@@ -1228,7 +1233,14 @@
         "net": "Net",
         "address": "Address",
         "type": "Type",
-        "account": "Account"
+        "account": "Account",
+        "instrument": "Instrument",
+        "side": "Side",
+        "open": "Open",
+        "subject": "Subject",
+        "action": "Action",
+        "actor": "By",
+        "reason": "Reason"
       },
       "addresses": {
         "deposit": "Deposit address",
@@ -1282,7 +1294,10 @@
         "emailChanged": "Email changed. Withdrawals are held for 48 hours.",
         "usernameChanged": "Username changed.",
         "addressSet": "Address set. Withdrawals to it open in 48 hours.",
-        "addressRevoked": "Address removed."
+        "addressRevoked": "Address removed.",
+        "messageSent": "The message was sent.",
+        "broadcastSent": "The message was sent to everyone.",
+        "exported": "The file was downloaded."
       },
       "errors": {
         "generic": "Something went wrong. Reload the page and try again.",
@@ -1312,7 +1327,9 @@
         "noAddress": "This account has no approved address.",
         "addressFormat": "An address is 0x followed by 40 hexadecimal characters.",
         "addressRefused": "This address cannot receive withdrawals.",
-        "addressBlocked": "This address is on the blocked list."
+        "addressBlocked": "This address is on the blocked list.",
+        "messageTitle": "Write a title in Arabic or English, up to 120 characters.",
+        "messageBody": "Write the message in Arabic or English, up to 2,000 characters."
       },
       "depositStatus": {
         "credited": "Credited",
@@ -1434,6 +1451,68 @@
         "reason": "Reason (internal, the subscriber does not see it)",
         "ticketInvalid": "A ticket number is digits only.",
         "addressInvalid": "An address is 0x followed by 40 hexadecimal characters."
+      },
+      "filters": {
+        "kyc": "Identity check",
+        "state": "Standing",
+        "balance": "Money held",
+        "sort": "Order",
+        "any": "Any",
+        "states": {
+          "active": "Active",
+          "suspended": "Suspended from trading",
+          "frozen": "Frozen"
+        },
+        "balances": {
+          "yes": "Holds money",
+          "no": "Holds nothing"
+        },
+        "sorts": {
+          "newest": "Newest first",
+          "oldest": "Oldest first",
+          "balance": "Most money first",
+          "last_sign_in": "Latest sign-in first"
+        }
+      },
+      "matches": "{count, plural, one {# subscriber} other {# subscribers}}",
+      "pages": {
+        "label": "Pages",
+        "previous": "Previous page",
+        "next": "Next page",
+        "of": "Page {page} of {pages}"
+      },
+      "export": {
+        "title": "Export the list (CSV)",
+        "explain": "Downloads the list with the filters above, up to 10,000 rows, with each balance. No addresses. Every export is recorded in the audit log.",
+        "button": "Download CSV",
+        "columns": {
+          "username": "Username",
+          "email": "Email",
+          "full_name": "Name on identity document",
+          "language": "Language",
+          "created_at": "Joined (UTC)",
+          "last_sign_in_at": "Last sign-in (UTC)",
+          "kyc_status": "Identity check",
+          "state": "Standing",
+          "available": "Available",
+          "in_trades": "In trades",
+          "in_positions": "In positions",
+          "pending_withdrawal": "Pending withdrawal",
+          "pending_rewards": "Pending rewards"
+        }
+      },
+      "messages": {
+        "languages": "Write in Arabic, English or both. Each subscriber reads their own language, or the one you wrote.",
+        "titleAr": "Title in Arabic",
+        "titleEn": "Title in English",
+        "bodyAr": "Message in Arabic",
+        "bodyEn": "Message in English",
+        "toOne": "The subscriber gets it in the app and by email. It cannot be muted.",
+        "toEveryone": "Everyone who can sign in gets it in the app. It is never sent by email or push.",
+        "send": "Send the message",
+        "sendEveryone": "Send to everyone",
+        "everyoneTitle": "Message everyone",
+        "reach": "{count, plural, one {# reader} other {# readers}}"
       }
     },
     "challenges": {
@@ -2921,6 +3000,16 @@
         "withdrawals_held": {
           "title": "Withdrawals paused for now",
           "body": "After a security change on your account, withdrawals are paused until <when></when>. Your balances and trades did not change."
+        },
+        "message": {
+          "title": "{title}",
+          "body": "{body}"
+        }
+      },
+      "announcement": {
+        "broadcast": {
+          "title": "{title}",
+          "body": "{body}"
         }
       },
       "kyc": {

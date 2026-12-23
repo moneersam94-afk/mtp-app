@@ -6,11 +6,16 @@ import { useState, type FormEvent } from 'react';
 import { verifyAppCode } from '@/components/auth/verify-app-code';
 import { Button } from '@/components/ui/button';
 import { Notice } from '@/components/ui/display';
-import { Checkbox, ChoiceGroup, Radio, TextField } from '@/components/ui/field';
+import { Checkbox, ChoiceGroup, Radio, TextAreaField, TextField } from '@/components/ui/field';
 import { useRouter } from '@/i18n/navigation';
 import {
+  listArgs,
+  MESSAGE_BODY_MAX,
+  MESSAGE_TITLE_MAX,
   subscriberErrorKey,
+  toCsv,
   type FlagKind,
+  type ListFilters,
   type SubscriberErrorKey,
 } from '@/lib/admin/subscribers';
 import { isReason, localInputToIso } from '@/lib/admin/trades';
@@ -30,7 +35,10 @@ type Done =
   | 'emailChanged'
   | 'usernameChanged'
   | 'addressSet'
-  | 'addressRevoked';
+  | 'addressRevoked'
+  | 'messageSent'
+  | 'broadcastSent'
+  | 'exported';
 type Problem = SubscriberErrorKey | 'wrongAppCode' | 'tooMany';
 type Outcome = { kind: 'done'; key: Done } | { kind: 'error'; key: Problem };
 type CallError = { code?: string; message?: string; hint?: string } | null;
@@ -675,6 +683,219 @@ export function ReviewFlagForm({
       <div>
         <Button type="submit" variant="secondary" busy={action.busy}>
           {t('devices.review')}
+        </Button>
+      </div>
+    </form>
+  );
+}
+
+// Messages and the export (admin powers, part 4) ----------------------------------------------
+
+type MessageText = { titleAr: string; titleEn: string; bodyAr: string; bodyEn: string };
+const NO_MESSAGE: MessageText = { titleAr: '', titleEn: '', bodyAr: '', bodyEn: '' };
+
+/** A title and a text in Arabic, English or both; each reader gets their own language. */
+function MessageFields({
+  value,
+  onChange,
+  problems,
+}: {
+  value: MessageText;
+  onChange: (value: MessageText) => void;
+  problems: { title: boolean; body: boolean };
+}) {
+  const t = useTranslations('admin.subscribers.messages');
+  const errorT = useTranslations('admin.subscribers.errors');
+  const field = (key: keyof MessageText) => ({
+    value: value[key],
+    onChange: (event: { target: { value: string } }) =>
+      onChange({ ...value, [key]: event.target.value }),
+  });
+  return (
+    <>
+      <p className="text-sm text-muted-foreground">{t('languages')}</p>
+      <TextField
+        label={t('titleAr')}
+        dir="rtl"
+        maxLength={MESSAGE_TITLE_MAX}
+        {...field('titleAr')}
+        {...(problems.title && { error: errorT('messageTitle') })}
+      />
+      <TextAreaField
+        label={t('bodyAr')}
+        dir="rtl"
+        rows={4}
+        maxLength={MESSAGE_BODY_MAX}
+        {...field('bodyAr')}
+        {...(problems.body && { error: errorT('messageBody') })}
+      />
+      <TextField
+        label={t('titleEn')}
+        dir="ltr"
+        maxLength={MESSAGE_TITLE_MAX}
+        {...field('titleEn')}
+      />
+      <TextAreaField
+        label={t('bodyEn')}
+        dir="ltr"
+        rows={4}
+        maxLength={MESSAGE_BODY_MAX}
+        {...field('bodyEn')}
+      />
+    </>
+  );
+}
+
+function messageProblems(text: MessageText) {
+  return {
+    title: !text.titleAr.trim() && !text.titleEn.trim(),
+    body: !text.bodyAr.trim() && !text.bodyEn.trim(),
+  };
+}
+
+const messageArgs = (text: MessageText) => ({
+  p_title_ar: text.titleAr,
+  p_title_en: text.titleEn,
+  p_body_ar: text.bodyAr,
+  p_body_en: text.bodyEn,
+});
+
+/** To one subscriber: in the app and by email. */
+export function MessageForm({ userId }: { userId: string }) {
+  const t = useTranslations('admin.subscribers.messages');
+  const action = useSubscriberAction();
+  const [text, setText] = useState(NO_MESSAGE);
+  const [problems, setProblems] = useState({ title: false, body: false });
+
+  async function send(event: FormEvent) {
+    event.preventDefault();
+    const found = messageProblems(text);
+    setProblems(found);
+    if (found.title || found.body) return;
+    const ok = await action.run(
+      null,
+      (requestId) =>
+        supabaseBrowser().rpc('admin_message_subscriber', {
+          p_user: userId,
+          ...messageArgs(text),
+          p_request_id: requestId,
+        }),
+      'messageSent',
+    );
+    if (ok) setText(NO_MESSAGE);
+  }
+
+  return (
+    <form className="flex flex-col gap-3" onSubmit={send} noValidate data-testid="message-form">
+      <ActionNotice outcome={action.outcome} />
+      <p className="text-muted-foreground">{t('toOne')}</p>
+      <MessageFields value={text} onChange={setText} problems={problems} />
+      <div>
+        <Button type="submit" busy={action.busy}>
+          {t('send')}
+        </Button>
+      </div>
+    </form>
+  );
+}
+
+/** To everyone who can sign in, in the app only. A fresh code. */
+export function BroadcastForm() {
+  const t = useTranslations('admin.subscribers.messages');
+  const action = useSubscriberAction();
+  const [text, setText] = useState(NO_MESSAGE);
+  const [code, setCode] = useState('');
+  const [problems, setProblems] = useState({ title: false, body: false, code: false });
+
+  async function send(event: FormEvent) {
+    event.preventDefault();
+    const found = { ...messageProblems(text), code: !SIX_DIGITS.test(code) };
+    setProblems(found);
+    if (found.title || found.body || found.code) return;
+    const ok = await action.run(
+      code,
+      (requestId) =>
+        supabaseBrowser().rpc('admin_broadcast', { ...messageArgs(text), p_request_id: requestId }),
+      'broadcastSent',
+    );
+    setCode('');
+    if (ok) setText(NO_MESSAGE);
+  }
+
+  return (
+    <form className="flex flex-col gap-3" onSubmit={send} noValidate data-testid="broadcast-form">
+      <ActionNotice outcome={action.outcome} />
+      <p className="text-muted-foreground">{t('toEveryone')}</p>
+      <MessageFields value={text} onChange={setText} problems={problems} />
+      <AppCodeField value={code} onChange={setCode} error={problems.code} />
+      <div>
+        <Button type="submit" busy={action.busy}>
+          {t('sendEveryone')}
+        </Button>
+      </div>
+    </form>
+  );
+}
+
+const EXPORT_COLUMNS = [
+  'username',
+  'email',
+  'full_name',
+  'language',
+  'created_at',
+  'last_sign_in_at',
+  'kyc_status',
+  'state',
+  'available',
+  'in_trades',
+  'in_positions',
+  'pending_withdrawal',
+  'pending_rewards',
+] as const;
+
+/** The list as it is filtered, as a CSV file. A fresh code; the database records each export. */
+export function ExportSubscribers({ filters }: { filters: ListFilters }) {
+  const t = useTranslations('admin.subscribers.export');
+  const action = useSubscriberAction();
+  const [code, setCode] = useState('');
+  const [problem, setProblem] = useState(false);
+
+  async function download(event: FormEvent) {
+    event.preventDefault();
+    setProblem(!SIX_DIGITS.test(code));
+    if (!SIX_DIGITS.test(code)) return;
+    await action.run(
+      code,
+      async () => {
+        const result = await supabaseBrowser().rpc('admin_export_subscribers', listArgs(filters));
+        if (!result.error) {
+          const csv = toCsv([
+            EXPORT_COLUMNS.map((column) => t(`columns.${column}`)),
+            ...(result.data ?? []).map((row) => EXPORT_COLUMNS.map((column) => row[column])),
+          ]);
+          const url = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
+          const link = document.createElement('a');
+          link.href = url;
+          link.download = `subscribers-${new Date().toISOString().slice(0, 10)}.csv`;
+          link.click();
+          // Some browsers start reading the file after click() returns.
+          setTimeout(() => URL.revokeObjectURL(url), 10_000);
+        }
+        return result;
+      },
+      'exported',
+    );
+    setCode('');
+  }
+
+  return (
+    <form className="flex flex-col gap-3" onSubmit={download} noValidate data-testid="export-form">
+      <ActionNotice outcome={action.outcome} />
+      <p className="text-muted-foreground">{t('explain')}</p>
+      <AppCodeField value={code} onChange={setCode} error={problem} />
+      <div>
+        <Button type="submit" variant="secondary" busy={action.busy}>
+          {t('button')}
         </Button>
       </div>
     </form>

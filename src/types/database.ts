@@ -600,6 +600,47 @@ export type Database = {
           },
         ];
       };
+      admin_messages: {
+        Row: {
+          body: Json;
+          created_at: string;
+          created_by: string;
+          id: number;
+          recipients: number;
+          request_id: string;
+          title: Json;
+          user_id: string | null;
+        };
+        Insert: {
+          body: Json;
+          created_at?: string;
+          created_by: string;
+          id?: never;
+          recipients: number;
+          request_id: string;
+          title: Json;
+          user_id?: string | null;
+        };
+        Update: {
+          body?: Json;
+          created_at?: string;
+          created_by?: string;
+          id?: never;
+          recipients?: number;
+          request_id?: string;
+          title?: Json;
+          user_id?: string | null;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'admin_messages_user_id_fkey';
+            columns: ['user_id'];
+            isOneToOne: false;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
       audit_log: {
         Row: {
           action: string;
@@ -3726,18 +3767,21 @@ export type Database = {
           category: string;
           event: string;
           in_app: boolean;
+          in_app_only: boolean;
           locked: boolean;
         };
         Insert: {
           category: string;
           event: string;
           in_app: boolean;
+          in_app_only?: boolean;
           locked: boolean;
         };
         Update: {
           category?: string;
           event?: string;
           in_app?: boolean;
+          in_app_only?: boolean;
           locked?: boolean;
         };
         Relationships: [];
@@ -5285,6 +5329,16 @@ export type Database = {
         };
         Returns: number;
       };
+      admin_broadcast: {
+        Args: {
+          p_body_ar: string;
+          p_body_en: string;
+          p_request_id: string;
+          p_title_ar: string;
+          p_title_en: string;
+        };
+        Returns: number;
+      };
       admin_cancel_challenge_prize: {
         Args: { p_prize_id: number; p_reason: string; p_request_id: string };
         Returns: undefined;
@@ -5363,6 +5417,30 @@ export type Database = {
           spread_percent: string;
           symbol: string;
           updated_at: string;
+        }[];
+      };
+      admin_export_subscribers: {
+        Args: {
+          p_has_balance?: boolean;
+          p_kyc?: string;
+          p_query?: string;
+          p_sort?: string;
+          p_state?: string;
+        };
+        Returns: {
+          available: string;
+          created_at: string;
+          email: string;
+          full_name: string;
+          in_positions: string;
+          in_trades: string;
+          kyc_status: string;
+          language: string;
+          last_sign_in_at: string;
+          pending_rewards: string;
+          pending_withdrawal: string;
+          state: string;
+          username: string;
         }[];
       };
       admin_fund_house_reserve: {
@@ -5471,6 +5549,7 @@ export type Database = {
           user_id: string;
         }[];
       };
+      admin_list_messages: { Args: { p_user?: string }; Returns: Json };
       admin_list_monthly_boards: {
         Args: { p_id?: number };
         Returns: {
@@ -5487,6 +5566,30 @@ export type Database = {
           repeats_monthly: boolean;
           results: number;
           status: string;
+        }[];
+      };
+      admin_list_subscribers: {
+        Args: {
+          p_has_balance?: boolean;
+          p_kyc?: string;
+          p_page?: number;
+          p_query?: string;
+          p_sort?: string;
+          p_state?: string;
+        };
+        Returns: {
+          available: string;
+          avatar_path: string;
+          created_at: string;
+          email: string;
+          full_name: string;
+          kyc_status: string;
+          last_sign_in_at: string;
+          matches: number;
+          state: string;
+          total: string;
+          user_id: string;
+          username: string;
         }[];
       };
       admin_list_support_replies: {
@@ -5615,6 +5718,17 @@ export type Database = {
           reserved: string;
           spent: string;
         }[];
+      };
+      admin_message_subscriber: {
+        Args: {
+          p_body_ar: string;
+          p_body_en: string;
+          p_request_id: string;
+          p_title_ar: string;
+          p_title_en: string;
+          p_user: string;
+        };
+        Returns: number;
       };
       admin_monthly_board_standings: {
         Args: { p_id: number };
@@ -5909,6 +6023,21 @@ export type Database = {
           text_ar: string;
           text_en: string;
           updated_at: string;
+        }[];
+      };
+      admin_subscriber_activity: { Args: { p_user: string }; Returns: Json };
+      admin_subscriber_audit: {
+        Args: { p_before?: number; p_user: string };
+        Returns: {
+          action: string;
+          actor_email: string;
+          after: Json;
+          before: Json;
+          id: number;
+          occurred_at: string;
+          reason: string;
+          target_id: string;
+          target_type: string;
         }[];
       };
       admin_subscriber_devices: { Args: { p_user: string }; Returns: Json };

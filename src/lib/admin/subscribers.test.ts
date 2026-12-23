@@ -10,6 +10,11 @@ import {
   readUserId,
   subscriberErrorKey,
   readWithdrawalAddress,
+  inLanguage,
+  listArgs,
+  listHref,
+  readListFilters,
+  toCsv,
 } from './subscribers';
 
 const profile = {
@@ -188,5 +193,62 @@ describe('the withdrawal address', () => {
     expect(readWithdrawalAddress(null)).toBeNull();
     expect(readWithdrawalAddress({ ...address, set_by_admin: 'yes' })).toBeNull();
     expect(readWithdrawalAddress({ ...address, frozen_until: 5 })).toBeNull();
+  });
+});
+
+describe('the list of subscribers', () => {
+  it('reads the filters in the address and drops unknown ones', () => {
+    const filters = readListFilters({
+      q: ' ali ',
+      kyc: 'approved',
+      state: 'gone',
+      balance: 'yes',
+      sort: 'balance',
+      page: '3',
+    });
+    expect(filters).toEqual({
+      query: 'ali',
+      kyc: 'approved',
+      state: null,
+      balance: 'yes',
+      sort: 'balance',
+      page: 3,
+    });
+    expect(readListFilters({ page: '0' }).page).toBe(1);
+    expect(readListFilters({ page: '1.5', sort: 'x' })).toMatchObject({ page: 1, sort: 'newest' });
+  });
+
+  it('passes only the filters set to the database', () => {
+    expect(listArgs(readListFilters({ balance: 'no' }))).toEqual({
+      p_has_balance: false,
+      p_sort: 'newest',
+    });
+  });
+
+  it('keeps the filters when changing page', () => {
+    expect(listHref(readListFilters({ q: 'a b', state: 'frozen' }), 2)).toBe(
+      '/admin/subscribers?q=a+b&state=frozen&page=2',
+    );
+    expect(listHref(readListFilters({}), 1)).toBe('/admin/subscribers');
+  });
+});
+
+describe('the CSV export', () => {
+  it('quotes every cell and defuses formulas a subscriber could type', () => {
+    expect(
+      toCsv([
+        ['name', 'amount'],
+        ['=HYPERLINK("x")', '12.500000'],
+        [null, '-1'],
+      ]),
+    ).toBe('\uFEFF"name","amount"\r\n"\'=HYPERLINK(""x"")","12.500000"\r\n"","\'-1"\r\n');
+  });
+});
+
+describe('a message in two languages', () => {
+  it('falls back to the language written', () => {
+    expect(inLanguage({ ar: 'مرحبا', en: 'Hello' }, 'en')).toBe('Hello');
+    expect(inLanguage({ en: 'Hello' }, 'ar')).toBe('Hello');
+    expect(inLanguage({}, 'ar')).toBe('');
   });
 });
