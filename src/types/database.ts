@@ -7069,7 +7069,6 @@ export type Database = {
           p_request_id: string;
           p_user: string;
         };
-
         Returns: number;
       };
       admin_resume_casino_real: {
