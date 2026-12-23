@@ -7,7 +7,9 @@ import { localized, locales, messages } from './support';
 import { addAuthenticator, userId } from './trade-support';
 
 // The general admin screens (admin powers, part 7). The platform's switches act on every test
-// at once, so this one sets maintenance to off while it is off: the whole path, no effect.
+// at once, so this one sets maintenance to off while it is off: the whole path, no effect. Each
+// change moves the setting's version, so only one run (ar, desktop) changes it, and parallel
+// runs never meet a stale version.
 for (const locale of locales) {
   const a = messages[locale].admin;
   const reason = a.trades.reason;
@@ -33,14 +35,17 @@ for (const locale of locales) {
       // A switch, through the settings' own history.
       await page.goto(localized(locale, '/admin/platform'));
       await expect(page.getByTestId('switch-maintenance')).toHaveText(a.platform.off);
-      const form = page.getByTestId('platform-switch-form');
-      await form.getByLabel(a.platform.which).selectOption('maintenance');
-      await form.getByLabel(a.platform.state).selectOption('off');
-      await form.getByLabel(reason).fill('Checking the switch');
-      await form.getByLabel(appCode, { exact: true }).fill(await freshCode(totp));
-      await form.getByRole('button', { name: a.platform.submit }).click();
-      await expect(page.getByText(a.platform.done)).toBeVisible({ timeout: 15_000 });
-      await expect(page.getByTestId('switch-maintenance')).toHaveText(a.platform.off);
+      const changesSwitch = locale === 'ar' && testInfo.project.name === 'desktop-chromium';
+      if (changesSwitch) {
+        const form = page.getByTestId('platform-switch-form');
+        await form.getByLabel(a.platform.which).selectOption('maintenance');
+        await form.getByLabel(a.platform.state).selectOption('off');
+        await form.getByLabel(reason).fill('Checking the switch');
+        await form.getByLabel(appCode, { exact: true }).fill(await freshCode(totp));
+        await form.getByRole('button', { name: a.platform.submit }).click();
+        await expect(page.getByText(a.platform.done)).toBeVisible({ timeout: 15_000 });
+        await expect(page.getByTestId('switch-maintenance')).toHaveText(a.platform.off);
+      }
 
       // A deposit held as below the minimum, released to its account.
       const address = `0x${randomBytes(20).toString('hex')}`;
@@ -69,8 +74,10 @@ for (const locale of locales) {
       // Both are in the audit log, with who and why.
       await page.goto(localized(locale, '/admin/audit?action=deposit.release'));
       await expect(page.getByText('Small but real').first()).toBeVisible();
-      await page.goto(localized(locale, '/admin/audit?action=setting.change'));
-      await expect(page.getByText('Checking the switch').first()).toBeVisible();
+      if (changesSwitch) {
+        await page.goto(localized(locale, '/admin/audit?action=setting.change'));
+        await expect(page.getByText('Checking the switch').first()).toBeVisible();
+      }
     });
   });
 }
