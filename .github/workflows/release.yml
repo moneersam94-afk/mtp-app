@@ -24,12 +24,11 @@ jobs:
   release:
     name: Release
     runs-on: ubuntu-24.04
-    timeout-minutes: 20
+    timeout-minutes: 5
     permissions:
       contents: write # Moves the production branch.
       actions: read # Confirms that CI passed for the tagged commit.
     env:
-      NEXT_TELEMETRY_DISABLED: '1'
       # Inputs go through the environment so that they can never run as shell code.
       TAG: ${{ inputs.tag }}
       CONFIRM: ${{ inputs.confirm }}
@@ -65,16 +64,8 @@ jobs:
           git merge-base --is-ancestor "$sha" origin/staging || fail "The tag was never on staging"
           passed=$(gh run list --workflow ci.yml --branch main --commit "$sha" --status success --json databaseId --jq length)
           test "$passed" -ge 1 || fail "CI did not pass on main for this commit"
-      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
-        with:
-          node-version: 24
-      - run: pnpm install --frozen-lockfile
-      - name: Apply migrations to the production database
-        env:
-          DB_URL: ${{ secrets.SUPABASE_PRODUCTION_DB_URL }}
-        run: |
-          test -n "$DB_URL" || { echo "::error::SUPABASE_PRODUCTION_DB_URL is not set"; exit 1; }
-          pnpm exec supabase db push --db-url "$DB_URL" --yes
+      # Supabase applies the migrations and deploys the Edge Functions, and Vercel deploys
+      # the app, from this branch (docs/PRODUCTION_SETUP.md). Neither needs a stored secret.
+      # No --force: production only moves forward.
       - name: Move the production branch to the tag
         run: git push origin "HEAD:refs/heads/production"
