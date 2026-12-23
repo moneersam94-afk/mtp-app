@@ -69,3 +69,8 @@ export function Masked({ children, label }: { children: ReactNode; label: string
     </span>
   );
 }
+
+/** Something drawn from the balances, such as the trend line, that the choice removes. */
+export function ShownWithBalances({ children }: { children: ReactNode }) {
+  return useHidden() ? null : children;
+}

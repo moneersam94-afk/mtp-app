@@ -1,7 +1,7 @@
 'use client';
 
-import { X } from 'lucide-react';
-import { AlertDialog, Dialog, Direction, DropdownMenu, Tabs } from 'radix-ui';
+import { Info, X } from 'lucide-react';
+import { AlertDialog, Dialog, Direction, DropdownMenu, Popover, Tabs } from 'radix-ui';
 import type { ReactNode } from 'react';
 
 import { useSpaceContainer } from './space-container';
@@ -178,5 +178,36 @@ export function TabView({
         </Tabs.Content>
       ))}
     </Tabs.Root>
+  );
+}
+
+/**
+ * A side note behind an (i), so a screen shows its figures first. The note stays one tap away
+ * and is read out with the button's label.
+ */
+export function InfoTip({ label, children }: { label: string; children: ReactNode }) {
+  const container = useSpaceContainer();
+
+  return (
+    <Popover.Root>
+      <Popover.Trigger
+        aria-label={label}
+        className="inline-flex size-11 shrink-0 pressable items-center justify-center rounded-full text-current opacity-80 hover:opacity-100"
+      >
+        <Info aria-hidden="true" className="size-5" />
+      </Popover.Trigger>
+      <Popover.Portal container={container}>
+        <Popover.Content
+          side="bottom"
+          align="center"
+          sideOffset={4}
+          collisionPadding={12}
+          className="z-50 max-w-72 rounded-xl bg-popover p-4 text-sm text-muted-foreground shadow-floating data-[state=closed]:animate-fade-out data-[state=open]:animate-menu-in"
+        >
+          {children}
+          <Popover.Arrow className="fill-popover" />
+        </Popover.Content>
+      </Popover.Portal>
+    </Popover.Root>
   );
 }

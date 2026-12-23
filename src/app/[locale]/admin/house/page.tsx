@@ -73,7 +73,7 @@ export default async function Page({ params }: PageProps<'/[locale]/admin/house'
   if (failed || !overview || !setup) {
     return (
       <>
-        <h1 className="text-xl font-semibold">{t('title')}</h1>
+        <h1 className="min-w-0 text-xl font-semibold wrap-anywhere">{t('title')}</h1>
         <Notice kind="error" title={t('loadFailed')} />
       </>
     );
@@ -115,7 +115,7 @@ export default async function Page({ params }: PageProps<'/[locale]/admin/house'
 
   return (
     <>
-      <h1 className="text-xl font-semibold">{t('title')}</h1>
+      <h1 className="min-w-0 text-xl font-semibold wrap-anywhere">{t('title')}</h1>
       <p className="text-muted-foreground">{t('intro')}</p>
 
       {overview.missing.length > 0 && (

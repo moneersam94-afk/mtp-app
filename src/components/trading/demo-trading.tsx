@@ -1,6 +1,6 @@
 'use client';
 
-import { ArrowDownRight, ArrowUpRight, Layers, NotebookPen } from 'lucide-react';
+import { ArrowDownRight, ArrowUpRight, Crosshair, Layers, NotebookPen, X } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 import { useState, type FormEvent } from 'react';
 
@@ -337,7 +337,12 @@ function CloseSheet({ position }: { position: DemoPosition }) {
     <Sheet
       open={open}
       onOpenChange={setOpen}
-      trigger={<Button variant="secondary">{t('positions.close')}</Button>}
+      trigger={
+        <Button variant="secondary" className="max-w-full px-4 wrap-anywhere">
+          <X aria-hidden="true" className="size-4 shrink-0" />
+          {t('positions.close')}
+        </Button>
+      }
       title={t('positions.closeTitle', { symbol: position.symbol })}
       description={t('positions.closeText')}
       closeLabel={t('positions.dismiss')}
@@ -412,7 +417,12 @@ function LevelsSheet({ position }: { position: DemoPosition }) {
     <Sheet
       open={open}
       onOpenChange={setOpen}
-      trigger={<Button variant="secondary">{t('positions.edit')}</Button>}
+      trigger={
+        <Button variant="secondary" className="max-w-full px-4 wrap-anywhere">
+          <Crosshair aria-hidden="true" className="size-4 shrink-0" />
+          {t('positions.edit')}
+        </Button>
+      }
       title={t('positions.editTitle')}
       description={t('positions.editText')}
       closeLabel={t('positions.dismiss')}
@@ -477,7 +487,11 @@ function NoteSheet({ position }: { position: DemoPosition }) {
       open={open}
       onOpenChange={setOpen}
       trigger={
-        <Button variant="secondary" data-testid="note-open">
+        <Button
+          variant="secondary"
+          className="max-w-full px-4 wrap-anywhere"
+          data-testid="note-open"
+        >
           <NotebookPen aria-hidden="true" className="size-5 shrink-0" />
           {t(position.note ? 'notes.edit' : 'notes.add')}
         </Button>
