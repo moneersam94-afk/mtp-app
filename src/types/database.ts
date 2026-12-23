@@ -6572,7 +6572,6 @@ export type Database = {
           p_user: string;
         };
 
-
         Returns: number;
       };
       admin_revoke_withdrawal_address: {
