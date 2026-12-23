@@ -2,7 +2,7 @@ begin;
 
 create extension if not exists pgtap with schema extensions;
 
-select plan(70);
+select plan(71);
 
 create function pg_temp.sign_in(user_id uuid, aal text, code_seconds_ago integer)
 returns void
@@ -111,6 +111,7 @@ select results_eq(
       ('levels.diamond.trade_cap', '"unlimited"'),
       ('levels.diamond.weekly_trades', '"unlimited"'),
       ('levels.downgrade_grace', '"P14D"'),
+      ('levels.downgrade_notice', '"P7D"'),
       ('levels.gold.min_capital', '"2500"'),
       ('levels.gold.performance_fee', '"13"'),
       ('levels.gold.trade_cap', '"10000"'),
@@ -133,6 +134,7 @@ select results_eq(
       ('ranks.ambassador.gen2_active', '"0"'),
       ('ranks.ambassador.gen2_share', '"5"'),
       ('ranks.downgrade_grace', '"P1M"'),
+      ('ranks.downgrade_notice', '"P7D"'),
       ('ranks.gold_ambassador.direct_active', '"20"'),
       ('ranks.gold_ambassador.gen1_share', '"20"'),
       ('ranks.gold_ambassador.gen2_active', '"20"'),
@@ -200,12 +202,18 @@ select results_eq(
       ('house.max_user_margin'), ('house.min_age'), ('house.outage_alert_minutes'), ('house.pending_order_days'),
       ('house.price_max_age_seconds'), ('house.price_tolerance_percent'), ('house.stop_out_percent'),
       ('house.stress_move_percent'), ('house.total_exposure_cap'), ('house.warning_percent'),
-      ('legal.retention_period'), ('levels.downgrade_notice'),
+      ('legal.retention_period'),
       ('marketing.monthly_budget'), ('risk.max_open_exposure'), ('risk.max_trade_size'),
       ('security.login_attempts'), ('security.login_window'), ('security.otp_attempts'),
       ('security.otp_window')
   $$,
   'every value nobody gave is still empty'
+);
+select is(
+  (select array_agg(private.setting_value(k)::text order by k)
+   from unnest(array['levels.downgrade_notice', 'ranks.downgrade_notice']) k),
+  array['"P7D"', '"P7D"'],
+  'the owner set seven days of notice before a level or a rank goes down'
 );
 
 select is(

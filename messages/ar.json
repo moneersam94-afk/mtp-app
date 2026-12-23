@@ -3323,6 +3323,20 @@
           "body": "أصبح مستوى استثمارك {level, select, silver {الفضي} gold {الذهبي} platinum {البلاتيني} diamond {الماسي} other {البرونزي}}. الصفقات التي دخلتها تحتفظ بالرسوم التي ثُبّتت عند دخولك."
         }
       },
+      "rank": {
+        "upgraded": {
+          "title": "ارتفعت رتبتك في الفريق",
+          "body": "أصبحت رتبتك في الفريق {rank, select, ambassador {سفير} gold_ambassador {سفير ذهبي} partner {شريك} other {عضو}}. تسري حصص الإحالة الخاصة بها على الصفقات التي تُغلق من الآن."
+        },
+        "downgrade_notice": {
+          "title": "رتبتك في الفريق على وشك النزول",
+          "body": "بقي عدد أعضاء فريقك النشطين أقل مما تحتاجه رتبة {rank, select, ambassador {سفير} gold_ambassador {سفير ذهبي} partner {شريك} other {عضو}}. إذا لم يعودوا للنشاط، تصبح رتبتك {toRank, select, ambassador {سفير} gold_ambassador {سفير ذهبي} partner {شريك} other {عضو}} في <when></when>."
+        },
+        "downgraded": {
+          "title": "نزلت رتبتك في الفريق",
+          "body": "أصبحت رتبتك في الفريق {rank, select, ambassador {سفير} gold_ambassador {سفير ذهبي} partner {شريك} other {عضو}}. الحصص التي صُرفت لك تبقى لك."
+        }
+      },
       "admin": {
         "withdrawal_problem": {
           "title": "سحب يحتاج انتباهك",

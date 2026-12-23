@@ -46,6 +46,9 @@ export const notificationEvents = [
   'level.upgraded',
   'level.downgrade_notice',
   'level.downgraded',
+  'rank.upgraded',
+  'rank.downgrade_notice',
+  'rank.downgraded',
   'admin.withdrawal_problem',
   'challenge.won',
   'challenge.prize_pending',
@@ -179,6 +182,10 @@ const levelOf = (value: unknown): string =>
     ? value
     : 'bronze';
 
+/** A team rank as the database names it; anything else reads as Member. */
+const rankOf = (value: unknown): string =>
+  value === 'ambassador' || value === 'gold_ambassador' || value === 'partner' ? value : 'member';
+
 /** A board's month as the database sends it ("2026-12"), isolated left to right. */
 const monthOf = (value: unknown): string =>
   typeof value === 'string' && /^\d{4}-(0[1-9]|1[0-2])$/.test(value) ? `\u2066${value}\u2069` : '—';
@@ -211,6 +218,7 @@ const links: Partial<Record<string, string>> = {
   trade: '/real/trades',
   referral: '/account/team',
   level: '/account/levels',
+  rank: '/account/team',
   challenge: '/challenges',
   demo: '/demo/trades',
   competition: '/demo/competition',
@@ -337,6 +345,14 @@ export function notificationParts(event: string, raw: unknown): NotificationPart
     case 'level.downgrade_notice':
       return parts(
         { level: levelOf(payload.level), toLevel: levelOf(payload.to_level) },
+        payload.downgrade_at,
+      );
+    case 'rank.upgraded':
+    case 'rank.downgraded':
+      return parts({ rank: rankOf(payload.rank) });
+    case 'rank.downgrade_notice':
+      return parts(
+        { rank: rankOf(payload.rank), toRank: rankOf(payload.to_rank) },
         payload.downgrade_at,
       );
     case 'challenge.won':

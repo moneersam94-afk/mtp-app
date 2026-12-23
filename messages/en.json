@@ -3323,6 +3323,20 @@
           "body": "Your investment level is now {level, select, silver {Silver} gold {Gold} platinum {Platinum} diamond {Diamond} other {Bronze}}. Trades you already joined keep the fee fixed when you joined them."
         }
       },
+      "rank": {
+        "upgraded": {
+          "title": "Your team rank went up",
+          "body": "Your team rank is now {rank, select, ambassador {Ambassador} gold_ambassador {Gold Ambassador} partner {Partner} other {Member}}. Its referral shares apply to trades closed from now on."
+        },
+        "downgrade_notice": {
+          "title": "Your team rank is about to go down",
+          "body": "Your active team members have stayed below what the {rank, select, ambassador {Ambassador} gold_ambassador {Gold Ambassador} partner {Partner} other {Member}} rank needs. Unless they come back, your rank becomes {toRank, select, ambassador {Ambassador} gold_ambassador {Gold Ambassador} partner {Partner} other {Member}} on <when></when>."
+        },
+        "downgraded": {
+          "title": "Your team rank went down",
+          "body": "Your team rank is now {rank, select, ambassador {Ambassador} gold_ambassador {Gold Ambassador} partner {Partner} other {Member}}. Shares already paid stay yours."
+        }
+      },
       "admin": {
         "withdrawal_problem": {
           "title": "Withdrawal needs attention",
