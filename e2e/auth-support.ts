@@ -338,3 +338,31 @@ export function openTrades() {
     where s.key in (select private.missing_settings('trades'))
     on conflict do nothing`);
 }
+
+/**
+ * The demo casino needs its settings (casino.md §4) and Crown Roll switched on. The first test
+ * to get here gives the missing values; values that already exist are left as they are, and
+ * nothing is ever switched off, because other tests share the database.
+ */
+export function openCasinoDemo() {
+  sql(`insert into public.setting_versions (setting_key, value, effective_at, reason, request_id)
+    select s.key,
+      case s.key
+        when 'casino.demo_chips' then '"1000"'::jsonb
+        when 'casino.demo_reset_period' then '"P7D"'
+        when 'casino.max_bets_per_second' then '"5"'
+        when 'casino.roll_max_win_chance_percent' then '"95"'
+        when 'casino.limit_raise_wait' then '"P1D"'
+        when 'casino.reality_check_interval' then '"PT1H"'
+        when 'casino.session_gap' then '"PT30M"'
+        when 'casino.min_age' then '"18"'
+        when 'casino.break_periods' then '["P1D", "P7D", "P30D"]'
+        when 'casino.exclusion_periods' then '["P180D", "P365D", "permanent"]'
+        when 'casino.demo_blocked_countries' then '[]'
+      end,
+      now(), 'End-to-end test values', gen_random_uuid()
+    from public.settings s
+    where s.key in (select private.missing_settings('casino_demo'))
+    on conflict do nothing`);
+  sql(`update public.casino_games set enabled = true where key in ('roll', 'rise', 'wheel')`);
+}

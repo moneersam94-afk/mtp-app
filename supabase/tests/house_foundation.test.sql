@@ -61,9 +61,10 @@ select is(
 );
 select results_eq(
   $$ select code, kind, non_negative from public.ledger_accounts where owner_id = pg_temp.u('a1') order by code $$,
-  $$ values ('available', 'liability', true), ('in_positions', 'liability', true), ('in_trades', 'liability', true),
-            ('pending_rewards', 'liability', true), ('pending_withdrawal', 'liability', true) $$,
-  'a new account gets five balances, in_positions among them, none below zero'
+  $$ values ('available', 'liability', true), ('casino', 'liability', true), ('in_positions', 'liability', true),
+            ('in_trades', 'liability', true), ('pending_rewards', 'liability', true),
+            ('pending_withdrawal', 'liability', true) $$,
+  'a new account gets six balances (5c-5 added casino), in_positions among them, none below zero'
 );
 select is_empty(
   $$ select p.id from public.profiles p

@@ -1,5 +1,6 @@
 'use client';
 
+import { LockKeyhole } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 
@@ -38,6 +39,7 @@ export function PasswordField({
   return (
     <div className="flex flex-col gap-1">
       <TextField
+        icon={LockKeyhole}
         label={label}
         name={name}
         readOnly={!ready}

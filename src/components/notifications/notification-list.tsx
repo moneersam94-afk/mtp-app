@@ -1,6 +1,19 @@
 'use client';
 
-import { BellOff } from 'lucide-react';
+import {
+  Bell,
+  BellOff,
+  CandlestickChart,
+  CheckCheck,
+  Crown,
+  GraduationCap,
+  LifeBuoy,
+  Megaphone,
+  ShieldCheck,
+  Users,
+  Wallet,
+  type LucideIcon,
+} from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 import { useEffect, useState } from 'react';
 
@@ -16,6 +29,18 @@ import { cn } from '@/lib/utils';
 
 import { useNotificationText } from './notification-text';
 import { NOTIFICATIONS_CHANGED, NOTIFICATIONS_READ } from './use-notification-changes';
+
+/** Each category's icon; anything else gets the bell. */
+const categoryIcon: Record<string, LucideIcon> = {
+  security: ShieldCheck,
+  money: Wallet,
+  support: LifeBuoy,
+  trades: CandlestickChart,
+  team: Users,
+  levels: Crown,
+  academy: GraduationCap,
+  announcements: Megaphone,
+};
 
 export type NotificationRow = {
   id: number;
@@ -39,18 +64,27 @@ function Item({
   const locale = useLocale() as Locale;
   const { title, body, href } = useNotificationText(row.event, row.payload);
   const unread = !row.readAt;
+  const Icon = categoryIcon[row.category] ?? Bell;
 
   return (
     <li
       data-testid="notification"
       data-event={row.event}
       data-read={unread ? 'false' : 'true'}
-      className="flex gap-3 py-4"
+      className="flex flex-wrap gap-x-3 gap-y-1 py-4"
     >
       <span
         aria-hidden="true"
-        className={cn('mt-2 size-2.5 shrink-0 rounded-full', unread ? 'bg-tint' : 'bg-transparent')}
-      />
+        className={cn(
+          'relative inline-flex size-10 shrink-0 items-center justify-center rounded-xl',
+          unread ? 'bg-tint/15 text-tint' : 'bg-muted text-muted-foreground',
+        )}
+      >
+        <Icon className="size-5" />
+        {unread && (
+          <span className="absolute -end-0.5 -top-0.5 size-2.5 rounded-full bg-tint ring-2 ring-background" />
+        )}
+      </span>
       <div className="flex min-w-0 flex-1 flex-col gap-1">
         <p className={cn('wrap-anywhere', unread && 'font-semibold')}>
           {unread && <span className="sr-only">{t('center.unread')}: </span>}
@@ -61,31 +95,32 @@ function Item({
           <LocalTime iso={row.createdAt} locale={locale} />
           {isNotificationCategory(row.category) && <> · {t(`categories.${row.category}`)}</>}
         </p>
-        {(href || unread) && (
-          <div className="flex flex-wrap gap-2 pt-1">
-            {href && (
-              <Link
-                // The admin area and the app share the center; the path is from a fixed list.
-                href={href as '/real/wallet'}
-                className={buttonStyles({ variant: 'secondary' })}
-                onClick={() => unread && onRead([row.id])}
-              >
-                {t('center.open')}
-              </Link>
-            )}
-            {unread && (
-              <Button
-                variant="plain"
-                busy={busy}
-                data-testid="mark-read"
-                onClick={() => onRead([row.id])}
-              >
-                {t('center.markRead')}
-              </Button>
-            )}
-          </div>
-        )}
       </div>
+      {/* Under the text, not beside the icon: large text keeps the buttons on screen. */}
+      {(href || unread) && (
+        <div className="flex basis-full flex-wrap gap-2 pt-1 sm:ps-13">
+          {href && (
+            <Link
+              // The admin area and the app share the center; the path is from a fixed list.
+              href={href as '/real/wallet'}
+              className={buttonStyles({ variant: 'secondary' })}
+              onClick={() => unread && onRead([row.id])}
+            >
+              {t('center.open')}
+            </Link>
+          )}
+          {unread && (
+            <Button
+              variant="plain"
+              busy={busy}
+              data-testid="mark-read"
+              onClick={() => onRead([row.id])}
+            >
+              {t('center.markRead')}
+            </Button>
+          )}
+        </div>
+      )}
     </li>
   );
 }
@@ -186,6 +221,7 @@ export function NotificationList({
             data-testid="mark-all-read"
             onClick={() => markRead(null)}
           >
+            <CheckCheck aria-hidden="true" className="size-4 shrink-0" />
             {t('markAll')}
           </Button>
         </div>
