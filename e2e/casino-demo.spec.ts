@@ -22,6 +22,8 @@ for (const locale of locales) {
     test.use({
       storageState: { cookies: [], origins: [] },
       locale: locale === 'ar' ? 'ar-SA' : 'en-US',
+      // The reveals end at once; the motion test below turns them back on.
+      contextOptions: { reducedMotion: 'reduce' },
     });
 
     test('play Crown Roll, change seeds, check the round', async ({ page, context }, testInfo) => {
@@ -85,6 +87,29 @@ for (const locale of locales) {
       await testInfo.attach('casino-verify', {
         body: await page.screenshot({ fullPage: true }),
         contentType: 'image/png',
+      });
+    });
+
+    test.describe('with motion', () => {
+      test.use({ contextOptions: { reducedMotion: 'no-preference' } });
+
+      test('Crown Roll plays a reveal that can be skipped', async ({ page, context }, testInfo) => {
+        test.skip(testInfo.project.name === 'mobile-chromium', 'covered by the other two projects');
+        test.setTimeout(120_000);
+        await standInForGoogle(context);
+        await signInWithEmail(page, locale, newEmail('casino-motion'));
+        openCasinoDemo();
+
+        await page.goto(localized(locale, '/demo/casino'));
+        await confirmAge(page, t.safety.age.button);
+        await page.getByLabel(t.roll.bet, { exact: true }).fill('10');
+        const play = page.getByRole('button', { name: t.roll.roll, exact: true });
+        await play.click();
+        const skip = page.getByRole('button', { name: t.play.skip, exact: true });
+        await expect(skip).toBeVisible();
+        await skip.click();
+        await expect(page.getByTestId('roll-number')).toBeVisible();
+        await expect(play).toBeEnabled();
       });
     });
 
