@@ -464,13 +464,14 @@
     "balances": {
       "title": "Your balance",
       "total": "Total balance",
-      "totalNote": "Available + managed trades + held margin + pending withdrawal",
+      "totalNote": "Available + managed trades + held margin + casino balance + pending withdrawal",
       "available": "Available",
       "in_trades": "In trades",
       "pending_withdrawal": "Pending withdrawal",
       "pending_rewards": "Pending rewards",
       "pendingRewardsNote": "Not withdrawable until approved, and not part of the total.",
-      "in_positions": "Personal trading margin"
+      "in_positions": "Personal trading margin",
+      "casino": "Casino"
     },
     "stats": {
       "title": "Statistics",
@@ -525,7 +526,9 @@
       "challenge_reward": "Challenge and competition prizes",
       "correction": "Correction",
       "position": "Personal margin held or released",
-      "position_result": "Personal settlement including margin"
+      "position_result": "Personal settlement including margin",
+      "casino_transfer": "Moved to or from the casino",
+      "casino_round": "Casino round result or correction"
     },
     "statement": {
       "title": "Statement",
@@ -861,7 +864,18 @@
       "tooLate": "The time for correcting this close has passed.",
       "alreadyCorrected": "This close was already corrected.",
       "noDifference": "These prices give the same result: there is nothing to correct.",
-      "solvency": "The reserve would no longer cover the stress test after this."
+      "solvency": "The reserve would no longer cover the stress test after this.",
+      "missingValues": "A value the casino needs is still empty. Set the missing values first.",
+      "wheelInvalid": "The wheel must return exactly 100 minus the house edge, have a segment above 1x and none above the max multiplier.",
+      "ownerOnly": "Only the owner can do this.",
+      "notPaused": "Real bets are not paused, so there is nothing to resume.",
+      "notEnoughReserve": "The reserve does not hold that much.",
+      "badText": "Each text needs 20 to 20000 characters.",
+      "badEvidence": "The evidence needs 10 to 4000 characters.",
+      "badInput": "The true payout must be a number with at most 6 decimals.",
+      "notFound": "There is no round with this number.",
+      "alreadyReviewed": "This flag was already reviewed.",
+      "aboveMaxMultiplier": "This payout is above the largest multiplier the casino allows."
     },
     "withdrawals": {
       "title": "Withdrawals",
@@ -1162,6 +1176,12 @@
       "suspendedTag": "Suspended",
       "joined": "Joined",
       "back": "Back to subscribers",
+      "export": {
+        "title": "Contact list",
+        "intro": "Download the email and language of every subscriber with a confirmed email, to reach them outside the site if it cannot be reached. Needs a new code each time. Every download is recorded in the audit log. Keep the file private and delete it when you no longer need it.",
+        "download": "Download the list",
+        "done": "The list is downloaded: {count, plural, one {# contact} other {# contacts}}."
+      },
       "sections": {
         "account": "Account",
         "balances": "Balances",
@@ -2372,7 +2392,8 @@
           "integer": "A whole number from {min} to {max}. Unlimited allowed: {unlimited}.",
           "boolean": "true or false.",
           "duration": "A duration in ISO 8601, like P7D (7 days) or PT15M (15 minutes).",
-          "country_list": "Two-letter country codes, separated by commas."
+          "country_list": "Two-letter country codes, separated by commas.",
+          "duration_list": "Durations in ISO 8601 separated by commas, like P1D, P7D; \"permanent\" is allowed. At least one, none repeated."
         },
         "invalid": "This value is not accepted.",
         "nothing": "Nothing changed.",
@@ -2460,6 +2481,412 @@
         "evidenceError": "At least 10 characters.",
         "submit": "Book the correction",
         "done": "The correction was booked and the user was notified."
+      }
+    },
+    "casino": {
+      "title": "Casino",
+      "intro": "The demo casino: its switches, the games, the wheel tables, the demo numbers and the values. Every change needs a reason and a fresh code, and is recorded.",
+      "loadFailed": "The casino could not be loaded. Reload the page.",
+      "missing": "Values the demo still needs (the games stay closed until they are set):",
+      "on": "On",
+      "off": "Off",
+      "state": {
+        "title": "State",
+        "kill": "Casino kill switch",
+        "killNote": "On means new bets are stopped at once.",
+        "global": "Platform kill switch",
+        "globalNote": "Set elsewhere; read only here.",
+        "turnOn": "Turn the kill switch on",
+        "turnOff": "Turn the kill switch off",
+        "done": "Done."
+      },
+      "games": {
+        "title": "Games",
+        "intro": "A game opens only when every value the demo needs is set. Each switch needs a reason and a fresh code.",
+        "names": {
+          "roll": "Crown Roll",
+          "rise": "Crown Rise",
+          "wheel": "Royal Wheel"
+        },
+        "turnOn": "Switch on",
+        "turnOff": "Switch off",
+        "done": "Done."
+      },
+      "stats": {
+        "title": "Demo numbers",
+        "intro": "Virtual chips only, periods in UTC. The actual return is paid out divided by bets; the expected return is 100 minus the house edge.",
+        "periods": {
+          "today": "Today",
+          "month": "This month",
+          "all": "All time"
+        },
+        "game": "Game",
+        "rounds": "Rounds",
+        "players": "Players",
+        "bets": "Bets",
+        "paid": "Paid out",
+        "houseNet": "House result",
+        "actual": "Actual return",
+        "expected": "Expected return"
+      },
+      "wheel": {
+        "title": "Wheel tables",
+        "intro": "A table is a list of multipliers, one per equal segment. It must return exactly 100 minus the house edge, have a multiplier above 1 and none above the largest multiplier. A table never changes once added; switch it off instead.",
+        "none": "No tables yet.",
+        "table": "Table {id}",
+        "segments": "Multipliers",
+        "winChance": "Chance of winning",
+        "on": "On",
+        "off": "Off",
+        "usable": "Playable now",
+        "unusable": "On, but it no longer matches the house edge or the largest multiplier, so players cannot use it.",
+        "turnOn": "Switch on",
+        "turnOff": "Switch off",
+        "switched": "Done.",
+        "addTitle": "Add a table",
+        "segmentsField": "Multipliers",
+        "segmentsHint": "Comma separated, 2 to 100 numbers with up to 6 decimals, like 0, 1.5, 2.375.",
+        "segmentsError": "Enter 2 to 100 multipliers, separated by commas.",
+        "preview": "{count} segments · returns {returnPercent}% · wins {winChance}% of spins. The database makes the final check.",
+        "previewNone": "Type 2 to 100 multipliers to see what the wheel returns.",
+        "add": "Add the table",
+        "added": "The table was added."
+      },
+      "settings": {
+        "title": "Values",
+        "intro": "Change only what you need; each change is versioned and recorded.",
+        "groups": {
+          "game": {
+            "title": "Game values",
+            "intro": "What every game shares."
+          },
+          "reserve": {
+            "title": "Reserve (real money, later)",
+            "intro": "These do nothing until the real-money casino exists."
+          },
+          "flags": {
+            "title": "Suspicion flags",
+            "intro": "When a flag is raised. Flags only alert you; they block nothing."
+          },
+          "safety": {
+            "title": "Responsible play",
+            "intro": "Waits, reminders, breaks, self-exclusion, sessions and the minimum age."
+          },
+          "demo": {
+            "title": "Demo",
+            "intro": "The demo chips and their reset."
+          },
+          "other": {
+            "title": "Other limits and alerts",
+            "intro": "The remaining limits, corrections and country list."
+          }
+        },
+        "types": {
+          "decimal": "A number from {min} to {max}. Unlimited allowed: {unlimited}.",
+          "integer": "A whole number from {min} to {max}. Unlimited allowed: {unlimited}.",
+          "boolean": "true or false.",
+          "duration": "A duration in ISO 8601, like P7D (7 days) or PT15M (15 minutes).",
+          "country_list": "Two-letter country codes, separated by commas.",
+          "duration_list": "Durations in ISO 8601 separated by commas, like P1D, P7D; \"permanent\" is allowed. At least one, none repeated."
+        },
+        "items": {
+          "house_edge_percent": {
+            "label": "House edge (%)",
+            "help": "The return to player is 100 minus this."
+          },
+          "default_win_chance_percent": {
+            "label": "Default win chance (%)",
+            "help": "The win chance a game starts with; its multiplier is (100 − edge) ÷ this."
+          },
+          "max_multiplier": {
+            "label": "Largest multiplier",
+            "help": "No bet may have a multiplier above this, in any game."
+          },
+          "max_payout_reserve_percent": {
+            "label": "Largest payout (% of the reserve)",
+            "help": "Real money, later: the most one bet may pay, as a percent of the casino reserve."
+          },
+          "min_bet": {
+            "label": "Smallest bet",
+            "help": "The smallest bet, in every game."
+          },
+          "reserve_alert_drop_percent": {
+            "label": "Reserve alert drop (%)",
+            "help": "Real money, later: you are alerted when the reserve drops this much within one UTC day."
+          },
+          "flag_luck_min_rounds": {
+            "label": "Wins above chance: smallest number of rounds",
+            "help": "A player is checked for unusual luck only after this many real rounds."
+          },
+          "flag_luck_odds": {
+            "label": "Wins above chance: odds",
+            "help": "A flag is raised when a player’s wins are this unlikely (1 in this number)."
+          },
+          "flag_bot_bets": {
+            "label": "Machine-like timing: number of bets",
+            "help": "How many recent bets are compared for timing."
+          },
+          "flag_bot_spread_ms": {
+            "label": "Machine-like timing: spread (ms)",
+            "help": "A flag is raised when the gaps between bets vary by less than this."
+          },
+          "flag_wash_window": {
+            "label": "Money passed through: period",
+            "help": "The period looked at, as an ISO 8601 duration like P7D."
+          },
+          "flag_wash_min_in": {
+            "label": "Money passed through: smallest amount in (USDT)",
+            "help": "Smaller deposits into the casino are not checked."
+          },
+          "flag_wash_out_percent": {
+            "label": "Money passed through: share taken out (%)",
+            "help": "A flag is raised when this share of what came in goes out again with little play."
+          },
+          "reserve_pause_drop_percent": {
+            "label": "Reserve pause drop (%)",
+            "help": "Real money, later: new bets pause when the reserve drops this much within one UTC day."
+          },
+          "limit_raise_wait": {
+            "label": "Wait before a raise",
+            "help": "How long a person waits before a raised limit or a reopening takes effect."
+          },
+          "reality_check_interval": {
+            "label": "Reality check interval",
+            "help": "How often a playing person is shown their time and net result, by default."
+          },
+          "break_periods": {
+            "label": "Break lengths",
+            "help": "The break lengths a person may choose. A break locks the casino until it ends."
+          },
+          "exclusion_periods": {
+            "label": "Self-exclusion lengths",
+            "help": "The lengths a person may choose, \"permanent\" included. Only the person can reopen, after it ends and after the wait."
+          },
+          "session_gap": {
+            "label": "Session gap",
+            "help": "A pause in play this long ends a session; the next bet starts a new one."
+          },
+          "min_age": {
+            "label": "Minimum age",
+            "help": "The demo asks the person to confirm it."
+          },
+          "demo_chips": {
+            "label": "Demo chips",
+            "help": "The chips each person starts with and gets back at each reset."
+          },
+          "demo_reset_period": {
+            "label": "Demo reset period",
+            "help": "How often demo chips go back to the starting amount."
+          },
+          "roll_max_win_chance_percent": {
+            "label": "Crown Roll largest win chance (%)",
+            "help": "The highest win chance a Crown Roll bet may pick."
+          },
+          "user_daily_bet_limit": {
+            "label": "Daily bet limit",
+            "help": "Real money, later: the most one person may bet in one UTC day."
+          },
+          "user_daily_loss_limit": {
+            "label": "Daily loss limit",
+            "help": "Real money, later: the most net loss one person may take in one UTC day."
+          },
+          "max_bets_per_second": {
+            "label": "Bets per second",
+            "help": "The most bets one person may place in one second."
+          },
+          "rtp_alert_drift_percent": {
+            "label": "Return drift alert (%)",
+            "help": "You are alerted when a game's actual return drifts this far from its expected return."
+          },
+          "correction_window": {
+            "label": "Correction window",
+            "help": "How long after a round a proven system error may still be corrected."
+          },
+          "demo_blocked_countries": {
+            "label": "Blocked countries (demo)",
+            "help": "Countries of connection where the demo casino is not offered."
+          }
+        },
+        "invalid": "This value is not accepted.",
+        "nothing": "Nothing changed.",
+        "submit": "Save the values",
+        "saved": "The values were saved."
+      },
+      "actions": {
+        "title": "Recent actions",
+        "intro": "The latest 20 changes to the casino, newest first.",
+        "none": "Nothing yet.",
+        "table": "table {id}",
+        "kinds": {
+          "kill_on": "Kill switch turned on",
+          "kill_off": "Kill switch turned off",
+          "game_on": "Game switched on",
+          "game_off": "Game switched off",
+          "wheel_add": "Wheel table added",
+          "wheel_on": "Wheel table switched on",
+          "wheel_off": "Wheel table switched off"
+        }
+      },
+      "real": {
+        "title": "Real money",
+        "intro": "The real-money casino: it stays closed until every value, the risk text and the reserve are in place. Only the owner can switch it or resume it. Every change needs a reason and a fresh code, and is recorded.",
+        "demoTitle": "Demo casino",
+        "missingExtra": {
+          "disclosure": "The risk text (not published yet)",
+          "reserve": "The casino reserve (not funded yet)"
+        },
+        "flags": {
+          "title": "Suspicion flags",
+          "intro": "Flags only alert you to play that looks unusual. They block nothing: a flag changes no balance and stops no one from playing.",
+          "openCount": "Open flags",
+          "none": "No flags yet.",
+          "kinds": {
+            "luck": "Wins above chance",
+            "bot": "Machine-like timing",
+            "wash": "Money passed through",
+            "shared_device": "Shared device"
+          },
+          "luck": "{wins} wins in {rounds} rounds where about {expected} were expected: a chance of about 1 in {odds}.",
+          "bot": "{bets} bets with timing that varies by only {spread} ms (average gap {gap} ms).",
+          "lastRound": "Last round",
+          "wash": "In the last {window}: {movedIn} USDT in, {movedOut} USDT out, {wagered} USDT wagered.",
+          "shared_device": "Shared with: {others}.",
+          "decision": "Decision",
+          "decisions": {
+            "cleared": "Cleared: nothing wrong",
+            "confirmed": "Confirmed: suspicious"
+          },
+          "submit": "Record the decision",
+          "done": "The decision was recorded."
+        },
+        "status": {
+          "title": "Real money status",
+          "intro": "Only the owner can use the switch and the resume button.",
+          "realMoney": "Real money",
+          "paused": "Paused by the reserve",
+          "pausedYes": "Paused",
+          "pausedNo": "Not paused",
+          "missing": "Still missing before real money can be switched on:",
+          "turnOn": "Switch real money on",
+          "turnOff": "Switch real money off",
+          "done": "Done.",
+          "resumeTitle": "Resume real bets",
+          "resume": "Resume real bets",
+          "resumed": "Real bets resumed."
+        },
+        "reserve": {
+          "title": "Reserve",
+          "intro": "Winnings are paid only from the casino reserve, which the owner funds from capital.",
+          "reserve": "Casino reserve",
+          "maxPayout": "Largest payout for one round",
+          "maxPayoutNote": "A percent of the reserve.",
+          "fundedTotal": "Funded in total",
+          "withdrawnTotal": "Withdrawn in total",
+          "dropToday": "Drop today",
+          "playersToday": "Players today",
+          "balances": "Players’ casino balances",
+          "shortfall": "Unrecovered shortfall from corrections",
+          "shortfallNote": "What corrections could not take back from players.",
+          "direction": "Action",
+          "fund": "Fund the reserve",
+          "withdraw": "Withdraw from the reserve",
+          "amount": "Amount (USDT)",
+          "amountError": "Enter a number above zero, with at most 6 decimals.",
+          "submit": "Confirm",
+          "funded": "The reserve was funded.",
+          "withdrawn": "The amount was withdrawn from the reserve."
+        },
+        "disclosure": {
+          "title": "Risk text",
+          "intro": "Players accept the current version before their first real bet. A new version asks them again.",
+          "version": "Version {version}, published",
+          "none": "None yet.",
+          "ar": "Arabic text",
+          "en": "English text",
+          "publishTitle": "Publish a new version",
+          "length": "20 to 20000 characters.",
+          "submit": "Publish",
+          "published": "Published."
+        },
+        "stats": {
+          "title": "Real rounds",
+          "intro": "Real money, periods in UTC. The actual return is paid out divided by bets; the expected return is 100 minus the house edge."
+        },
+        "top": {
+          "title": "Biggest wins today",
+          "intro": "Open a round to see it in full.",
+          "none": "No wins today.",
+          "round": "Round {id}",
+          "line": "bet {bet} · paid {payout} · net {net}"
+        },
+        "checks": {
+          "title": "Daily checks",
+          "intro": "The last 14 days: the reserve, and each game’s return against the expected one.",
+          "none": "No daily checks yet.",
+          "reserve": "Reserve",
+          "expected": "Expected return",
+          "game": "{rounds, plural, one {# round} other {# rounds}} · bets {bet} · paid {paid} · return {rtp}%",
+          "problems": {
+            "rtp_drift": "Return off: {game}"
+          }
+        },
+        "corrections": {
+          "title": "Corrections",
+          "intro": "The latest 20 corrected rounds, newest first.",
+          "none": "No corrections yet.",
+          "line": "paid {oldPayout} → true {truePayout} · moved {moved} · shortfall {shortfall}"
+        },
+        "open": {
+          "title": "Open a round",
+          "intro": "Type a round number to see it in full.",
+          "field": "Round number",
+          "error": "Enter a whole number above zero.",
+          "submit": "Open"
+        }
+      },
+      "round": {
+        "title": "Casino round",
+        "back": "Back to the casino",
+        "heading": "Round {id} · {game}",
+        "round": "The round",
+        "player": "Player",
+        "time": "Time",
+        "bet": "Bet",
+        "payout": "Paid out",
+        "won": "Won",
+        "yes": "Yes",
+        "no": "No",
+        "multiplier": "Multiplier",
+        "winChance": "Chance of winning",
+        "result": "Result",
+        "threshold": "Threshold",
+        "rollOver": "Roll over",
+        "riseTarget": "Target",
+        "riseStop": "Stopped at",
+        "wheelTable": "Wheel table",
+        "wheelSegment": "Segment",
+        "seeds": "Seeds",
+        "serverSeedHash": "Server seed hash",
+        "serverSeed": "Server seed",
+        "serverSeedHidden": "Hidden until the player rotates the pair.",
+        "clientSeed": "Client seed",
+        "nonce": "Nonce",
+        "seedPair": "Seed pair",
+        "correction": {
+          "title": "Correction",
+          "done": "This round was corrected: the true payout is {truePayout}.",
+          "seeList": "See the corrections list",
+          "until": "A correction is possible until",
+          "closed": "The time for correcting this round has passed, or the window is not set.",
+          "warning": "Apply the correction to every round the same error affected, winning or losing (rules §10). The difference is booked whichever side it favours.",
+          "payout": "True payout (USDT)",
+          "payoutError": "Enter 0 or a number with at most 6 decimals.",
+          "evidence": "Evidence",
+          "evidenceHint": "What was wrong and how you know the true payout.",
+          "evidenceError": "10 to 4000 characters.",
+          "submit": "Book the correction",
+          "booked": "The correction was booked and the player was notified."
+        }
       }
     },
     "support": {
@@ -3271,6 +3698,18 @@
           "title": "Personal trading daily check",
           "body": "{problem, select, unrealised {The users' unrealised profit is above the house reserve} reserve_negative {The house reserve is below zero} other {The asset accounts are below the users' balances: users' money is covering the house}} (check of {day})."
         },
+        "casino_reserve": {
+          "title": "Casino reserve dropping",
+          "body": "The casino reserve is down {drop}% today from real rounds. {paused, select, yes {Real bets are paused until you resume them.} other {Real bets are still open.}}"
+        },
+        "casino_check": {
+          "title": "Casino daily check",
+          "body": "{game, select, roll {Crown Roll} rise {Crown Rise} wheel {Royal Wheel} other {A game}} has returned {rtp}% over all time to the end of {day}, against an expected {expected}%. Check its rounds and settings."
+        },
+        "casino_flag": {
+          "title": "Casino suspicion flag",
+          "body": "{kind, select, luck {Wins far above chance} bot {Machine-like betting} wash {Money moved through the casino with little play} shared_device {A browser shared with other accounts} other {A flag}} for {username}. Review it in the casino page; it blocks nothing by itself."
+        },
         "support_ticket": {
           "title": "New support ticket",
           "body": "“{subject}” is waiting for a reply."
@@ -3356,6 +3795,12 @@
         "correction": {
           "title": "A correction to your position",
           "body": "Both price sources were wrong for your {instrument} position at that moment ({reason}). {direction, select, credit {<n>{amount}</n> USDT was added to your available balance.} debit {<n>{amount}</n> USDT was taken from your available balance.} other {Nothing was taken from your balance; the platform bears the difference.}} You can contest it through support."
+        }
+      },
+      "casino": {
+        "correction": {
+          "title": "A correction to a casino round",
+          "body": "A system error affected one of your casino rounds ({reason}). {direction, select, credit {<n>{amount}</n> USDT was added to your casino balance.} other {<n>{amount}</n> USDT was taken from your balance.}} You can contest it through support."
         }
       },
       "competition": {
@@ -4629,7 +5074,14 @@
       "overAt": "Over {threshold}",
       "bet": "Bet",
       "payout": "Payout",
-      "verify": "Check"
+      "verify": "Check",
+      "games": {
+        "roll": "Crown Roll",
+        "rise": "Crown Rise",
+        "wheel": "Royal Wheel"
+      },
+      "targetAt": "Target ×{target}",
+      "wheelSegment": "Segment {number}"
     },
     "verify": {
       "title": "Check a round",
@@ -4656,7 +5108,351 @@
       "resultMatch": "The result and outcome match the round.",
       "resultMismatch": "The result or outcome does not match the round.",
       "won": "The bet won",
-      "lost": "The bet lost"
+      "lost": "The bet lost",
+      "game": "Game",
+      "games": {
+        "roll": "Crown Roll",
+        "rise": "Crown Rise",
+        "wheel": "Royal Wheel"
+      },
+      "target": "Target (×)",
+      "edge": "House edge (%)",
+      "edgeHint": "The edge the round was worked out with.",
+      "segments": "Segments",
+      "segmentsHint": "The multipliers in draw order, separated by commas, for example 2.375, 0, 2.375.",
+      "segmentShown": "Segment {number}"
+    },
+    "games": {
+      "label": "Games"
+    },
+    "rise": {
+      "title": "Crown Rise",
+      "intro": "Pick a target. The rise stops at a random point, and the bet wins if it reaches your target. A higher target pays more and wins less often.",
+      "closed": "Crown Rise is closed right now.",
+      "bet": "Bet",
+      "betHint": "At least {min} chips.",
+      "betErrors": {
+        "format": "Enter a number with up to 6 decimals.",
+        "min": "The bet is below the minimum.",
+        "chips": "The bet is more than your chips."
+      },
+      "target": "Target (×)",
+      "targetHint": "From ×{min} to ×{max}, up to 6 decimals.",
+      "targetError": "Enter a target from ×{min} to ×{max}, up to 6 decimals.",
+      "chance": "Chance of winning",
+      "payoutIfWin": "Payout if the bet wins",
+      "winRule": "The bet wins when the rise reaches ×{target}.",
+      "play": "Start the rise",
+      "result": "The rise stopped at",
+      "targetWas": "Your target was",
+      "won": "The bet won",
+      "lost": "The bet lost",
+      "paid": "Payout",
+      "chipsNow": "Chips now",
+      "errors": {
+        "game_closed": "Crown Rise is closed right now.",
+        "too_fast": "Too many bets in a second. Wait a moment.",
+        "bet_too_small": "The bet is below the minimum.",
+        "not_enough_chips": "The bet is more than your chips.",
+        "target_out_of_range": "That target is outside the allowed range.",
+        "betNumber": "The bet must be a number.",
+        "error": "The bet did not go through. Check your connection and try again."
+      }
+    },
+    "wheel": {
+      "title": "Royal Wheel",
+      "intro": "The wheel has equal segments, each with its own multiplier. One segment comes up, and the bet pays the bet times that multiplier.",
+      "closed": "Royal Wheel is closed right now.",
+      "unavailable": "Royal Wheel is not available right now.",
+      "bet": "Bet",
+      "betHint": "At least {min} chips.",
+      "betErrors": {
+        "format": "Enter a number with up to 6 decimals.",
+        "min": "The bet is below the minimum.",
+        "chips": "The bet is more than your chips."
+      },
+      "segments": "{count} equal segments, each with its multiplier and what it would pay for your bet:",
+      "winRule": "The bet wins when the segment is above ×1.",
+      "spin": "Spin the wheel",
+      "result": "The wheel landed on",
+      "won": "The bet won",
+      "lost": "The bet lost",
+      "paid": "Payout",
+      "chipsNow": "Chips now",
+      "errors": {
+        "game_closed": "Royal Wheel is closed right now.",
+        "too_fast": "Too many bets in a second. Wait a moment.",
+        "bet_too_small": "The bet is below the minimum.",
+        "not_enough_chips": "The bet is more than your chips.",
+        "table_unavailable": "This wheel is not available right now.",
+        "betNumber": "The bet must be a number.",
+        "error": "The bet did not go through. Check your connection and try again."
+      },
+      "tables": "Choose a wheel",
+      "tableOption": "{segments}. Chance of winning: {chance}%."
+    },
+    "safety": {
+      "duration": {
+        "years": "{count, plural, one {{n} year} other {{n} years}}",
+        "months": "{count, plural, one {{n} month} other {{n} months}}",
+        "weeks": "{count, plural, one {{n} week} other {{n} weeks}}",
+        "days": "{count, plural, one {{n} day} other {{n} days}}",
+        "hours": "{count, plural, one {{n} hour} other {{n} hours}}",
+        "minutes": "{count, plural, one {{n} minute} other {{n} minutes}}",
+        "permanent": "permanently"
+      },
+      "limitsLink": "My limits",
+      "countryBlocked": "The casino is not offered in your country.",
+      "sessionLimit": "You reached your session time limit. You can play again after a break.",
+      "age": {
+        "title": "Before you play",
+        "text": "I confirm I am at least {age} years old.",
+        "button": "I confirm",
+        "error": "Something went wrong. Try again."
+      },
+      "locked": {
+        "breakTitle": "You are on a break",
+        "exclusionTitle": "You have excluded yourself",
+        "until": "The casino is closed for you until <date></date>.",
+        "permanent": "The casino is closed for you permanently.",
+        "history": "You can still see your chips, seeds and past rounds. Nobody can end this early.",
+        "reopensAt": "The casino reopens for you on <date></date>.",
+        "reopen": "Reopen the casino",
+        "reopenTitle": "Reopen the casino",
+        "reopenText": "The casino reopens {wait} after you confirm. You can then play again.",
+        "confirm": "Yes, reopen",
+        "cancel": "Cancel",
+        "nothing": "There is nothing to reopen.",
+        "error": "Something went wrong. Try again."
+      },
+      "reminder": {
+        "title": "Time for a short check-in",
+        "text": "Here is your session so far. You decide whether to go on.",
+        "time": "Time in this session",
+        "result": "Result in this session",
+        "unit": "chips",
+        "continue": "Continue playing",
+        "stop": "Stop and see my limits",
+        "close": "Close",
+        "loading": "Loading…",
+        "error": "Something went wrong. Try again."
+      },
+      "limits": {
+        "title": "My limits",
+        "intro": "Set limits for yourself. A tighter limit applies at once. A higher limit, or removing one, applies after {wait}.",
+        "back": "Back to the casino",
+        "session": {
+          "title": "Session time limit",
+          "current": "Current limit",
+          "none": "No limit",
+          "minutes": "Minutes",
+          "hint": "Between 1 and {max} minutes.",
+          "save": "Save limit",
+          "remove": "Remove the limit",
+          "pendingTo": "Changes to {minutes} on {date}.",
+          "pendingRemoval": "The limit is removed on {date}."
+        },
+        "reminder": {
+          "title": "Reminder",
+          "current": "Reminder every",
+          "text": "A reminder shows your session time and result. The default is every {default}.",
+          "minutes": "Minutes",
+          "hint": "Between 1 and {max} minutes.",
+          "save": "Save reminder",
+          "pendingTo": "Changes to {minutes} on {date}."
+        },
+        "saved": "Saved.",
+        "savedLater": "Saved. It applies on {date}.",
+        "break": {
+          "title": "Take a break",
+          "text": "Close the casino for yourself for a period you choose.",
+          "confirmTitle": "Take a break for {period}?",
+          "confirmText": "The casino closes for you until {date}. This cannot be undone, by anyone, until the break ends.",
+          "confirm": "Yes, start the break"
+        },
+        "exclusion": {
+          "title": "Self-exclusion",
+          "text": "A longer or permanent closure. Think about it before you choose.",
+          "warning": "Self-exclusion cannot be undone, by anyone. When it ends you must ask to reopen, and the casino then reopens after a waiting time.",
+          "confirmTitle": "Exclude yourself for {period}?",
+          "confirmText": "The casino closes for you until {date}. This cannot be undone, by anyone.",
+          "permanentButton": "Permanently",
+          "confirmPermanent": "The casino closes for you permanently. This cannot be undone, by anyone.",
+          "confirm": "Yes, exclude me"
+        },
+        "cancel": "Cancel",
+        "errors": {
+          "limit_out_of_range": "That value is outside the allowed range.",
+          "period_not_offered": "That period is not offered.",
+          "error": "Something went wrong. Try again."
+        }
+      },
+      "help": {
+        "title": "Get help",
+        "text": "If gambling worries you or someone close to you, these free services can help. They are independent of us.",
+        "opensNewTab": "(opens in a new tab)",
+        "items": {
+          "gamblingTherapy": {
+            "name": "Gambling Therapy",
+            "text": "Free support by live chat, forum, email and app, in many languages including Arabic."
+          },
+          "gamblersAnonymous": {
+            "name": "Gamblers Anonymous",
+            "text": "Support groups of people recovering from gambling, with online and phone meetings, mostly in English."
+          },
+          "betBlocker": {
+            "name": "BetBlocker",
+            "text": "A free tool that blocks gambling sites on your phone and computer."
+          }
+        }
+      }
+    },
+    "real": {
+      "badge": "Real money",
+      "unit": "USDT",
+      "note": "This is real USDT. Whatever you bet can be lost. You can move your casino balance back to your wallet at any time.",
+      "balance": {
+        "title": "Your casino balance",
+        "available": "Available in your wallet",
+        "maxPayout": "Largest payout for one bet now"
+      },
+      "closed": {
+        "off": "Real money is off right now.",
+        "paused": "The casino is paused right now.",
+        "kill": "The casino is closed right now.",
+        "text": "You cannot place bets now. Moving your balance back to your wallet always works."
+      },
+      "blockers": {
+        "title": "What is needed before you can play",
+        "kyc": {
+          "title": "Identity verification",
+          "text": "Real-money play needs an approved identity check.",
+          "action": "Verify my identity"
+        },
+        "age": {
+          "title": "Age",
+          "text": "Your age on the approved identity check is below the minimum for real-money play. Nothing can be done here."
+        },
+        "country": {
+          "title": "Country",
+          "text": "The real-money casino is not offered in your country of residence."
+        },
+        "connection": {
+          "title": "Connection",
+          "text": "The real-money casino is not offered from the country you are connecting from."
+        },
+        "suspended": {
+          "title": "Account",
+          "text": "Your account is suspended. Contact support."
+        },
+        "acknowledgement": {
+          "title": "Risk text",
+          "text": "Read and accept the risk text below."
+        },
+        "locked": {
+          "title": "Break or self-exclusion",
+          "text": "The casino is closed for you."
+        }
+      },
+      "disclosure": {
+        "title": "Before you play with real money",
+        "intro": "Read this text. Accepting it is needed before real-money play.",
+        "accept": "I read it and accept",
+        "error": "Something went wrong. Try again."
+      },
+      "move": {
+        "title": "Move money",
+        "intro": "The casino keeps its own balance, apart from your wallet. Only what you move in can be bet.",
+        "in": {
+          "label": "Amount to move into the casino (USDT)",
+          "hint": "Up to 6 decimals. Taken from your available balance.",
+          "button": "Move to the casino"
+        },
+        "out": {
+          "label": "Amount to move back to your wallet (USDT)",
+          "hint": "Up to 6 decimals. Always possible, even when the casino is closed.",
+          "button": "Move back to the wallet"
+        },
+        "amountError": "Enter an amount above 0 with up to 6 decimals.",
+        "done": "Done. Your balances are updated."
+      },
+      "limits": {
+        "title": "Money limits",
+        "intro": "Limits you set for yourself on money moved in and on net losses. A tighter limit applies at once. A higher limit, or removing one, applies after {wait}.",
+        "periodsNote": "Periods are in UTC: a day from 00:00, a week from Monday, a month from the 1st.",
+        "kinds": {
+          "transfer_day": "Money moved in: per day",
+          "transfer_week": "Money moved in: per week",
+          "transfer_month": "Money moved in: per month",
+          "loss_day": "Net loss: per day",
+          "loss_week": "Net loss: per week",
+          "loss_month": "Net loss: per month"
+        },
+        "current": "Current limit",
+        "none": "No limit",
+        "unit": "USDT",
+        "used": "Used this period",
+        "since": "This period started on <date></date>.",
+        "pendingTo": "Changes to {amount} USDT on <date></date>.",
+        "pendingRemoval": "The limit is removed on <date></date>.",
+        "amount": "New limit (USDT)",
+        "amountHint": "Above 0, up to 6 decimals.",
+        "amountError": "Enter an amount above 0 with up to 6 decimals.",
+        "save": "Save limit",
+        "remove": "Remove the limit",
+        "saved": "Saved.",
+        "savedLater": "Saved. It applies on {date}.",
+        "error": "Something went wrong. Try again."
+      },
+      "errors": {
+        "above_max_payout": "This bet could pay more than the casino allows right now. Lower the bet or the target.",
+        "bet_too_small": "The bet is below the minimum.",
+        "casino_closed": "The real-money casino is closed right now.",
+        "daily_bet_limit": "You reached the daily limit on bets. Try again after 00:00 UTC.",
+        "daily_loss_limit": "You reached the daily limit on losses. Try again after 00:00 UTC.",
+        "loss_limit": "This bet is above one of your own loss limits. You can change your limits on the limits page.",
+        "missing": "This item was not found.",
+        "not_eligible": "You cannot use the real-money casino yet. The page shows what is still needed.",
+        "not_enough_available": "The amount is more than your available balance.",
+        "not_enough_casino": "The amount is more than your casino balance.",
+        "not_enough_reserve": "The casino cannot cover this bet right now.",
+        "not_latest": "The risk text changed. Read it again and accept it.",
+        "table_unavailable": "This wheel is not available right now.",
+        "too_fast": "Too many bets in a second. Wait a moment.",
+        "transfer_limit": "This is above one of your own transfer limits. You can change your limits on the limits page.",
+        "locked": "The casino is closed for you during a break or self-exclusion. You can still move your balance back.",
+        "betNumber": "The bet must be a number.",
+        "error": "It did not go through. Check your connection and try again."
+      },
+      "game": {
+        "betHint": "At least {min} USDT.",
+        "betErrors": {
+          "format": "Enter a number with up to 6 decimals.",
+          "min": "The bet is below the minimum.",
+          "chips": "The bet is more than your casino balance."
+        },
+        "balanceNow": "Casino balance now",
+        "errors": {
+          "above_max_payout": "This bet could pay more than the casino allows right now. Lower the bet or the target.",
+          "bet_too_small": "The bet is below the minimum.",
+          "casino_closed": "The real-money casino is closed right now.",
+          "daily_bet_limit": "You reached the daily limit on bets. Try again after 00:00 UTC.",
+          "daily_loss_limit": "You reached the daily limit on losses. Try again after 00:00 UTC.",
+          "loss_limit": "This bet is above one of your own loss limits. You can change your limits on the limits page.",
+          "missing": "This item was not found.",
+          "not_eligible": "You cannot use the real-money casino yet. The page shows what is still needed.",
+          "not_enough_available": "The amount is more than your available balance.",
+          "not_enough_casino": "The amount is more than your casino balance.",
+          "not_enough_reserve": "The casino cannot cover this bet right now.",
+          "not_latest": "The risk text changed. Read it again and accept it.",
+          "table_unavailable": "This wheel is not available right now.",
+          "too_fast": "Too many bets in a second. Wait a moment.",
+          "transfer_limit": "This is above one of your own transfer limits. You can change your limits on the limits page.",
+          "locked": "The casino is closed for you during a break or self-exclusion. You can still move your balance back.",
+          "betNumber": "The bet must be a number.",
+          "error": "It did not go through. Check your connection and try again."
+        }
+      }
     }
   },
   "suspendedPage": {

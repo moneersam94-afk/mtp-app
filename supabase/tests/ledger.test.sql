@@ -43,15 +43,16 @@ insert into auth.users (id) values
 -- The chart of accounts.
 
 select is(
-  (select count(*)::integer from public.ledger_accounts where owner_id is null), 12,
-  'the platform has its twelve accounts (task 1.3 added pending_deposits and custody:self, task 1.7 correction_losses, step 5b-1 house_reserve)'
+  (select count(*)::integer from public.ledger_accounts where owner_id is null), 13,
+  'the platform has its thirteen accounts (task 1.3 added pending_deposits and custody:self, task 1.7 correction_losses, step 5b-1 house_reserve, step 5c-5 casino_reserve)'
 );
 select results_eq(
   $$ select code, kind, non_negative from public.ledger_accounts
      where owner_id = '00000000-0000-4000-8000-00000000000a' order by code $$,
-  $$ values ('available', 'liability', true), ('in_positions', 'liability', true), ('in_trades', 'liability', true),
-            ('pending_rewards', 'liability', true), ('pending_withdrawal', 'liability', true) $$,
-  'a new account gets its five balances (step 5b-1 added in_positions), none of which can go below zero'
+  $$ values ('available', 'liability', true), ('casino', 'liability', true), ('in_positions', 'liability', true),
+            ('in_trades', 'liability', true), ('pending_rewards', 'liability', true),
+            ('pending_withdrawal', 'liability', true) $$,
+  'a new account gets its six balances (step 5b-1 added in_positions, step 5c-5 casino), none of which can go below zero'
 );
 select throws_ok(
   $$ insert into public.ledger_accounts (code, kind, non_negative) values ('bonus_pool', 'equity', false) $$,

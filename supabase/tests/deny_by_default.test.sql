@@ -142,6 +142,8 @@ select is_empty(
             'public.avatar_admin_can_remove(text)',
             'public.admin_search_subscribers(text)',
             'public.admin_open_subscriber(uuid)',
+            -- The contact export (production plan). Checks subscribers.export and a fresh code.
+            'public.admin_export_contacts()',
             -- Shared devices (task 1.9d). Both check subscribers.read or subscribers.manage.
             'public.admin_subscriber_devices(uuid)',
             'public.review_device_flag(uuid, text, text, text, uuid)',
@@ -319,14 +321,59 @@ select is_empty(
             -- own seed pairs.
             'public.admin_set_casino_kill(boolean, text, uuid)',
             'public.admin_set_casino_game(text, boolean, text, uuid)',
+            'public.admin_add_casino_wheel_table(text[], text, uuid)',
+            'public.admin_set_casino_wheel_table(bigint, boolean, text, uuid)',
+            'public.admin_get_casino_state()',
+            'public.admin_get_casino_games()',
+            'public.admin_get_casino_wheel_tables()',
+            'public.admin_get_casino_demo_stats()',
+            'public.admin_get_casino_actions(integer, bigint)',
             'public.get_my_casino_seeds(text, integer)',
             'public.rotate_my_casino_seed(text, text)',
             -- Step 5c-2: a person's own demo chips and Crown Roll bets.
             'public.get_my_casino_demo_wallet()',
             'public.get_casino_demo_roll_terms()',
+            'public.get_casino_demo_rise_terms()',
+            'public.play_casino_demo_rise(text, text, uuid)',
+            'public.get_casino_demo_wheel_terms()',
+            'public.play_casino_demo_wheel(text, bigint, uuid)',
+            'public.get_my_casino_safety()',
+            'public.confirm_my_casino_age(integer)',
+            'public.set_my_casino_limit(text, integer, uuid)',
+            'public.start_my_casino_block(text, text, uuid)',
+            'public.request_my_casino_reopen(uuid)',
+            'public.continue_my_casino_session()',
             'public.reset_my_casino_demo(uuid)',
             'public.play_casino_demo_roll(text, integer, boolean, uuid)',
             'public.get_my_casino_demo_rounds(integer, bigint)',
+            -- Step 5c-5a: the casino with real money. The switch, the reserve and the risk text
+            -- check casino.manage or the owner inside; the rest is the person's own.
+            'public.admin_set_casino_real(boolean, text, uuid)',
+            'public.admin_resume_casino_real(text, uuid)',
+            'public.admin_fund_casino_reserve(text, text, uuid)',
+            'public.admin_withdraw_casino_reserve(text, text, uuid)',
+            'public.admin_publish_casino_disclosure(text, text, text, uuid)',
+            'public.get_casino_disclosure()',
+            'public.accept_casino_disclosure(integer)',
+            'public.set_my_casino_money_limit(text, text, uuid)',
+            'public.get_my_casino_money_limits()',
+            'public.transfer_to_casino(text, uuid)',
+            'public.transfer_from_casino(text, uuid)',
+            'public.play_casino_real_roll(text, integer, boolean, uuid)',
+            'public.play_casino_real_rise(text, text, uuid)',
+            'public.play_casino_real_wheel(text, bigint, uuid)',
+            'public.get_my_casino_real_status()',
+            'public.get_my_casino_real_rounds(integer, bigint)',
+            -- Step 5c-5b: casino oversight (casino.manage, checked inside).
+            'public.admin_correct_casino_round(bigint, text, text, text, uuid)',
+            'public.admin_get_casino_real_stats()',
+            'public.admin_get_casino_real_overview()',
+            'public.admin_get_casino_top_wins(integer)',
+            'public.admin_get_casino_round(bigint)',
+            'public.admin_get_casino_corrections(integer, bigint)',
+            'public.admin_get_casino_daily_checks(integer)',
+            'public.admin_get_casino_flags(boolean, integer)',
+            'public.admin_review_casino_flag(bigint, text, text, uuid)',
             -- Admin powers part 1: freezing and signing out (accounts.control, checked
             -- inside), the admin's view of it (subscribers.read), and the caller's own standing.
             'public.freeze_account(uuid, text, timestamptz, uuid)',
@@ -377,7 +424,9 @@ select is_empty(
             'public.note_password_failure(text)',
             'public.get_published_house_rules()',
             -- The public check of an academy certificate (redesign step 8b-2).
-            'public.get_academy_certificate(text)'
+            'public.get_academy_certificate(text)',
+            -- The health probe behind /api/health (production plan). Reads nothing.
+            'public.health_check()'
           ]) as signature
           where to_regprocedure(signature) is not null
         )

@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="referrer" content="no-referrer" />
+    <title>محفظة المنصة</title>
+    <link rel="stylesheet" href="/style.css" />
+    <script type="module" src="/app.js"></script>
+  </head>
+  <body>
+    <header>
+      <div>
+        <h1 data-t="title"></h1>
+        <p class="muted" data-t="subtitle"></p>
+      </div>
+      <button type="button" id="lang" class="quiet" data-t="otherLang"></button>
+    </header>
+
+    <nav>
+      <button type="button" data-tab="status" data-t="tab.status"></button>
+      <button type="button" data-tab="sweep" data-t="tab.sweep"></button>
+      <button type="button" data-tab="send" data-t="tab.send"></button>
+      <button type="button" data-tab="addresses" data-t="tab.addresses"></button>
+      <button type="button" data-tab="setup" data-t="tab.setup"></button>
+    </nav>
+
+    <main>
+      <section id="status" hidden>
+        <p data-t="status.intro"></p>
+        <button type="button" data-action="status" data-t="refresh"></button>
+        <div class="out"></div>
+      </section>
+
+      <section id="sweep" hidden>
+        <p data-t="sweep.intro"></p>
+        <button type="button" data-action="sweepPreview" data-t="preview"></button>
+        <div class="out"></div>
+      </section>
+
+      <section id="send" hidden>
+        <p data-t="send.intro"></p>
+        <button type="button" data-action="batches" data-t="refresh"></button>
+        <div class="out"></div>
+      </section>
+
+      <section id="addresses" hidden>
+        <p data-t="addresses.intro"></p>
+        <div class="out"></div>
+      </section>
+
+      <section id="setup" hidden>
+        <p data-t="setup.intro"></p>
+        <div class="out"></div>
+        <details class="danger-zone">
+          <summary data-t="setup.newSeedTitle"></summary>
+          <p class="warn" data-t="setup.newSeedWarn"></p>
+          <button type="button" data-action="newSeed" class="quiet" data-t="setup.newSeed"></button>
+          <div class="seed-out"></div>
+        </details>
+      </section>
+    </main>
+  </body>
+</html>
