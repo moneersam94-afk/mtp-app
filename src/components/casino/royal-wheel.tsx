@@ -141,7 +141,8 @@ export function RoyalWheel({
                 checked={candidate.table_id === table.table_id}
                 onChange={() => setChosen(candidate.table_id)}
                 label={t('tableOption', {
-                  segments: candidate.segments.map((m) => `×${chipsText(m)}`).join(', '),
+                  // Isolated left to right, so the list keeps its order inside an Arabic sentence.
+                  segments: `\u2066${candidate.segments.map((m) => `×${chipsText(m)}`).join(', ')}\u2069`,
                   chance: chipsText(candidate.win_chance),
                 })}
               />
@@ -165,14 +166,15 @@ export function RoyalWheel({
           <ol className="grid grid-cols-2 gap-2 sm:grid-cols-3">
             {table.segments.map((multiplier, index) => (
               <li key={index} className="flex min-w-0 flex-col rounded-lg bg-card px-3 py-2">
-                <span className="font-semibold tabular-nums" dir="ltr">
-                  ×{chipsText(multiplier)}
+                <span className="font-semibold">
+                  <bdi dir="ltr" className="tabular-nums">
+                    ×{chipsText(multiplier)}
+                  </bdi>
                 </span>
-                <span
-                  className="text-sm wrap-anywhere text-muted-foreground tabular-nums"
-                  dir="ltr"
-                >
-                  {payouts?.[index] !== undefined ? chipsText(payouts[index]) : '—'}
+                <span className="text-sm wrap-anywhere text-muted-foreground">
+                  <bdi dir="ltr" className="tabular-nums">
+                    {payouts?.[index] !== undefined ? chipsText(payouts[index]) : '—'}
+                  </bdi>
                 </span>
               </li>
             ))}
@@ -201,12 +203,10 @@ export function RoyalWheel({
             className="flex flex-col gap-2 rounded-xl bg-muted p-4 motion-safe:animate-fade-in"
           >
             <p className="text-sm text-muted-foreground">{t('result')}</p>
-            <p
-              className="amount-hero font-semibold tabular-nums"
-              dir="ltr"
-              data-testid="wheel-multiplier"
-            >
-              ×{chipsText(round.multiplier)}
+            <p className="amount-hero font-semibold">
+              <bdi dir="ltr" className="tabular-nums" data-testid="wheel-multiplier">
+                ×{chipsText(round.multiplier)}
+              </bdi>
             </p>
             <p className={cn('font-semibold', round.won ? 'text-profit' : 'text-loss')}>
               {round.won ? t('won') : t('lost')}
