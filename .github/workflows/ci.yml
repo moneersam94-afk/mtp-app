@@ -18,6 +18,38 @@ env:
   NEXT_TELEMETRY_DISABLED: '1'
 
 jobs:
+  # A push that only touches notes and documents (HANDOFF.md, other root .md files, docs/ except
+  # the design rules that scripts/apple-audit.mjs reads) skips the two long jobs. Never on main:
+  # main always runs everything, so a staging deploy always follows a full green run. A new
+  # branch, a force-push or any doubt runs everything.
+  changes:
+    name: What changed
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    outputs:
+      docs_only: ${{ steps.diff.outputs.docs_only }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - id: diff
+        env:
+          BEFORE: ${{ github.event.before }}
+        run: |
+          docs_only=false
+          if [ "$GITHUB_REF" != refs/heads/main ] && [ -n "${BEFORE//0/}" ] \
+            && git cat-file -e "$BEFORE^{commit}" 2>/dev/null; then
+            files=$(git diff --name-only "$BEFORE" "$GITHUB_SHA")
+            echo "$files"
+            # Every changed file is a root .md file or under docs/ (but not docs/design/).
+            if [ -n "$files" ] && ! grep -qvE '^([^/]+\.md|docs/([^/]+/)*[^/]+\.md)$|^$' <<< "$files" \
+              && ! grep -q '^docs/design/' <<< "$files"; then
+              docs_only=true
+            fi
+          fi
+          echo "docs_only=$docs_only" | tee -a "$GITHUB_OUTPUT"
+
   quality:
     name: Format, lint, types, unit tests, build
     runs-on: ubuntu-24.04
@@ -52,6 +84,10 @@ jobs:
     # 15 minutes instead of 45 and a failed part can be re-run alone. Each has its own local
     # Supabase, so the parts never share data.
     name: End-to-end tests (${{ matrix.part }})
+    # Starts only after the quick checks pass, so a broken type or migration does not spend
+    # five machines for 15 minutes first (it adds the length of the slower quick check).
+    needs: [changes, quality, database]
+    if: needs.changes.outputs.docs_only != 'true'
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     strategy:
@@ -79,9 +115,17 @@ jobs:
             echo 'WEB3_ALLOWED_ORIGINS=http://localhost:3100,http://localhost:3000'
             echo 'WEB3_TURNSTILE_SECRET=1x0000000000000000000000000000000AA'
           } > supabase/functions/.env
-      - run: >-
-          pnpm exec supabase start
-          -x studio,imgproxy,logflare,vector,supavisor,postgres-meta
+      # One more try if the stack does not come up (a failed image pull, a container that did
+      # not start). A broken migration fails both times and still fails the job.
+      - name: Start the local Supabase
+        run: |
+          for attempt in 1 2; do
+            pnpm exec supabase start -x studio,imgproxy,logflare,vector,supavisor,postgres-meta && exit 0
+            echo "::warning::supabase start failed (attempt $attempt)"
+            pnpm exec supabase stop --no-backup || true
+            sleep 10
+          done
+          exit 1
       - name: Point the app at the local Supabase
         run: |
           status=$(pnpm exec supabase status -o env)
@@ -104,6 +148,14 @@ jobs:
           echo "DEVICE_SIGNING_SECRET=$device_key" >> .env.local
           PGPASSWORD=postgres psql -h 127.0.0.1 -p 54322 -U postgres -d postgres -Atq \
             -c "select vault.create_secret('$device_key', 'device_signing_key')" > /dev/null
+      # The production build runs inside Playwright's web server. Next keys its cache by content,
+      # so a stale cache cannot change what is built, only how long it takes.
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: .next/cache
+          key: next-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml') }}-${{ hashFiles('src/**', 'messages/**', 'public/**', 'next.config.*', 'postcss.config.*') }}
+          restore-keys: |
+            next-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml') }}-
       - if: matrix.part != 'audit'
         run: pnpm e2e --shard=${{ matrix.part }}
         env:
@@ -128,14 +180,21 @@ jobs:
   e2e-result:
     name: End-to-end tests
     if: always()
-    needs: [e2e]
+    needs: [changes, e2e]
     runs-on: ubuntu-24.04
     timeout-minutes: 2
     steps:
-      - run: test "${{ needs.e2e.result }}" = success
+      # "skipped" is accepted only for a push of documents alone. If the quick checks failed,
+      # the parts are skipped too, and that must stay red.
+      - env:
+          E2E: ${{ needs.e2e.result }}
+          DOCS_ONLY: ${{ needs.changes.outputs.docs_only }}
+        run: test "$E2E" = success || { test "$E2E" = skipped && test "$DOCS_ONLY" = true; }
 
   database:
     name: Database tests
+    needs: [changes]
+    if: needs.changes.outputs.docs_only != 'true'
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
@@ -148,8 +207,8 @@ jobs:
           node-version: 24
           cache: pnpm
       - run: pnpm install --frozen-lockfile
-      # A fresh database with every migration applied from zero.
-      - run: pnpm exec supabase db start
+      # A fresh database with every migration applied from zero (one more try if it does not come up).
+      - run: pnpm exec supabase db start || { pnpm exec supabase stop --no-backup; sleep 10; pnpm exec supabase db start; }
       - run: pnpm exec supabase test db
       - name: Two sessions writing to the ledger at the same moment
         env:

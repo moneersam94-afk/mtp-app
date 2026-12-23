@@ -23,6 +23,36 @@ export const googleClientId = env.GOOGLE_CLIENT_ID || undefined;
 const MAILPIT = 'http://127.0.0.1:54324';
 
 /**
+ * The local Edge runtime boots each function on its first request, and that first request can
+ * answer 502 on a cold CI machine. Ask every function for its CORS preflight until it answers
+ * with anything below 500, so the tests meet a runtime that is already up. A function that
+ * never comes up is not hidden: the tests that need it still fail.
+ */
+export async function warmUpEdgeFunctions(names: string[], waitMs = 60_000) {
+  await Promise.all(
+    names.map(async (name) => {
+      const deadline = Date.now() + waitMs;
+      while (Date.now() < deadline) {
+        try {
+          const answer = await fetch(`${supabaseUrl}/functions/v1/${name}`, {
+            method: 'OPTIONS',
+            headers: {
+              apikey: publishableKey,
+              origin: 'http://localhost:3100',
+              'access-control-request-method': 'POST',
+            },
+          });
+          if (answer.status < 500) return;
+        } catch {
+          // The runtime is not listening yet.
+        }
+        await new Promise((resolve) => setTimeout(resolve, 1000));
+      }
+    }),
+  );
+}
+
+/**
  * The password of every test account. A test value for the local stack only; it passes the
  * app's rules (12 characters, not a common password).
  */
@@ -326,7 +356,10 @@ export async function freshCode(totp: TOTP): Promise<string> {
 
 /** Trades need their settings (task 0.5). The first test to get here gives them values. */
 export function openTrades() {
-  sql(`insert into public.setting_versions (setting_key, value, effective_at, reason, request_id)
+  // Five spec files call this at the same moment on different workers: the lock makes the
+  // second one wait and find nothing missing (same pattern as openCasinoDemo).
+  sql(`select pg_advisory_xact_lock(hashtext('e2e:open-trades'));
+    insert into public.setting_versions (setting_key, value, effective_at, reason, request_id)
     select s.key,
       case s.value_type
         when 'decimal' then to_jsonb(least(coalesce(s.max_value, 1000), 1000)::text)

@@ -1,0 +1,29 @@
+# How CI runs, and how to re-run it cheaply
+
+CI is `.github/workflows/ci.yml`. It runs on every push (never on `pull_request`). `staging` and `production` are not built.
+
+## Jobs
+
+| Job                                         | Typical time | Notes                                                                                                     |
+| ------------------------------------------- | -----------: | --------------------------------------------------------------------------------------------------------- |
+| What changed                                |       ~0.3 m | Sets `docs_only` for a push that touches only root `.md` files or `docs/**/*.md` (not `docs/design/`).    |
+| Format, lint, types, unit tests, build      |       2–3 m  | Always runs.                                                                                              |
+| Database tests                              |       3–4 m  | Skipped for a documents-only push.                                                                        |
+| Leaked secrets                              |      ~0.1 m  | Always runs.                                                                                              |
+| End-to-end tests (1/4 … 4/4, audit)         |      9–19 m  | Start only after quality and database pass. Skipped for a documents-only push.                            |
+| End-to-end tests                            |      ~0.1 m  | One check for the five parts above. Green when they are green, or skipped for a documents-only push.     |
+| Deploy staging                              |      ~0.3 m  | Only on `main`.                                                                                           |
+
+`main` is never treated as documents-only: it always runs everything, so `staging` only ever moves after a full green run. A new branch, a force-push or any doubt also runs everything.
+
+## When one part fails
+
+1. Read the failure first. The `github` reporter writes the failing test names and errors as annotations on the job, and the annotations are readable without signing in: `GET /repos/moneersam94-afk/mtp-app/check-runs/{job_id}/annotations`. The job ids come from `GET /repos/moneersam94-afk/mtp-app/actions/runs/{run_id}/jobs`.
+2. A failure that is not a code bug (a runner lost, an image that did not pull) can be re-run on its own: open the run in the owner's signed-in Chrome and press **Re-run failed jobs**. Passed jobs are kept, so only the failed shard (about 13 minutes) runs again, not all five.
+3. A test that fails once and passes on a re-run is a bug to fix, not to hide. `retries` stays `0`. Write down the test name and the error, and fix the wait or the shared data.
+
+## Notes
+
+- The Supabase images come from `public.ecr.aws/supabase`, not Docker Hub, so Docker Hub limits do not apply. `supabase start` and `db start` are tried a second time if the first attempt fails; a broken migration fails both.
+- `.next/cache` is cached per lockfile and source hash. Next keys its cache by content, so a stale cache cannot change what is built.
+- The `setup` Playwright project wakes the local Edge functions before any test needs one (`warmUpEdgeFunctions` in `e2e/auth-support.ts`).

@@ -1,8 +1,27 @@
 import { expect, test as setup } from '@playwright/test';
 
-import { newEmail, signInWithEmail, sql, standInForGoogle, STORAGE_STATE } from './auth-support';
+import {
+  newEmail,
+  signInWithEmail,
+  sql,
+  standInForGoogle,
+  STORAGE_STATE,
+  warmUpEdgeFunctions,
+} from './auth-support';
 import { ADMIN_STORAGE_STATE } from './storage-state';
 import { addAuthenticator, userId } from './trade-support';
+
+// The first request to each Edge function starts its runtime; do it before any test needs one.
+setup('wake the local Edge functions', async () => {
+  setup.setTimeout(90_000);
+  await warmUpEdgeFunctions([
+    'house-trading',
+    'house-market',
+    'web3-auth',
+    'demo-market',
+    'demo-trading',
+  ]);
+});
 
 // One signed-in account for every test that only needs to see the app.
 setup('sign in the shared test account', async ({ page, context }) => {
