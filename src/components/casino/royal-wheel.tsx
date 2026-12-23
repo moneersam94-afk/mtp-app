@@ -1,0 +1,198 @@
+'use client';
+
+import { CircleDot } from 'lucide-react';
+import { useTranslations } from 'next-intl';
+import { useRef, useState } from 'react';
+
+import { Button } from '@/components/ui/button';
+import { Notice } from '@/components/ui/display';
+import { CodeField } from '@/components/ui/field';
+import { useRouter } from '@/i18n/navigation';
+import { betProblem, chipsText } from '@/lib/casino/roll';
+import { wheelPayouts, type WheelTable } from '@/lib/casino/rise-wheel';
+import { supabaseBrowser } from '@/lib/supabase/browser';
+import { cn } from '@/lib/utils';
+
+import { useSafetyHints } from './safety-hints';
+
+type Round = { multiplier: string; won: boolean; payout: string; chips: string };
+
+/** What the database says went wrong, by its hint. */
+const KNOWN = [
+  'game_closed',
+  'too_fast',
+  'bet_too_small',
+  'not_enough_chips',
+  'table_unavailable',
+] as const;
+
+/**
+ * Royal Wheel in the demo. The segments and what each would pay are display only; the segment
+ * that comes up, the win and the payout come from the database.
+ */
+export function RoyalWheel({ tables, chips }: { tables: WheelTable[]; chips: string }) {
+  const t = useTranslations('casino.wheel');
+  const router = useRouter();
+  const safety = useSafetyHints();
+  const [bet, setBet] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [round, setRound] = useState<Round | null>(null);
+  const [problem, setProblem] = useState<(typeof KNOWN)[number] | 'betNumber' | 'error' | null>(
+    null,
+  );
+  const attempt = useRef<{ key: string; id: string } | null>(null);
+
+  // One table is played today; the plan has no table picker.
+  const table = tables[0];
+  if (!table) {
+    return (
+      <section
+        aria-labelledby="wheel-title"
+        className="flex flex-col gap-4 rounded-2xl bg-card p-4 sm:p-5"
+      >
+        <h2 id="wheel-title" className="text-lg font-semibold">
+          {t('title')}
+        </h2>
+        <Notice title={t('unavailable')} />
+      </section>
+    );
+  }
+
+  const betError = bet === '' ? null : betProblem(bet, table, chips);
+  const ready = table.open && bet !== '' && betError === null;
+  const payouts = bet !== '' && betError === null ? wheelPayouts(table.segments, bet) : null;
+
+  async function play() {
+    if (busy || !ready || !table) return;
+    setBusy(true);
+    setProblem(null);
+    safety.reset();
+    const key = `${bet}|${table.table_id}`;
+    if (attempt.current?.key !== key) attempt.current = { key, id: crypto.randomUUID() };
+    const { data, error } = await supabaseBrowser().rpc('play_casino_demo_wheel', {
+      p_bet: bet,
+      p_table: table.table_id,
+      p_request_id: attempt.current.id,
+    });
+    setBusy(false);
+    const played = data?.[0];
+    if (error || !played) {
+      if (safety.handle(error?.hint)) return;
+      const hint = KNOWN.find((known) => known === error?.hint);
+      setProblem(hint ?? (error?.message === 'The bet is a number' ? 'betNumber' : 'error'));
+      return;
+    }
+    attempt.current = null;
+    setRound({
+      multiplier: played.multiplier,
+      won: played.won,
+      payout: played.payout,
+      chips: played.chips,
+    });
+    router.refresh();
+  }
+
+  return (
+    <section
+      aria-labelledby="wheel-title"
+      className="flex flex-col gap-4 rounded-2xl bg-card p-4 sm:p-5"
+    >
+      <div className="flex items-start gap-3">
+        <span
+          aria-hidden="true"
+          className="inline-flex size-10 shrink-0 items-center justify-center rounded-full bg-muted text-gold"
+        >
+          <CircleDot className="size-5" />
+        </span>
+        <div className="flex min-w-0 flex-col gap-1">
+          <h2 id="wheel-title" className="text-lg font-semibold">
+            {t('title')}
+          </h2>
+          <p className="text-muted-foreground">{t('intro')}</p>
+        </div>
+      </div>
+
+      {!table.open && <Notice title={t('closed')} />}
+
+      <form
+        className="flex flex-col gap-4"
+        onSubmit={(event) => {
+          event.preventDefault();
+          void play();
+        }}
+      >
+        <CodeField
+          label={t('bet')}
+          hint={t('betHint', { min: chipsText(table.min_bet) })}
+          inputMode="decimal"
+          value={bet}
+          onChange={(event) => setBet(event.target.value.trim())}
+          {...(betError && { error: t(`betErrors.${betError}`) })}
+        />
+
+        <div className="flex flex-col gap-2 rounded-xl bg-muted p-4" data-testid="wheel-preview">
+          <p className="text-sm text-muted-foreground">
+            {t('segments', { count: table.segments.length })}
+          </p>
+          <ol className="grid grid-cols-2 gap-2 sm:grid-cols-3">
+            {table.segments.map((multiplier, index) => (
+              <li key={index} className="flex min-w-0 flex-col rounded-lg bg-card px-3 py-2">
+                <span className="font-semibold tabular-nums" dir="ltr">
+                  ×{chipsText(multiplier)}
+                </span>
+                <span
+                  className="text-sm wrap-anywhere text-muted-foreground tabular-nums"
+                  dir="ltr"
+                >
+                  {payouts?.[index] !== undefined ? chipsText(payouts[index]) : '—'}
+                </span>
+              </li>
+            ))}
+          </ol>
+          <p className="text-sm text-muted-foreground">{t('winRule')}</p>
+        </div>
+
+        {safety.ui}
+        {problem && <Notice kind="error" title={t(`errors.${problem}`)} />}
+
+        <Button type="submit" size="large" busy={busy} disabled={!ready}>
+          {t('spin')}
+        </Button>
+      </form>
+
+      {/* Announced when the round arrives. With reduced motion it simply appears. */}
+      <div aria-live="polite" data-testid="wheel-result">
+        {round && (
+          <div
+            data-won={round.won}
+            className="flex flex-col gap-2 rounded-xl bg-muted p-4 motion-safe:animate-fade-in"
+          >
+            <p className="text-sm text-muted-foreground">{t('result')}</p>
+            <p
+              className="amount-hero font-semibold tabular-nums"
+              dir="ltr"
+              data-testid="wheel-multiplier"
+            >
+              ×{chipsText(round.multiplier)}
+            </p>
+            <p className={cn('font-semibold', round.won ? 'text-profit' : 'text-loss')}>
+              {round.won ? t('won') : t('lost')}
+            </p>
+            <p>
+              {t('paid')}:{' '}
+              <bdi dir="ltr" className="tabular-nums" data-testid="wheel-payout">
+                {chipsText(round.payout)}
+              </bdi>
+            </p>
+            <p>
+              {t('chipsNow')}:{' '}
+              <bdi dir="ltr" className="tabular-nums" data-testid="wheel-chips">
+                {chipsText(round.chips)}
+              </bdi>
+            </p>
+          </div>
+        )}
+      </div>
+    </section>
+  );
+}

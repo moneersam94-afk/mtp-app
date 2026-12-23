@@ -3,12 +3,19 @@ import { NextIntlClientProvider } from 'next-intl';
 import { getMessages, getTranslations } from 'next-intl/server';
 
 import { CasinoReset } from '@/components/casino/casino-reset';
+import { CrownRise } from '@/components/casino/crown-rise';
 import { CrownRoll } from '@/components/casino/crown-roll';
+import { GAMES, GamePicker, type Game } from '@/components/casino/game-picker';
 import { RecentRounds, type CasinoRound } from '@/components/casino/recent-rounds';
+import { AgeCard, LockedCard } from '@/components/casino/safety-cards';
+import { ReminderOnLoad } from '@/components/casino/safety-hints';
+import { RoyalWheel } from '@/components/casino/royal-wheel';
 import { SeedsPanel } from '@/components/casino/seeds-panel';
 import { ComingSoon } from '@/components/shell/coming-soon';
 import { screenMetadata } from '@/components/shell/placeholder-screen';
 import { Notice } from '@/components/ui/display';
+import { Link } from '@/i18n/navigation';
+import type { RiseTerms, WheelTable } from '@/lib/casino/rise-wheel';
 import { chipsText, type RollTerms } from '@/lib/casino/roll';
 import { readLocale } from '@/lib/read-locale';
 import { supabaseServer } from '@/lib/supabase/server';
@@ -18,8 +25,11 @@ export const generateMetadata = screenMetadata('demoCasino');
 const RECENT = 10;
 
 // Virtual chips only (docs/rules/casino.md §1.4). Every number comes from the database as text.
-export default async function Page({ params }: PageProps<'/[locale]/demo/casino'>) {
+export default async function Page({ params, searchParams }: PageProps<'/[locale]/demo/casino'>) {
   const locale = await readLocale(params);
+  // The picked game is in the address, so a link or a reload keeps it.
+  const picked = (await searchParams).game;
+  const game: Game = GAMES.find((known) => known === picked) ?? 'roll';
   const t = await getTranslations({ locale });
   const supabase = await supabaseServer();
   const { casino } = await getMessages();
@@ -30,18 +40,33 @@ export default async function Page({ params }: PageProps<'/[locale]/demo/casino'
   if (wallet.error?.code === 'PT503') {
     return <ComingSoon locale={locale} screen="demoCasino" copy="casino" icon={Spade} casino />;
   }
-  const [terms, seeds, rounds] = await Promise.all([
-    supabase.rpc('get_casino_demo_roll_terms'),
+  // Only the picked game's terms are read.
+  const [terms, seeds, rounds, safetyRead] = await Promise.all([
+    game === 'rise'
+      ? supabase.rpc('get_casino_demo_rise_terms')
+      : game === 'wheel'
+        ? supabase.rpc('get_casino_demo_wheel_terms')
+        : supabase.rpc('get_casino_demo_roll_terms'),
     supabase.rpc('get_my_casino_seeds', { p_space: 'demo', p_limit: 5 }),
     supabase.rpc('get_my_casino_demo_rounds', { p_limit: RECENT }),
+    supabase.rpc('get_my_casino_safety'),
   ]);
+  const safety = safetyRead.data?.[0];
   const mine = wallet.data?.[0];
-  const rules = terms.data?.[0] as RollTerms | undefined;
+  // No row means no rules; a wheel with no usable table has no rows and gets its own notice.
+  const rules = terms.data?.[0];
 
   return (
     <>
       <h1 className="text-2xl font-semibold">{t('screens.demoCasino.title')}</h1>
-      {wallet.error || terms.error || seeds.error || rounds.error || !mine || !rules ? (
+      {wallet.error ||
+      terms.error ||
+      seeds.error ||
+      rounds.error ||
+      safetyRead.error ||
+      !safety ||
+      !mine ||
+      (!rules && game !== 'wheel') ? (
         <Notice kind="error" title={t('casino.loadFailed')} />
       ) : (
         <NextIntlClientProvider messages={{ casino }}>
@@ -75,8 +100,38 @@ export default async function Page({ params }: PageProps<'/[locale]/demo/casino'
               </p>
             </section>
             <p className="px-1 text-sm text-muted-foreground">{t('casino.virtualNote')}</p>
+            <Link
+              href="/demo/casino/limits"
+              data-testid="casino-limits-link"
+              className="inline-flex min-h-11 w-fit pressable items-center px-1 font-semibold underline underline-offset-4"
+            >
+              {t('casino.safety.limitsLink')}
+            </Link>
           </div>
-          <CrownRoll terms={rules} chips={mine.chips} />
+          {!safety.age_confirmed ? (
+            <AgeCard minAge={safety.min_age} />
+          ) : safety.locked_kind ? (
+            <LockedCard
+              kind={safety.locked_kind as 'break' | 'exclusion'}
+              until={safety.locked_until}
+              permanent={safety.locked_permanent}
+              canReopen={safety.can_reopen}
+              reopensAt={safety.reopens_at}
+              raiseWait={safety.raise_wait}
+            />
+          ) : (
+            <>
+              {safety.reminder_due && <ReminderOnLoad />}
+              <GamePicker current={game} />
+              {game === 'rise' ? (
+                <CrownRise terms={rules as RiseTerms} chips={mine.chips} />
+              ) : game === 'wheel' ? (
+                <RoyalWheel tables={(terms.data ?? []) as WheelTable[]} chips={mine.chips} />
+              ) : (
+                <CrownRoll terms={rules as RollTerms} chips={mine.chips} />
+              )}
+            </>
+          )}
           <SeedsPanel active={seeds.data?.find((seed) => !seed.revealed_at) ?? null} />
           <RecentRounds locale={locale} rows={(rounds.data ?? []) as CasinoRound[]} />
           <CasinoReset
