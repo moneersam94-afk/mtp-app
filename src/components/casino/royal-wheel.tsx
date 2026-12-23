@@ -92,6 +92,7 @@ export function RoyalWheel({
 
   async function play() {
     if (busy || reveal.running || !ready || !table) return;
+    sound.prime();
     setBusy(true);
     setProblem(null);
     safety.reset();
@@ -153,7 +154,7 @@ export function RoyalWheel({
       <RecentStrip rows={recent} />
 
       <RevealStage running={reveal.running} onSkip={reveal.skip}>
-        <p className="text-sm text-muted-foreground">{t('result')}</p>
+        {round && !reveal.running && <p className="text-sm text-muted-foreground">{t('result')}</p>}
         <p className="text-center amount-hero font-semibold">
           <bdi
             dir="ltr"
@@ -177,7 +178,11 @@ export function RoyalWheel({
                 const [x, y] = point(middle, count > 8 ? 108 : 96).split(' ');
                 const value = Number(multiplier);
                 // Few segments: the label lies across; many: along the radius, upright.
-                const turn = count <= 8 ? middle : middle > 180 ? middle + 90 : middle - 90;
+                // Where the label ends up once the wheel stops; any in the lower half turns
+                // over there, so none reads upside down at rest.
+                const rest = (((middle + rotation) % 360) + 360) % 360;
+                const across = rest > 90 && rest < 270 ? middle + 180 : middle;
+                const turn = count <= 8 ? across : rest > 180 ? middle + 90 : middle - 90;
                 return (
                   <g key={index}>
                     <path

@@ -22,7 +22,12 @@ export function RevealStage({
 }) {
   const t = useTranslations('casino.play');
   return (
-    <div className={cn('relative flex flex-col gap-3 rounded-2xl border bg-muted p-4', className)}>
+    <div
+      className={cn(
+        'relative flex flex-col gap-3 rounded-2xl border bg-muted p-4 pb-10',
+        className,
+      )}
+    >
       <div aria-hidden={running || undefined} className="flex flex-col gap-3">
         {children}
       </div>

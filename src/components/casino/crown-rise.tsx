@@ -89,6 +89,7 @@ export function CrownRise({
 
   async function play() {
     if (busy || reveal.running || !ready || aim === null) return;
+    sound.prime();
     setBusy(true);
     setProblem(null);
     safety.reset();
@@ -136,7 +137,8 @@ export function CrownRise({
   const seconds = Math.log(m) / RISE_K;
   const xMax = Math.max(3, seconds * 1.1);
   const X = (time: number) => (time / xMax) * 330 + 5;
-  const Y = (value: number) => 180 - (Math.log(value) / Math.log(yMax)) * 170;
+  // A plain (not log) scale, so the climb curves upward the way a rise feels.
+  const Y = (value: number) => 180 - ((value - 1) / (yMax - 1)) * 170;
   const points = Array.from({ length: 41 }, (_, i) => {
     const time = (seconds * i) / 40;
     return `${X(time).toFixed(1)} ${Y(Math.exp(RISE_K * time)).toFixed(1)}`;
@@ -171,7 +173,7 @@ export function CrownRise({
       <RecentStrip rows={recent} />
 
       <RevealStage running={reveal.running} onSkip={reveal.skip}>
-        <p className="text-sm text-muted-foreground">{t('result')}</p>
+        {round && !reveal.running && <p className="text-sm text-muted-foreground">{t('result')}</p>}
         <p className="text-center amount-hero font-semibold">
           <bdi dir="ltr" className="tabular-nums" {...(ended && { 'data-testid': 'rise-stop' })}>
             ×{ended && round ? round.stop : m.toFixed(2)}

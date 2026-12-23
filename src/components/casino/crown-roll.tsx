@@ -96,6 +96,7 @@ export function CrownRoll({
 
   async function play() {
     if (busy || reveal.running || !ready || hundredths === null || threshold === null) return;
+    sound.prime();
     setBusy(true);
     setProblem(null);
     safety.reset();
@@ -176,7 +177,7 @@ export function CrownRoll({
       <RecentStrip rows={recent} />
 
       <RevealStage running={reveal.running} onSkip={reveal.skip}>
-        <p className="text-sm text-muted-foreground">{t('result')}</p>
+        {round && !reveal.running && <p className="text-sm text-muted-foreground">{t('result')}</p>}
         <p className="text-center amount-hero font-semibold">
           <bdi
             dir="ltr"

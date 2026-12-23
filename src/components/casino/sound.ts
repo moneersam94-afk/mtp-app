@@ -47,10 +47,9 @@ export function useCasinoSound() {
     }
   }, []);
 
-  const toggle = useCallback(() => {
-    const next = !on;
-    if (next && !context.current) {
-      // Made on this click, which is the gesture browsers want.
+  // Made on a click, which is the gesture browsers want before they play sound.
+  const ensure = useCallback(() => {
+    if (!context.current) {
       try {
         const Audio =
           (globalThis as AudioWindow).AudioContext ??
@@ -61,17 +60,26 @@ export function useCasinoSound() {
       }
     }
     void context.current?.resume?.().catch(() => undefined);
+  }, []);
+
+  const toggle = useCallback(() => {
+    const next = !on;
+    if (next) ensure();
     try {
       localStorage.setItem(KEY, next ? 'on' : 'off');
     } catch {
       /* not saved */
     }
     setOn(next);
-  }, [on]);
+  }, [on, ensure]);
 
   return {
     on,
     toggle,
+    /** Call on the play click: a choice saved as on gets its sound after a reload too. */
+    prime: () => {
+      if (on) ensure();
+    },
     /** One soft tick when a reveal begins. */
     start: () => {
       if (on) tone(660, 0, 0.08);
