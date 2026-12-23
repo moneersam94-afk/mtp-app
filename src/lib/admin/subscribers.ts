@@ -32,6 +32,9 @@ export type SubscriberErrorKey =
   | 'addressBlocked'
   | 'messageTitle'
   | 'messageBody'
+  | 'adjustAmount'
+  | 'adjustBalance'
+  | 'adjustBudget'
   | 'notFound';
 
 const CONFLICTS: Record<string, SubscriberErrorKey> = {
@@ -63,11 +66,18 @@ const REFUSED_VALUES: Record<string, SubscriberErrorKey> = {
   address_blocked: 'addressBlocked',
   title: 'messageTitle',
   body: 'messageBody',
+  amount: 'adjustAmount',
+};
+
+/** 23514: a balance the adjustment would take below zero. */
+const SHORT: Record<string, SubscriberErrorKey> = {
+  balance: 'adjustBalance',
+  budget: 'adjustBudget',
 };
 
 /**
- * PT409 names the state that changed in its hint, 22023 the value refused, P0002 an
- * account that does not exist, 42501 a missing permission or a code that is not fresh.
+ * PT409 names the state that changed in its hint, 22023 the value refused, 23514 a balance
+ * that is short, P0002 an account that does not exist, 42501 a missing permission or a code that is not fresh.
  */
 export function subscriberErrorKey(
   error: { code?: string; message?: string; hint?: string | null } | null,
@@ -77,6 +87,8 @@ export function subscriberErrorKey(
       return CONFLICTS[error.hint ?? ''] ?? 'generic';
     case '22023':
       return REFUSED_VALUES[error.hint ?? ''] ?? 'generic';
+    case '23514':
+      return SHORT[error.hint ?? ''] ?? 'generic';
     case 'P0002':
       return 'notFound';
     case '42501':

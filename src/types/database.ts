@@ -5329,6 +5329,17 @@ export type Database = {
         };
         Returns: number;
       };
+      admin_adjust_balance: {
+        Args: {
+          p_amount: string;
+          p_counter: string;
+          p_direction: string;
+          p_reason: string;
+          p_request_id: string;
+          p_user: string;
+        };
+        Returns: number;
+      };
       admin_broadcast: {
         Args: {
           p_body_ar: string;
@@ -5452,6 +5463,18 @@ export type Database = {
       admin_house_overview: { Args: never; Returns: Json };
       admin_house_setup: { Args: never; Returns: Json };
       admin_lesson_task: { Args: { p_lesson_id: number }; Returns: Json };
+      admin_list_balance_adjustments: {
+        Args: { p_user: string };
+        Returns: {
+          actor_email: string;
+          amount: string;
+          counter: string;
+          created_at: string;
+          direction: string;
+          reason: string;
+          transaction_id: number;
+        }[];
+      };
       admin_list_challenge_prizes: {
         Args: { p_challenge_id: number };
         Returns: {

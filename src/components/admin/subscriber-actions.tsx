@@ -38,7 +38,8 @@ type Done =
   | 'addressRevoked'
   | 'messageSent'
   | 'broadcastSent'
-  | 'exported';
+  | 'exported'
+  | 'adjusted';
 type Problem = SubscriberErrorKey | 'wrongAppCode' | 'tooMany';
 type Outcome = { kind: 'done'; key: Done } | { kind: 'error'; key: Problem };
 type CallError = { code?: string; message?: string; hint?: string } | null;
@@ -474,6 +475,80 @@ export function ChangeUsernameForm({ userId }: { userId: string }) {
         autoCorrect="off"
         spellCheck={false}
       />
+    </SecurityForm>
+  );
+}
+
+const ADJUST_DIRECTIONS = ['credit', 'debit'] as const;
+const ADJUST_COUNTERS = ['owner_capital', 'platform_revenue', 'marketing_budget'] as const;
+/** At most 14 digits before the point and 6 after, above zero: what the ledger holds. */
+const isAdjustAmount = (value: string) =>
+  /^(0|[1-9]\d{0,13})(\.\d{1,6})?$/.test(value) && /[1-9]/.test(value);
+
+/**
+ * Adds to or takes from the available balance against an account from a fixed list. The
+ * database posts one balanced movement, never below zero, and tells the subscriber.
+ */
+export function AdjustBalanceForm({ userId }: { userId: string }) {
+  const t = useTranslations('admin.subscribers.adjust');
+  const [direction, setDirection] = useState<(typeof ADJUST_DIRECTIONS)[number]>('credit');
+  const [counter, setCounter] = useState<(typeof ADJUST_COUNTERS)[number]>('owner_capital');
+  const [amount, setAmount] = useState('');
+  const amountOk = isAdjustAmount(amount.trim());
+  return (
+    <SecurityForm
+      testId="adjust-balance-form"
+      explain={t('explain')}
+      button={t('submit')}
+      done="adjusted"
+      fields
+      valid={amountOk}
+      reasonLabel={t('reason')}
+      call={(requestId, reason) =>
+        supabaseBrowser().rpc('admin_adjust_balance', {
+          p_user: userId,
+          p_direction: direction,
+          p_amount: amount.trim(),
+          p_counter: counter,
+          p_reason: reason,
+          p_request_id: requestId,
+        })
+      }
+      onDone={() => setAmount('')}
+    >
+      <ChoiceGroup legend={t('direction')}>
+        {ADJUST_DIRECTIONS.map((value) => (
+          <Radio
+            key={value}
+            name="adjust-direction"
+            label={t(`directions.${value}`)}
+            checked={direction === value}
+            onChange={() => setDirection(value)}
+            data-testid={`adjust-direction-${value}`}
+          />
+        ))}
+      </ChoiceGroup>
+      <TextField
+        dir="ltr"
+        inputMode="decimal"
+        label={t('amount')}
+        value={amount}
+        onChange={(event) => setAmount(event.target.value)}
+        data-testid="adjust-amount"
+        {...(amount !== '' && !amountOk && { error: t('amountInvalid') })}
+      />
+      <ChoiceGroup legend={t('counter')}>
+        {ADJUST_COUNTERS.map((value) => (
+          <Radio
+            key={value}
+            name="adjust-counter"
+            label={t(`counters.${value}`)}
+            checked={counter === value}
+            onChange={() => setCounter(value)}
+            data-testid={`adjust-counter-${value}`}
+          />
+        ))}
+      </ChoiceGroup>
     </SecurityForm>
   );
 }

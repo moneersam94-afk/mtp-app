@@ -27,6 +27,7 @@ export const notificationEvents = [
   'account.email_changed_old',
   'account.username_changed',
   'account.withdrawals_held',
+  'account.balance_adjusted',
   'account.message',
   'announcement.broadcast',
   'kyc.approved',
@@ -234,27 +235,29 @@ export function notificationParts(event: string, raw: unknown): NotificationPart
     ticketHref ??
     (event === 'account.message' || event === 'announcement.broadcast'
       ? '/account/notifications'
-      : event === 'admin.challenge_repeated'
-        ? '/admin/challenges'
-        : event === 'admin.competition_review' || event === 'admin.competition_repeated'
-          ? '/admin/competitions'
-          : event === 'admin.board_review' || event === 'admin.board_repeated'
-            ? '/admin/boards'
-            : event === 'admin.house_outage' ||
-                event === 'admin.house_limit' ||
-                event === 'admin.house_check'
-              ? '/admin/house'
-              : event === 'academy.task_done'
-                ? lessonLink(payload.lesson_id)
-                : event.startsWith('board.')
-                  ? boardOf(payload.board) === 'referral'
-                    ? '/account/team'
-                    : '/academy'
-                  : event === 'demo.position_closed' ||
-                      event === 'demo.order_filled' ||
-                      event === 'demo.order_expired'
-                    ? '/demo/trading'
-                    : (links[event.split('.')[0] ?? ''] ?? null));
+      : event === 'account.balance_adjusted'
+        ? '/real/wallet'
+        : event === 'admin.challenge_repeated'
+          ? '/admin/challenges'
+          : event === 'admin.competition_review' || event === 'admin.competition_repeated'
+            ? '/admin/competitions'
+            : event === 'admin.board_review' || event === 'admin.board_repeated'
+              ? '/admin/boards'
+              : event === 'admin.house_outage' ||
+                  event === 'admin.house_limit' ||
+                  event === 'admin.house_check'
+                ? '/admin/house'
+                : event === 'academy.task_done'
+                  ? lessonLink(payload.lesson_id)
+                  : event.startsWith('board.')
+                    ? boardOf(payload.board) === 'referral'
+                      ? '/account/team'
+                      : '/academy'
+                    : event === 'demo.position_closed' ||
+                        event === 'demo.order_filled' ||
+                        event === 'demo.order_expired'
+                      ? '/demo/trading'
+                      : (links[event.split('.')[0] ?? ''] ?? null));
   const parts = (values: NotificationParts['values'], when: unknown = null): NotificationParts => ({
     values,
     when: moment(when),
@@ -271,6 +274,12 @@ export function notificationParts(event: string, raw: unknown): NotificationPart
       return parts({ username: titled(payload, 'username') });
     case 'account.withdrawals_held':
       return parts({}, payload.until);
+    case 'account.balance_adjusted':
+      return parts({
+        direction: text(payload, 'direction') === 'debit' ? 'debit' : 'credit',
+        amount: amountText(payload.amount),
+        reason,
+      });
     case 'account.message':
     case 'announcement.broadcast':
       return parts({ title: titled(payload, 'title'), body: text(payload, 'body') || '—' });

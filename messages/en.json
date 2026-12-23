@@ -1177,7 +1177,8 @@
         "positions": "Personal trading positions",
         "tickets": "Support tickets",
         "messages": "Messages from the admin",
-        "audit": "Audit trail"
+        "audit": "Audit trail",
+        "adjust": "Balance adjustment"
       },
       "account": {
         "email": "Email",
@@ -1297,7 +1298,8 @@
         "addressRevoked": "Address removed.",
         "messageSent": "The message was sent.",
         "broadcastSent": "The message was sent to everyone.",
-        "exported": "The file was downloaded."
+        "exported": "The file was downloaded.",
+        "adjusted": "The balance was adjusted and the subscriber was notified."
       },
       "errors": {
         "generic": "Something went wrong. Reload the page and try again.",
@@ -1329,7 +1331,10 @@
         "addressRefused": "This address cannot receive withdrawals.",
         "addressBlocked": "This address is on the blocked list.",
         "messageTitle": "Write a title in Arabic or English, up to 120 characters.",
-        "messageBody": "Write the message in Arabic or English, up to 2,000 characters."
+        "messageBody": "Write the message in Arabic or English, up to 2,000 characters.",
+        "adjustAmount": "Enter an amount above zero, with at most six decimals.",
+        "adjustBalance": "The subscriber’s available balance is not enough.",
+        "adjustBudget": "The marketing budget is not enough."
       },
       "depositStatus": {
         "credited": "Credited",
@@ -1513,6 +1518,24 @@
         "sendEveryone": "Send to everyone",
         "everyoneTitle": "Message everyone",
         "reach": "{count, plural, one {# reader} other {# readers}}"
+      },
+      "adjust": {
+        "explain": "Adds to or takes from the available balance as one recorded ledger movement. The subscriber is told the amount and the reason, and sees it in their wallet as a correction. A balance never goes below zero.",
+        "direction": "Direction",
+        "directions": {
+          "credit": "Add to the balance",
+          "debit": "Take from the balance"
+        },
+        "amount": "Amount (USDT)",
+        "amountInvalid": "Enter an amount above zero, with at most six decimals.",
+        "counter": "Against",
+        "counters": {
+          "owner_capital": "Owner capital",
+          "platform_revenue": "Platform revenue",
+          "marketing_budget": "Marketing budget"
+        },
+        "reason": "Reason (the subscriber sees it)",
+        "submit": "Adjust the balance"
       }
     },
     "challenges": {
@@ -3004,6 +3027,10 @@
         "message": {
           "title": "{title}",
           "body": "{body}"
+        },
+        "balance_adjusted": {
+          "title": "Your balance was adjusted",
+          "body": "{direction, select, debit {<n>{amount}</n> USDT was taken from your available balance.} other {<n>{amount}</n> USDT was added to your available balance.}} Reason: {reason}. You can ask about it through support."
         }
       },
       "announcement": {

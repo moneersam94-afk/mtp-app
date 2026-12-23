@@ -6,6 +6,7 @@ import type { ReactNode } from 'react';
 import { Avatar } from '@/components/account/avatar';
 import { PhaseTag } from '@/components/admin/phase-tag';
 import {
+  AdjustBalanceForm,
   ChangeEmailForm,
   ChangeUsernameForm,
   MessageForm,
@@ -45,6 +46,8 @@ type Props = PageProps<'/[locale]/admin/subscribers/[id]'>;
 type T = Awaited<ReturnType<typeof getTranslations<'admin.subscribers'>>>;
 type Locale = Awaited<ReturnType<typeof readLocale>>;
 type AuditRow = Database['public']['Functions']['admin_subscriber_audit']['Returns'][number];
+type AdjustmentRow =
+  Database['public']['Functions']['admin_list_balance_adjustments']['Returns'][number];
 
 const ACCOUNT_ACTIONS = [
   'sign_out',
@@ -80,8 +83,18 @@ export default async function Page({ params }: Props) {
   const userId = readUserId((await params).id);
   if (!userId) notFound();
   const t = await getTranslations({ locale, namespace: 'admin.subscribers' });
-  const { profile, devices, standing, address, addressFailed, activity, audit, messages, failed } =
-    await loadSubscriber(userId);
+  const {
+    profile,
+    devices,
+    standing,
+    address,
+    addressFailed,
+    activity,
+    audit,
+    messages,
+    adjustments,
+    failed,
+  } = await loadSubscriber(userId);
 
   return (
     <>
@@ -103,6 +116,7 @@ export default async function Page({ params }: Props) {
           activity={activity}
           audit={audit}
           messages={messages}
+          adjustments={adjustments}
           locale={locale}
           t={t}
         />
@@ -120,6 +134,7 @@ async function Profile({
   activity,
   audit,
   messages,
+  adjustments,
   locale,
   t,
 }: {
@@ -131,6 +146,7 @@ async function Profile({
   activity: SubscriberActivity | null;
   audit: AuditRow[] | null;
   messages: AdminMessage[];
+  adjustments: AdjustmentRow[];
   locale: Locale;
   t: T;
 }) {
@@ -235,6 +251,37 @@ async function Profile({
           </Row>
         )}
       </Group>
+
+      <Card title={t('sections.adjust')} id="adjust">
+        <AdjustBalanceForm userId={account.id} />
+        {adjustments.length > 0 && (
+          <ul className="divide-y" data-testid="balance-adjustments">
+            {adjustments.map((row) => (
+              <li key={row.transaction_id} className="flex flex-col gap-1 py-3">
+                <span className="font-semibold">
+                  {t(`adjust.directions.${row.direction === 'debit' ? 'debit' : 'credit'}`)}
+                  {': '}
+                  <Amount value={parseUsdt(row.amount)} />
+                  {' · '}
+                  {label(t, 'adjust.counters', row.counter)}
+                </span>
+                <span>
+                  <bdi>{row.reason}</bdi>
+                </span>
+                <span className="text-sm text-muted-foreground">
+                  {time(row.created_at)}
+                  {row.actor_email && (
+                    <>
+                      {' · '}
+                      <bdi>{row.actor_email}</bdi>
+                    </>
+                  )}
+                </span>
+              </li>
+            ))}
+          </ul>
+        )}
+      </Card>
 
       <Card title={t('sections.suspension')} id="suspension">
         <p className="text-muted-foreground">{t('suspension.explain')}</p>
