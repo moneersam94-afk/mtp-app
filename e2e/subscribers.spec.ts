@@ -284,11 +284,11 @@ for (const locale of locales) {
       await close.getByLabel(s.close.reason).fill('Asked in their ticket');
       await close.getByLabel(appCode, { exact: true }).fill(await freshCode(totp));
       await close.getByRole('button', { name: s.close.submit }).click();
-      // On a refusal, fail with what the screen said rather than a missing message.
-      await expect(admin.getByText(s.done.closed).or(admin.getByRole('alert'))).toBeVisible({
-        timeout: 15_000,
-      });
-      expect(await admin.getByRole('alert').allInnerTexts()).toEqual([]);
+      // On a refusal, fail with what the screen said rather than a missing message. Only
+      // alerts with text: Next.js keeps an empty one for its route announcer.
+      const refusal = admin.getByRole('alert').filter({ hasText: /\S/ });
+      await expect(admin.getByText(s.done.closed).or(refusal)).toBeVisible({ timeout: 15_000 });
+      expect(await refusal.allInnerTexts()).toEqual([]);
       await expect(admin.getByText(s.done.closed)).toBeVisible();
       await admin.reload();
       await expect(admin.getByTestId('subscriber-closed')).toHaveText(s.closedTag);
