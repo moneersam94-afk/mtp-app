@@ -40,7 +40,7 @@ export default async function Page({ params }: Props) {
           <ChevronLeft aria-hidden="true" className="size-5 ltr:rotate-180" />
           {t('back')}
         </Link>
-        <h1 className="text-xl font-semibold">{t('title')}</h1>
+        <h1 className="min-w-0 text-xl font-semibold wrap-anywhere">{t('title')}</h1>
         <p className="text-muted-foreground">{t('intro')}</p>
       </div>
       {error ? (

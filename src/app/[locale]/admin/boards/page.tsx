@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { Plus } from 'lucide-react';
 import { getTranslations } from 'next-intl/server';
 
 import { BoardSettingsForm } from '@/components/admin/board-actions';
@@ -32,8 +33,9 @@ export default async function Page({ params }: PageProps<'/[locale]/admin/boards
   return (
     <>
       <div className="flex flex-wrap items-center justify-between gap-4">
-        <h1 className="text-xl font-semibold">{t('boards.title')}</h1>
+        <h1 className="min-w-0 text-xl font-semibold wrap-anywhere">{t('boards.title')}</h1>
         <Link href="/admin/boards/new" className={buttonStyles()}>
+          <Plus aria-hidden="true" className="size-5 shrink-0" />
           {t('boards.new')}
         </Link>
       </div>

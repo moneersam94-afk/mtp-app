@@ -25,7 +25,8 @@
       "verification": "Verification",
       "settings": "Settings & security",
       "admin": "Admin panel"
-    }
+    },
+    "moreInfo": "More information"
   },
   "language": {
     "other": "العربية",
@@ -465,6 +466,7 @@
       "pending_withdrawal": "Pending withdrawal",
       "pending_rewards": "Pending rewards",
       "pendingRewardsNote": "Not withdrawable until approved, and not part of the total.",
+      "trend": "Your total balance over the last 30 days",
       "in_positions": "Personal trading margin",
       "casino": "Casino"
     },
@@ -474,13 +476,20 @@
       "withdrawals": "Total withdrawals",
       "tradeResult": "Net managed trade results",
       "tradeResultThisMonth": "Managed trade results this month",
+      "tradeResultThisWeek": "Managed trade results this week",
       "performanceFees": "Performance fees paid",
       "withdrawalFees": "Withdrawal fees paid",
       "referralGen1": "Referral rewards: first generation",
       "referralGen2": "Referral rewards: second generation",
       "joiningRewards": "Joining rewards",
       "challengeRewards": "Challenge rewards",
-      "monthNote": "Months in UTC."
+      "monthNote": "Months in UTC.",
+      "groups": {
+        "money": "Deposits and withdrawals",
+        "results": "Trade results",
+        "fees": "Fees paid",
+        "rewards": "Rewards"
+      }
     },
     "history": {
       "title": "History",
@@ -663,6 +672,8 @@
     },
     "withdrawLink": "Withdraw",
     "depositLink": "Deposit",
+    "greeting": "Hi, {name}",
+    "greetingNoName": "Welcome back",
     "statementLink": "Statement",
     "backToWallet": "Wallet",
     "privacy": {
@@ -3044,6 +3055,7 @@
       "stopLoss": "Planned stop-loss",
       "maxLoss": "Most you can lose",
       "maxLossValue": "{percent}% of what you put in",
+      "chart": "{instrument} price over the last 24 hours",
       "yourMax": "Most you can put in now",
       "joined": "You joined with",
       "join": "Join",
@@ -3117,7 +3129,9 @@
       "pickOne": "Choose at least one instrument.",
       "rules": "A trade is skipped, with a notice, when your share is below its minimum, its cap is full or no trades are left this week. When many join at once, those who turned it on first go first.",
       "save": "Save",
-      "saved": "Saved."
+      "saved": "Saved.",
+      "on": "On",
+      "off": "Off"
     }
   },
   "identity": {
@@ -3275,7 +3289,9 @@
       "loadFailed": "Notifications could not be loaded. Try again in a moment.",
       "actionFailed": "That did not work. Try again.",
       "preferences": "Notification settings",
-      "live": "New notifications appear here as they arrive."
+      "live": "New notifications appear here as they arrive.",
+      "today": "Today",
+      "yesterday": "Yesterday"
     },
     "categories": {
       "security": "Security",
@@ -3827,7 +3843,11 @@
       "submitSell": "Place sell order",
       "soon": "Coming soon",
       "lockedReal": "Execution is not available yet: no order is sent and no money is held.",
-      "lockedDemo": "Demo trading opens soon: no order is sent for now."
+      "lockedDemo": "Demo trading opens soon: no order is sent for now.",
+      "notes": "How the order is filled",
+      "shareLabel": "Share of the available balance",
+      "shareAll": "All",
+      "addLevels": "Add a stop and a target"
     },
     "positions": {
       "title": "My open positions",
@@ -4250,7 +4270,9 @@
       "registered": "On sign-up",
       "direct": "{count} active direct members",
       "both": "{direct} active direct and {second} in the second generation",
-      "shares": "Your share of the platform's fee: {first}% from the first generation, {second}% from the second"
+      "first": "First generation",
+      "second": "Second generation",
+      "sharesNote": "The figures are your share of the platform's fee on your team's profits."
     },
     "rules": {
       "title": "Promotion rules",
@@ -4692,7 +4714,8 @@
       "fee": "Fee",
       "cap": "Per trade",
       "unlimited": "No limit",
-      "later": "Set later"
+      "later": "Set later",
+      "level": "Level"
     },
     "rules": {
       "title": "How levels work",

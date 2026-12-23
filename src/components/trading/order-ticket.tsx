@@ -1,6 +1,6 @@
 'use client';
 
-import { ArrowDownRight, ArrowUpRight, Lock } from 'lucide-react';
+import { ArrowDownRight, ArrowUpRight, Lock, Plus } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useState, type FormEvent } from 'react';
 
@@ -23,6 +23,8 @@ export function OrderTicket({ space }: { space: Space }) {
   const [leverage, setLeverage] = useState('');
   const [stopLoss, setStopLoss] = useState('');
   const [takeProfit, setTakeProfit] = useState('');
+  const [showLevels, setShowLevels] = useState(false);
+  const levelsShown = showLevels || stopLoss !== '' || takeProfit !== '';
 
   const sides = [
     { key: 'buy', Icon: ArrowUpRight, tone: 'text-profit' },
@@ -71,24 +73,36 @@ export function OrderTicket({ space }: { space: Space }) {
           value={leverage}
           onChange={(event) => setLeverage(event.target.value)}
         />
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-          <CodeField
-            label={t('stopLoss')}
-            hint={t('optional')}
-            inputMode="decimal"
-            className="min-w-0"
-            value={stopLoss}
-            onChange={(event) => setStopLoss(event.target.value)}
-          />
-          <CodeField
-            label={t('takeProfit')}
-            hint={t('optional')}
-            inputMode="decimal"
-            className="min-w-0"
-            value={takeProfit}
-            onChange={(event) => setTakeProfit(event.target.value)}
-          />
-        </div>
+        {levelsShown ? (
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            <CodeField
+              label={t('stopLoss')}
+              hint={t('optional')}
+              inputMode="decimal"
+              className="min-w-0"
+              value={stopLoss}
+              onChange={(event) => setStopLoss(event.target.value)}
+            />
+            <CodeField
+              label={t('takeProfit')}
+              hint={t('optional')}
+              inputMode="decimal"
+              className="min-w-0"
+              value={takeProfit}
+              onChange={(event) => setTakeProfit(event.target.value)}
+            />
+          </div>
+        ) : (
+          <Button
+            variant="secondary"
+            aria-expanded={false}
+            className="max-w-full self-start"
+            onClick={() => setShowLevels(true)}
+          >
+            <Plus aria-hidden="true" className="size-5 shrink-0" />
+            {t('addLevels')}
+          </Button>
+        )}
         <div className="flex flex-col gap-2">
           <div className="flex flex-wrap items-center gap-3">
             <Button

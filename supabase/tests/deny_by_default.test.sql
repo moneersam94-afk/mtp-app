@@ -88,6 +88,8 @@ select is_empty(
             'public.preview_withdrawal(text)',
             'public.preview_reviewed_withdrawal(text)',
             'public.request_reviewed_withdrawal(text,uuid,text,text)',
+            'public.get_my_balance_trend(integer)',
+            'public.get_my_trade_result_this_week()',
             'public.get_my_web3_wallet()',
             'public.get_my_web3_deposit_minimum()',
             'public.get_my_web3_deposit_status(text)',
