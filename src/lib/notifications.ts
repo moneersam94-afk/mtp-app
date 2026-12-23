@@ -44,6 +44,16 @@ export const notificationEvents = [
   'trade.closed',
   'trade.cancelled',
   'referral.share',
+  'level.upgraded',
+  'level.downgrade_notice',
+  'level.downgraded',
+  'rank.upgraded',
+  'rank.downgrade_notice',
+  'rank.downgraded',
+  'referral.join_reward',
+  'referral.join_reward_released',
+  'referral.join_reward_reversed',
+  'referral.share_reversed',
   'admin.withdrawal_problem',
   'challenge.won',
   'challenge.prize_pending',
@@ -171,6 +181,16 @@ const placeOf = (value: unknown): string | number =>
 const boardOf = (value: unknown): 'referral' | 'academy' =>
   value === 'referral' ? 'referral' : 'academy';
 
+/** An investment level as the database names it; anything else reads as Bronze. */
+const levelOf = (value: unknown): string =>
+  value === 'silver' || value === 'gold' || value === 'platinum' || value === 'diamond'
+    ? value
+    : 'bronze';
+
+/** A team rank as the database names it; anything else reads as Member. */
+const rankOf = (value: unknown): string =>
+  value === 'ambassador' || value === 'gold_ambassador' || value === 'partner' ? value : 'member';
+
 /** A board's month as the database sends it ("2026-12"), isolated left to right. */
 const monthOf = (value: unknown): string =>
   typeof value === 'string' && /^\d{4}-(0[1-9]|1[0-2])$/.test(value) ? `\u2066${value}\u2069` : '—';
@@ -202,6 +222,8 @@ const links: Partial<Record<string, string>> = {
   withdrawal: '/real/wallet',
   trade: '/real/trades',
   referral: '/account/team',
+  level: '/account/levels',
+  rank: '/account/team',
   challenge: '/challenges',
   demo: '/demo/trades',
   competition: '/demo/competition',
@@ -322,6 +344,28 @@ export function notificationParts(event: string, raw: unknown): NotificationPart
         generation: Number(payload.generation) === 2 ? 'second' : 'first',
         amount: amountText(payload.amount),
       });
+    case 'level.upgraded':
+    case 'level.downgraded':
+      return parts({ level: levelOf(payload.level) });
+    case 'level.downgrade_notice':
+      return parts(
+        { level: levelOf(payload.level), toLevel: levelOf(payload.to_level) },
+        payload.downgrade_at,
+      );
+    case 'rank.upgraded':
+    case 'rank.downgraded':
+      return parts({ rank: rankOf(payload.rank) });
+    case 'rank.downgrade_notice':
+      return parts(
+        { rank: rankOf(payload.rank), toRank: rankOf(payload.to_rank) },
+        payload.downgrade_at,
+      );
+    case 'referral.join_reward':
+      return parts({ amount: amountText(payload.amount) }, payload.release_at);
+    case 'referral.join_reward_released':
+    case 'referral.join_reward_reversed':
+    case 'referral.share_reversed':
+      return parts({ amount: amountText(payload.amount) });
     case 'challenge.won':
     case 'challenge.prize_released':
       return parts({ amount: amountText(payload.amount) });

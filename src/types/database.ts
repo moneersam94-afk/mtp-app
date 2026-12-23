@@ -3706,6 +3706,105 @@ export type Database = {
         };
         Relationships: [];
       };
+      joining_rewards: {
+        Row: {
+          amount: number;
+          created_at: string;
+          flags: string[];
+          id: number;
+          referee_id: string;
+          referrer_id: string;
+          release_at: string | null;
+          review_decision: string | null;
+          review_reason: string | null;
+          review_request_id: string | null;
+          reviewed_at: string | null;
+          reviewed_by: string | null;
+          settle_transaction_id: number | null;
+          settled_at: string | null;
+          status: string;
+          trade_id: number | null;
+          transaction_id: number | null;
+          unpaid_reason: string | null;
+        };
+        Insert: {
+          amount: number;
+          created_at?: string;
+          flags?: string[];
+          id?: never;
+          referee_id: string;
+          referrer_id: string;
+          release_at?: string | null;
+          review_decision?: string | null;
+          review_reason?: string | null;
+          review_request_id?: string | null;
+          reviewed_at?: string | null;
+          reviewed_by?: string | null;
+          settle_transaction_id?: number | null;
+          settled_at?: string | null;
+          status: string;
+          trade_id?: number | null;
+          transaction_id?: number | null;
+          unpaid_reason?: string | null;
+        };
+        Update: {
+          amount?: number;
+          created_at?: string;
+          flags?: string[];
+          id?: never;
+          referee_id?: string;
+          referrer_id?: string;
+          release_at?: string | null;
+          review_decision?: string | null;
+          review_reason?: string | null;
+          review_request_id?: string | null;
+          reviewed_at?: string | null;
+          reviewed_by?: string | null;
+          settle_transaction_id?: number | null;
+          settled_at?: string | null;
+          status?: string;
+          trade_id?: number | null;
+          transaction_id?: number | null;
+          unpaid_reason?: string | null;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'joining_rewards_referee_id_fkey';
+            columns: ['referee_id'];
+            isOneToOne: true;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'joining_rewards_referrer_id_fkey';
+            columns: ['referrer_id'];
+            isOneToOne: false;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'joining_rewards_settle_transaction_id_fkey';
+            columns: ['settle_transaction_id'];
+            isOneToOne: false;
+            referencedRelation: 'ledger_transactions';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'joining_rewards_trade_id_fkey';
+            columns: ['trade_id'];
+            isOneToOne: false;
+            referencedRelation: 'trades';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'joining_rewards_transaction_id_fkey';
+            columns: ['transaction_id'];
+            isOneToOne: false;
+            referencedRelation: 'ledger_transactions';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
       kyc_document_views: {
         Row: {
           document_id: number;
@@ -4120,6 +4219,53 @@ export type Database = {
           },
         ];
       };
+      level_changes: {
+        Row: {
+          capital_average: number;
+          created_at: string;
+          created_by: string | null;
+          from_level: string;
+          id: number;
+          kind: string;
+          reason: string | null;
+          request_id: string | null;
+          to_level: string;
+          user_id: string;
+        };
+        Insert: {
+          capital_average: number;
+          created_at?: string;
+          created_by?: string | null;
+          from_level: string;
+          id?: never;
+          kind: string;
+          reason?: string | null;
+          request_id?: string | null;
+          to_level: string;
+          user_id: string;
+        };
+        Update: {
+          capital_average?: number;
+          created_at?: string;
+          created_by?: string | null;
+          from_level?: string;
+          id?: never;
+          kind?: string;
+          reason?: string | null;
+          request_id?: string | null;
+          to_level?: string;
+          user_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'level_changes_user_id_fkey';
+            columns: ['user_id'];
+            isOneToOne: false;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
       monthly_board_actions: {
         Row: {
           action: string;
@@ -4491,6 +4637,56 @@ export type Database = {
           },
         ];
       };
+      rank_changes: {
+        Row: {
+          created_at: string;
+          created_by: string | null;
+          direct_active: number;
+          from_rank: string;
+          id: number;
+          kind: string;
+          reason: string | null;
+          request_id: string | null;
+          second_active: number;
+          to_rank: string;
+          user_id: string;
+        };
+        Insert: {
+          created_at?: string;
+          created_by?: string | null;
+          direct_active: number;
+          from_rank: string;
+          id?: never;
+          kind: string;
+          reason?: string | null;
+          request_id?: string | null;
+          second_active: number;
+          to_rank: string;
+          user_id: string;
+        };
+        Update: {
+          created_at?: string;
+          created_by?: string | null;
+          direct_active?: number;
+          from_rank?: string;
+          id?: never;
+          kind?: string;
+          reason?: string | null;
+          request_id?: string | null;
+          second_active?: number;
+          to_rank?: string;
+          user_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'rank_changes_user_id_fkey';
+            columns: ['user_id'];
+            isOneToOne: false;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
       referral_qualifications: {
         Row: {
           qualified_at: string;
@@ -4530,6 +4726,80 @@ export type Database = {
           },
           {
             foreignKeyName: 'referral_qualifications_trade_id_fkey';
+            columns: ['trade_id'];
+            isOneToOne: false;
+            referencedRelation: 'trades';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+      referral_share_reversals: {
+        Row: {
+          amount: number;
+          created_at: string;
+          created_by: string | null;
+          generation: number;
+          id: number;
+          participation_id: number;
+          reason: string;
+          referee_id: string;
+          referrer_id: string;
+          request_id: string;
+          shortfall: number;
+          trade_id: number;
+        };
+        Insert: {
+          amount: number;
+          created_at?: string;
+          created_by?: string | null;
+          generation: number;
+          id?: never;
+          participation_id: number;
+          reason: string;
+          referee_id: string;
+          referrer_id: string;
+          request_id: string;
+          shortfall: number;
+          trade_id: number;
+        };
+        Update: {
+          amount?: number;
+          created_at?: string;
+          created_by?: string | null;
+          generation?: number;
+          id?: never;
+          participation_id?: number;
+          reason?: string;
+          referee_id?: string;
+          referrer_id?: string;
+          request_id?: string;
+          shortfall?: number;
+          trade_id?: number;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'referral_share_reversals_participation_id_fkey';
+            columns: ['participation_id'];
+            isOneToOne: false;
+            referencedRelation: 'trade_participations';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'referral_share_reversals_referee_id_fkey';
+            columns: ['referee_id'];
+            isOneToOne: false;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'referral_share_reversals_referrer_id_fkey';
+            columns: ['referrer_id'];
+            isOneToOne: false;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'referral_share_reversals_trade_id_fkey';
             columns: ['trade_id'];
             isOneToOne: false;
             referencedRelation: 'trades';
@@ -5181,6 +5451,7 @@ export type Database = {
           instrument: string;
           max_loss_percent: number;
           max_per_user: number;
+          min_level: string | null;
           min_per_user: number;
           note_ar: string | null;
           note_en: string | null;
@@ -5208,6 +5479,7 @@ export type Database = {
           instrument: string;
           max_loss_percent: number;
           max_per_user: number;
+          min_level?: string | null;
           min_per_user: number;
           note_ar?: string | null;
           note_en?: string | null;
@@ -5235,6 +5507,7 @@ export type Database = {
           instrument?: string;
           max_loss_percent?: number;
           max_per_user?: number;
+          min_level?: string | null;
           min_per_user?: number;
           note_ar?: string | null;
           note_en?: string | null;
@@ -5253,6 +5526,85 @@ export type Database = {
             isOneToOne: false;
             referencedRelation: 'instruments';
             referencedColumns: ['key'];
+          },
+        ];
+      };
+      user_levels: {
+        Row: {
+          below_since: string | null;
+          changed_at: string;
+          level: string;
+          notice_sent_at: string | null;
+          pinned_level: string | null;
+          pinned_until: string | null;
+          user_id: string;
+        };
+        Insert: {
+          below_since?: string | null;
+          changed_at: string;
+          level: string;
+          notice_sent_at?: string | null;
+          pinned_level?: string | null;
+          pinned_until?: string | null;
+          user_id: string;
+        };
+        Update: {
+          below_since?: string | null;
+          changed_at?: string;
+          level?: string;
+          notice_sent_at?: string | null;
+          pinned_level?: string | null;
+          pinned_until?: string | null;
+          user_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'user_levels_user_id_fkey';
+            columns: ['user_id'];
+            isOneToOne: true;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+      user_ranks: {
+        Row: {
+          below_since: string | null;
+          changed_at: string;
+          notice_sent_at: string | null;
+          pinned_rank: string | null;
+          pinned_until: string | null;
+          rewards_suspended: boolean;
+          team_rank: string;
+          user_id: string;
+        };
+        Insert: {
+          below_since?: string | null;
+          changed_at: string;
+          notice_sent_at?: string | null;
+          pinned_rank?: string | null;
+          pinned_until?: string | null;
+          rewards_suspended?: boolean;
+          team_rank: string;
+          user_id: string;
+        };
+        Update: {
+          below_since?: string | null;
+          changed_at?: string;
+          notice_sent_at?: string | null;
+          pinned_rank?: string | null;
+          pinned_until?: string | null;
+          rewards_suspended?: boolean;
+          team_rank?: string;
+          user_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'user_ranks_user_id_fkey';
+            columns: ['user_id'];
+            isOneToOne: true;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
           },
         ];
       };
@@ -6059,6 +6411,31 @@ export type Database = {
         }[];
       };
       admin_get_house_position: { Args: { p_position: number }; Returns: Json };
+      admin_get_member_standing: {
+        Args: { p_user: string };
+        Returns: {
+          capital_average: string;
+          direct_active: number;
+          joining_reward_id: number;
+          joining_reward_status: string;
+          joining_rewards_earned: number;
+          level: string;
+          level_below_since: string;
+          level_notice_sent_at: string;
+          level_pinned: string;
+          level_pinned_until: string;
+          rank_below_since: string;
+          rank_notice_sent_at: string;
+          rank_pinned: string;
+          rank_pinned_until: string;
+          rewards_suspended: boolean;
+          second_active: number;
+          second_referrer: string;
+          stored_level: string;
+          stored_rank: string;
+          team_rank: string;
+        }[];
+      };
       admin_get_support_ticket: { Args: { p_ticket_id: number }; Returns: Json };
       admin_house_overview: { Args: never; Returns: Json };
       admin_house_setup: { Args: never; Returns: Json };
@@ -6138,6 +6515,27 @@ export type Database = {
           username: string;
         }[];
       };
+      admin_list_joining_rewards: {
+        Args: { p_status?: string };
+        Returns: {
+          amount: string;
+          created_at: string;
+          flags: string[];
+          id: number;
+          referee_email: string;
+          referee_id: string;
+          referrer_email: string;
+          referrer_id: string;
+          release_at: string;
+          review_decision: string;
+          review_reason: string;
+          reviewed_at: string;
+          settled_at: string;
+          status: string;
+          trade_id: number;
+          unpaid_reason: string;
+        }[];
+      };
       admin_list_kyc: {
         Args: { p_status?: string };
         Returns: {
@@ -6158,6 +6556,18 @@ export type Database = {
           same_number_users: number;
           status: string;
           user_id: string;
+        }[];
+      };
+      admin_list_member_changes: {
+        Args: { p_user: string };
+        Returns: {
+          created_at: string;
+          created_by: string;
+          from_value: string;
+          kind: string;
+          reason: string;
+          scope: string;
+          to_value: string;
         }[];
       };
       admin_list_monthly_boards: {
@@ -6226,6 +6636,7 @@ export type Database = {
           joined: string;
           max_loss_percent: string;
           max_per_user: string;
+          min_level: string;
           min_per_user: string;
           note_ar: string;
           note_en: string;
@@ -6284,12 +6695,14 @@ export type Database = {
           id: number;
           kyc_status: string;
           net: string;
+          priority: boolean;
           problem: string;
           problem_detail: string;
           sent_before: number;
           status: string;
           tx_hash: string;
           user_id: string;
+          user_level: string;
           user_paused: boolean;
         }[];
       };
@@ -6753,6 +7166,7 @@ export type Database = {
           p_instrument: string;
           p_max_loss_percent: string;
           p_max_per_user: string;
+          p_min_level?: string;
           p_min_per_user: string;
           p_note_ar: string;
           p_note_en: string;
@@ -7412,6 +7826,19 @@ export type Database = {
           submitted_at: string;
         }[];
       };
+      get_my_level: {
+        Args: never;
+        Returns: {
+          capital_average: string;
+          downgrade_at: string;
+          downgrade_to: string;
+          level: string;
+          next_level: string;
+          next_min_capital: string;
+          pinned: boolean;
+          pinned_until: string;
+        }[];
+      };
       get_my_notification_preferences: {
         Args: never;
         Returns: {
@@ -7439,6 +7866,22 @@ export type Database = {
           next_change_at: string;
           username: string;
           username_changed_at: string;
+        }[];
+      };
+      get_my_rank: {
+        Args: never;
+        Returns: {
+          direct_active: number;
+          downgrade_at: string;
+          downgrade_to: string;
+          next_direct_active: number;
+          next_rank: string;
+          next_second_active: number;
+          pinned: boolean;
+          pinned_until: string;
+          rewards_suspended: boolean;
+          second_active: number;
+          team_rank: string;
         }[];
       };
       get_my_sign_in_methods: {
@@ -7684,8 +8127,10 @@ export type Database = {
           entry_opens_at: string;
           id: number;
           instrument: string;
+          locked: boolean;
           max_loss_percent: string;
           max_per_user: string;
+          min_level: string;
           min_per_user: string;
           my_allowed: string;
           my_amount: string;
@@ -8064,6 +8509,15 @@ export type Database = {
         };
         Returns: undefined;
       };
+      reverse_referral_shares: {
+        Args: {
+          p_reason: string;
+          p_referee: string;
+          p_referrer: string;
+          p_request_id: string;
+        };
+        Returns: string;
+      };
       review_device_flag: {
         Args: {
           p_kind: string;
@@ -8073,6 +8527,15 @@ export type Database = {
           p_user: string;
         };
         Returns: number;
+      };
+      review_joining_reward: {
+        Args: {
+          p_id: number;
+          p_reason: string;
+          p_release: boolean;
+          p_request_id: string;
+        };
+        Returns: string;
       };
       review_kyc: {
         Args: {
@@ -8177,6 +8640,15 @@ export type Database = {
         Args: { p_request_id: string; p_username: string };
         Returns: string;
       };
+      set_referral_rewards_suspended: {
+        Args: {
+          p_reason: string;
+          p_request_id: string;
+          p_suspend: boolean;
+          p_user: string;
+        };
+        Returns: number;
+      };
       set_settings: {
         Args: {
           p_changes: Json;
@@ -8185,6 +8657,26 @@ export type Database = {
           p_request_id: string;
         };
         Returns: Json;
+      };
+      set_user_level_pin: {
+        Args: {
+          p_level: string;
+          p_reason: string;
+          p_request_id: string;
+          p_until: string;
+          p_user: string;
+        };
+        Returns: number;
+      };
+      set_user_rank_pin: {
+        Args: {
+          p_rank: string;
+          p_reason: string;
+          p_request_id: string;
+          p_until: string;
+          p_user: string;
+        };
+        Returns: number;
       };
       set_withdrawal_user_controls: {
         Args: {

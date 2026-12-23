@@ -4,6 +4,7 @@ import { getTranslations } from 'next-intl/server';
 import type { ReactNode } from 'react';
 
 import { Avatar } from '@/components/account/avatar';
+import { PinForm, RewardsSuspendForm, TakeBackSharesForm } from '@/components/admin/level-actions';
 import { PhaseTag } from '@/components/admin/phase-tag';
 import {
   PictureActions,
@@ -17,6 +18,7 @@ import { Group, Row } from '@/components/ui/list';
 import { LocalTime } from '@/components/wallet/local-time';
 import { Link } from '@/i18n/navigation';
 import { loadSubscriber } from '@/lib/admin/load';
+import { loadMemberStanding, type MemberChange, type MemberStanding } from '@/lib/admin/levels';
 import {
   activeSuspension,
   readUserId,
@@ -57,7 +59,10 @@ export default async function Page({ params }: Props) {
   const userId = readUserId((await params).id);
   if (!userId) notFound();
   const t = await getTranslations({ locale, namespace: 'admin.subscribers' });
-  const { profile, devices, standing, failed } = await loadSubscriber(userId);
+  const [{ profile, devices, standing, failed }, member] = await Promise.all([
+    loadSubscriber(userId),
+    loadMemberStanding(userId),
+  ]);
 
   return (
     <>
@@ -70,7 +75,14 @@ export default async function Page({ params }: Props) {
       {failed || !profile ? (
         <Notice kind="error" title={t('loadFailed')} />
       ) : (
-        <Profile profile={profile} devices={devices} standing={standing} locale={locale} t={t} />
+        <Profile
+          profile={profile}
+          devices={devices}
+          standing={standing}
+          member={member}
+          locale={locale}
+          t={t}
+        />
       )}
     </>
   );
@@ -80,12 +92,14 @@ async function Profile({
   profile,
   devices,
   standing,
+  member,
   locale,
   t,
 }: {
   profile: SubscriberProfile;
   devices: DeviceReport | null;
   standing: AccountStanding | null;
+  member: { standing: MemberStanding | null; changes: MemberChange[]; failed: boolean };
   locale: Locale;
   t: T;
 }) {
@@ -360,6 +374,8 @@ async function Profile({
         </p>
       </Card>
 
+      <Standing member={member} profile={profile} locale={locale} t={t} />
+
       <List title={t('sections.trades')} empty={profile.trades.length === 0} t={t}>
         <DataTable
           caption={t('sections.trades')}
@@ -496,6 +512,162 @@ async function Profile({
         />
       </List>
     </article>
+  );
+}
+
+/**
+ * Level and rank (task 2.1 part D2): where the subscriber stands now, what the admin can do
+ * about it, and how it changed. Failing to load this leaves the rest of the profile alone.
+ */
+async function Standing({
+  member,
+  profile,
+  locale,
+  t,
+}: {
+  member: { standing: MemberStanding | null; changes: MemberChange[]; failed: boolean };
+  profile: SubscriberProfile;
+  locale: Locale;
+  t: T;
+}) {
+  const lt = await getTranslations({ locale, namespace: 'admin.levels' });
+  const { standing, changes } = member;
+  if (member.failed || !standing) {
+    return (
+      <Card title={lt('standing.title')} id="standing">
+        <Notice kind="error" title={t('loadFailed')} />
+      </Card>
+    );
+  }
+  const none = t('account.none');
+  const time = (iso: string | null) => (iso ? <LocalTime iso={iso} locale={locale} /> : none);
+  const levelName = (name: string | null) => (name ? lt(`levelNames.${name}` as never) : none);
+  const rankName = (name: string | null) => (name ? lt(`rankNames.${name}` as never) : none);
+  const loose = lt as unknown as Loose;
+
+  return (
+    <>
+      <Group title={lt('standing.title')}>
+        <Row label={lt('standing.level')}>
+          <span data-testid="standing-level">{levelName(standing.level)}</span>
+        </Row>
+        <Row label={lt('standing.capital')} note={lt('standing.capitalNote')}>
+          <Amount value={parseUsdt(standing.capital_average)} />
+        </Row>
+        {standing.level_pinned && (
+          <Row
+            label={lt('standing.levelPinned')}
+            note={levelName(standing.stored_level) + ' · ' + lt('standing.storedNote')}
+          >
+            <span data-testid="standing-level-pinned">
+              {levelName(standing.level_pinned)}
+              {standing.level_pinned_until ? <> · {time(standing.level_pinned_until)}</> : null}
+            </span>
+          </Row>
+        )}
+        {standing.level_below_since && (
+          <Row label={lt('standing.levelBelowSince')}>{time(standing.level_below_since)}</Row>
+        )}
+        <Row label={lt('standing.rank')}>
+          <span data-testid="standing-rank">{rankName(standing.team_rank)}</span>
+        </Row>
+        <Row label={lt('standing.directActive')}>{standing.direct_active}</Row>
+        <Row label={lt('standing.secondActive')}>{standing.second_active}</Row>
+        {standing.rank_pinned && (
+          <Row
+            label={lt('standing.rankPinned')}
+            note={rankName(standing.stored_rank) + ' · ' + lt('standing.storedNote')}
+          >
+            <span data-testid="standing-rank-pinned">
+              {rankName(standing.rank_pinned)}
+              {standing.rank_pinned_until ? <> · {time(standing.rank_pinned_until)}</> : null}
+            </span>
+          </Row>
+        )}
+        {standing.rank_below_since && (
+          <Row label={lt('standing.rankBelowSince')}>{time(standing.rank_below_since)}</Row>
+        )}
+        <Row label={lt('standing.rewardsSuspended')}>
+          <span data-testid="standing-rewards-suspended">
+            {standing.rewards_suspended ? t('account.on') : t('account.off')}
+          </span>
+        </Row>
+        {standing.joining_reward_status && (
+          <Row label={lt('standing.joiningReward')}>
+            {loose.has(`rewards.status.${standing.joining_reward_status}`)
+              ? loose(`rewards.status.${standing.joining_reward_status}`)
+              : standing.joining_reward_status}
+          </Row>
+        )}
+        <Row label={lt('standing.rewardsEarned')}>{standing.joining_rewards_earned}</Row>
+      </Group>
+
+      <Card title={lt('actions.title')} id="standing-actions">
+        <h3 className="font-semibold">{lt('actions.level')}</h3>
+        <PinForm userId={profile.account.id} kind="level" pinned={standing.level_pinned} />
+        <h3 className="font-semibold">{lt('actions.rank')}</h3>
+        <PinForm userId={profile.account.id} kind="rank" pinned={standing.rank_pinned} />
+        <h3 className="font-semibold">{lt('actions.rewards')}</h3>
+        <p className="text-muted-foreground">{lt('suspend.explain')}</p>
+        <RewardsSuspendForm userId={profile.account.id} suspended={standing.rewards_suspended} />
+        <h3 className="font-semibold">{lt('shares.title')}</h3>
+        {profile.referrer ? (
+          <>
+            <p className="text-muted-foreground">
+              {lt('shares.explain')}{' '}
+              <bdi>{profile.referrer.username ?? profile.referrer.email}</bdi>
+            </p>
+            <TakeBackSharesForm referee={profile.account.id} referrer={profile.referrer.id} />
+          </>
+        ) : (
+          <p className="text-muted-foreground">{lt('shares.noReferrer')}</p>
+        )}
+        {standing.second_referrer && (
+          <>
+            <p className="text-muted-foreground">
+              {lt('shares.explainSecond')}{' '}
+              <Link href={`/admin/subscribers/${standing.second_referrer}`} className="underline">
+                {lt('shares.openSecond')}
+              </Link>
+            </p>
+            <TakeBackSharesForm referee={profile.account.id} referrer={standing.second_referrer} />
+          </>
+        )}
+      </Card>
+
+      <List title={lt('history.title')} empty={changes.length === 0} t={t}>
+        <DataTable
+          caption={lt('history.title')}
+          columns={[
+            { key: 'date', label: t('lists.date'), date: true },
+            { key: 'what', label: lt('history.what') },
+            { key: 'change', label: lt('history.change') },
+            { key: 'reason', label: lt('history.reason') },
+          ]}
+          rows={changes.map((row, index) => {
+            const name = row.scope === 'rank' ? rankName : levelName;
+            return {
+              id: `${row.created_at}-${index}`,
+              cells: {
+                date: time(row.created_at),
+                what: `${lt(`history.scope.${row.scope}` as never)} · ${
+                  loose.has(`history.kind.${row.kind}`)
+                    ? loose(`history.kind.${row.kind}`)
+                    : row.kind
+                }`,
+                change: (
+                  <bdi>
+                    {row.from_value ? name(row.from_value) : none} →{' '}
+                    {row.to_value ? name(row.to_value) : none}
+                  </bdi>
+                ),
+                reason: row.reason ? <bdi>{row.reason}</bdi> : none,
+              },
+            };
+          })}
+        />
+      </List>
+    </>
   );
 }
 
