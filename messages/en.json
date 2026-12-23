@@ -712,7 +712,11 @@
         "exempt": "Does not count in the weekly quota",
         "noteAr": "Note in Arabic (optional)",
         "noteEn": "Note in English (optional)",
-        "submit": "Create the trade"
+        "submit": "Create the trade",
+        "minLevel": "Who may join",
+        "minLevelHint": "A private trade is shown locked, without its code, to lower levels.",
+        "minLevelPublic": "Everyone (public trade)",
+        "minLevelFrom": "{level} and above"
       },
       "detail": {
         "terms": "Terms",
@@ -734,7 +738,8 @@
         "cancelled": "Cancelled",
         "cancelReason": "Reason for cancelling",
         "back": "All trades",
-        "actions": "Actions"
+        "actions": "Actions",
+        "minLevel": "Who may join"
       },
       "limits": {
         "title": "Change the cap or the stop-loss",

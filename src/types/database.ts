@@ -5057,6 +5057,7 @@ export type Database = {
           instrument: string;
           max_loss_percent: number;
           max_per_user: number;
+          min_level: string | null;
           min_per_user: number;
           note_ar: string | null;
           note_en: string | null;
@@ -5084,6 +5085,7 @@ export type Database = {
           instrument: string;
           max_loss_percent: number;
           max_per_user: number;
+          min_level: string | null;
           min_per_user: number;
           note_ar?: string | null;
           note_en?: string | null;
@@ -5111,6 +5113,7 @@ export type Database = {
           instrument?: string;
           max_loss_percent?: number;
           max_per_user?: number;
+          min_level?: string | null;
           min_per_user?: number;
           note_ar?: string | null;
           note_en?: string | null;
@@ -6043,6 +6046,7 @@ export type Database = {
           joined: string;
           max_loss_percent: string;
           max_per_user: string;
+          min_level: string;
           min_per_user: string;
           note_ar: string;
           note_en: string;
@@ -6529,6 +6533,7 @@ export type Database = {
           p_instrument: string;
           p_max_loss_percent: string;
           p_max_per_user: string;
+          p_min_level?: string;
           p_min_per_user: string;
           p_note_ar: string;
           p_note_en: string;
@@ -7416,8 +7421,10 @@ export type Database = {
           entry_opens_at: string;
           id: number;
           instrument: string;
+          locked: boolean;
           max_loss_percent: string;
           max_per_user: string;
+          min_level: string;
           min_per_user: string;
           my_allowed: string;
           my_amount: string;

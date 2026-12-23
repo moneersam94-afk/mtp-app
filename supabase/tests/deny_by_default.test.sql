@@ -59,7 +59,7 @@ select is_empty(
             'public.release_held_deposit(bigint, text, uuid, text, uuid)',
             'public.get_instruments()',
             'public.admin_list_trades(bigint)',
-            'public.create_trade(text, text, timestamptz, timestamptz, text, text, text, text, text, boolean, boolean, text, text, uuid)',
+            'public.create_trade(text, text, timestamptz, timestamptz, text, text, text, text, text, boolean, boolean, text, text, uuid, text)',
             'public.update_trade_limits(bigint, text, text, text, text, uuid)',
             'public.close_trade_entry(bigint, text, uuid)',
             'public.mark_trade_executed(bigint, uuid)',
