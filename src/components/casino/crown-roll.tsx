@@ -176,14 +176,18 @@ export function CrownRoll({
           >
             <div className="flex min-w-0 flex-col">
               <dt className="text-sm text-muted-foreground">{t('multiplier')}</dt>
-              <dd className="font-semibold tabular-nums" dir="ltr">
-                ×{chipsText(preview.multiplier)}
+              <dd className="font-semibold">
+                <bdi dir="ltr" className="tabular-nums">
+                  ×{chipsText(preview.multiplier)}
+                </bdi>
               </dd>
             </div>
             <div className="flex min-w-0 flex-col">
               <dt className="text-sm text-muted-foreground">{t('payoutIfWin')}</dt>
-              <dd className="font-semibold wrap-anywhere tabular-nums" dir="ltr">
-                {preview.payout ? chipsText(preview.payout) : '—'}
+              <dd className="font-semibold wrap-anywhere">
+                <bdi dir="ltr" className="tabular-nums">
+                  {preview.payout ? chipsText(preview.payout) : '—'}
+                </bdi>
               </dd>
             </div>
             <p className="col-span-2 text-sm text-muted-foreground">
@@ -213,12 +217,10 @@ export function CrownRoll({
             className="flex flex-col gap-2 rounded-xl bg-muted p-4 motion-safe:animate-fade-in"
           >
             <p className="text-sm text-muted-foreground">{t('result')}</p>
-            <p
-              className="amount-hero font-semibold tabular-nums"
-              dir="ltr"
-              data-testid="roll-number"
-            >
-              {hundredthsText(round.result)}
+            <p className="amount-hero font-semibold">
+              <bdi dir="ltr" className="tabular-nums" data-testid="roll-number">
+                {hundredthsText(round.result)}
+              </bdi>
             </p>
             <p className={cn('font-semibold', round.won ? 'text-profit' : 'text-loss')}>
               {round.won ? t('won') : t('lost')}

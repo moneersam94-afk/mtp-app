@@ -84,7 +84,7 @@ select is(
   'academy.task_done,'
     || 'competition.ended,demo.auto_joined,demo.auto_skipped,demo.order_expired,demo.order_filled,demo.position_closed,'
     || 'demo.trade_cancelled,demo.trade_closed,house.order_cancelled,house.order_expired,house.order_filled,'
-    || 'referral.share,trade.auto_joined,trade.auto_skipped,trade.new', 'what may be muted'
+    || 'level.upgraded,rank.upgraded,referral.share,trade.auto_joined,trade.auto_skipped,trade.new', 'what may be muted'
 );
 select throws_ok(
   format('insert into public.notification_outbox (user_id, event, payload, dedupe_key) values (%L, ''trade.unknown'', ''{}'', ''unknown-1'')',
