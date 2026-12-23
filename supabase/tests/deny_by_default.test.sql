@@ -363,7 +363,17 @@ select is_empty(
             'public.play_casino_real_rise(text, text, uuid)',
             'public.play_casino_real_wheel(text, bigint, uuid)',
             'public.get_my_casino_real_status()',
-            'public.get_my_casino_real_rounds(integer, bigint)'
+            'public.get_my_casino_real_rounds(integer, bigint)',
+            -- Step 5c-5b: casino oversight (casino.manage, checked inside).
+            'public.admin_correct_casino_round(bigint, text, text, text, uuid)',
+            'public.admin_get_casino_real_stats()',
+            'public.admin_get_casino_real_overview()',
+            'public.admin_get_casino_top_wins(integer)',
+            'public.admin_get_casino_round(bigint)',
+            'public.admin_get_casino_corrections(integer, bigint)',
+            'public.admin_get_casino_daily_checks(integer)',
+            'public.admin_get_casino_flags(boolean, integer)',
+            'public.admin_review_casino_flag(bigint, text, text, uuid)'
           ]) as signature
           where to_regprocedure(signature) is not null
         )

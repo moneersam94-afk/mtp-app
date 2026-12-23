@@ -856,8 +856,17 @@
       "alreadyCorrected": "This close was already corrected.",
       "noDifference": "These prices give the same result: there is nothing to correct.",
       "solvency": "The reserve would no longer cover the stress test after this.",
-      "missingValues": "A value the demo casino needs is still empty. Set the values listed at the top first.",
-      "wheelInvalid": "The wheel must return exactly 100 minus the house edge, have a segment above 1x and none above the max multiplier."
+      "missingValues": "A value the casino needs is still empty. Set the missing values first.",
+      "wheelInvalid": "The wheel must return exactly 100 minus the house edge, have a segment above 1x and none above the max multiplier.",
+      "ownerOnly": "Only the owner can do this.",
+      "notPaused": "Real bets are not paused, so there is nothing to resume.",
+      "notEnoughReserve": "The reserve does not hold that much.",
+      "badText": "Each text needs 20 to 20000 characters.",
+      "badEvidence": "The evidence needs 10 to 4000 characters.",
+      "badInput": "The true payout must be a number with at most 6 decimals.",
+      "notFound": "There is no round with this number.",
+      "alreadyReviewed": "This flag was already reviewed.",
+      "aboveMaxMultiplier": "This payout is above the largest multiplier the casino allows."
     },
     "withdrawals": {
       "title": "Withdrawals",
@@ -2316,6 +2325,10 @@
             "title": "Reserve (real money, later)",
             "intro": "These do nothing until the real-money casino exists."
           },
+          "flags": {
+            "title": "Suspicion flags",
+            "intro": "When a flag is raised. Flags only alert you; they block nothing."
+          },
           "safety": {
             "title": "Responsible play",
             "intro": "Waits, reminders, breaks, self-exclusion, sessions and the minimum age."
@@ -2361,6 +2374,34 @@
           "reserve_alert_drop_percent": {
             "label": "Reserve alert drop (%)",
             "help": "Real money, later: you are alerted when the reserve drops this much within one UTC day."
+          },
+          "flag_luck_min_rounds": {
+            "label": "Wins above chance: smallest number of rounds",
+            "help": "A player is checked for unusual luck only after this many real rounds."
+          },
+          "flag_luck_odds": {
+            "label": "Wins above chance: odds",
+            "help": "A flag is raised when a player’s wins are this unlikely (1 in this number)."
+          },
+          "flag_bot_bets": {
+            "label": "Machine-like timing: number of bets",
+            "help": "How many recent bets are compared for timing."
+          },
+          "flag_bot_spread_ms": {
+            "label": "Machine-like timing: spread (ms)",
+            "help": "A flag is raised when the gaps between bets vary by less than this."
+          },
+          "flag_wash_window": {
+            "label": "Money passed through: period",
+            "help": "The period looked at, as an ISO 8601 duration like P7D."
+          },
+          "flag_wash_min_in": {
+            "label": "Money passed through: smallest amount in (USDT)",
+            "help": "Smaller deposits into the casino are not checked."
+          },
+          "flag_wash_out_percent": {
+            "label": "Money passed through: share taken out (%)",
+            "help": "A flag is raised when this share of what came in goes out again with little play."
           },
           "reserve_pause_drop_percent": {
             "label": "Reserve pause drop (%)",
@@ -2445,6 +2486,167 @@
           "wheel_add": "Wheel table added",
           "wheel_on": "Wheel table switched on",
           "wheel_off": "Wheel table switched off"
+        }
+      },
+      "real": {
+        "title": "Real money",
+        "intro": "The real-money casino: it stays closed until every value, the risk text and the reserve are in place. Only the owner can switch it or resume it. Every change needs a reason and a fresh code, and is recorded.",
+        "demoTitle": "Demo casino",
+        "missingExtra": {
+          "disclosure": "The risk text (not published yet)",
+          "reserve": "The casino reserve (not funded yet)"
+        },
+        "flags": {
+          "title": "Suspicion flags",
+          "intro": "Flags only alert you to play that looks unusual. They block nothing: a flag changes no balance and stops no one from playing.",
+          "openCount": "Open flags",
+          "none": "No flags yet.",
+          "kinds": {
+            "luck": "Wins above chance",
+            "bot": "Machine-like timing",
+            "wash": "Money passed through",
+            "shared_device": "Shared device"
+          },
+          "luck": "{wins} wins in {rounds} rounds where about {expected} were expected: a chance of about 1 in {odds}.",
+          "bot": "{bets} bets with timing that varies by only {spread} ms (average gap {gap} ms).",
+          "lastRound": "Last round",
+          "wash": "In the last {window}: {movedIn} USDT in, {movedOut} USDT out, {wagered} USDT wagered.",
+          "shared_device": "Shared with: {others}.",
+          "decision": "Decision",
+          "decisions": {
+            "cleared": "Cleared: nothing wrong",
+            "confirmed": "Confirmed: suspicious"
+          },
+          "submit": "Record the decision",
+          "done": "The decision was recorded."
+        },
+        "status": {
+          "title": "Real money status",
+          "intro": "Only the owner can use the switch and the resume button.",
+          "realMoney": "Real money",
+          "paused": "Paused by the reserve",
+          "pausedYes": "Paused",
+          "pausedNo": "Not paused",
+          "missing": "Still missing before real money can be switched on:",
+          "turnOn": "Switch real money on",
+          "turnOff": "Switch real money off",
+          "done": "Done.",
+          "resumeTitle": "Resume real bets",
+          "resume": "Resume real bets",
+          "resumed": "Real bets resumed."
+        },
+        "reserve": {
+          "title": "Reserve",
+          "intro": "Winnings are paid only from the casino reserve, which the owner funds from capital.",
+          "reserve": "Casino reserve",
+          "maxPayout": "Largest payout for one round",
+          "maxPayoutNote": "A percent of the reserve.",
+          "fundedTotal": "Funded in total",
+          "withdrawnTotal": "Withdrawn in total",
+          "dropToday": "Drop today",
+          "playersToday": "Players today",
+          "balances": "Players’ casino balances",
+          "shortfall": "Unrecovered shortfall from corrections",
+          "shortfallNote": "What corrections could not take back from players.",
+          "direction": "Action",
+          "fund": "Fund the reserve",
+          "withdraw": "Withdraw from the reserve",
+          "amount": "Amount (USDT)",
+          "amountError": "Enter a number above zero, with at most 6 decimals.",
+          "submit": "Confirm",
+          "funded": "The reserve was funded.",
+          "withdrawn": "The amount was withdrawn from the reserve."
+        },
+        "disclosure": {
+          "title": "Risk text",
+          "intro": "Players accept the current version before their first real bet. A new version asks them again.",
+          "version": "Version {version}, published",
+          "none": "None yet.",
+          "ar": "Arabic text",
+          "en": "English text",
+          "publishTitle": "Publish a new version",
+          "length": "20 to 20000 characters.",
+          "submit": "Publish",
+          "published": "Published."
+        },
+        "stats": {
+          "title": "Real rounds",
+          "intro": "Real money, periods in UTC. The actual return is paid out divided by bets; the expected return is 100 minus the house edge."
+        },
+        "top": {
+          "title": "Biggest wins today",
+          "intro": "Open a round to see it in full.",
+          "none": "No wins today.",
+          "round": "Round {id}",
+          "line": "bet {bet} · paid {payout} · net {net}"
+        },
+        "checks": {
+          "title": "Daily checks",
+          "intro": "The last 14 days: the reserve, and each game’s return against the expected one.",
+          "none": "No daily checks yet.",
+          "reserve": "Reserve",
+          "expected": "Expected return",
+          "game": "{rounds, plural, one {# round} other {# rounds}} · bets {bet} · paid {paid} · return {rtp}%",
+          "problems": {
+            "rtp_drift": "Return off: {game}"
+          }
+        },
+        "corrections": {
+          "title": "Corrections",
+          "intro": "The latest 20 corrected rounds, newest first.",
+          "none": "No corrections yet.",
+          "line": "paid {oldPayout} → true {truePayout} · moved {moved} · shortfall {shortfall}"
+        },
+        "open": {
+          "title": "Open a round",
+          "intro": "Type a round number to see it in full.",
+          "field": "Round number",
+          "error": "Enter a whole number above zero.",
+          "submit": "Open"
+        }
+      },
+      "round": {
+        "title": "Casino round",
+        "back": "Back to the casino",
+        "heading": "Round {id} · {game}",
+        "round": "The round",
+        "player": "Player",
+        "time": "Time",
+        "bet": "Bet",
+        "payout": "Paid out",
+        "won": "Won",
+        "yes": "Yes",
+        "no": "No",
+        "multiplier": "Multiplier",
+        "winChance": "Chance of winning",
+        "result": "Result",
+        "threshold": "Threshold",
+        "rollOver": "Roll over",
+        "riseTarget": "Target",
+        "riseStop": "Stopped at",
+        "wheelTable": "Wheel table",
+        "wheelSegment": "Segment",
+        "seeds": "Seeds",
+        "serverSeedHash": "Server seed hash",
+        "serverSeed": "Server seed",
+        "serverSeedHidden": "Hidden until the player rotates the pair.",
+        "clientSeed": "Client seed",
+        "nonce": "Nonce",
+        "seedPair": "Seed pair",
+        "correction": {
+          "title": "Correction",
+          "done": "This round was corrected: the true payout is {truePayout}.",
+          "seeList": "See the corrections list",
+          "until": "A correction is possible until",
+          "closed": "The time for correcting this round has passed, or the window is not set.",
+          "warning": "Apply the correction to every round the same error affected, winning or losing (rules §10). The difference is booked whichever side it favours.",
+          "payout": "True payout (USDT)",
+          "payoutError": "Enter 0 or a number with at most 6 decimals.",
+          "evidence": "Evidence",
+          "evidenceHint": "What was wrong and how you know the true payout.",
+          "evidenceError": "10 to 4000 characters.",
+          "submit": "Book the correction",
+          "booked": "The correction was booked and the player was notified."
         }
       }
     },
@@ -3145,6 +3347,14 @@
           "title": "Casino reserve dropping",
           "body": "The casino reserve is down {drop}% today from real rounds. {paused, select, yes {Real bets are paused until you resume them.} other {Real bets are still open.}}"
         },
+        "casino_check": {
+          "title": "Casino daily check",
+          "body": "{game, select, roll {Crown Roll} rise {Crown Rise} wheel {Royal Wheel} other {A game}} has returned {rtp}% over all time to the end of {day}, against an expected {expected}%. Check its rounds and settings."
+        },
+        "casino_flag": {
+          "title": "Casino suspicion flag",
+          "body": "{kind, select, luck {Wins far above chance} bot {Machine-like betting} wash {Money moved through the casino with little play} shared_device {A browser shared with other accounts} other {A flag}} for {username}. Review it in the casino page; it blocks nothing by itself."
+        },
         "support_ticket": {
           "title": "New support ticket",
           "body": "“{subject}” is waiting for a reply."
@@ -3230,6 +3440,12 @@
         "correction": {
           "title": "A correction to your position",
           "body": "Both price sources were wrong for your {instrument} position at that moment ({reason}). {direction, select, credit {<n>{amount}</n> USDT was added to your available balance.} debit {<n>{amount}</n> USDT was taken from your available balance.} other {Nothing was taken from your balance; the platform bears the difference.}} You can contest it through support."
+        }
+      },
+      "casino": {
+        "correction": {
+          "title": "A correction to a casino round",
+          "body": "A system error affected one of your casino rounds ({reason}). {direction, select, credit {<n>{amount}</n> USDT was added to your casino balance.} other {<n>{amount}</n> USDT was taken from your balance.}} You can contest it through support."
         }
       },
       "competition": {

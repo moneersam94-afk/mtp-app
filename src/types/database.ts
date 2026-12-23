@@ -831,6 +831,109 @@ export type Database = {
           },
         ];
       };
+      casino_corrections: {
+        Row: {
+          actor: string;
+          created_at: string;
+          difference: number;
+          evidence: string;
+          id: number;
+          ledger_transaction_id: number | null;
+          moved: number;
+          old_payout: number;
+          reason: string;
+          request_id: string;
+          round_id: number;
+          shortfall: number;
+          true_payout: number;
+          user_id: string;
+        };
+        Insert: {
+          actor: string;
+          created_at?: string;
+          difference: number;
+          evidence: string;
+          id?: never;
+          ledger_transaction_id?: number | null;
+          moved: number;
+          old_payout: number;
+          reason: string;
+          request_id: string;
+          round_id: number;
+          shortfall: number;
+          true_payout: number;
+          user_id: string;
+        };
+        Update: {
+          actor?: string;
+          created_at?: string;
+          difference?: number;
+          evidence?: string;
+          id?: never;
+          ledger_transaction_id?: number | null;
+          moved?: number;
+          old_payout?: number;
+          reason?: string;
+          request_id?: string;
+          round_id?: number;
+          shortfall?: number;
+          true_payout?: number;
+          user_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'casino_corrections_ledger_transaction_id_fkey';
+            columns: ['ledger_transaction_id'];
+            isOneToOne: true;
+            referencedRelation: 'ledger_transactions';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'casino_corrections_round_id_fkey';
+            columns: ['round_id'];
+            isOneToOne: true;
+            referencedRelation: 'casino_rounds';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'casino_corrections_user_id_fkey';
+            columns: ['user_id'];
+            isOneToOne: false;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+      casino_daily_checks: {
+        Row: {
+          created_at: string;
+          day: string;
+          expected_rtp: number;
+          games: Json;
+          problems: string[];
+          reserve_end: number;
+          reserve_start: number;
+        };
+        Insert: {
+          created_at?: string;
+          day: string;
+          expected_rtp: number;
+          games: Json;
+          problems?: string[];
+          reserve_end: number;
+          reserve_start: number;
+        };
+        Update: {
+          created_at?: string;
+          day?: string;
+          expected_rtp?: number;
+          games?: Json;
+          problems?: string[];
+          reserve_end?: number;
+          reserve_start?: number;
+        };
+        Relationships: [];
+      };
       casino_demo_accounts: {
         Row: {
           chips: number;
@@ -1021,6 +1124,86 @@ export type Database = {
           version?: number;
         };
         Relationships: [];
+      };
+      casino_flag_reviews: {
+        Row: {
+          actor: string;
+          created_at: string;
+          decision: string;
+          flag_id: number;
+          id: number;
+          reason: string;
+          request_id: string;
+        };
+        Insert: {
+          actor: string;
+          created_at?: string;
+          decision: string;
+          flag_id: number;
+          id?: never;
+          reason: string;
+          request_id: string;
+        };
+        Update: {
+          actor?: string;
+          created_at?: string;
+          decision?: string;
+          flag_id?: number;
+          id?: never;
+          reason?: string;
+          request_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'casino_flag_reviews_actor_fkey';
+            columns: ['actor'];
+            isOneToOne: false;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'casino_flag_reviews_flag_id_fkey';
+            columns: ['flag_id'];
+            isOneToOne: true;
+            referencedRelation: 'casino_flags';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+      casino_flags: {
+        Row: {
+          created_at: string;
+          detail: Json;
+          id: number;
+          kind: string;
+          subject: string;
+          user_id: string;
+        };
+        Insert: {
+          created_at?: string;
+          detail: Json;
+          id?: never;
+          kind: string;
+          subject?: string;
+          user_id: string;
+        };
+        Update: {
+          created_at?: string;
+          detail?: Json;
+          id?: never;
+          kind?: string;
+          subject?: string;
+          user_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'casino_flags_user_id_fkey';
+            columns: ['user_id'];
+            isOneToOne: false;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+        ];
       };
       casino_games: {
         Row: {
@@ -5611,6 +5794,16 @@ export type Database = {
           username: string;
         }[];
       };
+      admin_correct_casino_round: {
+        Args: {
+          p_evidence: string;
+          p_reason: string;
+          p_request_id: string;
+          p_round: number;
+          p_true_payout: string;
+        };
+        Returns: number;
+      };
       admin_correct_house_close: {
         Args: {
           p_close: number;
@@ -5657,6 +5850,36 @@ export type Database = {
           reason: string;
         }[];
       };
+      admin_get_casino_corrections: {
+        Args: { p_before?: number; p_limit: number };
+        Returns: {
+          actor_username: string;
+          created_at: string;
+          difference: string;
+          evidence: string;
+          game: string;
+          id: number;
+          moved: string;
+          old_payout: string;
+          reason: string;
+          round_id: number;
+          shortfall: string;
+          true_payout: string;
+          username: string;
+        }[];
+      };
+      admin_get_casino_daily_checks: {
+        Args: { p_limit: number };
+        Returns: {
+          created_at: string;
+          day: string;
+          expected_rtp: string;
+          games: Json;
+          problems: string[];
+          reserve_end: string;
+          reserve_start: string;
+        }[];
+      };
       admin_get_casino_demo_stats: {
         Args: never;
         Returns: {
@@ -5670,12 +5893,88 @@ export type Database = {
           rtp_percent: string;
         }[];
       };
+      admin_get_casino_flags: {
+        Args: { p_limit: number; p_open_only: boolean };
+        Returns: {
+          created_at: string;
+          decision: string;
+          detail: Json;
+          id: number;
+          kind: string;
+          review_reason: string;
+          reviewed_at: string;
+          reviewer_username: string;
+          subject: string;
+          user_id: string;
+          username: string;
+        }[];
+      };
       admin_get_casino_games: {
         Args: never;
         Returns: {
           enabled: boolean;
           key: string;
           updated_at: string;
+        }[];
+      };
+      admin_get_casino_real_overview: {
+        Args: never;
+        Returns: {
+          casino_balances: string;
+          corrections_shortfall: string;
+          drop_today_percent: string;
+          funded_total: string;
+          max_payout: string;
+          missing: string[];
+          paused_at: string;
+          players_today: number;
+          real_on: boolean;
+          reserve: string;
+          resumed_at: string;
+          withdrawn_total: string;
+        }[];
+      };
+      admin_get_casino_real_stats: {
+        Args: never;
+        Returns: {
+          bet_total: string;
+          game: string;
+          house_net: string;
+          paid_total: string;
+          period: string;
+          players: number;
+          rounds: number;
+          rtp_percent: string;
+        }[];
+      };
+      admin_get_casino_round: {
+        Args: { p_round: number };
+        Returns: {
+          bet: string;
+          client_seed: string;
+          correctable_until: string;
+          correction_id: number;
+          created_at: string;
+          game: string;
+          id: number;
+          multiplier: string;
+          nonce: number;
+          payout: string;
+          result: number;
+          rise_stop: string;
+          rise_target: string;
+          roll_over: boolean;
+          seed_id: number;
+          server_seed: string;
+          server_seed_hash: string;
+          threshold: number;
+          true_payout: string;
+          user_id: string;
+          username: string;
+          wheel_segment: number;
+          wheel_table_id: number;
+          win_chance: string;
+          won: boolean;
         }[];
       };
       admin_get_casino_state: {
@@ -5685,6 +5984,18 @@ export type Database = {
           kill_on: boolean;
           missing_demo: string[];
           missing_real: string[];
+        }[];
+      };
+      admin_get_casino_top_wins: {
+        Args: { p_limit: number };
+        Returns: {
+          bet: string;
+          created_at: string;
+          game: string;
+          net: string;
+          payout: string;
+          round_id: number;
+          username: string;
         }[];
       };
       admin_get_casino_wheel_tables: {
@@ -6010,6 +6321,15 @@ export type Database = {
       };
       admin_resume_casino_real: {
         Args: { p_reason: string; p_request_id: string };
+        Returns: undefined;
+      };
+      admin_review_casino_flag: {
+        Args: {
+          p_decision: string;
+          p_flag: number;
+          p_reason: string;
+          p_request_id: string;
+        };
         Returns: undefined;
       };
       admin_save_academy_item: {

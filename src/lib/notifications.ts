@@ -73,6 +73,9 @@ export const notificationEvents = [
   'admin.house_limit',
   'admin.house_check',
   'admin.casino_reserve',
+  'admin.casino_check',
+  'admin.casino_flag',
+  'casino.correction',
   'house.position_closed',
   'house.margin_call',
   'house.order_filled',
@@ -234,7 +237,9 @@ export function notificationParts(event: string, raw: unknown): NotificationPart
               event === 'admin.house_limit' ||
               event === 'admin.house_check'
             ? '/admin/house'
-            : event === 'admin.casino_reserve'
+            : event === 'admin.casino_reserve' ||
+                event === 'admin.casino_check' ||
+                event === 'admin.casino_flag'
               ? '/admin/casino'
               : event === 'academy.task_done'
                 ? lessonLink(payload.lesson_id)
@@ -435,6 +440,26 @@ export function notificationParts(event: string, raw: unknown): NotificationPart
         drop: text(payload, 'drop_percent') || '—',
         paused: payload.paused === true ? 'yes' : 'no',
       });
+    case 'admin.casino_check':
+      return parts({
+        game: text(payload, 'game') || '—',
+        day: text(payload, 'day') || '—',
+        rtp: text(payload, 'rtp') || '—',
+        expected: text(payload, 'expected') || '—',
+      });
+    case 'admin.casino_flag':
+      return parts({
+        kind: text(payload, 'kind') || '—',
+        username: text(payload, 'username') || '—',
+      });
+    case 'casino.correction': {
+      const difference = text(payload, 'difference');
+      return parts({
+        direction: difference.startsWith('-') ? 'debit' : 'credit',
+        amount: amountText(payload.moved),
+        reason: text(payload, 'reason') || '—',
+      });
+    }
     case 'house.correction': {
       const difference = text(payload, 'difference');
       const moved = text(payload, 'moved');
