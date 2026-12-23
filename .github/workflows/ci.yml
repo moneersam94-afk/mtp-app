@@ -104,7 +104,18 @@ jobs:
           node-version: 24
           cache: pnpm
       - run: pnpm install --frozen-lockfile
-      - run: pnpm exec playwright install --with-deps chromium webkit
+      # The system packages come from Ubuntu's mirrors, and one run stalled for 30 minutes
+      # between two packages. Four minutes is far above the usual one (about a minute), so a
+      # stalled install is stopped and tried once more, then fails fast instead of using the
+      # whole job. The step limit is the last guard.
+      - name: Install the browsers
+        timeout-minutes: 12
+        run: |
+          for attempt in 1 2; do
+            timeout --kill-after=15 240 pnpm exec playwright install --with-deps chromium webkit && exit 0
+            echo "::warning::the browser install did not finish (attempt $attempt)"
+          done
+          exit 1
       # Every page needs an account: the tests sign in against a local Supabase (Auth, the
       # database, Storage for trade proofs, Realtime for the live notification bell, and Mailpit,
       # which catches the code emails).
@@ -119,11 +130,14 @@ jobs:
       # not start). A broken migration fails both times and still fails the job.
       - name: Start the local Supabase
         run: |
+          # The five parts and the database job would pull images in the same second, and the
+          # registry limits anonymous pulls: spread the parts out, then wait before a second try.
+          sleep $(( ${{ strategy.job-index }} * 12 ))
           for attempt in 1 2; do
             pnpm exec supabase start -x studio,imgproxy,logflare,vector,supavisor,postgres-meta && exit 0
             echo "::warning::supabase start failed (attempt $attempt)"
             pnpm exec supabase stop --no-backup || true
-            sleep 10
+            sleep 45
           done
           exit 1
       - name: Point the app at the local Supabase
@@ -208,7 +222,7 @@ jobs:
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       # A fresh database with every migration applied from zero (one more try if it does not come up).
-      - run: pnpm exec supabase db start || { pnpm exec supabase stop --no-backup; sleep 10; pnpm exec supabase db start; }
+      - run: pnpm exec supabase db start || { pnpm exec supabase stop --no-backup; sleep 45; pnpm exec supabase db start; }
       - run: pnpm exec supabase test db
       - name: Two sessions writing to the ledger at the same moment
         env:
