@@ -48,9 +48,16 @@ jobs:
           grep -q 'APP_ENV: is missing' <<< "$output"
 
   e2e:
-    name: End-to-end tests
+    # Four machines share the tests, and a fifth runs the design audit, so a run takes about
+    # 15 minutes instead of 45 and a failed part can be re-run alone. Each has its own local
+    # Supabase, so the parts never share data.
+    name: End-to-end tests (${{ matrix.part }})
     runs-on: ubuntu-24.04
-    timeout-minutes: 45
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        part: ['1/4', '2/4', '3/4', '4/4', audit]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -97,18 +104,35 @@ jobs:
           echo "DEVICE_SIGNING_SECRET=$device_key" >> .env.local
           PGPASSWORD=postgres psql -h 127.0.0.1 -p 54322 -U postgres -d postgres -Atq \
             -c "select vault.create_secret('$device_key', 'device_signing_key')" > /dev/null
-      - run: pnpm e2e
+      - if: matrix.part != 'audit'
+        run: pnpm e2e --shard=${{ matrix.part }}
         env:
           WEB3_ENABLED: 'true'
           WEB3_LIVE_TESTS: 'true'
-      # The production build is left over from the previous step.
-      - run: pnpm audit:apple
+      # The audit signs in with the accounts the setup project makes, and audits the
+      # production build that step leaves behind.
+      - if: matrix.part == 'audit'
+        run: pnpm e2e --project=setup
+        env:
+          WEB3_ENABLED: 'true'
+      - if: matrix.part == 'audit'
+        run: pnpm audit:apple
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: failure()
         with:
-          name: playwright-report
+          name: playwright-report-${{ strategy.job-index }}
           path: playwright-report/
           retention-days: 7
+
+  # One check with the old name, green only when every part above is green.
+  e2e-result:
+    name: End-to-end tests
+    if: always()
+    needs: [e2e]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 2
+    steps:
+      - run: test "${{ needs.e2e.result }}" = success
 
   database:
     name: Database tests
@@ -197,7 +221,7 @@ jobs:
   deploy-staging:
     name: Deploy staging
     if: github.ref == 'refs/heads/main'
-    needs: [quality, e2e, database, secrets]
+    needs: [quality, e2e-result, database, secrets]
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     permissions:
