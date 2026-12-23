@@ -30,6 +30,8 @@ const migration = [
   '20270115100000_house_admin.sql',
   '20270118100000_passkeys.sql',
   '20270119100000_web3_wallets.sql',
+  '20270130100000_casino_real.sql',
+  '20270131110000_casino_oversight.sql',
   '20270210100000_admin_account_freeze.sql',
   '20270211100000_admin_account_security.sql',
 ]
