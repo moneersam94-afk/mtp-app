@@ -23,7 +23,8 @@
     "audit:apple": "node scripts/apple-audit.mjs",
     "check:production": "node scripts/check-production.mjs",
     "casino:simulate": "node tools/casino/simulate.ts",
-    "wallet": "node tools/wallet/cli.ts"
+    "wallet": "node tools/wallet/cli.ts",
+    "wallet:app": "node tools/wallet/app.ts"
   },
   "dependencies": {
     "@noble/hashes": "2.4.0",

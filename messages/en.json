@@ -4290,7 +4290,14 @@
       "overAt": "Over {threshold}",
       "bet": "Bet",
       "payout": "Payout",
-      "verify": "Check"
+      "verify": "Check",
+      "games": {
+        "roll": "Crown Roll",
+        "rise": "Crown Rise",
+        "wheel": "Royal Wheel"
+      },
+      "targetAt": "Target ×{target}",
+      "wheelSegment": "Segment {number}"
     },
     "verify": {
       "title": "Check a round",
@@ -4317,7 +4324,183 @@
       "resultMatch": "The result and outcome match the round.",
       "resultMismatch": "The result or outcome does not match the round.",
       "won": "The bet won",
-      "lost": "The bet lost"
+      "lost": "The bet lost",
+      "game": "Game",
+      "games": {
+        "roll": "Crown Roll",
+        "rise": "Crown Rise",
+        "wheel": "Royal Wheel"
+      },
+      "target": "Target (×)",
+      "edge": "House edge (%)",
+      "edgeHint": "The edge the round was worked out with.",
+      "segments": "Segments",
+      "segmentsHint": "The multipliers in draw order, separated by commas, for example 2.375, 0, 2.375.",
+      "segmentShown": "Segment {number}"
+    },
+    "games": {
+      "label": "Games"
+    },
+    "rise": {
+      "title": "Crown Rise",
+      "intro": "Pick a target. The rise stops at a random point, and the bet wins if it reaches your target. A higher target pays more and wins less often.",
+      "closed": "Crown Rise is closed right now.",
+      "bet": "Bet",
+      "betHint": "At least {min} chips.",
+      "betErrors": {
+        "format": "Enter a number with up to 6 decimals.",
+        "min": "The bet is below the minimum.",
+        "chips": "The bet is more than your chips."
+      },
+      "target": "Target (×)",
+      "targetHint": "From ×{min} to ×{max}, up to 6 decimals.",
+      "targetError": "Enter a target from ×{min} to ×{max}, up to 6 decimals.",
+      "chance": "Chance of winning",
+      "payoutIfWin": "Payout if the bet wins",
+      "winRule": "The bet wins when the rise reaches ×{target}.",
+      "play": "Start the rise",
+      "result": "The rise stopped at",
+      "targetWas": "Your target was",
+      "won": "The bet won",
+      "lost": "The bet lost",
+      "paid": "Payout",
+      "chipsNow": "Chips now",
+      "errors": {
+        "game_closed": "Crown Rise is closed right now.",
+        "too_fast": "Too many bets in a second. Wait a moment.",
+        "bet_too_small": "The bet is below the minimum.",
+        "not_enough_chips": "The bet is more than your chips.",
+        "target_out_of_range": "That target is outside the allowed range.",
+        "betNumber": "The bet must be a number.",
+        "error": "The bet did not go through. Check your connection and try again."
+      }
+    },
+    "wheel": {
+      "title": "Royal Wheel",
+      "intro": "The wheel has equal segments, each with its own multiplier. One segment comes up, and the bet pays the bet times that multiplier.",
+      "closed": "Royal Wheel is closed right now.",
+      "unavailable": "Royal Wheel is not available right now.",
+      "bet": "Bet",
+      "betHint": "At least {min} chips.",
+      "betErrors": {
+        "format": "Enter a number with up to 6 decimals.",
+        "min": "The bet is below the minimum.",
+        "chips": "The bet is more than your chips."
+      },
+      "segments": "{count} equal segments, each with its multiplier and what it would pay for your bet:",
+      "winRule": "The bet wins when the segment is above ×1.",
+      "spin": "Spin the wheel",
+      "result": "The wheel landed on",
+      "won": "The bet won",
+      "lost": "The bet lost",
+      "paid": "Payout",
+      "chipsNow": "Chips now",
+      "errors": {
+        "game_closed": "Royal Wheel is closed right now.",
+        "too_fast": "Too many bets in a second. Wait a moment.",
+        "bet_too_small": "The bet is below the minimum.",
+        "not_enough_chips": "The bet is more than your chips.",
+        "table_unavailable": "This wheel is not available right now.",
+        "betNumber": "The bet must be a number.",
+        "error": "The bet did not go through. Check your connection and try again."
+      }
+    },
+    "safety": {
+      "duration": {
+        "years": "{count, plural, one {{n} year} other {{n} years}}",
+        "months": "{count, plural, one {{n} month} other {{n} months}}",
+        "weeks": "{count, plural, one {{n} week} other {{n} weeks}}",
+        "days": "{count, plural, one {{n} day} other {{n} days}}",
+        "hours": "{count, plural, one {{n} hour} other {{n} hours}}",
+        "minutes": "{count, plural, one {{n} minute} other {{n} minutes}}",
+        "permanent": "permanently"
+      },
+      "limitsLink": "My limits",
+      "countryBlocked": "The casino is not offered in your country.",
+      "sessionLimit": "You reached your session time limit. You can play again after a break.",
+      "age": {
+        "title": "Before you play",
+        "text": "I confirm I am at least {age} years old.",
+        "button": "I confirm",
+        "error": "Something went wrong. Try again."
+      },
+      "locked": {
+        "breakTitle": "You are on a break",
+        "exclusionTitle": "You have excluded yourself",
+        "until": "The casino is closed for you until <date></date>.",
+        "permanent": "The casino is closed for you permanently.",
+        "history": "You can still see your chips, seeds and past rounds. Nobody can end this early.",
+        "reopensAt": "The casino reopens for you on <date></date>.",
+        "reopen": "Reopen the casino",
+        "reopenTitle": "Reopen the casino",
+        "reopenText": "The casino reopens {wait} after you confirm. You can then play again.",
+        "confirm": "Yes, reopen",
+        "cancel": "Cancel",
+        "nothing": "There is nothing to reopen.",
+        "error": "Something went wrong. Try again."
+      },
+      "reminder": {
+        "title": "Time for a short check-in",
+        "text": "Here is your session so far. You decide whether to go on.",
+        "time": "Time in this session",
+        "result": "Result in this session",
+        "unit": "chips",
+        "continue": "Continue playing",
+        "stop": "Stop and see my limits",
+        "close": "Close",
+        "loading": "Loading…",
+        "error": "Something went wrong. Try again."
+      },
+      "limits": {
+        "title": "My limits",
+        "intro": "Set limits for yourself. A tighter limit applies at once. A higher limit, or removing one, applies after {wait}.",
+        "back": "Back to the casino",
+        "session": {
+          "title": "Session time limit",
+          "current": "Current limit",
+          "none": "No limit",
+          "minutes": "Minutes",
+          "hint": "Between 1 and {max} minutes.",
+          "save": "Save limit",
+          "remove": "Remove the limit",
+          "pendingTo": "Changes to {minutes} on {date}.",
+          "pendingRemoval": "The limit is removed on {date}."
+        },
+        "reminder": {
+          "title": "Reminder",
+          "current": "Reminder every",
+          "text": "A reminder shows your session time and result. The default is every {default}.",
+          "minutes": "Minutes",
+          "hint": "Between 1 and {max} minutes.",
+          "save": "Save reminder",
+          "pendingTo": "Changes to {minutes} on {date}."
+        },
+        "saved": "Saved.",
+        "savedLater": "Saved. It applies on {date}.",
+        "break": {
+          "title": "Take a break",
+          "text": "Close the casino for yourself for a period you choose.",
+          "confirmTitle": "Take a break for {period}?",
+          "confirmText": "The casino closes for you until {date}. This cannot be undone, by anyone, until the break ends.",
+          "confirm": "Yes, start the break"
+        },
+        "exclusion": {
+          "title": "Self-exclusion",
+          "text": "A longer or permanent closure. Think about it before you choose.",
+          "warning": "Self-exclusion cannot be undone, by anyone. When it ends you must ask to reopen, and the casino then reopens after a waiting time.",
+          "confirmTitle": "Exclude yourself for {period}?",
+          "confirmText": "The casino closes for you until {date}. This cannot be undone, by anyone.",
+          "permanentButton": "Permanently",
+          "confirmPermanent": "The casino closes for you permanently. This cannot be undone, by anyone.",
+          "confirm": "Yes, exclude me"
+        },
+        "cancel": "Cancel",
+        "errors": {
+          "limit_out_of_range": "That value is outside the allowed range.",
+          "period_not_offered": "That period is not offered.",
+          "error": "Something went wrong. Try again."
+        }
+      }
     }
   }
 }

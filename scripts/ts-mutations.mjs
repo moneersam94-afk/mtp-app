@@ -8,6 +8,8 @@ import { appendFileSync, readFileSync, writeFileSync } from 'node:fs';
 const CHAIN = 'supabase/functions/_shared/chain.ts';
 const WATCHER = 'supabase/functions/_shared/watcher.ts';
 const WALLET = 'tools/wallet/core.ts';
+const WINDOW = 'tools/wallet/helpers.ts';
+const SERVER = 'tools/wallet/server.ts';
 const TESTS = 'supabase/functions/_shared tools/wallet';
 
 const mutations = [
@@ -91,6 +93,40 @@ const mutations = [
     'accountIndex: 1, addressIndex: 0',
     'accountIndex: 0, addressIndex: 0',
   ],
+  // The wallet window (task 1.3c).
+  ['any typed total confirms', WINDOW, 'if (typed.trim() !== total)', 'if (false)'],
+  [
+    'another seed is accepted',
+    WINDOW,
+    '(config.gasAddress && config.gasAddress !== gas) ||',
+    '(config.gasAddress && false) ||',
+  ],
+  [
+    'two pool files may disagree',
+    WINDOW,
+    'if (known !== undefined && known !== address)',
+    'if (false)',
+  ],
+  [
+    'the window may open any file',
+    WINDOW,
+    'return findBatchFiles(dirs).some((found) => found.path === path);',
+    'return path.length > 0;',
+  ],
+  [
+    'any host name reaches the server',
+    SERVER,
+    "if (req.headers.host !== `127.0.0.1:${port}`) return end(res, 403, 'Wrong host');",
+    '',
+  ],
+  ['any origin may act', SERVER, '      req.headers.origin !== origin ||\n', ''],
+  [
+    'no token needed',
+    SERVER,
+    "      !sameText(String(req.headers['x-wallet-token'] ?? ''), options.token) ||\n",
+    '',
+  ],
+  ['two actions at once', SERVER, 'if (exclusive && busy) {', 'if (false) {'],
 ];
 
 const run = (command) => {
