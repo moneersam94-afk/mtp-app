@@ -300,7 +300,7 @@ email confirmation, withdrawal fee and limits.
 - **Cap per instrument:** **[Owner: V10]**.
 - **Total exposure cap:** **[Owner: V11]**.
 - Both caps are tied to the reserve (7.3).
-- **A position that lowers net exposure is always allowed**, even at a cap.
+- **Owner decision, 2026-12-21.** Only a position that reduces net exposure may bypass exposure caps. Every opening, including pending fills in reduce-only mode, must pass the solvency check. Reserve shortfalls never block closing.
 - Pending orders count when they fill, not when they are placed.
 
 ### 7.2 Per-user limits

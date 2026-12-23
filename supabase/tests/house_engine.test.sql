@@ -2,7 +2,7 @@ begin;
 
 create extension if not exists pgtap with schema extensions;
 
-select plan(77);
+select plan(79);
 
 create function pg_temp.sign_in(user_id uuid, aal text, code_seconds_ago integer)
 returns void
@@ -404,6 +404,14 @@ select pg_temp.owner();
 select pg_temp.change('house.max_open_items', '"10"');
 select pg_temp.nobody();
 
+select pg_temp.owner();
+select public.admin_publish_house_disclosure(repeat('اختبار ', 6),repeat('New test ', 5),'Changed version',gen_random_uuid());
+select pg_temp.as_user(pg_temp.u('a1'));
+select is(public.get_my_house_desk()->'eligibility','["acknowledgement"]'::jsonb,'new disclosure needs acknowledgement');
+select is(private.house_check_order(pg_temp.ord(101),98000,98000,98000,now(),null,null),false,
+  'a pending order cannot open a new position after eligibility is lost');
+select public.accept_house_disclosure(2);
+select pg_temp.nobody();
 select pg_temp.backdate(101);
 select pg_temp.quiet(pg_temp.run(jsonb_build_array(pg_temp.k(39, '99500', '99600', '98800', '99400')),
                    jsonb_build_array(pg_temp.k(39, '99500', '99600', '99100', '99400'))));

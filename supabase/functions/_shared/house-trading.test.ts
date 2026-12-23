@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { houseErrorOf, houseRpcFor, parseHouseCommand } from './house-trading.ts';
+import { houseErrorOf, houseRpcFor, matchesPosition, parseHouseCommand } from './house-trading.ts';
 
 const requestId = '00000000-0000-4000-8000-000000000001';
 const open = {
@@ -163,6 +163,9 @@ describe('a pending order', () => {
 
 describe('houseErrorOf', () => {
   it.each([
+    [{ code: 'PT409', hint: 'reduce_only', details: 'solvency' }, 'solvency'],
+    [{ code: 'PT409', hint: 'reduce_only', details: 'total_exposure_cap' }, 'exposure_cap'],
+    [{ code: 'PT409', hint: 'reduce_only', details: 'exposure_cap' }, 'exposure_cap'],
     [{ code: 'PT409', hint: 'price_unavailable' }, 'price_unavailable'],
     [{ code: 'PT503', hint: 'paused' }, 'paused'],
     [{ code: 'PT503', hint: 'maintenance' }, 'maintenance'],
@@ -174,4 +177,10 @@ describe('houseErrorOf', () => {
   ])('reads %j as %s', (body, expected) => {
     expect(houseErrorOf(body)).toBe(expected);
   });
+});
+
+it('rejects a substituted close symbol and an unknown or foreign position', () => {
+  expect(matchesPosition('ETH/USDT', 'BTC/USDT')).toBe(false);
+  expect(matchesPosition('ETH/USDT', null)).toBe(false);
+  expect(matchesPosition('ETH/USDT', 'ETH/USDT')).toBe(true);
 });

@@ -1,10 +1,9 @@
-import { Layers, Trophy } from 'lucide-react';
+import { Trophy } from 'lucide-react';
 import { NextIntlClientProvider } from 'next-intl';
 import { getMessages, getTranslations } from 'next-intl/server';
 
 import type { DemoWallet } from '@/components/demo/types';
-import { buttonStyles } from '@/components/ui/button-styles';
-import { EmptyState, Notice } from '@/components/ui/display';
+import { Notice } from '@/components/ui/display';
 import { Link } from '@/i18n/navigation';
 import type { Locale } from '@/i18n/routing';
 import { localized } from '@/lib/challenges';
@@ -26,33 +25,7 @@ import type {
   DemoPosition,
   DemoStats,
 } from './demo-types';
-import { MarketView } from './market-view';
-import { OrderTicket } from './order-ticket';
-
-/** No real positions exist yet: real execution comes with step 5b. */
-async function OpenPositions({ locale, space }: { locale: Locale; space: Space }) {
-  const t = await getTranslations({ locale, namespace: 'trading.positions' });
-  return (
-    <section aria-labelledby="positions-title" className="flex flex-col gap-3">
-      <h2 id="positions-title" className="text-lg font-semibold">
-        {t('title')}
-      </h2>
-      <EmptyState
-        icon={Layers}
-        title={t('emptyTitle')}
-        text={t('emptyText')}
-        action={
-          <Link
-            href={space === 'demo' ? screens.demoTrades : screens.realTrades}
-            className={buttonStyles({ variant: 'secondary' })}
-          >
-            {t('toManager')}
-          </Link>
-        }
-      />
-    </section>
-  );
-}
+import { HouseTrading } from './house-trading';
 
 /**
  * Which demo account the screen trades: the personal one, or a competition's (step 9c-1).
@@ -197,8 +170,7 @@ async function DemoMyTrading({
 
 /**
  * "My trading": the market, the order ticket and the open positions. In the demo space it
- * trades virtual money (step 9b-1). In the real space execution is not built: prices come
- * from the public feed and nothing is read from or written to an account.
+ * trades virtual money (step 9b-1). The real space uses the house engine exclusively.
  */
 export async function MyTrading({
   locale,
@@ -220,18 +192,7 @@ export async function MyTrading({
   }
   return (
     <NextIntlClientProvider messages={{ trading, money }}>
-      {/* Wide screens: the chart and the positions on one side, the ticket beside them. */}
-      <div data-wide className="grid rise-stagger grid-cols-1 gap-6 lg:grid-cols-3 lg:items-start">
-        <div className="min-w-0 lg:col-span-2">
-          <MarketView />
-        </div>
-        <div className="min-w-0 lg:sticky lg:top-24 lg:col-start-3 lg:row-span-2 lg:row-start-1">
-          <OrderTicket space={space} />
-        </div>
-        <div className="min-w-0 lg:col-span-2">
-          <OpenPositions locale={locale} space={space} />
-        </div>
-      </div>
+      <HouseTrading />
     </NextIntlClientProvider>
   );
 }

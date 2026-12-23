@@ -41,6 +41,8 @@ import { LocalTime } from './local-time';
 export type Balances = {
   available: string;
   in_trades: string;
+  in_positions: string;
+  casino: string;
   pending_withdrawal: string;
   pending_rewards: string;
   total: string;
@@ -193,20 +195,25 @@ export async function WalletSummary({
           </p>
         </div>
       </section>
-      <dl className="grid grid-cols-3 gap-2">
-        {(['available', 'in_trades', 'pending_withdrawal'] as const).map((key) => (
-          <div key={key} className="flex min-w-0 flex-col gap-2 rounded-2xl bg-card p-3 sm:p-4">
-            <dt className="text-sm text-muted-foreground">{t(`balances.${key}`)}</dt>
-            <dd
-              data-testid={`wallet-${key}`}
-              className="font-display text-lg font-semibold wrap-anywhere sm:text-xl"
+      <dl className="grid grid-cols-2 gap-2 sm:grid-cols-3">
+        {(['available', 'in_trades', 'in_positions', 'casino', 'pending_withdrawal'] as const).map(
+          (key) => (
+            <div
+              key={key}
+              className="flex min-w-0 flex-col gap-2 rounded-2xl bg-card p-3 first:col-span-2 sm:p-4 sm:first:col-span-1"
             >
-              <Masked label={hidden}>
-                <Amount value={parseUsdt(balances[key])} precision="short" />
-              </Masked>
-            </dd>
-          </div>
-        ))}
+              <dt className="text-sm text-muted-foreground">{t(`balances.${key}`)}</dt>
+              <dd
+                data-testid={`wallet-${key}`}
+                className="font-display text-lg font-semibold wrap-anywhere sm:text-xl"
+              >
+                <Masked label={hidden}>
+                  <Amount value={parseUsdt(balances[key])} precision="short" />
+                </Masked>
+              </dd>
+            </div>
+          ),
+        )}
       </dl>
     </div>
   );
@@ -353,7 +360,7 @@ async function HistoryList({ locale, rows }: { locale: Locale; rows: HistoryRow[
                 {row.account !== 'available' && (
                   <span className="text-sm text-muted-foreground">
                     {t(
-                      `balances.${row.account as 'in_trades' | 'pending_withdrawal' | 'pending_rewards'}`,
+                      `balances.${row.account as 'in_trades' | 'in_positions' | 'casino' | 'pending_withdrawal' | 'pending_rewards'}`,
                     )}
                   </span>
                 )}
