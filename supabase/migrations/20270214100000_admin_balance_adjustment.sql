@@ -56,7 +56,8 @@ begin
   end if;
   begin
     amount := private.parse_positive(p_amount, 'The amount', 6);
-  exception when invalid_parameter_value then
+  -- Above what the ledger's amounts can hold, the assignment itself overflows.
+  exception when invalid_parameter_value or numeric_value_out_of_range then
     raise exception 'The amount must be above zero, with at most six decimals'
       using errcode = 'invalid_parameter_value', hint = 'amount';
   end;
