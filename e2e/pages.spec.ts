@@ -1,5 +1,6 @@
 import { expect, test } from '@playwright/test';
 
+import { openCasinoDemo } from './auth-support';
 import {
   allPages,
   horizontalOverflow,
@@ -10,6 +11,10 @@ import {
 } from './support';
 
 // Every screen, in both languages, on every project (desktop and mobile).
+// The casino's own screens need its settings; on a shared machine another test may not have
+// given them yet. The values only fill gaps and never switch anything off.
+test.beforeAll(() => openCasinoDemo());
+
 for (const locale of locales) {
   test.describe(locale, () => {
     test.use({ locale: locale === 'ar' ? 'ar-SA' : 'en-US' });
