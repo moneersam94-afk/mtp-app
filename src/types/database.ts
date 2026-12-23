@@ -5085,7 +5085,7 @@ export type Database = {
           instrument: string;
           max_loss_percent: number;
           max_per_user: number;
-          min_level: string | null;
+          min_level?: string | null;
           min_per_user: number;
           note_ar?: string | null;
           note_en?: string | null;
@@ -5840,8 +5840,8 @@ export type Database = {
           rank_pinned: string;
           rank_pinned_until: string;
           rewards_suspended: boolean;
-          second_referrer: string;
           second_active: number;
+          second_referrer: string;
           stored_level: string;
           stored_rank: string;
           team_rank: string;
