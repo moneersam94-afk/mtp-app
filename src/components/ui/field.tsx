@@ -3,8 +3,10 @@ import { useId, type ComponentProps, type ReactNode } from 'react';
 
 import { cn } from '@/lib/utils';
 
+// The focus ring is drawn over the border, inside the box: outside it would touch the label
+// above and the hint below, and lower their contrast.
 const controlClass =
-  'min-h-12 w-full rounded-md border border-input bg-card px-3 py-2 text-base text-foreground placeholder:text-muted-foreground disabled:opacity-50 aria-invalid:border-2 aria-invalid:border-destructive';
+  'min-h-12 w-full rounded-md border border-input bg-card px-3 py-2 text-base text-foreground placeholder:text-muted-foreground focus-visible:-outline-offset-2 disabled:opacity-50 aria-invalid:border-2 aria-invalid:border-destructive';
 
 type Described = {
   label: string;
