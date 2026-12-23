@@ -43,6 +43,14 @@ export const allPages = (locale: Locale): { path: string; title: string; heading
     title: messages[locale].accountHub.closeAccount.title,
   },
   {
+    path: localized(locale, '/demo/casino/verify'),
+    title: messages[locale].casino.verify.title,
+  },
+  {
+    path: localized(locale, '/demo/casino/limits'),
+    title: messages[locale].casino.safety.limits.title,
+  },
+  {
     path: localized(locale, '/real/wallet/withdraw'),
     title: messages[locale].wallet.withdraw.title,
   },

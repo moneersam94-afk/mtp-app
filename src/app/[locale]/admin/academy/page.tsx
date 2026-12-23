@@ -146,7 +146,7 @@ export default async function Page({ params }: PageProps<'/[locale]/admin/academ
   return (
     <>
       <div className="flex flex-wrap items-center justify-between gap-4">
-        <h1 className="text-xl font-semibold">{t('title')}</h1>
+        <h1 className="min-w-0 text-xl font-semibold wrap-anywhere">{t('title')}</h1>
         <Link href="/admin/academy/path/new" className={buttonStyles()}>
           {t('newPath')}
         </Link>
