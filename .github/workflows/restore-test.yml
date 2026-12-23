@@ -1,0 +1,133 @@
+name: Restore test
+
+# Proves that the backups can be restored (CLAUDE.md §4c, task 1.20).
+#   restore-test  monthly: the newest real backup, decrypted with the restore-test key (not the
+#                 owner's key), restored into a throwaway local Supabase and checked. Off until
+#                 BACKUP_ENABLED is true (docs/BACKUP_SETUP.md).
+#   self-test     on every change to the backup tools: the same path end to end, on test data
+#                 in a local stack, with throwaway keys. Needs no secret.
+on:
+  schedule:
+    - cron: '41 5 3 * *' # The 3rd of each month, 05:41 UTC.
+  workflow_dispatch:
+  push:
+    paths:
+      - tools/backup/**
+      - .github/workflows/backup.yml
+      - .github/workflows/restore-test.yml
+
+permissions:
+  contents: read
+
+jobs:
+  restore-test:
+    name: Restore the newest backup and check it
+    if: github.event_name != 'push' && vars.BACKUP_ENABLED == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    environment: backups
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: echo "$PWD/node_modules/.bin" >> "$GITHUB_PATH"
+      - run: sudo apt-get update -q && sudo apt-get install -yq age
+      - name: Download the newest backup
+        env:
+          AWS_ACCESS_KEY_ID: ${{ secrets.BACKUP_READ_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.BACKUP_READ_KEY }}
+          AWS_DEFAULT_REGION: ${{ vars.BACKUP_S3_REGION }}
+          ENDPOINT: ${{ vars.BACKUP_S3_ENDPOINT }}
+          BUCKET: ${{ vars.BACKUP_BUCKET }}
+        run: |
+          key=$(aws s3api list-objects-v2 --endpoint-url "$ENDPOINT" --bucket "$BUCKET" \
+            --prefix daily/ --query 'sort_by(Contents, &LastModified)[-1].Key' --output text)
+          test -n "$key" && test "$key" != None || { echo "::error::No backup found"; exit 1; }
+          # A backup more than a day and a half old means the daily backup has stopped.
+          made=$(date -u -d "$(sed -E 's/^daily\/(....-..-..)T(..)(..)(..)Z.*/\1 \2:\3:\4/' <<< "$key")" +%s)
+          test $(( $(date -u +%s) - made )) -lt 129600 || { echo "::error::The newest backup is $key"; exit 1; }
+          aws s3 cp --only-show-errors --endpoint-url "$ENDPOINT" "s3://$BUCKET/$key" "$RUNNER_TEMP/backup.tar.gz.age"
+          echo "Testing $key"
+      - name: Restore and check
+        env:
+          RESTORE_TEST_AGE_KEY: ${{ secrets.RESTORE_TEST_AGE_KEY }}
+        run: |
+          umask 077
+          printf '%s\n' "$RESTORE_TEST_AGE_KEY" > "$RUNNER_TEMP/restore-test.key"
+          bash tools/backup/test-restore.sh "$RUNNER_TEMP/backup.tar.gz.age" \
+            "$RUNNER_TEMP/restore-test.key" "$RUNNER_TEMP/restore"
+      - name: Report to the monitor
+        env:
+          HEARTBEAT_URL: ${{ secrets.RESTORE_TEST_HEARTBEAT_URL }}
+        run: |
+          if [ -n "$HEARTBEAT_URL" ]; then curl -fsS -m 10 --retry 3 -o /dev/null "$HEARTBEAT_URL"; fi
+
+  self-test:
+    name: Back up, restore and check test data
+    if: github.event_name == 'push'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    env:
+      PGHOST: 127.0.0.1
+      PGPORT: '54322'
+      PGUSER: postgres
+      PGDATABASE: postgres
+      PGPASSWORD: postgres # The fixed password of the throwaway local database.
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: echo "$PWD/node_modules/.bin" >> "$GITHUB_PATH"
+      - run: sudo apt-get update -q && sudo apt-get install -yq age rclone
+      - run: supabase start -x realtime,imgproxy,mailpit,postgres-meta,studio,edge-runtime,logflare,vector,supavisor
+      # Users, balances, trades, withdrawals, deposits and audit entries, plus one proof file.
+      - run: bash supabase/scripts/ledger_concurrency.sh > /dev/null
+      - name: Back up the local stack with two throwaway keys
+        run: |
+          status=$(supabase status -o env)
+          # Names only: the values are the fixed keys of the throwaway local stack.
+          echo "$status" | cut -d= -f1
+          value() { echo "$status" | grep -E "^$1=" | head -n1 | cut -d= -f2- | tr -d '"'; }
+          export BACKUP_DB_URL=$(value DB_URL)
+          export STORAGE_S3_ENDPOINT=$(value STORAGE_S3_URL)
+          export STORAGE_S3_REGION=$(value S3_PROTOCOL_REGION)
+          export STORAGE_S3_ACCESS_KEY_ID=$(value S3_PROTOCOL_ACCESS_KEY_ID)
+          export STORAGE_S3_SECRET_ACCESS_KEY=$(value S3_PROTOCOL_ACCESS_KEY_SECRET)
+          for name in BACKUP_DB_URL STORAGE_S3_ENDPOINT STORAGE_S3_REGION STORAGE_S3_ACCESS_KEY_ID STORAGE_S3_SECRET_ACCESS_KEY; do
+            test -n "${!name}" || { echo "::error::No $name from supabase status"; exit 1; }
+          done
+          printf '%%PDF-1.4 self-test\n' > "$RUNNER_TEMP/proof.pdf"
+          RCLONE_CONFIG_SB_TYPE=s3 RCLONE_CONFIG_SB_PROVIDER=Other RCLONE_CONFIG_SB_FORCE_PATH_STYLE=true \
+          RCLONE_CONFIG_SB_ENDPOINT=$STORAGE_S3_ENDPOINT RCLONE_CONFIG_SB_REGION=$STORAGE_S3_REGION \
+          RCLONE_CONFIG_SB_ACCESS_KEY_ID=$STORAGE_S3_ACCESS_KEY_ID \
+          RCLONE_CONFIG_SB_SECRET_ACCESS_KEY=$STORAGE_S3_SECRET_ACCESS_KEY \
+            rclone copyto "$RUNNER_TEMP/proof.pdf" sb:trade-proofs/self-test/proof.pdf \
+            --header-upload 'Content-Type: application/pdf'
+          age-keygen -o "$RUNNER_TEMP/owner.key" 2> /dev/null
+          age-keygen -o "$RUNNER_TEMP/restore-test.key" 2> /dev/null
+          export BACKUP_AGE_RECIPIENTS="$(age-keygen -y "$RUNNER_TEMP/owner.key") $(age-keygen -y "$RUNNER_TEMP/restore-test.key")"
+          bash tools/backup/backup.sh "$RUNNER_TEMP/backup.tar.gz.age"
+      - name: The owner's key opens the backup too
+        run: age -d -i "$RUNNER_TEMP/owner.key" "$RUNNER_TEMP/backup.tar.gz.age" | tar -tzf - | grep -q '^backup/storage/trade-proofs/self-test/proof.pdf$'
+      - run: supabase stop --no-backup
+      - name: Restore into a scratch stack and check
+        run: bash tools/backup/test-restore.sh "$RUNNER_TEMP/backup.tar.gz.age" "$RUNNER_TEMP/restore-test.key" "$RUNNER_TEMP/restore"
+      - name: The check fails on a database that differs from the backup
+        run: |
+          psql -v ON_ERROR_STOP=1 -qc "insert into public.permissions (key, description) values ('self.test', 'A row the backup does not hold.')"
+          if bash tools/backup/verify.sh "$RUNNER_TEMP/restore/backup"; then
+            echo "::error::The check passed on a database with an extra row"
+            exit 1
+          fi

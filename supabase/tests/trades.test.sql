@@ -428,10 +428,10 @@ select throws_ok($$ delete from public.notification_outbox $$, '23001', null, 'n
 -- Access.
 
 select ok(
-  has_function_privilege('authenticated', 'public.create_trade(text, text, timestamptz, timestamptz, text, text, text, text, text, boolean, boolean, text, text, uuid)', 'EXECUTE')
+  has_function_privilege('authenticated', 'public.create_trade(text, text, timestamptz, timestamptz, text, text, text, text, text, boolean, boolean, text, text, uuid, text)', 'EXECUTE')
     and has_function_privilege('authenticated', 'public.cancel_trade(bigint, text, uuid)', 'EXECUTE')
     and has_function_privilege('authenticated', 'public.get_instruments()', 'EXECUTE')
-    and not has_function_privilege('anon', 'public.create_trade(text, text, timestamptz, timestamptz, text, text, text, text, text, boolean, boolean, text, text, uuid)', 'EXECUTE')
+    and not has_function_privilege('anon', 'public.create_trade(text, text, timestamptz, timestamptz, text, text, text, text, text, boolean, boolean, text, text, uuid, text)', 'EXECUTE')
     and not has_function_privilege('anon', 'public.admin_list_trades(bigint)', 'EXECUTE')
     and not has_function_privilege('anon', 'public.get_instruments()', 'EXECUTE')
     and not has_table_privilege('authenticated', 'public.trades', 'SELECT')

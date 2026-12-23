@@ -76,20 +76,26 @@ export function SeedsPanel({
         <dl className="flex flex-col gap-2">
           <div className="flex min-w-0 flex-col">
             <dt className="text-sm text-muted-foreground">{t('hash')}</dt>
-            <dd data-testid="seed-hash" dir="ltr" className="font-mono text-sm wrap-anywhere">
-              {active.server_seed_hash}
+            <dd className="font-mono text-sm wrap-anywhere">
+              <bdi dir="ltr" data-testid="seed-hash">
+                {active.server_seed_hash}
+              </bdi>
             </dd>
           </div>
           <div className="flex min-w-0 flex-col">
             <dt className="text-sm text-muted-foreground">{t('clientSeed')}</dt>
-            <dd data-testid="seed-client" dir="ltr" className="font-mono text-sm wrap-anywhere">
-              {active.client_seed}
+            <dd className="font-mono text-sm wrap-anywhere">
+              <bdi dir="ltr" data-testid="seed-client">
+                {active.client_seed}
+              </bdi>
             </dd>
           </div>
           <div className="flex min-w-0 flex-col">
             <dt className="text-sm text-muted-foreground">{t('nextNonce')}</dt>
-            <dd data-testid="seed-nonce" dir="ltr" className="tabular-nums">
-              {active.next_nonce}
+            <dd>
+              <bdi dir="ltr" className="tabular-nums" data-testid="seed-nonce">
+                {active.next_nonce}
+              </bdi>
             </dd>
           </div>
         </dl>
@@ -128,8 +134,8 @@ export function SeedsPanel({
       {revealed && (
         <div data-testid="seed-revealed" className="flex flex-col gap-2 rounded-xl bg-muted p-4">
           <p className="font-semibold">{t('revealedTitle')}</p>
-          <p dir="ltr" className="font-mono text-sm wrap-anywhere">
-            {revealed}
+          <p className="font-mono text-sm wrap-anywhere">
+            <bdi dir="ltr">{revealed}</bdi>
           </p>
           <p className="text-sm text-muted-foreground">{t('revealedText')}</p>
           <Link
