@@ -55,8 +55,10 @@ export async function RecentRounds({
               className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 py-3"
             >
               <div className="flex min-w-0 flex-col">
-                <span className="font-semibold tabular-nums" dir="ltr">
-                  {headline(round)}{' '}
+                <span className="font-semibold">
+                  <bdi dir="ltr" className="tabular-nums">
+                    {headline(round)}
+                  </bdi>{' '}
                   <span className={cn('text-sm', round.won ? 'text-profit' : 'text-loss')}>
                     {round.won ? t('won') : t('lost')}
                   </span>
