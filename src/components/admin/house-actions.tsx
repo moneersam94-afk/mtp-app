@@ -18,7 +18,7 @@ import { AppCodeField, OutcomeNotice, ReasonField, SIX_DIGITS, useAction } from 
 type CallError = { code?: string; message?: string; hint?: string } | null;
 
 /** A reason and a fresh code: what every action here ends with. */
-function useSigned() {
+export function useSigned() {
   const action = useAction();
   const [reason, setReason] = useState('');
   const [code, setCode] = useState('');

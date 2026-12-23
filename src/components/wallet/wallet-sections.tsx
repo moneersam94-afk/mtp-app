@@ -34,6 +34,7 @@ export type Balances = {
   available: string;
   in_trades: string;
   in_positions: string;
+  casino: string;
   pending_withdrawal: string;
   pending_rewards: string;
   total: string;
@@ -195,7 +196,7 @@ async function HistoryList({ locale, rows }: { locale: Locale; rows: HistoryRow[
                 {row.account !== 'available' && (
                   <span className="text-sm text-muted-foreground">
                     {t(
-                      `balances.${row.account as 'in_trades' | 'in_positions' | 'pending_withdrawal' | 'pending_rewards'}`,
+                      `balances.${row.account as 'in_trades' | 'in_positions' | 'casino' | 'pending_withdrawal' | 'pending_rewards'}`,
                     )}
                   </span>
                 )}

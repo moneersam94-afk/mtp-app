@@ -13,7 +13,18 @@ export type AdminErrorKey =
   | 'tooLate'
   | 'alreadyCorrected'
   | 'noDifference'
-  | 'solvency';
+  | 'solvency'
+  | 'missingValues'
+  | 'wheelInvalid'
+  | 'ownerOnly'
+  | 'notPaused'
+  | 'notEnoughReserve'
+  | 'badText'
+  | 'badEvidence'
+  | 'badInput'
+  | 'notFound'
+  | 'alreadyReviewed'
+  | 'aboveMaxMultiplier';
 
 /**
  * The database's error codes for trade actions (supabase/migrations/..._trades.sql):
@@ -28,7 +39,8 @@ export function adminErrorKey(
 ): AdminErrorKey {
   switch (error?.code) {
     case 'PT503':
-      return 'notAvailable';
+      // A casino game cannot be switched on while a demo value is unset (step 5c-6).
+      return error.hint === 'missing' ? 'missingValues' : 'notAvailable';
     case 'PT409':
       switch (error.hint) {
         case 'same_result':
@@ -41,6 +53,13 @@ export function adminErrorKey(
           return 'alreadyCorrected';
         case 'no_difference':
           return 'noDifference';
+        // The real-money casino (step 5c-5b): resume without a pause, a round that is not there.
+        case 'not_paused':
+          return 'notPaused';
+        case 'not_found':
+          return 'notFound';
+        case 'already_reviewed':
+          return 'alreadyReviewed';
         case 'solvency':
           return 'solvency';
         default:
@@ -49,8 +68,27 @@ export function adminErrorKey(
     case '23505':
       return 'codeTaken';
     case '22023':
-      return error.hint === 'over_limit' ? 'overLimit' : 'invalid';
+      if (error.hint === 'over_limit') return 'overLimit';
+      // A wheel table that does not return exactly 100 - edge (step 5c-6).
+      switch (error.hint) {
+        case 'wheel_invalid':
+        case 'wheel_segments':
+          return 'wheelInvalid';
+        case 'not_enough_reserve':
+          return 'notEnoughReserve';
+        case 'bad_text':
+          return 'badText';
+        case 'bad_evidence':
+          return 'badEvidence';
+        case 'bad_input':
+          return 'badInput';
+        case 'above_max_multiplier':
+          return 'aboveMaxMultiplier';
+        default:
+          return 'invalid';
+      }
     case '42501':
+      if (error.hint === 'owner_only') return 'ownerOnly';
       return error.message?.includes('fresh two-factor') ? 'freshCode' : 'generic';
     default:
       return 'generic';
