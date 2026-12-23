@@ -12,8 +12,8 @@ export function RecentStrip({ rows }: { rows: CasinoRound[] }) {
   const t = useTranslations('casino.play');
   if (rows.length === 0) return null;
   return (
-    <div className="flex flex-col gap-1" data-testid="recent-strip">
-      <p className="text-sm text-muted-foreground">{t('recent')}</p>
+    <div data-testid="recent-strip">
+      <p className="sr-only">{t('recent')}</p>
       {/* relative: the sr-only words stay inside the scrolling list, not past the page. */}
       <ul className="relative flex gap-2 overflow-x-auto pb-1">
         {rows.map((round) => (

@@ -6,11 +6,11 @@ import { useRef, useState } from 'react';
 
 import { Button } from '@/components/ui/button';
 import { Notice } from '@/components/ui/display';
-import { ChoiceGroup, Radio } from '@/components/ui/field';
 import { useRouter } from '@/i18n/navigation';
 import { betProblem, chipsText } from '@/lib/casino/roll';
-import { wheelPayouts, wheelRotation, type WheelTable } from '@/lib/casino/rise-wheel';
+import { wheelRotation, type WheelTable } from '@/lib/casino/rise-wheel';
 import { realHint } from '@/lib/casino/real';
+import { TradingDecimal as D } from '@/lib/money/trading';
 import { supabaseBrowser } from '@/lib/supabase/browser';
 import { cn } from '@/lib/utils';
 
@@ -18,6 +18,7 @@ import { BetField } from './bet-stepper';
 import type { CasinoRound } from './recent-rounds';
 import { RecentStrip } from './recent-strip';
 import { RevealStage } from './reveal-stage';
+import { Segmented } from './segmented';
 import { useSafetyHints } from './safety-hints';
 import { useCasinoSound } from './sound';
 import { SoundToggle } from './sound-toggle';
@@ -61,7 +62,8 @@ export function RoyalWheel({
   const reveal = useReveal();
   const [rotation, setRotation] = useState(0);
   const [spinFrom, setSpinFrom] = useState(0);
-  const [bet, setBet] = useState('');
+  // The smallest bet is ready, so a first round is one tap.
+  const [bet, setBet] = useState(() => (tables[0] ? D(tables[0].min_bet).toFixed() : ''));
   const [busy, setBusy] = useState(false);
   const [round, setRound] = useState<Round | null>(null);
   const [problem, setProblem] = useState<string | null>(null);
@@ -88,7 +90,6 @@ export function RoyalWheel({
   const degrees = reveal.running ? spinFrom + (rotation - spinFrom) * reveal.progress : rotation;
   const betError = bet === '' ? null : betProblem(bet, table, chips);
   const ready = table.open && bet !== '' && betError === null;
-  const payouts = bet !== '' && betError === null ? wheelPayouts(table.segments, bet) : null;
 
   async function play() {
     if (busy || reveal.running || !ready || !table) return;
@@ -135,7 +136,7 @@ export function RoyalWheel({
       aria-labelledby="wheel-title"
       className="flex flex-col gap-4 rounded-2xl bg-card p-4 sm:p-5"
     >
-      <div className="flex items-start gap-3">
+      <div className="flex items-center gap-3">
         <span
           aria-hidden="true"
           className="inline-flex size-10 shrink-0 items-center justify-center rounded-full bg-muted text-gold"
@@ -146,7 +147,6 @@ export function RoyalWheel({
           <h2 id="wheel-title" className="text-lg font-semibold">
             {t('title')}
           </h2>
-          <p className="text-muted-foreground">{t('intro')}</p>
         </div>
         <SoundToggle on={sound.on} onToggle={sound.toggle} />
       </div>
@@ -154,7 +154,6 @@ export function RoyalWheel({
       <RecentStrip rows={recent} />
 
       <RevealStage running={reveal.running} onSkip={reveal.skip}>
-        {round && !reveal.running && <p className="text-sm text-muted-foreground">{t('result')}</p>}
         <p className="text-center amount-hero font-semibold">
           <bdi
             dir="ltr"
@@ -246,60 +245,50 @@ export function RoyalWheel({
         }}
       >
         {tables.length > 1 && (
-          <ChoiceGroup legend={t('tables')}>
-            {tables.map((candidate) => (
-              <Radio
-                key={candidate.table_id}
-                name="wheel-table"
-                checked={candidate.table_id === table.table_id}
-                onChange={() => {
-                  setChosen(candidate.table_id);
-                  setRotation(0);
-                  setSpinFrom(0);
-                }}
-                label={t('tableOption', {
-                  // Isolated left to right, so the list keeps its order inside an Arabic sentence.
-                  segments: `\u2066${candidate.segments.map((m) => `×${chipsText(m)}`).join(', ')}\u2069`,
-                  chance: chipsText(candidate.win_chance),
-                })}
-              />
-            ))}
-          </ChoiceGroup>
+          <Segmented
+            legend={t('tables')}
+            name="wheel-table"
+            value={String(table.table_id)}
+            disabled={reveal.running}
+            onChange={(id) => {
+              setChosen(Number(id));
+              setRotation(0);
+              setSpinFrom(0);
+            }}
+            options={tables.map((candidate) => ({
+              value: String(candidate.table_id),
+              label: (
+                <bdi dir="ltr" className="tabular-nums">
+                  {chipsText(candidate.win_chance)}%
+                </bdi>
+              ),
+            }))}
+          />
         )}
 
         <BetField
           label={t('bet')}
-          hint={(real ? g : t)('betHint', { min: chipsText(table.min_bet) })}
           value={bet}
           min={table.min_bet}
-          last={round?.bet ?? recent[0]?.bet ?? null}
           disabled={reveal.running}
           onChange={setBet}
-          error={betError ? (real ? g : t)(`betErrors.${betError}`) : undefined}
+          error={
+            betError
+              ? (real ? g : t)(`betErrors.${betError}`, { min: chipsText(table.min_bet) })
+              : undefined
+          }
         />
 
-        <div className="flex flex-col gap-2 rounded-xl bg-muted p-4" data-testid="wheel-preview">
-          <p className="text-sm text-muted-foreground">
-            {t('segments', { count: table.segments.length })}
-          </p>
-          <ol className="grid grid-cols-2 gap-2 sm:grid-cols-3">
-            {table.segments.map((multiplier, index) => (
-              <li key={index} className="flex min-w-0 flex-col rounded-lg bg-card px-3 py-2">
-                <span className="font-semibold">
-                  <bdi dir="ltr" className="tabular-nums">
-                    ×{chipsText(multiplier)}
-                  </bdi>
-                </span>
-                <span className="text-sm wrap-anywhere text-muted-foreground">
-                  <bdi dir="ltr" className="tabular-nums">
-                    {payouts?.[index] !== undefined ? chipsText(payouts[index]) : '—'}
-                  </bdi>
-                </span>
-              </li>
-            ))}
-          </ol>
-          <p className="text-sm text-muted-foreground">{t('winRule')}</p>
-        </div>
+        <p data-testid="wheel-preview" className="text-sm text-muted-foreground">
+          {t.rich('odds', {
+            chance: chipsText(table.win_chance),
+            n: (chunks) => (
+              <bdi dir="ltr" className="tabular-nums">
+                {chunks}
+              </bdi>
+            ),
+          })}
+        </p>
 
         {safety.ui}
         {problem && (
@@ -319,18 +308,14 @@ export function RoyalWheel({
         {round && !reveal.running && (
           <div
             data-won={round.won}
+            data-payout={round.payout}
+            data-testid="wheel-payout"
             className={cn(
               'flex flex-col gap-2 rounded-xl bg-muted p-4 motion-safe:animate-fade-in',
               round.won && 'ring-2 ring-gold',
             )}
           >
             <Verdict won={round.won} bet={round.bet} payout={round.payout} />
-            <p>
-              {t('paid')}:{' '}
-              <bdi dir="ltr" className="tabular-nums" data-testid="wheel-payout">
-                {chipsText(round.payout)}
-              </bdi>
-            </p>
             <p>
               {real ? g('balanceNow') : t('chipsNow')}:{' '}
               <bdi dir="ltr" className="tabular-nums" data-testid="wheel-chips">

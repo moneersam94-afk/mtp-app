@@ -18,6 +18,7 @@ import {
 } from '@/lib/casino/rise-wheel';
 import { stepTarget } from '@/lib/casino/steps';
 import { realHint } from '@/lib/casino/real';
+import { TradingDecimal as D } from '@/lib/money/trading';
 import { supabaseBrowser } from '@/lib/supabase/browser';
 import { cn } from '@/lib/utils';
 
@@ -74,7 +75,8 @@ export function CrownRise({
   const safety = useSafetyHints(space);
   const sound = useCasinoSound();
   const reveal = useReveal();
-  const [bet, setBet] = useState('');
+  // The smallest bet is ready, so a first round is one tap.
+  const [bet, setBet] = useState(() => D(terms.min_bet).toFixed());
   const [target, setTarget] = useState(terms.default_target);
   const [busy, setBusy] = useState(false);
   const [round, setRound] = useState<Round | null>(null);
@@ -154,7 +156,7 @@ export function CrownRise({
       aria-labelledby="rise-title"
       className="flex flex-col gap-4 rounded-2xl bg-card p-4 sm:p-5"
     >
-      <div className="flex items-start gap-3">
+      <div className="flex items-center gap-3">
         <span
           aria-hidden="true"
           className="inline-flex size-10 shrink-0 items-center justify-center rounded-full bg-muted text-gold"
@@ -165,7 +167,6 @@ export function CrownRise({
           <h2 id="rise-title" className="text-lg font-semibold">
             {t('title')}
           </h2>
-          <p className="text-muted-foreground">{t('intro')}</p>
         </div>
         <SoundToggle on={sound.on} onToggle={sound.toggle} />
       </div>
@@ -173,7 +174,6 @@ export function CrownRise({
       <RecentStrip rows={recent} />
 
       <RevealStage running={reveal.running} onSkip={reveal.skip}>
-        {round && !reveal.running && <p className="text-sm text-muted-foreground">{t('result')}</p>}
         <p className="text-center amount-hero font-semibold">
           <bdi dir="ltr" className="tabular-nums" {...(ended && { 'data-testid': 'rise-stop' })}>
             ×{ended && round ? round.stop : m.toFixed(2)}
@@ -222,13 +222,15 @@ export function CrownRise({
       >
         <BetField
           label={t('bet')}
-          hint={(real ? g : t)('betHint', { min: chipsText(terms.min_bet) })}
           value={bet}
           min={terms.min_bet}
-          last={round?.bet ?? recent[0]?.bet ?? null}
           disabled={reveal.running}
           onChange={setBet}
-          error={betError ? (real ? g : t)(`betErrors.${betError}`) : undefined}
+          error={
+            betError
+              ? (real ? g : t)(`betErrors.${betError}`, { min: chipsText(terms.min_bet) })
+              : undefined
+          }
         />
         <div className="flex items-start gap-2">
           <StepButton
@@ -241,10 +243,6 @@ export function CrownRise({
           <div className="min-w-0 flex-1">
             <CodeField
               label={t('target')}
-              hint={t('targetHint', {
-                min: chipsText(terms.min_target),
-                max: chipsText(terms.max_target),
-              })}
               inputMode="decimal"
               value={target}
               onChange={(event) => setTarget(event.target.value.trim())}
@@ -310,21 +308,14 @@ export function CrownRise({
         {ended && (
           <div
             data-won={round.won}
+            data-payout={round.payout}
+            data-testid="rise-payout"
             className={cn(
               'flex flex-col gap-2 rounded-xl bg-muted p-4 motion-safe:animate-fade-in',
               round.won && 'ring-2 ring-gold',
             )}
           >
             <Verdict won={round.won} bet={round.bet} payout={round.payout} />
-            <p className="text-sm text-muted-foreground">
-              {t('targetWas')} <bdi dir="ltr">×{chipsText(round.target)}</bdi>
-            </p>
-            <p>
-              {t('paid')}:{' '}
-              <bdi dir="ltr" className="tabular-nums" data-testid="rise-payout">
-                {chipsText(round.payout)}
-              </bdi>
-            </p>
             <p>
               {real ? g('balanceNow') : t('chipsNow')}:{' '}
               <bdi dir="ltr" className="tabular-nums" data-testid="rise-chips">

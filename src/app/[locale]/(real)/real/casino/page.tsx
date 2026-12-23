@@ -7,6 +7,7 @@ import { GAMES, GamePicker, type Game } from '@/components/casino/game-picker';
 import { HelpCard } from '@/components/casino/help-card';
 import { MoveMoney } from '@/components/casino/move-money';
 import { RealBadge } from '@/components/casino/real-badge';
+import { MoreSection } from '@/components/casino/more-section';
 import { RecentRounds, type CasinoRound } from '@/components/casino/recent-rounds';
 import { AgeCard, LockedCard } from '@/components/casino/safety-cards';
 import { ReminderOnLoad } from '@/components/casino/safety-hints';
@@ -265,18 +266,22 @@ export default async function Page({ params, searchParams }: PageProps<'/[locale
 
           {(showGames || inCasino) && <MoveMoney canMoveIn={showGames} canMoveOut={inCasino} />}
 
-          {showGames && (
-            <SeedsPanel
-              space="real"
-              active={seeds?.data?.find((seed) => !seed.revealed_at) ?? null}
-            />
-          )}
-          {rounds && (
-            <RecentRounds
-              space="real"
-              locale={locale}
-              rows={(rounds.data ?? []) as CasinoRound[]}
-            />
+          {(showGames || rounds) && (
+            <MoreSection label={t('casino.more')}>
+              {showGames && (
+                <SeedsPanel
+                  space="real"
+                  active={seeds?.data?.find((seed) => !seed.revealed_at) ?? null}
+                />
+              )}
+              {rounds && (
+                <RecentRounds
+                  space="real"
+                  locale={locale}
+                  rows={(rounds.data ?? []) as CasinoRound[]}
+                />
+              )}
+            </MoreSection>
           )}
         </NextIntlClientProvider>
       )}

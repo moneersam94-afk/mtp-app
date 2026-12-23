@@ -8,6 +8,12 @@ import { attachLight, localized, locales, messages } from './support';
 const exact = (amount: string) => formatUsdt(parseUsdt(amount)).text;
 const short = (amount: string) => formatUsdt(parseUsdt(amount), 'short').text;
 
+/** Fair play and the history sit folded under the game: open them once. */
+async function openMore(page: Page) {
+  const more = page.getByTestId('casino-more');
+  if ((await more.getAttribute('open')) === null) await more.locator('summary').click();
+}
+
 /** A new account meets the age card first: confirm it, then the games appear. */
 async function confirmAge(page: Page, button: string) {
   const card = page.getByTestId('casino-age');
@@ -54,7 +60,7 @@ for (const locale of locales) {
       await page.getByRole('button', { name: t.roll.roll, exact: true }).click();
       await expect(page.getByTestId('roll-number')).toBeVisible();
       const payout = parseUsdt(
-        (await page.getByTestId('roll-payout').innerText()).replaceAll(',', ''),
+        (await page.getByTestId('roll-payout').getAttribute('data-payout')) ?? '',
       );
       const after = addUsdt(subtractUsdt(before, parseUsdt('10')), payout);
       await expect(page.getByTestId('roll-chips')).toHaveText(exact(after.toString()));
@@ -63,6 +69,7 @@ for (const locale of locales) {
         body: await page.screenshot({ fullPage: true }),
         contentType: 'image/png',
       });
+      await openMore(page);
       await expect(page.getByTestId('casino-rounds').getByRole('listitem')).toHaveCount(1);
 
       // Changing the client seed reveals the server seed of the pair the round used.
@@ -141,11 +148,12 @@ for (const locale of locales) {
           .click();
         await expect(page.getByTestId(`${game}-payout`)).toBeVisible();
         const payout = parseUsdt(
-          (await page.getByTestId(`${game}-payout`).innerText()).replaceAll(',', ''),
+          (await page.getByTestId(`${game}-payout`).getAttribute('data-payout')) ?? '',
         );
         const after = addUsdt(subtractUsdt(before, parseUsdt('10')), payout);
         await expect(page.getByTestId(`${game}-chips`)).toHaveText(exact(after.toString()));
         await expect(page.getByTestId('casino-chips')).toHaveText(short(after.toString()));
+        await openMore(page);
         await expect(page.getByTestId('casino-rounds').getByRole('listitem')).toHaveCount(1);
 
         const hash = await page.getByTestId('seed-hash').innerText();

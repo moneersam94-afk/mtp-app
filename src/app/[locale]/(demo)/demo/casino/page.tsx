@@ -6,6 +6,7 @@ import { CasinoReset } from '@/components/casino/casino-reset';
 import { CrownRise } from '@/components/casino/crown-rise';
 import { CrownRoll } from '@/components/casino/crown-roll';
 import { GAMES, GamePicker, type Game } from '@/components/casino/game-picker';
+import { MoreSection } from '@/components/casino/more-section';
 import { RecentRounds, type CasinoRound } from '@/components/casino/recent-rounds';
 import { HelpCard } from '@/components/casino/help-card';
 import { AgeCard, LockedCard } from '@/components/casino/safety-cards';
@@ -143,8 +144,10 @@ export default async function Page({ params, searchParams }: PageProps<'/[locale
               )}
             </>
           )}
-          <SeedsPanel active={seeds.data?.find((seed) => !seed.revealed_at) ?? null} />
-          <RecentRounds locale={locale} rows={(rounds.data ?? []) as CasinoRound[]} />
+          <MoreSection label={t('casino.more')}>
+            <SeedsPanel active={seeds.data?.find((seed) => !seed.revealed_at) ?? null} />
+            <RecentRounds locale={locale} rows={(rounds.data ?? []) as CasinoRound[]} />
+          </MoreSection>
           <CasinoReset
             startingChips={mine.starting_chips}
             nextResetAt={mine.next_reset_at}

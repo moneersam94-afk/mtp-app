@@ -6,7 +6,6 @@ import { useRef, useState } from 'react';
 
 import { Button } from '@/components/ui/button';
 import { Notice } from '@/components/ui/display';
-import { ChoiceGroup, CodeField, Radio } from '@/components/ui/field';
 import { useRouter } from '@/i18n/navigation';
 import {
   allowedChance,
@@ -26,6 +25,7 @@ import { BetField } from './bet-stepper';
 import type { CasinoRound } from './recent-rounds';
 import { RecentStrip } from './recent-strip';
 import { RevealStage } from './reveal-stage';
+import { Segmented } from './segmented';
 import { useSafetyHints } from './safety-hints';
 import { useCasinoSound } from './sound';
 import { SoundToggle } from './sound-toggle';
@@ -73,15 +73,14 @@ export function CrownRoll({
   const safety = useSafetyHints(space);
   const sound = useCasinoSound();
   const reveal = useReveal();
-  const [bet, setBet] = useState('');
+  // The smallest bet is ready, so a first round is one tap.
+  const [bet, setBet] = useState(() => D(terms.min_bet).toFixed());
   const [chance, setChance] = useState(terms.default_chance);
   const [over, setOver] = useState(false);
   const [busy, setBusy] = useState(false);
   const [round, setRound] = useState<Round | null>(null);
   // Where the number started: the last result, or 0 before the first round.
   const [from, setFrom] = useState(0);
-  // The last good chance, so the slider stays put while the text is half typed.
-  const [sliderAt, setSliderAt] = useState(terms.default_chance);
   const [problem, setProblem] = useState<string | null>(null);
   // The request id of a bet that may not have reached the database: asking again with the
   // same bet plays it once, and a different bet is a new request.
@@ -140,11 +139,6 @@ export function CrownRoll({
     });
   }
 
-  function changeChance(text: string) {
-    setChance(text);
-    if (allowedChance(text, terms) !== null) setSliderAt(text);
-  }
-
   const shown =
     round === null
       ? null
@@ -158,7 +152,7 @@ export function CrownRoll({
       aria-labelledby="roll-title"
       className="flex flex-col gap-4 rounded-2xl bg-card p-4 sm:p-5"
     >
-      <div className="flex items-start gap-3">
+      <div className="flex items-center gap-3">
         <span
           aria-hidden="true"
           className="inline-flex size-10 shrink-0 items-center justify-center rounded-full bg-muted text-gold"
@@ -169,7 +163,6 @@ export function CrownRoll({
           <h2 id="roll-title" className="text-lg font-semibold">
             {t('title')}
           </h2>
-          <p className="text-muted-foreground">{t('intro')}</p>
         </div>
         <SoundToggle on={sound.on} onToggle={sound.toggle} />
       </div>
@@ -177,7 +170,6 @@ export function CrownRoll({
       <RecentStrip rows={recent} />
 
       <RevealStage running={reveal.running} onSkip={reveal.skip}>
-        {round && !reveal.running && <p className="text-sm text-muted-foreground">{t('result')}</p>}
         <p className="text-center amount-hero font-semibold">
           <bdi
             dir="ltr"
@@ -237,44 +229,46 @@ export function CrownRoll({
       >
         <BetField
           label={t('bet')}
-          hint={(real ? g : t)('betHint', { min: chipsText(terms.min_bet) })}
           value={bet}
           min={terms.min_bet}
-          last={round?.bet ?? recent[0]?.bet ?? null}
           disabled={reveal.running}
           onChange={setBet}
-          error={betError ? (real ? g : t)(`betErrors.${betError}`) : undefined}
+          error={
+            betError
+              ? (real ? g : t)(`betErrors.${betError}`, { min: chipsText(terms.min_bet) })
+              : undefined
+          }
         />
-        <ChoiceGroup legend={t('side')}>
-          <Radio
-            name="roll-side"
-            label={t('under')}
-            checked={!over}
-            onChange={() => setOver(false)}
+        <Segmented
+          legend={t('side')}
+          name="roll-side"
+          value={over ? 'over' : 'under'}
+          disabled={reveal.running}
+          onChange={(side) => setOver(side === 'over')}
+          options={[
+            { value: 'under', label: t('under') },
+            { value: 'over', label: t('over') },
+          ]}
+        />
+        <div className="flex flex-col gap-1">
+          <label htmlFor="roll-chance" className="flex items-baseline justify-between gap-2">
+            <span className="font-semibold">{t('chance')}</span>
+            <bdi dir="ltr" className="font-semibold tabular-nums">
+              {chipsText(chance)}%
+            </bdi>
+          </label>
+          <input
+            id="roll-chance"
+            type="range"
+            min={terms.min_chance}
+            max={terms.max_chance}
+            step="0.01"
+            value={chance}
+            disabled={reveal.running}
+            onChange={(event) => setChance(D(event.target.value).toFixed(2))}
+            className="h-11 w-full accent-gold"
           />
-          <Radio name="roll-side" label={t('over')} checked={over} onChange={() => setOver(true)} />
-        </ChoiceGroup>
-        <CodeField
-          label={t('chance')}
-          hint={t('chanceHint', { min: terms.min_chance, max: terms.max_chance })}
-          inputMode="decimal"
-          value={chance}
-          onChange={(event) => changeChance(event.target.value.trim())}
-          {...(hundredths === null && {
-            error: t('chanceError', { min: terms.min_chance, max: terms.max_chance }),
-          })}
-        />
-
-        <input
-          type="range"
-          aria-label={t('chance')}
-          min={terms.min_chance}
-          max={terms.max_chance}
-          step="0.01"
-          value={sliderAt}
-          onChange={(event) => changeChance(D(event.target.value).toFixed(2))}
-          className="h-11 w-full accent-gold"
-        />
+        </div>
 
         {preview && threshold !== null && (
           <dl
@@ -321,18 +315,14 @@ export function CrownRoll({
         {round && !reveal.running && (
           <div
             data-won={round.won}
+            data-payout={round.payout}
+            data-testid="roll-payout"
             className={cn(
               'flex flex-col gap-2 rounded-xl bg-muted p-4 motion-safe:animate-fade-in',
               round.won && 'ring-2 ring-gold',
             )}
           >
             <Verdict won={round.won} bet={round.bet} payout={round.payout} />
-            <p>
-              {t('paid')}:{' '}
-              <bdi dir="ltr" className="tabular-nums" data-testid="roll-payout">
-                {chipsText(round.payout)}
-              </bdi>
-            </p>
             <p>
               {real ? g('balanceNow') : t('chipsNow')}:{' '}
               <bdi dir="ltr" className="tabular-nums" data-testid="roll-chips">
