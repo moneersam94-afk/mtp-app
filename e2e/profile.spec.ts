@@ -184,7 +184,10 @@ for (const locale of locales) {
       const src = await image.getAttribute('src');
       const response = await page.request.get(src!);
       expect(response.headers()['content-type']).toBe('image/webp');
-      expect(await image.evaluate((img: HTMLImageElement) => img.naturalWidth)).toBe(512);
+      // The browser may load the picture a moment later (lazy loading), so wait for it.
+      await expect
+        .poll(() => image.evaluate((img: HTMLImageElement) => img.naturalWidth))
+        .toBe(512);
 
       // A new picture replaces the old file.
       await file.setInputFiles({ name: 'again.png', mimeType: 'image/png', buffer: PNG });

@@ -20,15 +20,23 @@ type GoogleIdentity = {
       }): void;
       renderButton(
         parent: HTMLElement,
-        options: {
-          type: 'standard';
-          theme: 'outline' | 'filled_black';
-          size: 'large';
-          text: 'continue_with';
-          shape: 'pill';
-          width: number;
-          locale: string;
-        },
+        options:
+          | {
+              type: 'standard';
+              theme: 'outline' | 'filled_black';
+              size: 'large';
+              text: 'continue_with';
+              shape: 'pill';
+              width: number;
+              locale: string;
+            }
+          | {
+              type: 'icon';
+              theme: 'outline' | 'filled_black';
+              size: 'large';
+              shape: 'circle';
+              locale: string;
+            },
       ): void;
     };
   };
@@ -63,11 +71,14 @@ export function GoogleButton({
   locale,
   loadingText,
   onCredential,
+  compact = false,
 }: {
   clientId: string;
   locale: Locale;
   loadingText: string;
   onCredential: (credential: string, nonce: string) => void;
+  /** Google's round icon button, for a row of other ways in. */
+  compact?: boolean;
 }) {
   const container = useRef<HTMLDivElement>(null);
   const callback = useRef(onCredential);
@@ -91,23 +102,46 @@ export function GoogleButton({
       itp_support: true,
     });
     const dark = window.matchMedia('(prefers-color-scheme: dark)').matches;
-    google.accounts.id.renderButton(parent, {
-      type: 'standard',
-      theme: dark ? 'filled_black' : 'outline',
-      size: 'large',
-      text: 'continue_with',
-      shape: 'pill',
-      // Google accepts 200 to 400 pixels.
-      width: Math.min(400, Math.max(200, Math.floor(parent.clientWidth))),
-      locale,
-    });
+    const theme = dark ? 'filled_black' : 'outline';
+    google.accounts.id.renderButton(
+      parent,
+      compact
+        ? { type: 'icon', theme, size: 'large', shape: 'circle', locale }
+        : {
+            type: 'standard',
+            theme,
+            size: 'large',
+            text: 'continue_with',
+            shape: 'pill',
+            // Google accepts 200 to 400 pixels.
+            width: Math.min(400, Math.max(200, Math.floor(parent.clientWidth))),
+            locale,
+          },
+    );
     setReady(true);
-  }, [clientId, locale]);
+  }, [clientId, locale, compact]);
 
   // The script may already be there from an earlier visit to this page.
   useEffect(() => {
     if (window.google) void render();
   }, [render]);
+
+  if (compact) {
+    return (
+      <div className="relative flex size-11 items-center justify-center">
+        <Script src="https://accounts.google.com/gsi/client" onReady={() => void render()} />
+        {!ready && (
+          <span
+            role="status"
+            className="motion-safe:animate-pulse absolute inset-0 rounded-full bg-muted"
+          >
+            <span className="sr-only">{loadingText}</span>
+          </span>
+        )}
+        <div ref={container} className="flex justify-center" data-testid="google-button" />
+      </div>
+    );
+  }
 
   return (
     <div className="flex min-h-11 flex-col items-center justify-center">

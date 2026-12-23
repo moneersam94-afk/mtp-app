@@ -35,7 +35,7 @@ export function LanguageSuggestion() {
       aria-label={t('suggestionLabel')}
       lang="en"
       dir="ltr"
-      className="flex flex-wrap items-center gap-x-4 gap-y-1 border-t bg-card px-4 py-2"
+      className="flex flex-wrap items-center gap-x-4 gap-y-1 border-t bg-popover px-4 py-2"
     >
       <p className="me-auto">{t('suggestionText')}</p>
       <Link

@@ -6,6 +6,7 @@ import { VerifyForm } from '@/components/casino/verify-form';
 import { Notice } from '@/components/ui/display';
 import { Link } from '@/i18n/navigation';
 import { hundredthsText } from '@/lib/casino/roll';
+import { TradingDecimal as D } from '@/lib/money/trading';
 import { screens } from '@/lib/navigation';
 import { readLocale } from '@/lib/read-locale';
 import { supabaseServer } from '@/lib/supabase/server';
@@ -56,14 +57,32 @@ export default async function Page({ params, searchParams }: Props) {
           // A different round is a different form.
           key={mine?.id ?? 'manual'}
           initial={{
+            game: mine?.game === 'rise' || mine?.game === 'wheel' ? mine.game : 'roll',
             serverSeed: mine?.server_seed ?? '',
             clientSeed: mine?.client_seed ?? '',
             nonce: mine ? String(mine.nonce) : '',
             over: mine?.roll_over ?? false,
-            threshold: mine ? hundredthsText(mine.threshold) : '',
+            threshold: mine?.game === 'roll' ? hundredthsText(mine.threshold) : '',
+            target: mine?.game === 'rise' ? D(mine.rise_target).toFixed() : '',
+            edge: mine?.game === 'rise' ? D(mine.rise_edge).toFixed() : '',
+            segments:
+              mine?.game === 'wheel'
+                ? mine.wheel_segments.map((m) => D(m).toFixed()).join(', ')
+                : '',
           }}
           recorded={
-            mine ? { hash: mine.server_seed_hash, result: mine.result, won: mine.won } : null
+            mine
+              ? {
+                  hash: mine.server_seed_hash,
+                  won: mine.won,
+                  key:
+                    mine.game === 'rise'
+                      ? mine.rise_stop
+                      : mine.game === 'wheel'
+                        ? String(mine.wheel_segment)
+                        : String(mine.result),
+                }
+              : null
           }
         />
       </NextIntlClientProvider>
