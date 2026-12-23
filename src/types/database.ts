@@ -5819,6 +5819,30 @@ export type Database = {
         Returns: number;
       };
       admin_get_house_position: { Args: { p_position: number }; Returns: Json };
+      admin_get_member_standing: {
+        Args: { p_user: string };
+        Returns: {
+          capital_average: string;
+          direct_active: number;
+          joining_reward_id: number;
+          joining_reward_status: string;
+          joining_rewards_earned: number;
+          level: string;
+          level_below_since: string;
+          level_notice_sent_at: string;
+          level_pinned: string;
+          level_pinned_until: string;
+          rank_below_since: string;
+          rank_notice_sent_at: string;
+          rank_pinned: string;
+          rank_pinned_until: string;
+          rewards_suspended: boolean;
+          second_active: number;
+          stored_level: string;
+          stored_rank: string;
+          team_rank: string;
+        }[];
+      };
       admin_get_support_ticket: { Args: { p_ticket_id: number }; Returns: Json };
       admin_house_overview: { Args: never; Returns: Json };
       admin_house_setup: { Args: never; Returns: Json };
@@ -5898,6 +5922,27 @@ export type Database = {
           username: string;
         }[];
       };
+      admin_list_joining_rewards: {
+        Args: { p_status?: string };
+        Returns: {
+          amount: string;
+          created_at: string;
+          flags: string[];
+          id: number;
+          referee_email: string;
+          referee_id: string;
+          referrer_email: string;
+          referrer_id: string;
+          release_at: string;
+          review_decision: string;
+          review_reason: string;
+          reviewed_at: string;
+          settled_at: string;
+          status: string;
+          trade_id: number;
+          unpaid_reason: string;
+        }[];
+      };
       admin_list_kyc: {
         Args: { p_status?: string };
         Returns: {
@@ -5918,6 +5963,18 @@ export type Database = {
           same_number_users: number;
           status: string;
           user_id: string;
+        }[];
+      };
+      admin_list_member_changes: {
+        Args: { p_user: string };
+        Returns: {
+          created_at: string;
+          created_by: string;
+          from_value: string;
+          kind: string;
+          reason: string;
+          scope: string;
+          to_value: string;
         }[];
       };
       admin_list_monthly_boards: {
@@ -6044,12 +6101,14 @@ export type Database = {
           id: number;
           kyc_status: string;
           net: string;
+          priority: boolean;
           problem: string;
           problem_detail: string;
           sent_before: number;
           status: string;
           tx_hash: string;
           user_id: string;
+          user_level: string;
           user_paused: boolean;
         }[];
       };

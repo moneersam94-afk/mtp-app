@@ -52,6 +52,15 @@
 
 ## سجل التسليم
 
+### 2026-12-23 · Claude (Opus) · 2.1 الجزء D1: مزايا المستويات وقراءات الأدمن (فرع `claude/admin-levels-d`، فوق C)
+
+- قاعدة البيانات فقط؛ الشاشات في D2. الترحيل `20270201130000_level_admin.sql`.
+- حد السحب اليومي لكل مستوى (`levels.<level>.daily_withdrawal_limit`، يقبل «بلا حد»): فارغ حتى يحدده المالك. الترتيب: حد المشترك من الأدمن، ثم حد مستواه إن وُجد، ثم حد المنصة. عدد السحوبات اليومي يبقى للمنصة.
+- أولوية السحب لكل مستوى (`levels.<level>.withdrawal_priority`): من الذهبي فأعلى كما في CLAUDE.md ووافق عليه المالك في السؤال 8. `admin_list_withdrawals` صار يعيد `user_level` و`priority`، والطلبات المنتظرة ذات الأولوية أولًا.
+- قراءات للأدمن بصلاحية `subscribers.read`: `admin_get_member_standing` (المستوى والرتبة والتثبيت والعدّادات ومكافأة الانضمام)، و`admin_list_member_changes` (سجل المستوى والرتبة)، و`admin_list_joining_rewards` (قائمة المراجعة أولًا ثم المعلّقة).
+- الصفقات الخاصة بأقل مستوى تنتظر قرار المالك: كيف يراها من هو أقل من المستوى.
+- الاختبارات `supabase/tests/level_admin.test.sql` (24 فحصًا) تعمل في CI.
+
 ### 2026-12-23 · Claude (Opus) · 2.1 الجزء C: مكافأة الانضمام وعكس الحصص (فرع `claude/referral-reward-c` فوق الجزء B)
 
 - مكافأة الانضمام تُصرف مرة واحدة لكل مدعو، لحظة تأهله بقاعدة لوحة الإحالة الموجودة (`referral_qualifications`: هوية معتمدة وأول صفقة حقيقية مغلقة ≥ `referral.join_reward_min_trade`). تذهب للمُحيل المباشر فقط، من `marketing_budget` إلى `pending_rewards`، وتُحسب ضمن إنفاق الشهر (`marketing_spent_this_month`).
