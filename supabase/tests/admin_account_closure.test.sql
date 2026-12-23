@@ -71,7 +71,7 @@ insert into auth.users (id, email, email_confirmed_at, phone, raw_user_meta_data
 select private.bootstrap_owner('00000000-0000-4000-8000-0000000000f0', 'Test owner');
 
 -- a1: no money left, a username, a picture, every way in, a device with its address.
-update public.profiles set username = 'alpha_one', avatar_path = pg_temp.u('a1') || '/me.png'
+update public.profiles set username = 'alpha_one', avatar_path = pg_temp.u('a1') || '/' || pg_temp.u('c8') || '.webp'
   where id = pg_temp.u('a1');
 create temp table tree_before as
   select id, referrer_id, referral_code from public.profiles where id = pg_temp.u('a1');
@@ -146,7 +146,7 @@ select is(pg_temp.close(pg_temp.u('a1'), pg_temp.ticket(pg_temp.u('a1')), 'Asked
   '00000000-0000-4000-8000-00000000e001'), 'no error', 'the owner closes a1');
 select is(
   (select public.admin_close_account(pg_temp.u('a1'), 1, 'Asked in their ticket', '00000000-0000-4000-8000-00000000e001')),
-  pg_temp.u('a1') || '/me.png', 'it returns the picture''s file to delete, again on a repeat'
+  pg_temp.u('a1') || '/' || pg_temp.u('c8') || '.webp', 'it returns the picture''s file to delete, again on a repeat'
 );
 select is((select count(*)::integer from public.account_closures), 1, 'closed once');
 select is(pg_temp.close(pg_temp.u('a1'), pg_temp.ticket(pg_temp.u('a1'))), 'PT409:closed',
