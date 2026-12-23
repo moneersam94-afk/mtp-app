@@ -284,7 +284,12 @@ for (const locale of locales) {
       await close.getByLabel(s.close.reason).fill('Asked in their ticket');
       await close.getByLabel(appCode, { exact: true }).fill(await freshCode(totp));
       await close.getByRole('button', { name: s.close.submit }).click();
-      await expect(admin.getByText(s.done.closed)).toBeVisible({ timeout: 15_000 });
+      // On a refusal, fail with what the screen said rather than a missing message.
+      await expect(admin.getByText(s.done.closed).or(admin.getByRole('alert'))).toBeVisible({
+        timeout: 15_000,
+      });
+      expect(await admin.getByRole('alert').allInnerTexts()).toEqual([]);
+      await expect(admin.getByText(s.done.closed)).toBeVisible();
       await admin.reload();
       await expect(admin.getByTestId('subscriber-closed')).toHaveText(s.closedTag);
       await expect(admin.getByTestId('account-closure')).toContainText('Asked in their ticket');
