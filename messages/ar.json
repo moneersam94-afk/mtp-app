@@ -5357,6 +5357,23 @@
           "error": "لم تتم العملية. تحقق من اتصالك وحاول مرة أخرى."
         }
       }
+    },
+    "play": {
+      "skip": "المس هنا لعرض النتيجة فورًا",
+      "repeatBet": "كرر آخر رهان (<n>{bet}</n>)",
+      "soundOn": "الصوت: يعمل",
+      "soundOff": "الصوت: مغلق",
+      "recent": "آخر النتائج",
+      "recentWon": "رابحة",
+      "recentLost": "خاسرة",
+      "wonAmount": "ربحت <n>{amount}</n>",
+      "lostAmount": "خسرت <n>{amount}</n>",
+      "net": "الربح الصافي <n>+{amount}</n>",
+      "returned": "رجع لك <n>{amount}</n>",
+      "betLess": "أنقص الرهان",
+      "betMore": "زد الرهان",
+      "targetLess": "أنقص الهدف",
+      "targetMore": "زد الهدف"
     }
   }
 }

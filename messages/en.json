@@ -5357,6 +5357,23 @@
           "error": "It did not go through. Check your connection and try again."
         }
       }
+    },
+    "play": {
+      "skip": "Tap here to see the result now",
+      "repeatBet": "Repeat last bet (<n>{bet}</n>)",
+      "soundOn": "Sound: on",
+      "soundOff": "Sound: off",
+      "recent": "Latest results",
+      "recentWon": "won",
+      "recentLost": "lost",
+      "wonAmount": "You won <n>{amount}</n>",
+      "lostAmount": "You lost <n>{amount}</n>",
+      "net": "Net gain <n>+{amount}</n>",
+      "returned": "You got back <n>{amount}</n>",
+      "betLess": "Lower the bet",
+      "betMore": "Raise the bet",
+      "targetLess": "Lower the target",
+      "targetMore": "Raise the target"
     }
   }
 }
