@@ -54,7 +54,7 @@ export function previewRoll(
 /** A bet is a plain decimal with up to 6 decimals, at least the minimum and within the chips. */
 export function betProblem(
   bet: string,
-  terms: RollTerms,
+  terms: { min_bet: string },
   chips: string,
 ): 'format' | 'min' | 'chips' | null {
   if (!/^(0|[1-9]\d{0,13})(\.\d{1,6})?$/.test(bet)) return 'format';

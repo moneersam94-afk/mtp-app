@@ -28,6 +28,9 @@ e2e/.auth/
 # The owner's wallet settings and address pools stay on the owner's computer.
 tools/wallet/*.json
 !tools/wallet/wallet.config.example.json
+# The wallet window's own Edge profile and the pool files it writes.
+tools/wallet/.edge-profile/
+tools/wallet/pools/
 # The pool files the tool writes where it runs.
 pool-*.json
 .vercel/
