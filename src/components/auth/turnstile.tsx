@@ -185,11 +185,14 @@ export function useCaptcha(siteKey: string, locale: Locale, action: string | nul
     widget: action && (
       <div className="empty:hidden" data-testid="turnstile">
         <div ref={container} hidden={failed} />
-        {state !== 'ready' && (
-          <p role="status" className="text-center text-sm text-muted-foreground">
-            {t(state)}
-          </p>
-        )}
+        {/* 24px with text or empty, so the form never moves when the check finishes: the
+            Arabic font's line (23.25px) is taller than text-sm's 20px. */}
+        <p
+          role="status"
+          className="flex min-h-6 items-center justify-center text-center text-sm text-muted-foreground"
+        >
+          {state !== 'ready' && t(state)}
+        </p>
         {failed && (
           <Button variant="plain" data-testid="captcha-retry" onClick={retry}>
             {t('retry')}

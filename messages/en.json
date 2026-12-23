@@ -483,7 +483,13 @@
       "referralGen2": "Referral rewards: second generation",
       "joiningRewards": "Joining rewards",
       "challengeRewards": "Challenge rewards",
-      "monthNote": "Months in UTC."
+      "monthNote": "Months in UTC.",
+      "groups": {
+        "money": "Deposits and withdrawals",
+        "results": "Trade results",
+        "fees": "Fees paid",
+        "rewards": "Rewards"
+      }
     },
     "history": {
       "title": "History",
@@ -2933,7 +2939,9 @@
       "pickOne": "Choose at least one instrument.",
       "rules": "A trade is skipped, with a notice, when your share is below its minimum, its cap is full or no trades are left this week. When many join at once, those who turned it on first go first.",
       "save": "Save",
-      "saved": "Saved."
+      "saved": "Saved.",
+      "on": "On",
+      "off": "Off"
     }
   },
   "identity": {
@@ -3091,7 +3099,9 @@
       "loadFailed": "Notifications could not be loaded. Try again in a moment.",
       "actionFailed": "That did not work. Try again.",
       "preferences": "Notification settings",
-      "live": "New notifications appear here as they arrive."
+      "live": "New notifications appear here as they arrive.",
+      "today": "Today",
+      "yesterday": "Yesterday"
     },
     "categories": {
       "security": "Security",
@@ -3599,7 +3609,11 @@
       "submitSell": "Place sell order",
       "soon": "Coming soon",
       "lockedReal": "Execution is not available yet: no order is sent and no money is held.",
-      "lockedDemo": "Demo trading opens soon: no order is sent for now."
+      "lockedDemo": "Demo trading opens soon: no order is sent for now.",
+      "notes": "How the order is filled",
+      "shareLabel": "Share of the available balance",
+      "shareAll": "All",
+      "addLevels": "Add a stop and a target"
     },
     "positions": {
       "title": "My open positions",
@@ -4466,7 +4480,8 @@
       "fee": "Fee",
       "cap": "Per trade",
       "unlimited": "No limit",
-      "later": "Set later"
+      "later": "Set later",
+      "level": "Level"
     },
     "rules": {
       "title": "How levels work",
