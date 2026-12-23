@@ -2,7 +2,7 @@ begin;
 
 create extension if not exists pgtap with schema extensions;
 
-select plan(70);
+select plan(71);
 
 create function pg_temp.sign_in(user_id uuid, aal text, code_seconds_ago integer)
 returns void
@@ -105,24 +105,30 @@ select results_eq(
       ('levels.bronze.performance_fee', '"15"'),
       ('levels.bronze.trade_cap', '"500"'),
       ('levels.bronze.weekly_trades', '"5"'),
+      ('levels.bronze.withdrawal_priority', 'false'),
       ('levels.capital_average_period', '"P7D"'),
       ('levels.diamond.min_capital', '"50000"'),
       ('levels.diamond.performance_fee', '"10"'),
       ('levels.diamond.trade_cap', '"unlimited"'),
       ('levels.diamond.weekly_trades', '"unlimited"'),
+      ('levels.diamond.withdrawal_priority', 'true'),
       ('levels.downgrade_grace', '"P14D"'),
+      ('levels.downgrade_notice', '"P7D"'),
       ('levels.gold.min_capital', '"2500"'),
       ('levels.gold.performance_fee', '"13"'),
       ('levels.gold.trade_cap', '"10000"'),
       ('levels.gold.weekly_trades', '"12"'),
+      ('levels.gold.withdrawal_priority', 'true'),
       ('levels.platinum.min_capital', '"10000"'),
       ('levels.platinum.performance_fee', '"12"'),
       ('levels.platinum.trade_cap', '"50000"'),
       ('levels.platinum.weekly_trades', '"20"'),
+      ('levels.platinum.withdrawal_priority', 'true'),
       ('levels.silver.min_capital', '"500"'),
       ('levels.silver.performance_fee', '"14"'),
       ('levels.silver.trade_cap', '"2500"'),
       ('levels.silver.weekly_trades', '"8"'),
+      ('levels.silver.withdrawal_priority', 'false'),
       ('notifications.hourly_limit', '"30"'),
       ('notifications.retention', '"P12M"'),
       ('platform.maintenance_mode', 'false'),
@@ -133,6 +139,7 @@ select results_eq(
       ('ranks.ambassador.gen2_active', '"0"'),
       ('ranks.ambassador.gen2_share', '"5"'),
       ('ranks.downgrade_grace', '"P1M"'),
+      ('ranks.downgrade_notice', '"P7D"'),
       ('ranks.gold_ambassador.direct_active', '"20"'),
       ('ranks.gold_ambassador.gen1_share', '"20"'),
       ('ranks.gold_ambassador.gen2_active', '"20"'),
@@ -147,6 +154,7 @@ select results_eq(
       ('ranks.partner.gen2_share', '"10"'),
       ('referral.cookie_lifetime', '"P30D"'),
       ('referral.enabled', 'false'),
+      ('referral.hold_on_flag', 'true'),
       ('referral.join_reward', '"5"'),
       ('referral.join_reward_hold', '"P7D"'),
       ('referral.join_reward_min_trade', '"50"'),
@@ -200,12 +208,21 @@ select results_eq(
       ('house.max_user_margin'), ('house.min_age'), ('house.outage_alert_minutes'), ('house.pending_order_days'),
       ('house.price_max_age_seconds'), ('house.price_tolerance_percent'), ('house.stop_out_percent'),
       ('house.stress_move_percent'), ('house.total_exposure_cap'), ('house.warning_percent'),
-      ('legal.retention_period'), ('levels.downgrade_notice'),
+      ('legal.retention_period'),
+      ('levels.bronze.daily_withdrawal_limit'), ('levels.diamond.daily_withdrawal_limit'),
+      ('levels.gold.daily_withdrawal_limit'), ('levels.platinum.daily_withdrawal_limit'),
+      ('levels.silver.daily_withdrawal_limit'),
       ('marketing.monthly_budget'), ('risk.max_open_exposure'), ('risk.max_trade_size'),
       ('security.login_attempts'), ('security.login_window'), ('security.otp_attempts'),
       ('security.otp_window')
   $$,
   'every value nobody gave is still empty'
+);
+select is(
+  (select array_agg(private.setting_value(k)::text order by k)
+   from unnest(array['levels.downgrade_notice', 'ranks.downgrade_notice']) k),
+  array['"P7D"', '"P7D"'],
+  'the owner set seven days of notice before a level or a rank goes down'
 );
 
 select is(

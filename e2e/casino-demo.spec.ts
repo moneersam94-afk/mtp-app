@@ -3,7 +3,7 @@ import { expect, test, type Page } from '@playwright/test';
 import { addUsdt, parseUsdt, subtractUsdt } from '../src/lib/money';
 import { formatUsdt } from '../src/lib/money/format';
 import { newEmail, openCasinoDemo, signInWithEmail, standInForGoogle } from './auth-support';
-import { localized, locales, messages } from './support';
+import { attachLight, localized, locales, messages } from './support';
 
 const exact = (amount: string) => formatUsdt(parseUsdt(amount)).text;
 const short = (amount: string) => formatUsdt(parseUsdt(amount), 'short').text;
@@ -47,6 +47,7 @@ for (const locale of locales) {
         body: await page.screenshot({ fullPage: true }),
         contentType: 'image/png',
       });
+      await attachLight(page, (name, options) => testInfo.attach(name, options), 'casino');
 
       await page.getByRole('button', { name: t.roll.roll, exact: true }).click();
       await expect(page.getByTestId('roll-number')).toBeVisible();
@@ -56,6 +57,10 @@ for (const locale of locales) {
       const after = addUsdt(subtractUsdt(before, parseUsdt('10')), payout);
       await expect(page.getByTestId('roll-chips')).toHaveText(exact(after.toString()));
       await expect(page.getByTestId('casino-chips')).toHaveText(short(after.toString()));
+      await testInfo.attach('casino-played', {
+        body: await page.screenshot({ fullPage: true }),
+        contentType: 'image/png',
+      });
       await expect(page.getByTestId('casino-rounds').getByRole('listitem')).toHaveCount(1);
 
       // Changing the client seed reveals the server seed of the pair the round used.

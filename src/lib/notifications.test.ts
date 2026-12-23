@@ -32,6 +32,9 @@ const migration = [
   '20270119100000_web3_wallets.sql',
   '20270130100000_casino_real.sql',
   '20270131110000_casino_oversight.sql',
+  '20270202100000_level_engine.sql',
+  '20270202110000_rank_engine.sql',
+  '20270202120000_joining_reward.sql',
   '20270210100000_admin_account_freeze.sql',
   '20270211100000_admin_account_security.sql',
 ]
