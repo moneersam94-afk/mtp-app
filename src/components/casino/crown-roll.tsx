@@ -17,10 +17,12 @@ import {
   thresholdFor,
   type RollTerms,
 } from '@/lib/casino/roll';
+import { realHint } from '@/lib/casino/real';
 import { supabaseBrowser } from '@/lib/supabase/browser';
 import { cn } from '@/lib/utils';
 
 import { useSafetyHints } from './safety-hints';
+import type { Space } from './space';
 
 type Round = {
   result: number;
@@ -42,18 +44,26 @@ const KNOWN = [
  * Crown Roll in the demo. The preview is display only; the result, the win and the payout
  * come from the database, which plays the round with the player's seed pair.
  */
-export function CrownRoll({ terms, chips }: { terms: RollTerms; chips: string }) {
+export function CrownRoll({
+  terms,
+  chips,
+  space = 'demo',
+}: {
+  terms: RollTerms;
+  chips: string;
+  space?: Space;
+}) {
   const t = useTranslations('casino.roll');
+  const g = useTranslations('casino.real.game');
+  const real = space === 'real';
   const router = useRouter();
-  const safety = useSafetyHints();
+  const safety = useSafetyHints(space);
   const [bet, setBet] = useState('');
   const [chance, setChance] = useState(terms.default_chance);
   const [over, setOver] = useState(false);
   const [busy, setBusy] = useState(false);
   const [round, setRound] = useState<Round | null>(null);
-  const [problem, setProblem] = useState<(typeof KNOWN)[number] | 'betNumber' | 'error' | null>(
-    null,
-  );
+  const [problem, setProblem] = useState<string | null>(null);
   // The request id of a bet that may not have reached the database: asking again with the
   // same bet plays it once, and a different bet is a new request.
   const attempt = useRef<{ key: string; id: string } | null>(null);
@@ -72,17 +82,22 @@ export function CrownRoll({ terms, chips }: { terms: RollTerms; chips: string })
     safety.reset();
     const key = `${bet}|${threshold}|${over}`;
     if (attempt.current?.key !== key) attempt.current = { key, id: crypto.randomUUID() };
-    const { data, error } = await supabaseBrowser().rpc('play_casino_demo_roll', {
+    const args = {
       p_bet: bet,
       p_threshold: threshold,
       p_over: over,
       p_request_id: attempt.current.id,
-    });
+    };
+    const client = supabaseBrowser();
+    // Real rounds answer with the casino balance, demo rounds with the chips.
+    const { data, error } = real
+      ? await client.rpc('play_casino_real_roll', args)
+      : await client.rpc('play_casino_demo_roll', args);
     setBusy(false);
     const played = data?.[0];
     if (error || !played) {
       if (safety.handle(error?.hint)) return;
-      const hint = KNOWN.find((known) => known === error?.hint);
+      const hint = real ? realHint(error?.hint) : KNOWN.find((known) => known === error?.hint);
       setProblem(hint ?? (error?.message === 'The bet is a number' ? 'betNumber' : 'error'));
       return;
     }
@@ -91,7 +106,7 @@ export function CrownRoll({ terms, chips }: { terms: RollTerms; chips: string })
       result: played.result,
       won: played.won,
       payout: played.payout,
-      chips: played.chips,
+      chips: 'balance' in played ? played.balance : played.chips,
     });
     // The chips card, the seeds and the recent rounds belong to the page.
     router.refresh();
@@ -128,11 +143,11 @@ export function CrownRoll({ terms, chips }: { terms: RollTerms; chips: string })
       >
         <CodeField
           label={t('bet')}
-          hint={t('betHint', { min: chipsText(terms.min_bet) })}
+          hint={(real ? g : t)('betHint', { min: chipsText(terms.min_bet) })}
           inputMode="decimal"
           value={bet}
           onChange={(event) => setBet(event.target.value.trim())}
-          {...(betError && { error: t(`betErrors.${betError}`) })}
+          {...(betError && { error: (real ? g : t)(`betErrors.${betError}`) })}
         />
         <ChoiceGroup legend={t('side')}>
           <Radio
@@ -178,7 +193,12 @@ export function CrownRoll({ terms, chips }: { terms: RollTerms; chips: string })
         )}
 
         {safety.ui}
-        {problem && <Notice kind="error" title={t(`errors.${problem}`)} />}
+        {problem && (
+          <Notice
+            kind="error"
+            title={real ? g(`errors.${problem as 'error'}`) : t(`errors.${problem as 'error'}`)}
+          />
+        )}
 
         <Button type="submit" size="large" busy={busy} disabled={!ready}>
           {t('roll')}
@@ -210,7 +230,7 @@ export function CrownRoll({ terms, chips }: { terms: RollTerms; chips: string })
               </bdi>
             </p>
             <p>
-              {t('chipsNow')}:{' '}
+              {real ? g('balanceNow') : t('chipsNow')}:{' '}
               <bdi dir="ltr" className="tabular-nums" data-testid="roll-chips">
                 {chipsText(round.chips)}
               </bdi>
