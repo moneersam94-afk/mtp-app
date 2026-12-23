@@ -151,14 +151,18 @@ export function CrownRise({
           >
             <div className="flex min-w-0 flex-col">
               <dt className="text-sm text-muted-foreground">{t('chance')}</dt>
-              <dd className="font-semibold tabular-nums" dir="ltr">
-                {chipsText(preview.chance)}%
+              <dd className="font-semibold">
+                <bdi dir="ltr" className="tabular-nums">
+                  {chipsText(preview.chance)}%
+                </bdi>
               </dd>
             </div>
             <div className="flex min-w-0 flex-col">
               <dt className="text-sm text-muted-foreground">{t('payoutIfWin')}</dt>
-              <dd className="font-semibold wrap-anywhere tabular-nums" dir="ltr">
-                {preview.payout ? chipsText(preview.payout) : '—'}
+              <dd className="font-semibold wrap-anywhere">
+                <bdi dir="ltr" className="tabular-nums">
+                  {preview.payout ? chipsText(preview.payout) : '—'}
+                </bdi>
               </dd>
             </div>
             <p className="col-span-2 text-sm text-muted-foreground">
@@ -188,8 +192,10 @@ export function CrownRise({
             className="flex flex-col gap-2 rounded-xl bg-muted p-4 motion-safe:animate-fade-in"
           >
             <p className="text-sm text-muted-foreground">{t('result')}</p>
-            <p className="amount-hero font-semibold tabular-nums" dir="ltr" data-testid="rise-stop">
-              ×{round.stop}
+            <p className="amount-hero font-semibold">
+              <bdi dir="ltr" className="tabular-nums" data-testid="rise-stop">
+                ×{round.stop}
+              </bdi>
             </p>
             <p className="text-sm text-muted-foreground">
               {t('targetWas')} <bdi dir="ltr">×{chipsText(round.target)}</bdi>

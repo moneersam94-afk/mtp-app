@@ -8,7 +8,7 @@ import {
   sql,
   standInForGoogle,
 } from './auth-support';
-import { localized, locales, messages } from './support';
+import { attachLight, localized, locales, messages } from './support';
 import { addAuthenticator, userId } from './trade-support';
 
 // The wheel table below returns 95% (the approved house edge is 5%), wins 3 spins in 10.
@@ -68,6 +68,12 @@ for (const locale of locales) {
         body: await page.screenshot({ fullPage }),
         contentType: 'image/png',
       });
+      await attachLight(
+        page,
+        (name, options) => testInfo.attach(name, options),
+        'casino-admin',
+        fullPage,
+      );
 
       // The preview follows what is typed, with exact decimals.
       const wheel = page.getByRole('region', { name: c.wheel.title });

@@ -10,6 +10,7 @@ const sections = [
   'withdrawals',
   'kyc',
   'subscribers',
+  'levels',
   'support',
   'challenges',
   'competitions',
