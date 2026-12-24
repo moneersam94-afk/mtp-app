@@ -1,6 +1,7 @@
 import { expect, test as setup } from '@playwright/test';
 
 import {
+  accessTokenOf,
   newEmail,
   signInWithEmail,
   sql,
@@ -11,24 +12,15 @@ import {
 import { ADMIN_STORAGE_STATE } from './storage-state';
 import { addAuthenticator, userId } from './trade-support';
 
-// The first request to each Edge function starts its runtime; do it before any test needs one.
-setup('wake the local Edge functions', async () => {
-  setup.setTimeout(90_000);
-  await warmUpEdgeFunctions([
-    'house-trading',
-    'house-market',
-    'web3-auth',
-    'demo-market',
-    'demo-trading',
-  ]);
-});
-
 // One signed-in account for every test that only needs to see the app.
 setup('sign in the shared test account', async ({ page, context }) => {
+  setup.setTimeout(150_000);
   await standInForGoogle(context);
   await signInWithEmail(page, 'ar', newEmail('shared'));
   await expect(page).toHaveURL(/\/demo\/wallet$/);
   await context.storageState({ path: STORAGE_STATE });
+  // Start every Edge function before any test needs one; two of them ask for a signed-in user.
+  await warmUpEdgeFunctions(await accessTokenOf(context));
 });
 
 // An owner for the Apple audit of the admin screens: the role, then an authenticator, so
