@@ -7359,6 +7359,15 @@ export type Database = {
           shortfall: string;
         }[];
       };
+      admin_unlink_sign_in: {
+        Args: {
+          p_method: string;
+          p_reason: string;
+          p_request_id: string;
+          p_user: string;
+        };
+        Returns: number;
+      };
       admin_withdraw_casino_reserve: {
         Args: { p_amount: string; p_reason: string; p_request_id: string };
         Returns: number;
