@@ -2,7 +2,7 @@ begin;
 
 create extension if not exists pgtap with schema extensions;
 
-select plan(24);
+select plan(31);
 
 -- What still reaches a closed account (owner's decisions of 2026-12-24): a deposit is held
 -- with its own reason and never released to it, and as a referrer it earns nothing.
@@ -160,6 +160,20 @@ select is(pg_temp.bal('marketing_budget'), 12::numeric, 'the marketing budget ke
 
 select is((select coalesce(sum(abs(a.balance)), 0) from public.ledger_accounts a where a.owner_id = pg_temp.u('02')),
   0::numeric, 'every balance of the closed account is still zero');
+
+-- Reopened: the held money can be given to its owner --------------------------------------------
+
+select is(pg_temp.hint(format('select public.admin_reopen_account(%L, ''r-again@example.test'', ''Asked to come back'', gen_random_uuid())',
+  pg_temp.u('02'))), 'no error', 'r''s account is reopened');
+select is((pg_temp.dep('0xlate:0')).status, 'held', 'the late deposit is still held: reopening releases nothing');
+select is(pg_temp.hint(format('select public.release_held_deposit(%s, ''Account reopened'', gen_random_uuid())',
+  (pg_temp.dep('0xlate:0')).id)), 'no error', 'the admin releases it with the usual action');
+select is(pg_temp.bal('available', pg_temp.u('02')), 25::numeric, 'and r has the money');
+select is(pg_temp.bal('pending_deposits'), 0::numeric, 'which left the suspense account');
+select pg_temp.arrive('0xnew:0', '0x' || repeat('02', 20), '5');
+select isnt((pg_temp.dep('0xnew:0')).hold_reason, 'account_closed', 'a new deposit follows the usual rules again');
+select is(private.referral_share(pg_temp.u('02'), 1), private.setting_numeric('ranks.member.gen1_share'),
+  'r earns its referral share again');
 select is_empty($$ select * from private.ledger_problems() $$, 'the ledger is healthy');
 
 select * from finish();

@@ -1373,6 +1373,7 @@
         "exported": "The file was downloaded.",
         "adjusted": "The balance was adjusted and the subscriber was notified.",
         "closed": "The account is closed.",
+        "reopened": "The account is open again. Withdrawals are held for 48 hours.",
         "googleUnlinked": "Google is unlinked. Withdrawals are held for 48 hours.",
         "walletUnlinked": "The wallet is unlinked. Withdrawals are held for 48 hours."
       },
@@ -1413,6 +1414,7 @@
         "notEmpty": "A balance of this account is not zero. Ask the subscriber to withdraw first, and wait for open trades to close.",
         "heldDeposit": "A deposit of this account is held for review. Settle it first.",
         "alreadyClosed": "This account is already closed. Reload the page.",
+        "notClosed": "This account is not closed. Reload the page.",
         "notLinked": "It is no longer linked. Reload the page.",
         "lastMethod": "The account would have no way in: its email is not confirmed. Change the email first."
       },
@@ -1488,7 +1490,8 @@
           "set_address": "Withdrawal address set",
           "revoke_address": "Withdrawal address removed",
           "unlink_google": "Google unlinked",
-          "unlink_wallet": "Wallet unlinked"
+          "unlink_wallet": "Wallet unlinked",
+          "reopen": "Account reopened"
         }
       },
       "security": {
@@ -1622,13 +1625,18 @@
         "submit": "Adjust the balance"
       },
       "close": {
-        "explain": "Only at the subscriber’s request, on their own support ticket, once every balance is zero and no deposit of theirs is held. It signs them out, removes every way to sign in and their personal data (email, phone, username, picture, device addresses). Financial records, identity documents and their place in the referral tree stay. This cannot be undone.",
+        "explain": "Only at the subscriber’s request, on their own support ticket, once every balance is zero and no deposit of theirs is held. It signs them out, removes every way to sign in and their personal data (email, phone, username, picture, device addresses). Financial records, identity documents and their place in the referral tree stay. You can reopen it here later with a new email, but what is removed does not come back.",
         "reason": "Reason",
         "submit": "Close the account",
         "closed": "This account is closed.",
         "closedAt": "Closed on",
         "closedBy": "By",
-        "ticket": "Ticket"
+        "ticket": "Ticket",
+        "reopen": {
+          "title": "Reopen the account",
+          "explain": "Check the person first, for example against their approved identity documents. The account opens with a new email that no other account uses, which counts as confirmed, and the subscriber signs in with a code sent to it. Balances, history, the identity check and the place in the referral tree are there again. The username, picture, password, Google, wallet, passkeys and authenticator app are not: the subscriber sets them up again. Withdrawals are held for 48 hours, a freeze still in force stays, and the subscriber is told at the new email.",
+          "submit": "Reopen the account"
+        }
       },
       "closedTag": "Closed"
     },
@@ -3726,6 +3734,10 @@
         "closed": {
           "title": "Your account is closed",
           "body": "Your account was closed as you asked. We removed your personal data, and keep financial records only for as long as the law requires. If you did not ask for this, contact us right away."
+        },
+        "reopened": {
+          "title": "Your account is open again",
+          "body": "Support reopened your account with this email address. Sign in with a code sent to it. Your balances, history and identity check are as they were. Choose your username again, and set up your authenticator app, Google and wallet again if you use them. If you did not ask for this, contact support now."
         }
       },
       "announcement": {

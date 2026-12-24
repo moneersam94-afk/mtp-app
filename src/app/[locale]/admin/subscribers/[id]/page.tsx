@@ -10,6 +10,7 @@ import {
   AdjustBalanceForm,
   ChangeEmailForm,
   CloseAccountForm,
+  ReopenAccountForm,
   ChangeUsernameForm,
   MessageForm,
   PictureActions,
@@ -63,6 +64,7 @@ const ACCOUNT_ACTIONS = [
   'change_username',
   'set_address',
   'revoke_address',
+  'reopen',
 ] as const;
 const isAccountAction = (action: string): action is (typeof ACCOUNT_ACTIONS)[number] =>
   (ACCOUNT_ACTIONS as readonly string[]).includes(action);
@@ -748,28 +750,32 @@ async function Profile({
 
       <Card title={t('sections.close')} id="close">
         {closure ? (
-          <Notice title={t('close.closed')}>
-            <div className="flex flex-col gap-1" data-testid="account-closure">
-              <span>
-                {t('close.closedAt')}: {time(closure.closed_at)}
-                {closure.closed_by && (
-                  <>
-                    {' · '}
-                    {t('close.closedBy')}: <bdi>{closure.closed_by}</bdi>
-                  </>
-                )}
-              </span>
-              <span>
-                {t('close.ticket')}:{' '}
-                <Link href={`/admin/support/${closure.ticket_id}`} className="underline">
-                  #{closure.ticket_id}
-                </Link>
-              </span>
-              <span>
-                <bdi>{closure.reason}</bdi>
-              </span>
-            </div>
-          </Notice>
+          <>
+            <Notice title={t('close.closed')}>
+              <div className="flex flex-col gap-1" data-testid="account-closure">
+                <span>
+                  {t('close.closedAt')}: {time(closure.closed_at)}
+                  {closure.closed_by && (
+                    <>
+                      {' · '}
+                      {t('close.closedBy')}: <bdi>{closure.closed_by}</bdi>
+                    </>
+                  )}
+                </span>
+                <span>
+                  {t('close.ticket')}:{' '}
+                  <Link href={`/admin/support/${closure.ticket_id}`} className="underline">
+                    #{closure.ticket_id}
+                  </Link>
+                </span>
+                <span>
+                  <bdi>{closure.reason}</bdi>
+                </span>
+              </div>
+            </Notice>
+            <h3 className="font-semibold">{t('close.reopen.title')}</h3>
+            <ReopenAccountForm userId={account.id} />
+          </>
         ) : (
           <CloseAccountForm userId={account.id} />
         )}

@@ -40,6 +40,7 @@ export type SubscriberErrorKey =
   | 'notEmpty'
   | 'heldDeposit'
   | 'alreadyClosed'
+  | 'notClosed'
   | 'notFound';
 
 const CONFLICTS: Record<string, SubscriberErrorKey> = {
@@ -63,6 +64,7 @@ const CONFLICTS: Record<string, SubscriberErrorKey> = {
   not_empty: 'notEmpty',
   held_deposit: 'heldDeposit',
   closed: 'alreadyClosed',
+  not_closed: 'notClosed',
 };
 
 const REFUSED_VALUES: Record<string, SubscriberErrorKey> = {
@@ -500,7 +502,7 @@ export const readMessages = (raw: unknown): AdminMessage[] =>
 export const inLanguage = (text: Text, locale: 'ar' | 'en') =>
   text[locale] ?? text.ar ?? text.en ?? '';
 
-/** The account's closure (task 1.17), or null while it is open. */
+/** The account's closure in force (task 1.17), or null while it is open or was reopened. */
 export type AccountClosure = {
   closed_at: string;
   reason: string;

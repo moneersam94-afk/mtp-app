@@ -43,7 +43,8 @@ type Done =
   | 'broadcastSent'
   | 'exported'
   | 'adjusted'
-  | 'closed';
+  | 'closed'
+  | 'reopened';
 type Problem = SubscriberErrorKey | 'wrongAppCode' | 'tooMany';
 type Outcome = { kind: 'done'; key: Done } | { kind: 'error'; key: Problem };
 type CallError = { code?: string; message?: string; hint?: string } | null;
@@ -486,11 +487,13 @@ export function UnlinkForm({
 }
 
 /** The new address counts as confirmed; the admin checks the person's identity first. */
+const isEmail = (value: string) => /^\S+@\S+$/.test(value.trim());
+
 export function ChangeEmailForm({ userId, google }: { userId: string; google: string[] }) {
   const t = useTranslations('admin.subscribers.security');
   const [email, setEmail] = useState('');
   const [touched, setTouched] = useState(false);
-  const valid = /^\S+@\S+$/.test(email.trim());
+  const valid = isEmail(email);
   // Changing the email leaves Google linked: another address of theirs still opens the account.
   const stays = google.filter((address) => address.toLowerCase() !== email.trim().toLowerCase());
   return (
@@ -683,6 +686,43 @@ export function CloseAccountForm({ userId }: { userId: string }) {
       onDone={() => setTicket('')}
     >
       <TicketField value={ticket} onChange={setTicket} />
+    </SecurityForm>
+  );
+}
+
+/** Reopens a closed account with a new email; the person signs in with an emailed code. */
+export function ReopenAccountForm({ userId }: { userId: string }) {
+  const t = useTranslations('admin.subscribers.close');
+  const securityT = useTranslations('admin.subscribers.security');
+  const [email, setEmail] = useState('');
+  const valid = isEmail(email);
+  return (
+    <SecurityForm
+      testId="reopen-account-form"
+      explain={t('reopen.explain')}
+      button={t('reopen.submit')}
+      done="reopened"
+      fields
+      invalid={valid ? null : 'emailInvalid'}
+      reasonLabel={t('reason')}
+      call={(requestId, reason) =>
+        supabaseBrowser().rpc('admin_reopen_account', {
+          p_user: userId,
+          p_email: email.trim(),
+          p_reason: reason,
+          p_request_id: requestId,
+        })
+      }
+      onDone={() => setEmail('')}
+    >
+      <TextField
+        type="email"
+        dir="ltr"
+        label={securityT('email.label')}
+        value={email}
+        onChange={(event) => setEmail(event.target.value)}
+        {...(email !== '' && !valid && { error: securityT('email.invalid') })}
+      />
     </SecurityForm>
   );
 }

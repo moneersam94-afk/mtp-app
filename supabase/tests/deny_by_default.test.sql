@@ -425,6 +425,7 @@ select is_empty(
             'public.admin_list_balance_adjustments(uuid)',
             -- Admin powers part 6: accounts.close with a fresh code, subscribers.read to read.
             'public.admin_close_account(uuid, bigint, text, uuid)',
+            'public.admin_reopen_account(uuid, text, text, uuid)',
             'public.admin_account_closure(uuid)'
           ]) as signature
           where to_regprocedure(signature) is not null

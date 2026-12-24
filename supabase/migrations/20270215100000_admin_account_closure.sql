@@ -21,17 +21,21 @@
 -- * Sends one last email to the address being removed, so a closure nobody asked for is
 --   noticed.
 -- * Keeps later money out: see "Money after a closure" below.
+--
+-- Decided by the owner on 2026-12-24: the admin keeps their actions on a closed account, and
+-- none of them opens it by the way: only admin_reopen_account does ("Reopening" below).
 
 -- Permission ------------------------------------------------------------------------------
 
 insert into public.permissions (key, description) values
   ('accounts.close',
-   'Close a subscriber''s account on their own support ticket, once every balance is zero. Needs a fresh two-factor code.');
+   'Close a subscriber''s account on their own support ticket, once every balance is zero, and reopen a closed account with a new email. Needs a fresh two-factor code.');
 
 -- The closures ----------------------------------------------------------------------------
 
 create table public.account_closures (
-  user_id uuid primary key references public.profiles (id),
+  id bigint generated always as identity primary key,
+  user_id uuid not null references public.profiles (id),
   request_id uuid not null unique,
   ticket_id bigint not null references public.support_tickets (id),
   reason text not null check (pg_catalog.char_length(reason) between 3 and 500),
@@ -41,16 +45,78 @@ create table public.account_closures (
   closed_at timestamptz not null default pg_catalog.now()
 );
 alter table public.account_closures enable row level security;
+create index account_closures_user on public.account_closures (user_id);
 
 create trigger guard before update or delete on public.account_closures
   for each row execute function private.guard_subscriber_records();
 create trigger guard_truncate before truncate on public.account_closures
   for each statement execute function private.guard_subscriber_records();
 
--- Email only: the account can no longer open the app.
+-- A closure is never changed: its reopening is a row of its own. The reason, who and the
+-- request id are in admin_account_actions.
+create table public.account_reopenings (
+  closure_id bigint primary key references public.account_closures (id),
+  action_id bigint not null unique references public.admin_account_actions (id),
+  reopened_at timestamptz not null default pg_catalog.now()
+);
+alter table public.account_reopenings enable row level security;
+
+create trigger guard before update or delete on public.account_reopenings
+  for each row execute function private.guard_subscriber_records();
+create trigger guard_truncate before truncate on public.account_reopenings
+  for each statement execute function private.guard_subscriber_records();
+
+alter table public.admin_account_actions drop constraint admin_account_actions_action_check;
+alter table public.admin_account_actions
+  add constraint admin_account_actions_action_check
+  check (action in ('sign_out', 'reset_two_factor', 'unlink_google', 'unlink_wallet', 'change_email',
+    'change_username', 'set_address', 'revoke_address', 'reopen'));
+
+-- The closure in force: closed and not reopened. The only test of "closed" anywhere.
+create function private.closure_in_force(p_user uuid)
+returns bigint
+language sql
+stable
+security definer
+set search_path = ''
+as $$
+  select c.id from public.account_closures c
+  where c.user_id = p_user
+    and not exists (select 1 from public.account_reopenings o where o.closure_id = c.id);
+$$;
+
+create function private.is_closed(p_user uuid)
+returns boolean
+language sql
+stable
+security definer
+set search_path = ''
+as $$
+  select private.closure_in_force(p_user) is not null;
+$$;
+
+-- As part 1 left it, plus the closure, which outlasts any freeze. A far date, not "infinity",
+-- which Supabase Auth cannot read.
+create or replace function private.sign_in_ban(p_user uuid)
+returns timestamptz
+language sql
+stable
+security definer
+set search_path = ''
+as $$
+  select case when private.is_closed(p_user) then timestamptz '9999-12-31 00:00:00+00' else (
+    select pg_catalog.max(coalesce(s.ends_at, pg_catalog.now() + interval '100 years'))
+    from public.user_suspensions s
+    where s.user_id = p_user and s.scope = 'full' and s.lifted_at is null
+      and (s.ends_at is null or s.ends_at > pg_catalog.now())
+  ) end;
+$$;
+
+-- The closure is told by email only: the account can no longer open the app.
 alter table public.notification_events disable trigger guard;
 insert into public.notification_events (event, category, locked, in_app) values
-  ('account.closed', 'security', true, false);
+  ('account.closed', 'security', true, false),
+  ('account.reopened', 'security', true, true);
 alter table public.notification_events enable trigger guard;
 
 -- A closed account counts as frozen wherever that is checked: sign-in, payouts, lists.
@@ -65,7 +131,7 @@ as $$
     select 1 from public.user_suspensions s
     where s.user_id = p_user and s.scope = 'full' and s.lifted_at is null
       and (s.ends_at is null or s.ends_at > pg_catalog.now())
-  ) or exists (select 1 from public.account_closures c where c.user_id = p_user);
+  ) or private.is_closed(p_user);
 $$;
 
 -- For the app on every page. A closed account's token, until it expires, leads to the
@@ -79,7 +145,7 @@ set search_path = ''
 as $$
   select case
     when auth.uid() is null then 'signed_out'
-    when exists (select 1 from public.account_closures c where c.user_id = auth.uid()) then 'signed_out'
+    when private.is_closed(auth.uid()) then 'signed_out'
     when private.is_frozen(auth.uid()) then 'frozen'
     when exists (
       select 1 from private.web3_revoked_sessions r where r.session_id::text = auth.jwt() ->> 'session_id'
@@ -95,9 +161,7 @@ language plpgsql
 set search_path = ''
 as $$
 begin
-  if old.username is not null and new.username is null
-    and not exists (select 1 from public.account_closures c where c.user_id = new.id)
-  then
+  if old.username is not null and new.username is null and not private.is_closed(new.id) then
     raise exception 'A chosen username is never removed' using errcode = 'restrict_violation';
   end if;
   return new;
@@ -194,6 +258,7 @@ declare
   why text;
   previous public.account_closures;
   picture text;
+  closure bigint;
 begin
   perform private.require_permission('accounts.close', true);
   select * into previous from public.account_closures c where c.request_id = p_request_id;
@@ -205,7 +270,7 @@ begin
   end if;
   -- Locks the profile, refuses the admin's own account and accounts with a role.
   why := private.require_account_action(p_user, p_reason, p_request_id);
-  if exists (select 1 from public.account_closures c where c.user_id = p_user) then
+  if private.is_closed(p_user) then
     raise exception 'This account is already closed' using errcode = 'PT409', hint = 'closed';
   end if;
   if p_ticket_id is null or not exists (
@@ -225,7 +290,8 @@ begin
 
   select p.avatar_path into picture from public.profiles p where p.id = p_user;
   insert into public.account_closures (user_id, request_id, ticket_id, reason, avatar_path, closed_by)
-  values (p_user, p_request_id, p_ticket_id, why, picture, auth.uid());
+  values (p_user, p_request_id, p_ticket_id, why, picture, auth.uid())
+  returning id into closure;
 
   -- Ways in.
   perform private.revoke_user_sessions(p_user);
@@ -243,7 +309,7 @@ begin
 
   -- Queued while the address is still the account's: it goes there, and only there.
   insert into public.notification_outbox (user_id, event, payload, dedupe_key)
-  values (p_user, 'account.closed', '{}'::jsonb, 'account.closed:' || p_user::text);
+  values (p_user, 'account.closed', '{}'::jsonb, 'account.closed:' || closure);
 
   -- What points to the person.
   update public.profiles set username = null, avatar_path = null where id = p_user;
@@ -252,16 +318,77 @@ begin
   update auth.users
   set email = null, phone = null, encrypted_password = null, raw_user_meta_data = '{}'::jsonb,
     email_change = '', email_change_token_new = '', email_change_token_current = '',
-    banned_until = 'infinity', deleted_at = pg_catalog.now()
+    banned_until = private.sign_in_ban(p_user), deleted_at = pg_catalog.now()
   where id = p_user;
 
   perform private.audit('subscriber.close', 'user', p_user::text, null,
-    pg_catalog.jsonb_build_object('ticket_id', p_ticket_id), why);
+    pg_catalog.jsonb_build_object('ticket_id', p_ticket_id, 'closure_id', closure), why);
   return picture;
 end;
 $$;
 
--- The account's closure, or null while it is open.
+-- Reopening -------------------------------------------------------------------------------
+
+-- Reopens a closed account (fresh code, reason) with an email no other account uses, which
+-- counts as confirmed: the admin checked it, as in admin_change_email. The person signs in with
+-- an emailed code. Balances, records, identity checks and the place in the referral tree were
+-- never removed; the username, picture, password, Google, wallet, passkeys and two-factor app
+-- were, and are set up again by the person. A freeze still in force stays in force. Holds
+-- withdrawals like every security change. Returns the action's id; the same request id returns
+-- it again.
+create function public.admin_reopen_account(p_user uuid, p_email text, p_reason text, p_request_id uuid)
+returns bigint
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare
+  why text;
+  done bigint;
+  closure bigint;
+  wanted text := pg_catalog.lower(pg_catalog.btrim(coalesce(p_email, '')));
+begin
+  perform private.require_permission('accounts.close', true);
+  done := private.repeated_account_action(p_user, 'reopen', p_request_id);
+  if done is not null then
+    return done;
+  end if;
+  why := private.require_account_action(p_user, p_reason, p_request_id);
+  closure := private.closure_in_force(p_user);
+  if closure is null then
+    raise exception 'This account is not closed' using errcode = 'PT409', hint = 'not_closed';
+  end if;
+  if pg_catalog.char_length(wanted) > 254 or wanted !~ '^[^@[:space:]]+@[^@[:space:]]+\.[^@[:space:]]+$' then
+    raise exception 'Not an email address' using errcode = 'invalid_parameter_value', hint = 'email';
+  end if;
+  perform 1 from auth.users u where u.id = p_user for update;
+  if exists (select 1 from auth.users u where pg_catalog.lower(u.email) = wanted and u.id <> p_user) then
+    raise exception 'Another account uses this email' using errcode = 'PT409', hint = 'email_taken';
+  end if;
+
+  -- The address first: the notices below are queued to it.
+  update auth.users
+  set email = wanted, email_confirmed_at = pg_catalog.now(), deleted_at = null
+  where id = p_user;
+  insert into auth.identities (provider_id, user_id, identity_data, provider, created_at, updated_at)
+  values (p_user::text, p_user,
+    pg_catalog.jsonb_build_object('sub', p_user::text, 'email', wanted, 'email_verified', true),
+    'email', pg_catalog.now(), pg_catalog.now());
+  done := private.record_account_action(p_user, 'reopen', why, p_request_id, true);
+  insert into public.account_reopenings (closure_id, action_id) values (closure, done);
+  -- Null, or the end of a freeze still in force.
+  update auth.users set banned_until = private.sign_in_ban(p_user) where id = p_user;
+  insert into public.notification_outbox (user_id, event, payload, dedupe_key)
+  values (p_user, 'account.reopened', '{}'::jsonb, 'account.reopened:' || done);
+  perform private.audit('subscriber.reopen', 'user', p_user::text,
+    pg_catalog.jsonb_build_object('closure_id', closure),
+    pg_catalog.jsonb_build_object('email', wanted, 'action_id', done, 'frozen', private.is_frozen(p_user),
+      'held_until', private.withdrawal_hold_until(p_user)), why);
+  return done;
+end;
+$$;
+
+-- The account's closure in force, or null while it is open.
 create function public.admin_account_closure(p_user uuid)
 returns jsonb
 language plpgsql
@@ -275,7 +402,7 @@ begin
     select pg_catalog.jsonb_build_object('closed_at', c.closed_at, 'reason', c.reason,
       'ticket_id', c.ticket_id, 'closed_by', u.email)
     from public.account_closures c left join auth.users u on u.id = c.closed_by
-    where c.user_id = p_user
+    where c.id = private.closure_in_force(p_user)
   );
 end;
 $$;
@@ -284,7 +411,7 @@ $$;
 --
 -- Decided by the owner on 2026-12-24. Nobody can open a closed account, so nothing may be
 -- credited to it: a deposit that still arrives at its address is held with its own reason and
--- cannot be released to it, and as a referrer it earns nothing (the share stays with the
+-- can be released to it only after a reopening, and as a referrer it earns nothing (the share stays with the
 -- platform, the joining reward in the marketing budget), as while its rewards are suspended.
 
 alter table public.deposits drop constraint deposits_hold_reason_check;
@@ -357,7 +484,7 @@ begin
       raise exception 'The amount must be above zero and the fee cannot exceed it'
         using errcode = 'invalid_parameter_value';
     end if;
-    if exists (select 1 from public.account_closures c where c.user_id = owner_address.user_id) then
+    if private.is_closed(owner_address.user_id) then
       reason := 'account_closed';
     elsif exists (select private.missing_settings('deposits')) then
       reason := 'deposits_closed';
@@ -459,7 +586,7 @@ begin
   end if;
 
   perform 1 from public.profiles p where p.id = recipient for key share;
-  if exists (select 1 from public.account_closures c where c.user_id = recipient) then
+  if private.is_closed(recipient) then
     raise exception 'This account is closed: nobody could reach the money' using errcode = 'PT409',
       hint = 'account_closed';
   end if;
@@ -523,7 +650,7 @@ begin
     return 0;
   end if;
   if exists (select 1 from public.user_ranks s where s.user_id = p_user and s.rewards_suspended)
-    or exists (select 1 from public.account_closures c where c.user_id = p_user)
+    or private.is_closed(p_user)
   then
     return 0;
   end if;
@@ -553,7 +680,7 @@ begin
     why := 'no_reward';
   elsif not coalesce(private.setting_boolean('referral.enabled'), false) then
     why := 'referral_off';
-  elsif exists (select 1 from public.account_closures c where c.user_id = new.referrer_id) then
+  elsif private.is_closed(new.referrer_id) then
     why := 'account_closed';
   elsif exists (select 1 from public.user_ranks r where r.user_id = new.referrer_id and r.rewards_suspended) then
     why := 'suspended';
@@ -612,9 +739,14 @@ $$;
 -- Grants ----------------------------------------------------------------------------------
 
 revoke all on public.account_closures from public, anon, authenticated, service_role;
+revoke all on public.account_reopenings from public, anon, authenticated, service_role;
+revoke all on function private.closure_in_force(uuid) from public, anon, authenticated, service_role;
+revoke all on function private.is_closed(uuid) from public, anon, authenticated, service_role;
 
 revoke all on function public.admin_close_account(uuid, bigint, text, uuid) from public, anon, authenticated, service_role;
+revoke all on function public.admin_reopen_account(uuid, text, text, uuid) from public, anon, authenticated, service_role;
 revoke all on function public.admin_account_closure(uuid) from public, anon, authenticated, service_role;
 
 grant execute on function public.admin_close_account(uuid, bigint, text, uuid) to authenticated;
+grant execute on function public.admin_reopen_account(uuid, text, text, uuid) to authenticated;
 grant execute on function public.admin_account_closure(uuid) to authenticated;
