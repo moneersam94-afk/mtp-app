@@ -64,30 +64,51 @@ export default async function Page({ params, searchParams }: PageProps<'/[locale
       {failed ? (
         <Notice kind="error" title={t('error')} />
       ) : (
-        <div className="flex rise-stagger flex-col gap-6">
-          {space === 'demo' && <Notice title={t('demoNote')} />}
-          {!mine.rewards_on && <Notice title={t('notOn')} />}
-          <RankCard locale={locale} team={mine} ranks={(ranks.data ?? []) as Rank[]} />
-          <InviteCard locale={locale} code={mine.referral_code} url={url} />
-          <TeamRewards
-            locale={locale}
-            gen1={totals.referral_rewards_gen1}
-            gen2={totals.referral_rewards_gen2}
-          />
-          <MonthlyBoard locale={locale} kind="referral" previous={lastMonth} href="/account/team" />
-          <TeamMembers
-            locale={locale}
-            team={mine}
-            generation={generation}
-            members={(members.data ?? []) as Member[]}
-            limit={MEMBERS}
-          />
-          <RankLadder
-            locale={locale}
-            ranks={(ranks.data ?? []) as Rank[]}
-            current={mine.team_rank}
-          />
-          <PromotionRules locale={locale} />
+        // Wide screens: rank, invite and rewards on one side; the team and the rules on the other.
+        <div
+          data-wide
+          className="grid rise-stagger grid-cols-1 gap-6 lg:grid-cols-2 lg:items-start"
+        >
+          {space === 'demo' && (
+            <div className="lg:col-span-2">
+              <Notice title={t('demoNote')} />
+            </div>
+          )}
+          {!mine.rewards_on && (
+            <div className="lg:col-span-2">
+              <Notice title={t('notOn')} />
+            </div>
+          )}
+          <div className="flex min-w-0 flex-col gap-6">
+            <RankCard locale={locale} team={mine} ranks={(ranks.data ?? []) as Rank[]} />
+            <InviteCard locale={locale} code={mine.referral_code} url={url} />
+            <TeamRewards
+              locale={locale}
+              gen1={totals.referral_rewards_gen1}
+              gen2={totals.referral_rewards_gen2}
+            />
+            <MonthlyBoard
+              locale={locale}
+              kind="referral"
+              previous={lastMonth}
+              href="/account/team"
+            />
+          </div>
+          <div className="flex min-w-0 flex-col gap-6">
+            <TeamMembers
+              locale={locale}
+              team={mine}
+              generation={generation}
+              members={(members.data ?? []) as Member[]}
+              limit={MEMBERS}
+            />
+            <RankLadder
+              locale={locale}
+              ranks={(ranks.data ?? []) as Rank[]}
+              current={mine.team_rank}
+            />
+            <PromotionRules locale={locale} />
+          </div>
         </div>
       )}
     </>

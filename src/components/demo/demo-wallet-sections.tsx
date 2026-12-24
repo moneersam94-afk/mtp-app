@@ -5,12 +5,15 @@ import {
   CandlestickChart,
   GraduationCap,
   Ticket,
+  TrendingDown,
+  TrendingUp,
 } from 'lucide-react';
 import { getTranslations } from 'next-intl/server';
 
 import { Amount, ProfitLoss } from '@/components/ui/amount';
 import { buttonStyles } from '@/components/ui/button-styles';
 import { Notice } from '@/components/ui/display';
+import { InfoTip } from '@/components/ui/overlay';
 import { LocalTime } from '@/components/wallet/local-time';
 import { Link } from '@/i18n/navigation';
 import type { Locale } from '@/i18n/routing';
@@ -18,10 +21,11 @@ import { parseUsdt } from '@/lib/money';
 import { formatUsdt } from '@/lib/money/format';
 import { screens } from '@/lib/navigation';
 import { cn } from '@/lib/utils';
+import { heroResultTone } from '@/components/wallet/result-tone';
 
 import type { DemoMovement, DemoSummary, DemoWallet } from './types';
 
-/** The demo total, large, on the brand card, then what is free, in trades and this period's result. */
+/** The demo total on the brand card with this period's result under it, then two tiles. */
 export async function DemoWalletSummary({
   locale,
   wallet,
@@ -31,56 +35,84 @@ export async function DemoWalletSummary({
 }) {
   const t = await getTranslations({ locale, namespace: 'demo.wallet' });
   const money = await getTranslations({ locale, namespace: 'money' });
+  const shell = await getTranslations({ locale, namespace: 'shell' });
   const total = formatUsdt(parseUsdt(wallet.total), 'short').text;
+  const [whole, cents] = total.split('.');
+  const period = formatUsdt(parseUsdt(wallet.period_result), 'short');
+  const PeriodIcon = period.sign === 'negative' ? TrendingDown : TrendingUp;
   return (
-    <div className="flex flex-col gap-2">
+    <div className="flex flex-col gap-3">
       <section
         aria-labelledby="demo-balances-title"
-        className="hero-card flex flex-col gap-5 rounded-2xl p-5 shadow-floating sm:p-6"
+        className="hero-card flex flex-col gap-4 rounded-2xl p-5 shadow-floating sm:p-6"
       >
-        <h2 id="demo-balances-title" className="relative text-sm text-on-hero-secondary">
-          {t('total')}
-        </h2>
+        <div className="relative flex flex-wrap items-center justify-between gap-2">
+          <h2 id="demo-balances-title" className="min-w-0 text-sm text-on-hero-secondary">
+            {t('total')}
+          </h2>
+          <InfoTip label={shell('moreInfo')}>{t('virtualNote')}</InfoTip>
+        </div>
         <p data-testid="demo-total" className="relative flex flex-wrap items-baseline gap-x-2">
           <bdi
             dir="ltr"
             className={cn(
-              'font-semibold wrap-anywhere tabular-nums',
+              'font-display font-semibold wrap-anywhere tabular-nums',
               total.length > 9 ? 'amount-hero-long' : 'amount-hero',
             )}
           >
-            {total}
+            {whole}
+            <span className="text-on-hero-secondary">.{cents}</span>
           </bdi>
           <span className="text-base text-on-hero-secondary">{money('unit')}</span>
         </p>
-        <dl className="relative grid grid-cols-2 gap-x-4 gap-y-3 text-sm">
-          <div className="flex min-w-0 flex-col">
-            <dt className="text-on-hero-secondary">{t('available')}</dt>
-            <dd data-testid="demo-available" className="font-semibold wrap-anywhere">
-              <Amount value={parseUsdt(wallet.available)} precision="short" />
-            </dd>
-          </div>
-          <div className="flex min-w-0 flex-col">
-            <dt className="text-on-hero-secondary">{t('in_trades')}</dt>
-            <dd data-testid="demo-in-trades" className="font-semibold wrap-anywhere">
-              <Amount value={parseUsdt(wallet.in_trades)} precision="short" />
-            </dd>
-          </div>
-          <div className="flex min-w-0 flex-col">
-            <dt className="text-on-hero-secondary">{t('periodResult')}</dt>
-            <dd data-testid="demo-period-result" className="font-semibold wrap-anywhere">
-              <Amount value={parseUsdt(wallet.period_result)} precision="short" />
-            </dd>
-          </div>
-          <div className="flex min-w-0 flex-col">
-            <dt className="text-on-hero-secondary">{t('periodStart')}</dt>
-            <dd className="font-semibold">
-              <LocalTime iso={wallet.period_started_at} locale={locale} />
-            </dd>
-          </div>
-        </dl>
+        <div className="relative flex flex-wrap items-center gap-x-3 gap-y-2 text-sm">
+          <p
+            className={cn(
+              'inline-flex max-w-full flex-wrap items-center gap-x-2 rounded-2xl px-3 py-1.5 ring-1',
+              heroResultTone(period.sign).chip,
+            )}
+          >
+            <PeriodIcon
+              aria-hidden="true"
+              className={cn('size-4 shrink-0', heroResultTone(period.sign).text)}
+            />
+            <span className="text-on-hero-secondary">{t('periodResult')}</span>
+            <bdi
+              dir="ltr"
+              data-testid="demo-period-result"
+              className={cn(
+                'font-display font-semibold tabular-nums',
+                heroResultTone(period.sign).text,
+              )}
+            >
+              {period.sign === 'negative' ? '−' : period.sign === 'positive' ? '+' : ''}
+              {period.text}
+            </bdi>
+          </p>
+          <p className="inline-flex flex-wrap items-center gap-x-2 text-on-hero-secondary">
+            {t('periodStart')}
+            <LocalTime iso={wallet.period_started_at} locale={locale} />
+          </p>
+        </div>
       </section>
-      <p className="px-1 text-sm text-muted-foreground">{t('virtualNote')}</p>
+      <dl className="grid grid-cols-2 gap-2">
+        {(
+          [
+            ['available', 'demo-available', wallet.available],
+            ['in_trades', 'demo-in-trades', wallet.in_trades],
+          ] as const
+        ).map(([key, testId, value]) => (
+          <div key={key} className="flex min-w-0 flex-col gap-2 rounded-2xl bg-card p-3 sm:p-4">
+            <dt className="text-sm text-muted-foreground">{t(key)}</dt>
+            <dd
+              data-testid={testId}
+              className="font-display text-lg font-semibold wrap-anywhere sm:text-xl"
+            >
+              <Amount value={parseUsdt(value)} precision="short" />
+            </dd>
+          </div>
+        ))}
+      </dl>
     </div>
   );
 }
@@ -94,16 +126,18 @@ export async function DemoWalletLinks({ locale }: { locale: Locale }) {
     { href: screens.academy, label: t('toAcademy'), Icon: GraduationCap },
   ] as const;
   return (
-    <ul className="flex flex-wrap gap-3">
-      {links.map(({ href, label, Icon }) => (
-        <li key={href} className="min-w-20 flex-1">
+    <ul className="flex gap-2">
+      {links.map(({ href, label, Icon }, index) => (
+        <li key={href} className="min-w-0 flex-auto">
           <Link
             href={href}
-            className="flex h-full min-h-touch pressable flex-col items-center justify-center gap-2 rounded-2xl bg-card px-1 py-3 text-center text-sm font-semibold hover:bg-muted"
+            className={cn(
+              buttonStyles({ variant: index === 0 ? 'primary' : 'secondary' }),
+              'h-full min-h-14 w-full gap-1 px-1.5 text-sm wrap-anywhere sm:gap-1.5 sm:px-2 sm:text-base',
+              index > 0 && 'glass-edge',
+            )}
           >
-            <span className="inline-flex size-10 items-center justify-center rounded-full bg-tint text-on-tint">
-              <Icon aria-hidden="true" className="size-5" />
-            </span>
+            <Icon aria-hidden="true" className="size-4 shrink-0 sm:size-5" />
             {label}
           </Link>
         </li>
@@ -142,7 +176,7 @@ export async function DemoSummaryCard({
           <p className="text-muted-foreground">
             {t('text', { amount: formatUsdt(parseUsdt(summary.amount), 'short').text })}
           </p>
-          <p data-testid="demo-if-real" className="text-2xl">
+          <p data-testid="demo-if-real" className="font-display text-lg sm:text-2xl">
             <ProfitLoss value={parseUsdt(summary.if_real_net)} />
           </p>
           <p className="text-sm text-muted-foreground">
@@ -198,10 +232,7 @@ export async function DemoHistory({ locale, rows }: { locale: Locale; rows: Demo
       {rows.length === 0 ? (
         <Notice title={t('empty')} />
       ) : (
-        <ul
-          data-testid="demo-history"
-          className="flex flex-col divide-y divide-border rounded-2xl bg-card px-4"
-        >
+        <ul data-testid="demo-history" className="flex flex-col gap-1.5">
           {rows.map((row) => {
             const kind = row.kind as Kind;
             const Icon = kindIcon[kind];
@@ -217,10 +248,20 @@ export async function DemoHistory({ locale, rows }: { locale: Locale; rows: Demo
                   : row.total_change,
             );
             return (
-              <li key={row.id} className="flex flex-wrap items-start gap-x-3 gap-y-1 py-3">
+              <li
+                key={row.id}
+                className="flex flex-wrap items-start gap-x-3 gap-y-1 rounded-2xl bg-card p-3 sm:p-4"
+              >
                 <span
                   aria-hidden="true"
-                  className="inline-flex size-10 shrink-0 items-center justify-center rounded-full bg-muted text-muted-foreground"
+                  className={cn(
+                    'inline-flex size-11 shrink-0 items-center justify-center rounded-full',
+                    move
+                      ? 'bg-muted text-muted-foreground'
+                      : change.isNegative()
+                        ? 'bg-loss/15 text-loss'
+                        : 'bg-profit/15 text-profit',
+                  )}
                 >
                   <Icon className="size-5" />
                 </span>
@@ -235,7 +276,10 @@ export async function DemoHistory({ locale, rows }: { locale: Locale; rows: Demo
                     <LocalTime iso={row.created_at} locale={locale} />
                   </span>
                 </div>
-                <span data-testid="demo-history-amount" className="ms-auto shrink-0 font-semibold">
+                <span
+                  data-testid="demo-history-amount"
+                  className="ms-auto max-w-full shrink-0 font-display text-base font-semibold sm:text-lg"
+                >
                   {move ? (
                     <span className="flex flex-col items-end">
                       <Amount value={change} />
