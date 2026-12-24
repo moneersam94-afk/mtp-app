@@ -2,7 +2,7 @@ begin;
 
 create extension if not exists pgtap with schema extensions;
 
-select plan(37);
+select plan(38);
 
 create function pg_temp.sign_in(user_id uuid, aal text, code_seconds_ago integer)
 returns void
@@ -137,6 +137,11 @@ select is(pg_temp.close('00000000-0000-4000-8000-0000000000f0', pg_temp.ticket('
   'PT409:self', 'not the admin''s own account');
 select is(pg_temp.close(pg_temp.u('b1'), pg_temp.ticket(pg_temp.u('b1'))), 'PT409:not_empty',
   'not while any balance is above zero, even by one millionth');
+select private.post_transaction('casino_transfer_in', 'casino-in-test:b1', jsonb_build_array(
+  jsonb_build_object('account', private.ledger_account('available', pg_temp.u('b1')), 'amount', '0.000001'),
+  jsonb_build_object('account', private.ledger_account('casino', pg_temp.u('b1')), 'amount', '-0.000001')));
+select is(pg_temp.close(pg_temp.u('b1'), pg_temp.ticket(pg_temp.u('b1'))), 'PT409:not_empty',
+  'nor while the money is in the casino');
 select is(pg_temp.close(pg_temp.u('c1'), pg_temp.ticket(pg_temp.u('c1'))), 'PT409:held_deposit',
   'not while a deposit is held for review');
 select is((select count(*)::integer from public.account_closures), 0, 'nothing refused was closed');
