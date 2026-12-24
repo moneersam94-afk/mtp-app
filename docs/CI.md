@@ -20,6 +20,8 @@ A branch is documents-only when every file it changes against its merge base wit
 
 ## When one part fails
 
+A run that failed only while preparing a runner re-runs its failed jobs once, by itself (`.github/workflows/ci-rerun.yml`, decided by `tools/ci/rerun.ts` from the failed step names). The setup steps are: Set up job, Check out, Install pnpm, Install Node, Install dependencies, Install the browsers, Start the local Supabase, Start the local database. Nothing is re-run if any failed job failed anywhere else, on a second attempt, or when the branch has moved on. The run summary of "Re-run CI after a setup failure" says what was re-run or why not; a setup failure that keeps appearing there is still worth fixing. Renaming one of these steps fails `tools/ci/rerun.test.ts`.
+
 1. Read the failure first. The `github` reporter writes the failing test names and errors as annotations on the job, and the annotations are readable without signing in: `GET /repos/moneersam94-afk/mtp-app/check-runs/{job_id}/annotations`. The job ids come from `GET /repos/moneersam94-afk/mtp-app/actions/runs/{run_id}/jobs`.
 2. A failure that is not a code bug (a runner lost, an image that did not pull) can be re-run on its own: open the run in the owner's signed-in Chrome and press **Re-run failed jobs**. Passed jobs are kept, so only the failed shard (about 13 minutes) runs again, not all five.
 3. A test that fails once and passes on a re-run is a bug to fix, not to hide. `retries` stays `0`. Write down the test name and the error, and fix the wait or the shared data.
