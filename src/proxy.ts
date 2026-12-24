@@ -289,6 +289,11 @@ export default async function proxy(request: NextRequest) {
         }
       }
     }
+    // Signed out: the next sign-in asks again. An account reopened after a closure has lost
+    // the password this browser remembers it had (admin powers, part 6).
+    if (!session.signedIn && request.cookies.has(SETUP_COOKIE)) {
+      response.cookies.delete(SETUP_COOKIE);
+    }
   }
 
   for (const { name, value, options } of refreshed)
