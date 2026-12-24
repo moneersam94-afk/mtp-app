@@ -2,7 +2,7 @@ begin;
 
 create extension if not exists pgtap with schema extensions;
 
-select plan(86);
+select plan(106);
 
 create function pg_temp.sign_in(user_id uuid, aal text, code_seconds_ago integer)
 returns void
@@ -346,7 +346,7 @@ select throws_ok(
 
 select is(public.watcher_cursor(), null::bigint, 'the cursor starts empty');
 select is(
-  (select count(*)::integer from public.watcher_addresses()), 4,
+  (select cardinality(public.watcher_addresses())), 4,
   'the watcher reads every pool address, given or not'
 );
 select is(public.watcher_advance(1001, 1000), true, 'the first run starts at the newest finalized block');
@@ -358,6 +358,56 @@ select throws_ok(
   $$ select public.watcher_advance(1101, 1000) $$,
   '22023', 'The cursor only moves forward', 'the cursor never goes back'
 );
+
+-- The start block: set once by the owner, before the first run.
+
+create function pg_temp.start_sql(block bigint, reason text default 'First deposit on staging')
+returns text language sql as
+  $$ select format('select private.set_chain_start_block(%L, %L)', block, reason) $$;
+
+select throws_ok(
+  pg_temp.start_sql(141200000), 'PT409', 'The watcher already started: it has read up to block 1100',
+  'a running watcher cannot be moved to a start block'
+);
+select is(public.watcher_cursor(), 1100::bigint, 'and its cursor stays');
+update public.chain_scan_state set last_block = null where chain = 'bsc';
+select throws_ok(pg_temp.start_sql(141200000, ' '), '22023', 'A reason is required', 'a start block needs a reason');
+select throws_ok(pg_temp.start_sql(null), '22023', 'A block number is required', 'and a number');
+select throws_ok(pg_temp.start_sql(14120000), '23514', null, 'a block from before the addresses existed is refused');
+select is(public.watcher_cursor(), null::bigint, 'a refused start block changes nothing');
+select lives_ok(pg_temp.start_sql(141300000), 'the owner sets the first block');
+select lives_ok(pg_temp.start_sql(141200000), 'and may correct it before the first run');
+select is(
+  (select count(*)::integer from public.audit_log
+   where action = 'chain_watcher.start_block' and reason = 'First deposit on staging'),
+  2, 'each change is in the audit log with its reason'
+);
+select is(public.watcher_cursor(), 141199999::bigint, 'the first run reads from that block on');
+select is(
+  public.watcher_advance(141203001, 141203000), false,
+  'a run that began before the start block was set cannot jump over it'
+);
+select is(public.watcher_advance(141200001, 141200500), false, 'the first range cannot skip the start block');
+select is(public.watcher_advance(141200000, 141200500), true, 'the first range starts at it');
+select is(public.watcher_advance(141200000, 141200500), false, 'and is not read twice');
+select throws_ok(pg_temp.start_sql(141200000), 'PT409', null, 'after that the start block is fixed');
+
+-- No minimum (the owner's decision of 2026-12-24): a setting of 0.
+
+insert into public.setting_versions (setting_key, value, effective_at, reason, request_id)
+values ('deposits.min_amount', '"0"', now(), 'No minimum deposit', gen_random_uuid());
+create temp table before_dust as
+  select pg_temp.bal('available', '00000000-0000-4000-8000-00000000000a') as available;
+select lives_ok(pg_temp.record_sql('0xm0:0', pg_temp.addr(0), '1'), 'with no minimum, 1 USDT is recorded');
+select is((pg_temp.dep('0xm0:0')).status, 'credited', 'and credited at once');
+select lives_ok(
+  pg_temp.record_sql('0xm0:1', pg_temp.addr(0), '0.000001'), 'so is the smallest amount the ledger holds'
+);
+select is(
+  pg_temp.bal('available', '00000000-0000-4000-8000-00000000000a') - (select available from before_dust),
+  1.000001, 'exactly what arrived, never rounded up'
+);
+select throws_ok(pg_temp.record_sql('0xm0:2', pg_temp.addr(0), '0'), '22023', null, 'zero is still refused');
 
 -- Who may call what.
 
@@ -378,8 +428,9 @@ select ok(
     and not exists (
       select 1 from unnest(array['anon', 'authenticated', 'service_role']) as api_role
       where has_function_privilege(api_role, 'private.import_deposit_addresses(jsonb, text)', 'EXECUTE')
+        or has_function_privilege(api_role, 'private.set_chain_start_block(bigint, text)', 'EXECUTE')
     ),
-  'users get their own address, admins release, and only the SQL editor imports addresses'
+  'users get their own address, admins release, and only the SQL editor imports addresses or sets the start block'
 );
 select ok(
   not has_table_privilege('authenticated', 'public.deposits', 'SELECT,INSERT,UPDATE,DELETE')
