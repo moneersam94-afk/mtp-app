@@ -28,6 +28,8 @@ type Done =
   | 'pictureRemoved'
   | 'flagReviewed'
   | 'twoFactorReset'
+  | 'googleUnlinked'
+  | 'walletUnlinked'
   | 'emailChanged'
   | 'usernameChanged'
   | 'addressSet'
@@ -338,6 +340,7 @@ function SecurityForm({
   done,
   fields,
   invalid,
+  gone = false,
   call,
   onDone,
   reasonLabel,
@@ -351,6 +354,8 @@ function SecurityForm({
   fields: boolean;
   /** What to say when a field of the action is not filled in right; null when it is. */
   invalid: SubscriberErrorKey | null;
+  /** Nothing left to act on: only the outcome of the last action shows. */
+  gone?: boolean;
   call: (requestId: string, reason: string) => PromiseLike<{ error: CallError }>;
   onDone: () => void;
   children?: React.ReactNode;
@@ -379,6 +384,7 @@ function SecurityForm({
     }
   }
 
+  if (gone) return <ActionNotice outcome={action.outcome} />;
   return (
     <form className="flex flex-col gap-3" onSubmit={submit} noValidate data-testid={testId}>
       <p className="text-sm text-muted-foreground">{explain}</p>
@@ -436,12 +442,47 @@ export function ResetTwoFactorForm({ userId }: { userId: string }) {
   );
 }
 
+/** Takes Google or the wallet off the account, signs out, holds withdrawals. */
+export function UnlinkForm({
+  userId,
+  method,
+  linked,
+}: {
+  userId: string;
+  method: 'google' | 'wallet';
+  linked: boolean;
+}) {
+  const t = useTranslations('admin.subscribers.security.unlink');
+  return (
+    <SecurityForm
+      testId={`unlink-${method}-form`}
+      explain={t(`${method}.explain`)}
+      button={t(`${method}.button`)}
+      done={method === 'google' ? 'googleUnlinked' : 'walletUnlinked'}
+      fields={false}
+      invalid={null}
+      gone={!linked}
+      call={(requestId, reason) =>
+        supabaseBrowser().rpc('admin_unlink_sign_in', {
+          p_user: userId,
+          p_method: method,
+          p_reason: reason,
+          p_request_id: requestId,
+        })
+      }
+      onDone={() => undefined}
+    />
+  );
+}
+
 /** The new address counts as confirmed; the admin checks the person's identity first. */
-export function ChangeEmailForm({ userId }: { userId: string }) {
+export function ChangeEmailForm({ userId, google }: { userId: string; google: string[] }) {
   const t = useTranslations('admin.subscribers.security');
   const [email, setEmail] = useState('');
   const [touched, setTouched] = useState(false);
   const valid = /^\S+@\S+$/.test(email.trim());
+  // Changing the email leaves Google linked: another address of theirs still opens the account.
+  const stays = google.filter((address) => address.toLowerCase() !== email.trim().toLowerCase());
   return (
     <SecurityForm
       testId="change-email-form"
@@ -474,6 +515,18 @@ export function ChangeEmailForm({ userId }: { userId: string }) {
         }}
         {...(touched && !valid && { error: t('email.invalid') })}
       />
+      {valid && stays.length > 0 && (
+        <div data-testid="google-stays">
+          <Notice title={t('email.googleStays')}>
+            <p>
+              <bdi dir="ltr">{stays.join(', ')}</bdi>
+            </p>
+            <a href="#linked-sign-ins" className="underline">
+              {t('email.unlinkFirst')}
+            </a>
+          </Notice>
+        </div>
+      )}
     </SecurityForm>
   );
 }

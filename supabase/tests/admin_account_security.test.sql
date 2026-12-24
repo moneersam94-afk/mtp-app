@@ -2,7 +2,7 @@ begin;
 
 create extension if not exists pgtap with schema extensions;
 
-select plan(53);
+select plan(79);
 
 create function pg_temp.sign_in(user_id uuid, aal text, code_seconds_ago integer)
 returns void
@@ -233,6 +233,85 @@ select is((select user_id from public.username_claims where username = 'alpha'),
 select is(pg_temp.outbox(pg_temp.u('a1'), 'account.username_changed'), 1, 'the user is told');
 select is((select count(*)::integer from public.withdrawal_holds where user_id = pg_temp.u('a1')), 2,
   'a username change holds nothing');
+
+-- Unlinking Google and the wallet ----------------------------------------------------------------
+
+-- b2 was made with Google alone, and linked a wallet; b3 has Google and an unconfirmed email.
+insert into auth.users (id, email, email_confirmed_at) values
+  (pg_temp.u('b2'), 'delta@example.test', now()), (pg_temp.u('b3'), 'epsilon@example.test', null);
+insert into auth.identities (provider_id, user_id, identity_data, provider) values
+  ('google-b2', pg_temp.u('b2'), '{"sub": "google-b2", "email": "delta@example.test"}', 'google'),
+  ('google-b3', pg_temp.u('b3'), '{"sub": "google-b3", "email": "epsilon@example.test"}', 'google');
+insert into private.web3_wallets (user_id, address) values (pg_temp.u('b2'), '0x' || repeat('b2', 20));
+insert into private.web3_challenges (nonce, secret_hash, message, address, user_id, expires_at)
+  values (repeat('b2', 16), repeat('b2', 32), 'Link', '0x' || repeat('b3', 20), pg_temp.u('b2'), now() + interval '5 minutes');
+insert into auth.sessions (id, user_id) values (pg_temp.u('e3'), pg_temp.u('b2'));
+
+-- The owner unlinks one way in; the error's code and hint, or "no error".
+create function pg_temp.unlink(p_user uuid, p_method text, p_request uuid default gen_random_uuid())
+returns text language sql as $$
+  select pg_temp.as_owner(format('select public.admin_unlink_sign_in(%L, %L, ''Lost Google, ticket 14'', %L)',
+    p_user, p_method, p_request));
+$$;
+
+select ok(
+  not has_function_privilege('anon', 'public.admin_unlink_sign_in(uuid, text, text, uuid)', 'EXECUTE')
+    and not has_function_privilege('authenticated', 'private.linked_sign_ins(uuid)', 'EXECUTE'),
+  'visitors cannot unlink; the helper stays private'
+);
+select pg_temp.fresh(pg_temp.u('c1'));
+select throws_ok(format('select public.admin_unlink_sign_in(%L, ''google'', ''Lost Google'', gen_random_uuid())', pg_temp.u('b2')),
+  '42501', 'Permission required: accounts.security', 'a user cannot unlink another''s Google');
+select pg_temp.sign_in('00000000-0000-4000-8000-0000000000f0', 'aal2', 3000);
+select throws_ok(format('select public.admin_unlink_sign_in(%L, ''google'', ''Lost Google'', gen_random_uuid())', pg_temp.u('b2')),
+  '42501', 'A fresh two-factor code is required', 'and the owner needs a fresh code');
+select is(pg_temp.unlink(pg_temp.u('b2'), 'email'), '22023:', 'only Google or the wallet');
+select is(pg_temp.unlink(pg_temp.u('d9'), 'google'), 'PT409:staff', 'never on an account with a role');
+select is(pg_temp.unlink(pg_temp.u('c1'), 'google'), 'PT409:not_linked', 'nor when Google is not linked');
+select is(pg_temp.unlink(pg_temp.u('c1'), 'wallet'), 'PT409:not_linked', 'nor when no wallet is');
+select is(pg_temp.unlink(pg_temp.u('b3'), 'google'), 'PT409:last_method', 'nor when the account would have no way in');
+select is((select count(*)::integer from auth.identities where user_id = pg_temp.u('b3')), 1, 'which keeps its Google');
+
+select pg_temp.owner();
+select is(public.admin_account_standing(pg_temp.u('b2')) -> 'linked',
+  '{"google": ["delta@example.test"], "wallet": "0xb2b2…b2b2", "password": false, "email_code": true}'::jsonb,
+  'the admin sees what is linked, the wallet shortened');
+
+select is(pg_temp.unlink(pg_temp.u('b2'), 'google', '00000000-0000-4000-8000-00000000b002'), 'no error', 'b2''s Google is unlinked');
+select is(
+  (select jsonb_agg(jsonb_build_array(provider, provider_id, identity_data ->> 'email')) from auth.identities
+   where user_id = pg_temp.u('b2')),
+  jsonb_build_array(jsonb_build_array('email', pg_temp.u('b2')::text, 'delta@example.test')),
+  'the account keeps an email sign-in instead'
+);
+select is(pg_temp.outbox(pg_temp.u('b2'), 'security.google_unlinked'), 1, 'the user gets the usual security notice');
+select is((select count(*)::integer from auth.sessions where user_id = pg_temp.u('b2')), 0, 'every session is ended');
+select ok(private.withdrawal_hold_until(pg_temp.u('b2')) is not null, 'withdrawals are held');
+select is(
+  (select jsonb_build_array(before -> 'google', after -> 'google', reason) from public.audit_log
+   where action = 'subscriber.unlink_google' and target_id = pg_temp.u('b2')::text),
+  '[["delta@example.test"], [], "Lost Google, ticket 14"]'::jsonb, 'the audit log keeps before, after and why');
+select is(pg_temp.unlink(pg_temp.u('b2'), 'google', '00000000-0000-4000-8000-00000000b002'), 'no error', 'the same request again');
+select is((select count(*)::integer from public.withdrawal_holds where user_id = pg_temp.u('b2')), 1, 'changes nothing');
+select is(pg_temp.unlink(pg_temp.u('b2'), 'wallet', '00000000-0000-4000-8000-00000000b002'), '22023:',
+  'its request id is not used for the wallet');
+select is(pg_temp.unlink(pg_temp.u('b2'), 'google'), 'PT409:not_linked', 'a second unlink finds nothing');
+
+select is(pg_temp.unlink(pg_temp.u('b2'), 'wallet'), 'no error', 'b2''s wallet is unlinked');
+select ok(not exists (select 1 from private.web3_wallets where user_id = pg_temp.u('b2'))
+  and not exists (select 1 from private.web3_challenges where user_id = pg_temp.u('b2')),
+  'with any signature it was about to link another with');
+select is(pg_temp.outbox(pg_temp.u('b2'), 'security.wallet_unlinked'), 1, 'and the user is told');
+
+-- What Supabase Auth does when Google signs in again with the account's own address.
+insert into auth.identities (provider_id, user_id, identity_data, provider) values
+  ('google-b2', pg_temp.u('b2'), '{"sub": "google-b2", "email": "delta@example.test"}', 'google');
+select is(pg_temp.outbox(pg_temp.u('b2'), 'security.google_linked'), 1, 'a Google linked again is never silent');
+select is(pg_temp.as_owner(format('select public.admin_change_email(%L, ''delta.new@example.test'', ''Lost mailbox'', gen_random_uuid())',
+  pg_temp.u('b2'))), 'no error', 'an email change');
+select pg_temp.owner();
+select is(public.admin_account_standing(pg_temp.u('b2')) #> '{linked,google}', '["delta@example.test"]'::jsonb,
+  'leaves the old Google linked, for the admin to unlink');
 
 select * from finish();
 rollback;

@@ -43,6 +43,8 @@ describe('a refusal from the database', () => {
     [{ code: 'PT409', hint: 'self' }, 'self'],
     [{ code: 'PT409', hint: 'staff' }, 'staff'],
     [{ code: 'PT409', hint: 'nothing_to_reset' }, 'nothingToReset'],
+    [{ code: 'PT409', hint: 'not_linked' }, 'notLinked'],
+    [{ code: 'PT409', hint: 'last_method' }, 'lastMethod'],
     [{ code: 'PT409', hint: 'email_taken' }, 'emailTaken'],
     [{ code: 'PT409', hint: 'same_email' }, 'sameEmail'],
     [{ code: 'PT409', hint: 'taken' }, 'usernameTaken'],
@@ -165,6 +167,16 @@ describe('the account standing', () => {
     expect(odd).not.toBeNull();
     expect(odd?.passkeys).toBeUndefined();
     expect(odd?.withdrawals_held_until).toBeUndefined();
+  });
+
+  it('reads what is linked, and drops it when it does not fit', () => {
+    const linked = { google: ['a@b.co'], wallet: null, password: false, email_code: true };
+    expect(readStanding({ ...standing, linked })?.linked).toEqual(linked);
+    for (const wrong of [null, { ...linked, google: 'a@b.co' }, { ...linked, wallet: 7 }]) {
+      const odd = readStanding({ ...standing, linked: wrong });
+      expect(odd).not.toBeNull();
+      expect(odd?.linked).toBeUndefined();
+    }
   });
 });
 
