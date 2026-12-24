@@ -114,6 +114,20 @@ describe('checkWithdrawals', () => {
     expect(reports[0]?.[1]).toMatchObject({ outcome: 'sent', amount: '96' });
   });
 
+  it('starts no check once its time is up', async () => {
+    const { value, reports } = store([check]);
+    const one = chain([paid()]);
+    const result = await checkWithdrawals({
+      store: value,
+      primaryRpc: 'https://one',
+      secondaryRpc: 'https://two',
+      fetcher: one.fetch,
+      hasTime: () => false,
+    });
+    expect(result.checked).toBe(0);
+    expect(reports).toEqual([]);
+  });
+
   it('decides nothing when the providers disagree', async () => {
     const { value, reports } = store([check]);
     const one = chain([paid()]);
