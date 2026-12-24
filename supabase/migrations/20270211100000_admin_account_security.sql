@@ -1,10 +1,11 @@
 -- Admin powers, part 2 (approved by the owner on 2026-12-22): resetting an account's
--- two-factor app (and, when asked, its passkeys), and changing its email or username, from
--- the admin panel and inside the database only.
+-- two-factor app (and, when asked, its passkeys), unlinking its Google account or wallet
+-- (added on 2026-12-24), and changing its email or username, from the admin panel and inside
+-- the database only.
 --
 -- Each needs accounts.security (the username change needs subscribers.manage), a fresh
 -- two-factor code and a reason; is recorded once per request id in admin_account_actions
--- and in the audit log; and tells the user. The reset and the email change also end every
+-- and in the audit log; and tells the user. All but the username change also end every
 -- session and hold withdrawals for withdrawals.address_change_freeze (48 hours, the same
 -- freeze the owner set for an address change): no new request and no approval meanwhile.
 -- The email change also tells the old address, so a takeover through support is seen.
@@ -14,7 +15,7 @@
 
 insert into public.permissions (key, description) values
   ('accounts.security',
-   'Reset an account''s two-factor app and passkeys, and change its email. Holds its withdrawals for the address-change freeze. Needs a fresh two-factor code.');
+   'Reset an account''s two-factor app and passkeys, unlink its Google account or wallet, and change its email. Holds its withdrawals for the address-change freeze. Needs a fresh two-factor code.');
 
 -- Notifications ---------------------------------------------------------------------------
 
@@ -31,7 +32,8 @@ alter table public.notification_events enable trigger guard;
 alter table public.admin_account_actions drop constraint admin_account_actions_action_check;
 alter table public.admin_account_actions
   add constraint admin_account_actions_action_check
-  check (action in ('sign_out', 'reset_two_factor', 'change_email', 'change_username'));
+  check (action in ('sign_out', 'reset_two_factor', 'unlink_google', 'unlink_wallet', 'change_email',
+    'change_username'));
 
 -- A hold on an account's withdrawals after a security change by the admin. Kept as decided.
 create table public.withdrawal_holds (
@@ -125,6 +127,24 @@ as $$
   select pg_catalog.left(pg_catalog.split_part(p_email, '@', 1), 2) || '***@' || pg_catalog.split_part(p_email, '@', 2);
 $$;
 
+-- What opens the account besides its passkeys: its Google addresses, its linked wallet, whether
+-- it has a password, and whether an emailed code works (that needs a confirmed address).
+create function private.linked_sign_ins(p_user uuid)
+returns jsonb
+language sql
+stable
+security definer
+set search_path = ''
+as $$
+  select pg_catalog.jsonb_build_object(
+    'google', coalesce((select pg_catalog.jsonb_agg(coalesce(i.identity_data ->> 'email', '') order by i.created_at, i.id)
+                        from auth.identities i where i.user_id = p_user and i.provider = 'google'), '[]'::jsonb),
+    'wallet', (select w.address from private.web3_wallets w where w.user_id = p_user),
+    'password', coalesce(u.encrypted_password, '') <> '',
+    'email_code', coalesce(u.email, '') <> '' and u.email_confirmed_at is not null and u.deleted_at is null)
+  from auth.users u where u.id = p_user;
+$$;
+
 -- No withdrawal request and no approval while the account's withdrawals are held, and none
 -- approved or batched while it is frozen (part 1). Rejecting, and what is on chain, go on.
 create or replace function private.refuse_frozen_payout()
@@ -192,6 +212,71 @@ begin
   perform private.audit('subscriber.reset_two_factor', 'user', p_user::text,
     pg_catalog.jsonb_build_object('two_factor_apps', apps, 'passkeys', keys),
     pg_catalog.jsonb_build_object('action_id', done, 'held_until', private.withdrawal_hold_until(p_user)), why);
+  return done;
+end;
+$$;
+
+-- Unlinks the account's Google sign-in or its wallet (p_method: google or wallet), with a
+-- fresh code and a reason. Refused unless an emailed code can still open the account. The
+-- usual security notice is sent. Returns the action's id; the same request id returns it.
+--
+-- Supabase Auth links a Google account again, by itself, at its next sign-in while Google's
+-- verified address is still the account's email (its automatic linking has no switch). Whoever
+-- holds that mailbox can also ask for an emailed code, so this opens nothing new, and the user
+-- gets the "Google linked" notice. With another address, Google opens a separate new account.
+create function public.admin_unlink_sign_in(p_user uuid, p_method text, p_reason text, p_request_id uuid)
+returns bigint
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare
+  why text;
+  done bigint;
+  act text;
+  was jsonb;
+begin
+  perform private.require_permission('accounts.security', true);
+  if p_method is null or p_method not in ('google', 'wallet') then
+    raise exception 'Only Google or the wallet is unlinked here' using errcode = 'invalid_parameter_value';
+  end if;
+  act := 'unlink_' || p_method;
+  done := private.repeated_account_action(p_user, act, p_request_id);
+  if done is not null then
+    return done;
+  end if;
+  why := private.require_account_action(p_user, p_reason, p_request_id);
+  perform 1 from auth.users u where u.id = p_user for update;
+  was := private.linked_sign_ins(p_user);
+  if coalesce(was ->> p_method, '[]') = '[]' then
+    raise exception 'It is not linked to this account' using errcode = 'PT409', hint = 'not_linked';
+  end if;
+  if not (was ->> 'email_code')::boolean then
+    raise exception 'The account would have no way in: its email is not confirmed'
+      using errcode = 'PT409', hint = 'last_method';
+  end if;
+
+  if p_method = 'google' then
+    delete from auth.identities i where i.user_id = p_user and i.provider = 'google';
+    -- An account made with Google has no email sign-in of its own: from now on it is an email
+    -- account like the others, and the app asks it to choose a password.
+    insert into auth.identities (provider_id, user_id, identity_data, provider, created_at, updated_at)
+    select u.id::text, u.id,
+      pg_catalog.jsonb_build_object('sub', u.id::text, 'email', u.email, 'email_verified', true),
+      'email', pg_catalog.now(), pg_catalog.now()
+    from auth.users u
+    where u.id = p_user
+      and not exists (select 1 from auth.identities i where i.user_id = p_user and i.provider = 'email');
+  else
+    delete from private.web3_wallets w where w.user_id = p_user;
+    -- A signature asked for before this cannot link a wallet after it.
+    delete from private.web3_challenges c where c.user_id = p_user;
+    perform private.notify_security(p_user, 'security.wallet_unlinked');
+  end if;
+  done := private.record_account_action(p_user, act, why, p_request_id, true);
+  perform private.audit('subscriber.' || act, 'user', p_user::text, was,
+    private.linked_sign_ins(p_user) || pg_catalog.jsonb_build_object('action_id', done,
+      'held_until', private.withdrawal_hold_until(p_user)), why);
   return done;
 end;
 $$;
@@ -303,8 +388,8 @@ $$;
 
 -- Reading ---------------------------------------------------------------------------------
 
--- Part 1's standing, with the security picture: the two-factor apps and passkeys, and the
--- withdrawal hold in force.
+-- Part 1's standing, with the security picture: the two-factor apps and passkeys, what else is
+-- linked (the wallet shortened), and the withdrawal hold in force.
 create or replace function public.admin_account_standing(p_user uuid)
 returns jsonb
 language plpgsql
@@ -312,14 +397,19 @@ stable
 security definer
 set search_path = ''
 as $$
+declare
+  linked jsonb;
 begin
   perform private.require_permission('subscribers.read');
+  linked := private.linked_sign_ins(p_user);
   return pg_catalog.jsonb_build_object(
     'frozen', private.is_frozen(p_user),
     'sessions', (select pg_catalog.count(*) from auth.sessions s where s.user_id = p_user),
     'two_factor_apps', (select pg_catalog.count(*) from auth.mfa_factors f
                         where f.user_id = p_user and f.factor_type = 'totp' and f.status = 'verified'),
     'passkeys', (select pg_catalog.count(*) from auth.webauthn_credentials c where c.user_id = p_user),
+    'linked', linked || pg_catalog.jsonb_build_object('wallet',
+      pg_catalog.left(linked ->> 'wallet', 6) || '…' || pg_catalog.right(linked ->> 'wallet', 4)),
     'withdrawals_held_until', private.withdrawal_hold_until(p_user),
     'scopes', coalesce((
       select pg_catalog.jsonb_object_agg(s.id::text, s.scope)
@@ -412,11 +502,14 @@ revoke all on public.withdrawal_holds from public, anon, authenticated, service_
 revoke all on function private.withdrawal_hold_until(uuid) from public, anon, authenticated, service_role;
 revoke all on function private.record_account_action(uuid, text, text, uuid, boolean) from public, anon, authenticated, service_role;
 revoke all on function private.repeated_account_action(uuid, text, uuid) from public, anon, authenticated, service_role;
+revoke all on function private.linked_sign_ins(uuid) from public, anon, authenticated, service_role;
 revoke all on function private.mask_email(text) from public, anon, authenticated, service_role;
 revoke all on function public.admin_reset_two_factor(uuid, boolean, text, uuid) from public, anon, authenticated, service_role;
+revoke all on function public.admin_unlink_sign_in(uuid, text, text, uuid) from public, anon, authenticated, service_role;
 revoke all on function public.admin_change_email(uuid, text, text, uuid) from public, anon, authenticated, service_role;
 revoke all on function public.admin_change_username(uuid, text, text, uuid) from public, anon, authenticated, service_role;
 
 grant execute on function public.admin_reset_two_factor(uuid, boolean, text, uuid) to authenticated;
+grant execute on function public.admin_unlink_sign_in(uuid, text, text, uuid) to authenticated;
 grant execute on function public.admin_change_email(uuid, text, text, uuid) to authenticated;
 grant execute on function public.admin_change_username(uuid, text, text, uuid) to authenticated;

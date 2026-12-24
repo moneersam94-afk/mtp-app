@@ -1315,7 +1315,9 @@
         "signedOut": "The account is signed out of every device.",
         "twoFactorReset": "Two-factor reset. Withdrawals are held for 48 hours.",
         "emailChanged": "Email changed. Withdrawals are held for 48 hours.",
-        "usernameChanged": "Username changed."
+        "usernameChanged": "Username changed.",
+        "googleUnlinked": "Google is unlinked. Withdrawals are held for 48 hours.",
+        "walletUnlinked": "The wallet is unlinked. Withdrawals are held for 48 hours."
       },
       "errors": {
         "generic": "Something went wrong. Reload the page and try again.",
@@ -1338,7 +1340,9 @@
         "usernameInvalid": "A username has 3 to 20 lowercase letters, digits, _ or ., starting with a letter.",
         "usernameTaken": "Another account holds this username.",
         "usernameReserved": "This username is reserved.",
-        "sameUsername": "This is already the account's username."
+        "sameUsername": "This is already the account's username.",
+        "notLinked": "It is no longer linked. Reload the page.",
+        "lastMethod": "The account would have no way in: its email is not confirmed. Change the email first."
       },
       "depositStatus": {
         "credited": "Credited",
@@ -1407,10 +1411,31 @@
           "sign_out": "Signed out everywhere",
           "reset_two_factor": "Two-factor reset",
           "change_email": "Email changed",
-          "change_username": "Username changed"
+          "change_username": "Username changed",
+          "unlink_google": "Google unlinked",
+          "unlink_wallet": "Wallet unlinked"
         }
       },
       "security": {
+        "linkedTitle": "Linked sign-ins",
+        "google": "Google: <v>{email}</v>",
+        "googleNone": "Google: not linked",
+        "wallet": "Wallet: <v>{address}</v>",
+        "walletNone": "Wallet: not linked",
+        "passwordOn": "Password: set",
+        "passwordOff": "Password: not set",
+        "emailCodeOn": "Emailed code: works",
+        "emailCodeOff": "Emailed code: does not work, the email is not confirmed",
+        "unlink": {
+          "google": {
+            "button": "Unlink Google",
+            "explain": "The subscriber can still sign in with an emailed code. Ends every session, holds withdrawals for 48 hours and tells the subscriber. If Google's address is still the account's email, the next Google sign-in links it again and the subscriber is told. With another address, it stays out."
+          },
+          "wallet": {
+            "button": "Unlink the wallet",
+            "explain": "This wallet no longer opens the account, and withdrawals to it pay the usual fee. Ends every session, holds withdrawals for 48 hours and tells the subscriber, who can link a wallet again."
+          }
+        },
         "appOn": "Authenticator app: on",
         "appOff": "Authenticator app: off",
         "passkeys": "Passkeys: {count}",
@@ -1427,7 +1452,9 @@
           "explain": "Check the person first, for example against their approved identity documents. The new address counts as confirmed. Both addresses are told, every session ends and withdrawals are held for 48 hours.",
           "label": "New email",
           "invalid": "Enter an email address.",
-          "button": "Change the email"
+          "button": "Change the email",
+          "googleStays": "Google stays linked and can still sign in to this account:",
+          "unlinkFirst": "Unlink it under Linked sign-ins"
         },
         "username": {
           "title": "Change the username",
