@@ -1,14 +1,17 @@
 import { describe, expect, it } from 'vitest';
 
 import {
+  ADDRESSES_PER_REQUEST,
   addressTopic,
   agree,
   depositsInRange,
+  finalizedBlock,
   parseTransfer,
   TRANSFER_TOPIC,
   unitsToUsdt,
   USDT_BEP20,
   type ChainDeposit,
+  type Fetch,
   type RpcLog,
 } from './chain.ts';
 import { fakeChain, transfer } from './fake-chain.ts';
@@ -55,6 +58,15 @@ describe('parseTransfer', () => {
   it('ignores transfers to anyone else', () => {
     const toStranger = transfer({ to: stranger, units: usdt('25'), block: 100n, tx: 1, index: 0 });
     expect(parseTransfer(toStranger, set)).toBeNull();
+  });
+
+  it('ignores a transfer of zero and anything the ledger cannot hold, and never rounds up', () => {
+    const units = (value: bigint) =>
+      parseTransfer(transfer({ to: ours, units: value, block: 100n, tx: 1, index: 0 }), set);
+    expect(units(0n)).toBeNull();
+    expect(units(10n ** 12n - 1n)).toBeNull();
+    expect(units(10n ** 12n)?.amount).toBe('0.000001');
+    expect(units(2n * 10n ** 12n - 1n)?.amount).toBe('0.000001');
   });
 
   it('ignores a removed log, another event, a malformed amount or dust', () => {
@@ -116,14 +128,14 @@ describe('agree', () => {
 });
 
 describe('depositsInRange', () => {
-  it('asks in batches of 100 addresses, for the official contract only', async () => {
+  it('asks for every address, in batches, for the official contract only', async () => {
     const addresses = Array.from(
-      { length: 250 },
+      { length: ADDRESSES_PER_REQUEST * 2 + 1 },
       (_, i) => '0x' + i.toString(16).padStart(40, '0'),
     );
     const chain = fakeChain({
       finalized: 200n,
-      logs: [transfer({ to: addresses[249]!, units: usdt('12'), block: 150n, tx: 9, index: 0 })],
+      logs: [transfer({ to: addresses.at(-1)!, units: usdt('12'), block: 150n, tx: 9, index: 0 })],
     });
     const found = await depositsInRange('https://rpc.test', 100n, 200n, addresses, chain.fetch);
     expect(found.map((deposit) => deposit.amount)).toEqual(['12']);
@@ -143,5 +155,44 @@ describe('depositsInRange', () => {
       ignoreRange: true,
     });
     expect(await depositsInRange('https://rpc.test', 100n, 200n, [ours], chain.fetch)).toEqual([]);
+  });
+});
+
+describe('a provider that refuses', () => {
+  const url = 'https://rpc.example.test/bsc/secret-key-1234567890';
+  const answer =
+    (body: string, status = 200): Fetch =>
+    async () =>
+      new Response(body, { status });
+  const refusal = (fetcher: Fetch) =>
+    depositsInRange(url, 1n, 2n, [ours], fetcher).then(
+      () => 'no error',
+      (error: unknown) => String(error),
+    );
+
+  it('says what the provider said, whatever the HTTP status', async () => {
+    const body = JSON.stringify({ error: { code: -32005, message: 'limit exceeded' } });
+    expect(await refusal(answer(body))).toContain('eth_getLogs: HTTP 200 -32005 limit exceeded');
+    expect(await refusal(answer(body, 429))).toContain('HTTP 429 -32005 limit exceeded');
+    expect(await refusal(answer('<html>Forbidden</html>', 403))).toContain('HTTP 403 no result');
+    expect(await refusal(answer('{"result":null}'))).toContain('the answer is not a list');
+  });
+
+  it('never shows the URL or its key', async () => {
+    const messages = [
+      await refusal(answer(JSON.stringify({ error: { message: `Bad request to ${url}` } }))),
+      await refusal(
+        answer(JSON.stringify({ error: { message: 'secret-key-1234567890 is over' } })),
+      ),
+      await refusal(async () => {
+        throw new TypeError(`error sending request for url (${url})`);
+      }),
+      await finalizedBlock(url, answer('null', 500)).catch(String),
+    ];
+    for (const message of messages) {
+      expect(message).toContain('RpcError');
+      expect(message).not.toContain('secret-key');
+      expect(message).not.toContain('example.test');
+    }
   });
 });

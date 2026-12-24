@@ -19,13 +19,14 @@ export async function DepositAddress({ locale }: { locale: Locale }) {
   const supabase = await supabaseServer();
   const { data, error } = await supabase.rpc('get_my_deposit_address');
   const address = data?.[0]?.address;
-  const [wallet, minimum] =
-    address && web3DirectDepositEnabled()
-      ? await Promise.all([
-          supabase.rpc('get_my_web3_wallet'),
-          supabase.rpc('get_my_web3_deposit_minimum'),
-        ])
-      : [null, null];
+  const [wallet, minimum] = address
+    ? await Promise.all([
+        web3DirectDepositEnabled() ? supabase.rpc('get_my_web3_wallet') : null,
+        supabase.rpc('get_my_web3_deposit_minimum'),
+      ])
+    : [null, null];
+  // A minimum of 0 is no minimum: nothing about one is shown. Unknown counts as having one.
+  const hasMinimum = Number(minimum?.data ?? 1) !== 0;
 
   let body;
   if (address) {
@@ -65,6 +66,7 @@ export async function DepositAddress({ locale }: { locale: Locale }) {
         </div>
         <Notice kind="error" title={t('warningTitle')}>
           {t('warning')}
+          {hasMinimum && ` ${t('warningMinimum')}`}
         </Notice>
         {wallet?.data?.[0]?.address && minimum?.data && (
           <DirectDeposit
