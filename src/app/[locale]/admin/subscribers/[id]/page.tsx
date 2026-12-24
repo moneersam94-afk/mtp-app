@@ -180,6 +180,14 @@ async function Profile({
   const linked = standing?.linked ?? null;
   const ltr = (chunks: React.ReactNode) => <bdi dir="ltr">{chunks}</bdi>;
   const scopeOf = (id: number) => standing?.scopes[String(id)] ?? 'trading';
+  // What reached the account after its closure: a correction in the person's favour, or the
+  // admin's own adjustment. Closing needs every balance at zero.
+  const owed = [
+    ...BALANCES.map((key) => [key, parseUsdt(profile.balances[key])] as const),
+    ...(activity
+      ? (['in_positions', 'casino'] as const).map((key) => [key, parseUsdt(activity[key])] as const)
+      : []),
+  ].filter(([, amount]) => !amount.isZero());
   const frozen = Boolean(suspension && scopeOf(suspension.id) === 'full');
   const none = t('account.none');
   const time = (iso: string | null) => (iso ? <LocalTime iso={iso} locale={locale} /> : none);
@@ -771,6 +779,16 @@ async function Profile({
                 <span>
                   <bdi>{closure.reason}</bdi>
                 </span>
+                {owed.length > 0 && (
+                  <div className="flex flex-col gap-1 pt-2" data-testid="closure-balance">
+                    <p className="font-semibold">{t('close.balance')}</p>
+                    {owed.map(([key, amount]) => (
+                      <span key={key}>
+                        {t(`balances.${key}`)}: <Amount value={amount} />
+                      </span>
+                    ))}
+                  </div>
+                )}
               </div>
             </Notice>
             <h3 className="font-semibold">{t('close.reopen.title')}</h3>

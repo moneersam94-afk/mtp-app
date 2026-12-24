@@ -20,7 +20,8 @@
 -- * Keeps the profile and its place in the referral tree, without the name.
 -- * Sends one last email to the address being removed, so a closure nobody asked for is
 --   noticed.
--- * Keeps later money out: see "Money after a closure" below.
+-- * Keeps later money out: see "Money after a closure" and "Prizes after a closure"
+--   below.
 --
 -- Decided by the owner on 2026-12-24: the admin keeps their actions on a closed account, and
 -- none of them opens it by the way: only admin_reopen_account does ("Reopening" below).
@@ -735,6 +736,360 @@ begin
 end;
 $$;
 
+
+-- Prizes after a closure --------------------------------------------------------------------
+--
+-- Decided by the owner on 2026-12-24: a closed account is passed over and wins nothing. The
+-- prize stays in the marketing budget and the others keep their places. A prize that falls due
+-- after a reopening is paid as usual. Corrections in the person's favour and the admin's own
+-- balance adjustment still reach the account: that money is theirs, once it is reopened.
+
+-- As the challenge payouts left it, plus the closed account.
+create or replace function private.run_challenge_payouts()
+returns integer
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare
+  prize public.challenge_prizes;
+  ch public.challenges;
+  winner uuid;
+  paid_count integer;
+  paid_sum numeric(20, 6);
+  done integer := 0;
+begin
+  -- Pending prizes whose identity was approved (in case the trigger did not see it), then
+  -- the ones past their window.
+  for prize in select * from public.challenge_prizes p where p.status = 'pending' order by p.id for update loop
+    if private.kyc_approved(prize.user_id) and prize.expires_at > pg_catalog.now() then
+      perform private.release_challenge_prize(prize);
+    elsif prize.expires_at <= pg_catalog.now() then
+      perform private.cancel_challenge_prize(prize, 'The identity was not approved in time', null);
+    end if;
+  end loop;
+
+  -- Ended repeating challenges get their next draft, paid or not.
+  for ch in select * from public.challenges c
+    where c.repeat <> 'none' and c.status in ('published', 'paused', 'closed') and c.ends_at <= pg_catalog.now()
+      and not exists (select 1 from public.challenges n where n.repeated_from = c.id)
+    order by c.id
+  loop
+    perform private.repeat_challenge(ch);
+  end loop;
+
+  if exists (select private.missing_settings('marketing_rewards')) then
+    return 0;
+  end if;
+  perform private.sync_marketing_budget();
+
+  for ch in select * from public.challenges c
+    where c.status = 'published' and c.starts_at <= pg_catalog.now() and c.ends_at > pg_catalog.now()
+    order by c.id for update
+  loop
+    select pg_catalog.count(*)::integer, coalesce(pg_catalog.sum(p.amount), 0)
+    into paid_count, paid_sum
+    from public.challenge_prizes p where p.challenge_id = ch.id and p.status <> 'cancelled';
+
+    for winner in
+      select pr.id from public.profiles pr
+      where not exists (select 1 from public.challenge_prizes p where p.challenge_id = ch.id and p.user_id = pr.id)
+        and private.challenge_for(pr.id, ch.segment, ch.segment_value)
+        and not exists (select 1 from public.challenge_tasks k where k.challenge_id = ch.id
+          and private.challenge_task_progress(pr.id, k.template, ch.starts_at, pg_catalog.now()) < k.target)
+      order by pr.id
+    loop
+      exit when (ch.max_winners is not null and paid_count >= ch.max_winners)
+        or (ch.budget is not null and paid_sum + ch.reward > ch.budget);
+      -- One moment with a closure: either the closure sees this prize, or this sees the closure.
+      perform 1 from public.profiles pr where pr.id = winner for key share;
+      continue when private.is_closed(winner);
+      -- The marketing budget is empty for now: try again next minute.
+      exit when not private.pay_challenge_prize(ch, winner);
+      paid_count := paid_count + 1;
+      paid_sum := paid_sum + ch.reward;
+      done := done + 1;
+    end loop;
+
+    if (ch.max_winners is not null and paid_count >= ch.max_winners)
+      or (ch.budget is not null and paid_sum + ch.reward > ch.budget) then
+      update public.challenges set status = 'closed', closed_at = pg_catalog.now(), updated_at = pg_catalog.now()
+      where id = ch.id;
+      perform private.audit('challenge.close', 'challenge', ch.id::text,
+        pg_catalog.jsonb_build_object('status', 'published'), pg_catalog.jsonb_build_object('status', 'closed'),
+        'Its winners or its budget are used up');
+    end if;
+  end loop;
+  return done;
+end;
+$$;
+
+-- As the competitions left it, plus the closed account.
+create or replace function public.admin_pay_competition(p_id bigint, p_request_id uuid)
+returns integer
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare
+  comp public.competitions;
+  winner record;
+  verified boolean;
+  tx bigint;
+  prize_id bigint;
+  window_length interval;
+  paid integer := 0;
+begin
+  perform private.require_permission('competitions.manage', true);
+  if private.competition_action_seen(p_request_id, p_id, 'pay') then
+    return (select pg_catalog.count(*)::integer from public.leaderboard_prizes p
+            where p.board = 'competition' and p.board_id = p_id);
+  end if;
+  perform private.require_feature('marketing_rewards');
+  select * into comp from public.competitions where id = p_id for update;
+  if not found then
+    raise exception 'No such competition' using errcode = 'no_data_found';
+  end if;
+  if comp.status <> 'ended' then
+    raise exception 'The competition is %', comp.status using errcode = 'PT409';
+  end if;
+  window_length := private.setting_duration('challenges.unverified_reward_window');
+  perform private.sync_marketing_budget();
+
+  for winner in
+    select s.user_id, s.place, l.amount
+    from private.competition_standings(p_id) s
+    join public.competition_places l on l.competition_id = p_id and l.place = s.place
+    order by s.place
+  loop
+    -- One moment with a closure: either the closure sees this prize, or this sees the closure.
+    perform 1 from public.profiles pr where pr.id = winner.user_id for key share;
+    continue when private.is_closed(winner.user_id);
+    verified := private.kyc_approved(winner.user_id);
+    begin
+      tx := private.post_transaction('competition_prize', 'competition-prize:' || p_id || ':' || winner.place,
+        pg_catalog.jsonb_build_array(
+          pg_catalog.jsonb_build_object('account', private.ledger_account('marketing_budget'),
+            'amount', winner.amount::text),
+          pg_catalog.jsonb_build_object('account',
+            private.ledger_account(case when verified then 'available' else 'pending_rewards' end, winner.user_id),
+            'amount', (-winner.amount)::text)),
+        null, 'competition', p_id::text);
+    exception when check_violation then
+      raise exception 'The marketing budget cannot pay these prizes now' using errcode = 'PT409',
+        hint = 'over_budget';
+    end;
+    insert into public.leaderboard_prizes (board, board_id, place, user_id, amount, status, transaction_id, expires_at)
+    values ('competition', p_id, winner.place, winner.user_id, winner.amount,
+      case when verified then 'paid' else 'pending' end, tx,
+      case when not verified then pg_catalog.now() + window_length end)
+    returning id into prize_id;
+    insert into public.notification_outbox (user_id, event, payload, dedupe_key)
+    values (winner.user_id, case when verified then 'competition.won' else 'competition.prize_pending' end,
+      pg_catalog.jsonb_build_object('competition_id', p_id, 'place', winner.place, 'amount', winner.amount::text,
+        'title_ar', comp.title_ar, 'title_en', comp.title_en,
+        'expires_at', case when not verified then pg_catalog.now() + window_length end),
+      'competition.prize:' || prize_id)
+    on conflict (dedupe_key) do nothing;
+    paid := paid + 1;
+  end loop;
+
+  update public.competitions set status = 'paid', paid_at = pg_catalog.now(), updated_at = pg_catalog.now()
+  where id = p_id;
+  insert into public.competition_actions (request_id, competition_id, action, created_by)
+  values (p_request_id, p_id, 'pay', auth.uid());
+  perform private.audit('competition.pay', 'competition', p_id::text,
+    pg_catalog.jsonb_build_object('status', 'ended'),
+    pg_catalog.jsonb_build_object('status', 'paid', 'prizes', paid), null);
+  -- What no place took goes back to capital with the month's sync.
+  perform private.sync_marketing_budget();
+  return paid;
+end;
+$$;
+
+-- As the monthly boards left it, plus the closed account.
+create or replace function public.admin_pay_monthly_board(p_id bigint, p_request_id uuid)
+returns integer
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare
+  board public.monthly_boards;
+  winner record;
+  verified boolean;
+  tx bigint;
+  prize_id bigint;
+  window_length interval;
+  paid integer := 0;
+begin
+  perform private.require_permission('boards.manage', true);
+  select * into board from public.monthly_boards where id = p_id;
+  if private.board_action_seen(p_request_id, p_id, 'pay') then
+    return (select pg_catalog.count(*)::integer from public.leaderboard_prizes p
+            where p.board = board.kind and p.board_id = p_id);
+  end if;
+  perform private.require_feature('marketing_rewards');
+  select * into board from public.monthly_boards where id = p_id for update;
+  if not found then
+    raise exception 'No such board' using errcode = 'no_data_found';
+  end if;
+  if board.status <> 'ended' then
+    raise exception 'The board is %', board.status using errcode = 'PT409';
+  end if;
+  window_length := private.setting_duration('challenges.unverified_reward_window');
+  perform private.sync_marketing_budget();
+
+  for winner in
+    select s.user_id, s.place, l.amount
+    from private.board_standings(board.kind, board.month) s
+    join public.monthly_board_places l on l.board_id = p_id and l.place = s.place
+    order by s.place
+  loop
+    -- One moment with a closure: either the closure sees this prize, or this sees the closure.
+    perform 1 from public.profiles pr where pr.id = winner.user_id for key share;
+    continue when private.is_closed(winner.user_id);
+    verified := private.kyc_approved(winner.user_id);
+    begin
+      tx := private.post_transaction('board_prize', 'board-prize:' || p_id || ':' || winner.place,
+        pg_catalog.jsonb_build_array(
+          pg_catalog.jsonb_build_object('account', private.ledger_account('marketing_budget'),
+            'amount', winner.amount::text),
+          pg_catalog.jsonb_build_object('account',
+            private.ledger_account(case when verified then 'available' else 'pending_rewards' end, winner.user_id),
+            'amount', (-winner.amount)::text)),
+        null, 'monthly_board', p_id::text);
+    exception when check_violation then
+      raise exception 'The marketing budget cannot pay these prizes now' using errcode = 'PT409',
+        hint = 'over_budget';
+    end;
+    insert into public.leaderboard_prizes (board, board_id, place, user_id, amount, status, transaction_id, expires_at)
+    values (board.kind, p_id, winner.place, winner.user_id, winner.amount,
+      case when verified then 'paid' else 'pending' end, tx,
+      case when not verified then pg_catalog.now() + window_length end)
+    returning id into prize_id;
+    insert into public.notification_outbox (user_id, event, payload, dedupe_key)
+    values (winner.user_id, case when verified then 'board.won' else 'board.prize_pending' end,
+      pg_catalog.jsonb_build_object('board', board.kind, 'month', pg_catalog.to_char(board.month, 'YYYY-MM'),
+        'place', winner.place, 'amount', winner.amount::text,
+        'expires_at', case when not verified then pg_catalog.now() + window_length end),
+      'board.prize:' || prize_id)
+    on conflict (dedupe_key) do nothing;
+    paid := paid + 1;
+  end loop;
+
+  update public.monthly_boards set status = 'paid', paid_at = pg_catalog.now(), updated_at = pg_catalog.now()
+  where id = p_id;
+  insert into public.monthly_board_actions (request_id, board_id, action, created_by)
+  values (p_request_id, p_id, 'pay', auth.uid());
+  perform private.audit('board.pay', 'monthly_board', p_id::text,
+    pg_catalog.jsonb_build_object('status', 'ended'),
+    pg_catalog.jsonb_build_object('status', 'paid', 'prizes', paid), null);
+  -- What no place took goes back to capital with the month's sync.
+  perform private.sync_marketing_budget();
+  return paid;
+end;
+$$;
+
+-- What the admin sees before paying: no prize beside a closed account.
+create or replace function public.admin_competition_standings(p_id bigint)
+returns table (
+  entry_id bigint,
+  username text,
+  place integer,
+  prize text,
+  return_percent text,
+  final_balance text,
+  trades integer,
+  qualified boolean,
+  excluded boolean,
+  exclude_reason text,
+  shared_device boolean,
+  identity_approved boolean,
+  paid_prize text,
+  paid_status text,
+  paid_prize_id bigint,
+  paid_expires_at timestamptz
+)
+language plpgsql
+stable
+security definer
+set search_path = ''
+as $$
+begin
+  perform private.require_permission('competitions.manage');
+  return query
+  select s.entry_id, pr.username, s.place,
+    -- None for a closed account, nor for one passed over for that when the prizes were paid.
+    case when p.id is not null or not (private.is_closed(s.user_id) or exists (
+        select 1 from public.competitions c where c.id = p_id and c.status = 'paid')) then
+      (select l.amount::text from public.competition_places l where l.competition_id = p_id and l.place = s.place)
+    end,
+    pg_catalog.round(s.return_percent, 2)::text, s.value::numeric(20, 6)::text, s.trades, s.qualified, s.excluded,
+    e.exclude_reason,
+    exists (select 1 from public.device_sightings a join public.device_sightings b on b.device_id = a.device_id
+            where a.user_id = s.user_id and b.user_id <> s.user_id),
+    private.kyc_approved(s.user_id),
+    p.amount::text, p.status, p.id, p.expires_at
+  from private.competition_standings(p_id) s
+  join public.competition_entries e on e.id = s.entry_id
+  join public.profiles pr on pr.id = s.user_id
+  left join public.leaderboard_prizes p on p.board = 'competition' and p.board_id = p_id and p.user_id = s.user_id
+  order by s.excluded, s.place nulls last, s.return_percent desc, s.trades desc, s.joined_at, s.entry_id
+  limit 1000;
+end;
+$$;
+
+create or replace function public.admin_monthly_board_standings(p_id bigint)
+returns table (
+  user_id uuid,
+  username text,
+  place integer,
+  prize text,
+  score integer,
+  reached_at timestamptz,
+  qualified boolean,
+  excluded boolean,
+  exclude_reason text,
+  shared_device boolean,
+  identity_approved boolean,
+  paid_prize text,
+  paid_status text,
+  paid_prize_id bigint,
+  paid_expires_at timestamptz
+)
+language plpgsql
+stable
+security definer
+set search_path = ''
+as $$
+declare
+  board public.monthly_boards;
+begin
+  perform private.require_permission('boards.manage');
+  select * into board from public.monthly_boards b where b.id = p_id;
+  if not found then
+    raise exception 'No such board' using errcode = 'no_data_found';
+  end if;
+  return query
+  select s.user_id, pr.username, s.place,
+    -- None for a closed account, nor for one passed over for that when the prizes were paid.
+    case when p.id is not null or not (private.is_closed(s.user_id) or board.status = 'paid') then
+      (select l.amount::text from public.monthly_board_places l where l.board_id = p_id and l.place = s.place)
+    end,
+    s.score, s.reached_at, s.qualified, s.excluded,
+    (select r.exclude_reason from public.monthly_board_results r where r.board_id = p_id and r.user_id = s.user_id),
+    exists (select 1 from public.device_sightings a join public.device_sightings d on d.device_id = a.device_id
+            where a.user_id = s.user_id and d.user_id <> s.user_id),
+    private.kyc_approved(s.user_id),
+    p.amount::text, p.status, p.id, p.expires_at
+  from private.board_standings(board.kind, board.month) s
+  join public.profiles pr on pr.id = s.user_id
+  left join public.leaderboard_prizes p on p.board = board.kind and p.board_id = p_id and p.user_id = s.user_id
+  order by s.excluded, s.place nulls last, s.score desc, s.reached_at, s.user_id
+  limit 1000;
+end;
+$$;
 
 -- Grants ----------------------------------------------------------------------------------
 
