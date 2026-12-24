@@ -891,6 +891,7 @@
       "badInput": "The true payout must be a number with at most 6 decimals.",
       "notFound": "There is no round with this number.",
       "alreadyReviewed": "This flag was already reviewed.",
+      "accountClosed": "This account is closed, so the deposit stays held: nobody could reach the money.",
       "aboveMaxMultiplier": "This payout is above the largest multiplier the casino allows."
     },
     "withdrawals": {
@@ -3102,7 +3103,7 @@
     },
     "deposits": {
       "title": "Held deposits",
-      "lead": "Deposits the chain watcher did not credit by itself: too small, another coin, an unknown address, above the review amount, or while deposits were closed. Releasing one credits it to the account with a reason and a fresh code.",
+      "lead": "Deposits the chain watcher did not credit by itself: too small, another coin, an unknown address, above the review amount, while deposits were closed, or to a closed account. Releasing one credits it to the account with a reason and a fresh code.",
       "loadFailed": "The held deposits could not be read. Reload the page.",
       "empty": "No deposit is held.",
       "account": "Account",
@@ -3121,7 +3122,8 @@
         "wrong_asset": "Another coin",
         "unknown_address": "Unknown address",
         "review_threshold": "Above the review amount",
-        "deposits_closed": "Deposits were closed"
+        "deposits_closed": "Deposits were closed",
+        "account_closed": "The account is closed"
       }
     },
     "audit": {

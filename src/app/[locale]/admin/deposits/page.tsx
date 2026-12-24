@@ -23,6 +23,7 @@ const REASONS = [
   'unknown_address',
   'review_threshold',
   'deposits_closed',
+  'account_closed',
 ] as const;
 
 // Deposits held for the admin (admin powers, part 7): released one by one with a reason and
