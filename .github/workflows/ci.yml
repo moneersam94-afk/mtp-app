@@ -18,10 +18,11 @@ env:
   NEXT_TELEMETRY_DISABLED: '1'
 
 jobs:
-  # A push that only touches notes and documents (HANDOFF.md, other root .md files, docs/ except
-  # the design rules that scripts/apple-audit.mjs reads) skips the two long jobs. Never on main:
-  # main always runs everything, so a staging deploy always follows a full green run. A new
-  # branch, a force-push or any doubt runs everything.
+  # A branch whose changes against main are all notes and documents (root .md files, or .md files
+  # under docs/ except the design rules that scripts/apple-audit.mjs reads) skips the two long
+  # jobs. The whole branch is judged, not one push, so a HANDOFF.md push after a failed code push
+  # cannot turn the checks green. Never on main: main always runs everything, so a staging deploy
+  # always follows a full green run. Any doubt runs everything.
   changes:
     name: What changed
     runs-on: ubuntu-24.04
@@ -34,16 +35,15 @@ jobs:
           persist-credentials: false
           fetch-depth: 0
       - id: diff
-        env:
-          BEFORE: ${{ github.event.before }}
         run: |
           docs_only=false
-          if [ "$GITHUB_REF" != refs/heads/main ] && [ -n "${BEFORE//0/}" ] \
-            && git cat-file -e "$BEFORE^{commit}" 2>/dev/null; then
-            files=$(git diff --name-only "$BEFORE" "$GITHUB_SHA")
+          # --no-renames lists both sides of a move, so code moved into docs/ is not missed.
+          if [ "$GITHUB_REF" != refs/heads/main ] \
+            && base=$(git merge-base origin/main "$GITHUB_SHA") \
+            && files=$(git diff --no-renames --name-only "$base" "$GITHUB_SHA"); then
             echo "$files"
             # Every changed file is a root .md file or under docs/ (but not docs/design/).
-            if [ -n "$files" ] && ! grep -qvE '^([^/]+\.md|docs/([^/]+/)*[^/]+\.md)$|^$' <<< "$files" \
+            if [ -n "$files" ] && ! grep -qvE '^([^/]+\.md|docs/([^/]+/)*[^/]+\.md)$' <<< "$files" \
               && ! grep -q '^docs/design/' <<< "$files"; then
               docs_only=true
             fi
