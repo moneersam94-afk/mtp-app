@@ -685,6 +685,7 @@ export function CloseAccountForm({ userId }: { userId: string }) {
       }}
       onDone={() => setTicket('')}
     >
+      <Notice title={t('prizesLost')} />
       <TicketField value={ticket} onChange={setTicket} />
     </SecurityForm>
   );

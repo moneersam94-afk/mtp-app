@@ -338,7 +338,9 @@ for (const locale of locales) {
         await expect(admin.getByTestId('account-closure')).toContainText(reason);
       };
 
-      // Closed on the subscriber's ticket: recorded on the profile, the address removed.
+      // Closed on the subscriber's ticket: recorded on the profile, the address removed. The form
+      // says first that unpaid prizes are lost.
+      await expect(admin.getByTestId('close-account-form')).toContainText(s.close.prizesLost);
       await close('Asked in their ticket');
       expect(sql(`select coalesce(email, 'none') from auth.users where id = '${user}'`)).toBe(
         'none',
@@ -352,6 +354,20 @@ for (const locale of locales) {
       await context.clearCookies({ name: 'mtp-standing' });
       await page.goto(localized(locale, '/real/trades'));
       await expect(page).toHaveURL(/sign-in/);
+
+      // Money that reaches the account while it is closed shows with the closure.
+      const book = (key: string, amount: number) =>
+        sql(`select private.post_transaction('deposit', 'e2e-closed-${key}-${user}', jsonb_build_array(
+          jsonb_build_object('account', private.ledger_account('custody:self'), 'amount', '${amount}'),
+          jsonb_build_object('account', private.ledger_account('available', '${user}'), 'amount', '${-amount}')))`);
+      await expect(admin.getByTestId('closure-balance')).toHaveCount(0);
+      book('in', 12);
+      await admin.reload();
+      await expect(admin.getByTestId('closure-balance')).toContainText('12');
+      // Out again, so the account can be closed a second time below.
+      book('out', -12);
+      await admin.reload();
+      await expect(admin.getByTestId('closure-balance')).toHaveCount(0);
 
       // Reopened with a new email: the emailed code opens the same account.
       const returned = newEmail('returned');

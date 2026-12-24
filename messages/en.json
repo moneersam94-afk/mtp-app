@@ -1641,7 +1641,9 @@
           "title": "Reopen the account",
           "explain": "Check the person first, for example against their approved identity documents. The account opens with a new email that no other account uses, which counts as confirmed, and the subscriber signs in with a code sent to it. Balances, history, the identity check and the place in the referral tree are there again. The username, picture, password, Google, wallet, passkeys and authenticator app are not: the subscriber sets them up again. Withdrawals are held for 48 hours, a freeze still in force stays, and the subscriber is told at the new email.",
           "submit": "Reopen the account"
-        }
+        },
+        "prizesLost": "Prizes not paid yet are lost: a closed account wins no challenge, competition or monthly board prize, and the prize stays in the marketing budget.",
+        "balance": "Money reached this account after it was closed, such as a corrected result. It is the subscriber’s once the account is reopened:"
       },
       "closedTag": "Closed"
     },
