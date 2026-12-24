@@ -30,8 +30,8 @@ alter table public.notification_events enable trigger guard;
 alter table public.admin_account_actions drop constraint admin_account_actions_action_check;
 alter table public.admin_account_actions
   add constraint admin_account_actions_action_check
-  check (action in ('sign_out', 'reset_two_factor', 'change_email', 'change_username', 'set_address',
-    'revoke_address'));
+  check (action in ('sign_out', 'reset_two_factor', 'unlink_google', 'unlink_wallet', 'change_email',
+    'change_username', 'set_address', 'revoke_address'));
 
 -- Helpers ---------------------------------------------------------------------------------
 

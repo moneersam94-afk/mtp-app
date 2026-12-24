@@ -18,6 +18,7 @@ import {
   ReviewFlagForm,
   SessionActions,
   SuspensionActions,
+  UnlinkForm,
 } from '@/components/admin/subscriber-actions';
 import { Amount, ProfitLoss } from '@/components/ui/amount';
 import { DataTable, Notice, Tag } from '@/components/ui/display';
@@ -54,6 +55,8 @@ type AdjustmentRow =
 const ACCOUNT_ACTIONS = [
   'sign_out',
   'reset_two_factor',
+  'unlink_google',
+  'unlink_wallet',
   'change_email',
   'change_username',
   'set_address',
@@ -166,6 +169,8 @@ async function Profile({
   const countries = new Intl.DisplayNames([locale], { type: 'region' });
   const { account, kyc } = profile;
   const suspension = activeSuspension(profile);
+  const linked = standing?.linked ?? null;
+  const ltr = (chunks: React.ReactNode) => <bdi dir="ltr">{chunks}</bdi>;
   const scopeOf = (id: number) => standing?.scopes[String(id)] ?? 'trading';
   const frozen = Boolean(suspension && scopeOf(suspension.id) === 'full');
   const none = t('account.none');
@@ -379,8 +384,29 @@ async function Profile({
       </Card>
 
       <Card title={t('sections.security')} id="security">
+        <h3 id="linked-sign-ins" className="scroll-mt-24 font-semibold">
+          {t('security.linkedTitle')}
+        </h3>
         {standing && standing.two_factor_apps !== undefined && (
           <ul className="flex flex-col gap-1" data-testid="security-state">
+            {linked && (
+              <>
+                <li>
+                  {linked.google.length > 0
+                    ? t.rich('security.google', { email: linked.google.join(', '), v: ltr })
+                    : t('security.googleNone')}
+                </li>
+                <li>
+                  {linked.wallet
+                    ? t.rich('security.wallet', { address: linked.wallet, v: ltr })
+                    : t('security.walletNone')}
+                </li>
+                <li>{linked.password ? t('security.passwordOn') : t('security.passwordOff')}</li>
+                <li>
+                  {linked.email_code ? t('security.emailCodeOn') : t('security.emailCodeOff')}
+                </li>
+              </>
+            )}
             <li>{standing.two_factor_apps > 0 ? t('security.appOn') : t('security.appOff')}</li>
             <li>{t('security.passkeys', { count: standing.passkeys ?? 0 })}</li>
             {standing.withdrawals_held_until && (
@@ -394,10 +420,20 @@ async function Profile({
             )}
           </ul>
         )}
+        {linked && linked.google.length > 0 && (
+          <h3 className="font-semibold">{t('security.unlink.google.button')}</h3>
+        )}
+        <UnlinkForm
+          userId={account.id}
+          method="google"
+          linked={Boolean(linked && linked.google.length > 0)}
+        />
+        {linked?.wallet && <h3 className="font-semibold">{t('security.unlink.wallet.button')}</h3>}
+        <UnlinkForm userId={account.id} method="wallet" linked={Boolean(linked?.wallet)} />
         <h3 className="font-semibold">{t('security.reset.title')}</h3>
         <ResetTwoFactorForm userId={account.id} />
         <h3 className="font-semibold">{t('security.email.title')}</h3>
-        <ChangeEmailForm userId={account.id} />
+        <ChangeEmailForm userId={account.id} google={linked?.google ?? []} />
         <h3 className="font-semibold">{t('security.username.title')}</h3>
         <ChangeUsernameForm userId={account.id} />
       </Card>
