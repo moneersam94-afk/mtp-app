@@ -280,6 +280,7 @@ for (const locale of locales) {
 
       // Closed on the subscriber's ticket: recorded on the profile, the address removed.
       const close = admin.getByTestId('close-account-form');
+      await expect(close.getByRole('button', { name: s.close.submit })).toBeEnabled();
       await close.getByLabel(s.address.ticket).fill(ticket);
       await close.getByLabel(s.close.reason).fill('Asked in their ticket');
       await close.getByLabel(appCode, { exact: true }).fill(await freshCode(totp));
@@ -289,24 +290,9 @@ for (const locale of locales) {
       // with what the screen said. Only alerts with text: Next.js keeps an empty one for its
       // route announcer.
       const refusal = admin.getByRole('alert').filter({ hasText: /\S/ });
-      try {
-        await expect(
-          admin.getByText(s.done.closed).or(admin.getByTestId('account-closure')).or(refusal),
-        ).toBeVisible({ timeout: 30_000 });
-      } catch (failure) {
-        // shortcut: prints what the screen showed when nothing came back; remove once the
-        // mobile Safari failure is understood.
-        const state = await close
-          .evaluate((form) => ({
-            values: [...form.querySelectorAll('input, textarea')].map(
-              (field) => (field as HTMLInputElement).value,
-            ),
-            button: form.querySelector('button[type=submit]')?.outerHTML.slice(0, 300),
-          }))
-          .catch(() => 'gone');
-        console.error('closure screen:', admin.url(), JSON.stringify(state));
-        throw failure;
-      }
+      await expect(
+        admin.getByText(s.done.closed).or(admin.getByTestId('account-closure')).or(refusal),
+      ).toBeVisible({ timeout: 15_000 });
       expect(await refusal.allInnerTexts()).toEqual([]);
       await admin.reload();
       await expect(admin.getByTestId('subscriber-closed')).toHaveText(s.closedTag);
@@ -356,6 +342,9 @@ for (const locale of locales) {
       // A new username: shown on the profile, the subscriber is told.
       const name = `${locale}x${Date.now().toString(36)}`;
       const rename = admin.getByTestId('change-username-form');
+      // Pressed with nothing filled in, the form says so. This also waits until the page runs.
+      await rename.getByRole('button', { name: s.security.username.button }).click();
+      await expect(rename.getByRole('alert')).toHaveText(s.errors.usernameInvalid);
       await rename.getByLabel(s.security.username.label).fill(name);
       await rename.getByLabel(s.security.reason).fill('Rude name, ticket 7');
       await rename.getByLabel(appCode, { exact: true }).fill(await freshCode(totp));
@@ -373,6 +362,7 @@ for (const locale of locales) {
       // A new email: recorded, both addresses told, withdrawals held.
       const moved = newEmail('moved-to');
       const change = admin.getByTestId('change-email-form');
+      await expect(change.getByRole('button', { name: s.security.email.button })).toBeEnabled();
       await change.getByLabel(s.security.email.label).fill(moved);
       await change.getByLabel(s.security.reason).fill('Lost mailbox, ticket 8');
       await change.getByLabel(appCode, { exact: true }).fill(await freshCode(totp));
@@ -395,6 +385,7 @@ for (const locale of locales) {
         values ('${user}', gen_random_uuid(), 'withdrawal', 'Lost my wallet') returning id`);
       const wallet = `0x${'7e'.repeat(20)}`;
       const setAddress = admin.getByTestId('set-address-form');
+      await expect(setAddress.getByRole('button', { name: s.address.set.button })).toBeEnabled();
       await setAddress.getByLabel(s.address.set.address).fill(wallet);
       await setAddress.getByLabel(s.address.ticket).fill(ticket);
       await setAddress.getByLabel(s.address.reason).fill('Lost wallet, checked by video call');
