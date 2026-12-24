@@ -1,6 +1,13 @@
 import { describe, expect, it } from 'vitest';
 
-import { allowedTarget, previewRise, wheelPayouts, type RiseTerms } from './rise-wheel';
+import {
+  allowedTarget,
+  previewRise,
+  riseDurationMs,
+  wheelPayouts,
+  wheelRotation,
+  type RiseTerms,
+} from './rise-wheel';
 
 const TERMS: RiseTerms = {
   open: true,
@@ -40,5 +47,28 @@ describe('Royal Wheel display helpers', () => {
       '0.000000',
     ]);
     expect(wheelPayouts(['0.5'], '0.000003')).toEqual(['0.000002']);
+  });
+});
+
+describe('reveal helpers', () => {
+  it('lands the centre of every segment under the pointer', () => {
+    for (const count of [3, 5, 8, 12, 20]) {
+      const angle = 360 / count;
+      for (let segment = 0; segment < count; segment++) {
+        for (const current of [0, 1234.5, 2880]) {
+          const rotation = wheelRotation(current, segment, count);
+          expect(rotation).toBeGreaterThan(current + 3 * 360);
+          // The wheel turned by `rotation`, so what is under the pointer was at -rotation.
+          const under = (((360 - (rotation % 360)) % 360) + 360) % 360;
+          expect(under).toBeCloseTo(segment * angle + angle / 2, 6);
+        }
+      }
+    }
+  });
+
+  it('takes the same time per multiplier whatever the target', () => {
+    expect(riseDurationMs('1.00')).toBe(0);
+    expect(riseDurationMs('2.00')).toBeCloseTo(900, 6);
+    expect(riseDurationMs('4.00')).toBeCloseTo(1800, 6);
   });
 });

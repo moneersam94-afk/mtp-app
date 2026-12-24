@@ -1,6 +1,6 @@
 'use client';
 
-import { TrendingUp } from 'lucide-react';
+import { Minus, Plus, TrendingUp } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useRef, useState } from 'react';
 
@@ -9,15 +9,38 @@ import { Notice } from '@/components/ui/display';
 import { CodeField } from '@/components/ui/field';
 import { useRouter } from '@/i18n/navigation';
 import { betProblem, chipsText } from '@/lib/casino/roll';
-import { allowedTarget, previewRise, type RiseTerms } from '@/lib/casino/rise-wheel';
+import {
+  allowedTarget,
+  previewRise,
+  RISE_K,
+  riseDurationMs,
+  type RiseTerms,
+} from '@/lib/casino/rise-wheel';
+import { stepTarget } from '@/lib/casino/steps';
 import { realHint } from '@/lib/casino/real';
+import { TradingDecimal as D } from '@/lib/money/trading';
 import { supabaseBrowser } from '@/lib/supabase/browser';
 import { cn } from '@/lib/utils';
 
+import { BetField, StepButton } from './bet-stepper';
+import type { CasinoRound } from './recent-rounds';
+import { RecentStrip } from './recent-strip';
+import { RevealStage } from './reveal-stage';
 import { useSafetyHints } from './safety-hints';
+import { useCasinoSound } from './sound';
+import { SoundToggle } from './sound-toggle';
 import type { Space } from './space';
+import { useReveal } from './use-reveal';
+import { Verdict } from './verdict';
 
-type Round = { stop: string; target: string; won: boolean; payout: string; chips: string };
+type Round = {
+  bet: string;
+  stop: string;
+  target: string;
+  won: boolean;
+  payout: string;
+  chips: string;
+};
 
 /** What the database says went wrong, by its hint. */
 const KNOWN = [
@@ -35,18 +58,25 @@ const KNOWN = [
 export function CrownRise({
   terms,
   chips,
+  recent,
   space = 'demo',
 }: {
   terms: RiseTerms;
   chips: string;
+  /** This game's latest rounds, newest first. */
+  recent: CasinoRound[];
   space?: Space;
 }) {
   const t = useTranslations('casino.rise');
+  const p = useTranslations('casino.play');
   const g = useTranslations('casino.real.game');
   const real = space === 'real';
   const router = useRouter();
   const safety = useSafetyHints(space);
-  const [bet, setBet] = useState('');
+  const sound = useCasinoSound();
+  const reveal = useReveal();
+  // The smallest bet is ready, so a first round is one tap.
+  const [bet, setBet] = useState(() => D(terms.min_bet).toFixed());
   const [target, setTarget] = useState(terms.default_target);
   const [busy, setBusy] = useState(false);
   const [round, setRound] = useState<Round | null>(null);
@@ -60,7 +90,8 @@ export function CrownRise({
   const preview = aim === null ? null : previewRise(terms, aim, betError ? null : bet || null);
 
   async function play() {
-    if (busy || !ready || aim === null) return;
+    if (busy || reveal.running || !ready || aim === null) return;
+    sound.prime();
     setBusy(true);
     setProblem(null);
     safety.reset();
@@ -80,22 +111,52 @@ export function CrownRise({
       return;
     }
     attempt.current = null;
-    setRound({
+    const next: Round = {
+      bet,
       stop: played.stop,
       target: played.target,
       won: played.won,
       payout: played.payout,
       chips: 'balance' in played ? played.balance : played.chips,
+    };
+    setRound(next);
+    sound.start();
+    // The curve only climbs to the stop the database gave, at the same speed every round.
+    reveal.start(riseDurationMs(next.stop), () => {
+      sound.end(next.won);
+      router.refresh();
     });
-    router.refresh();
   }
+
+  // Display only: where the curve is now, from its time. Ends exactly on the stop.
+  const stopAt = round ? Number(round.stop) : 1;
+  const m =
+    round === null ? 1 : reveal.running ? Math.exp((RISE_K * reveal.elapsed) / 1000) : stopAt;
+  const goal = Number(round?.target ?? aim ?? terms.default_target);
+  const ended = round !== null && !reveal.running;
+  const tone = ended && !round.won ? 'loss' : m >= goal ? 'profit' : 'gold';
+  const yMax = Math.max(goal * 1.5, m * 1.15);
+  const seconds = Math.log(m) / RISE_K;
+  const xMax = Math.max(3, seconds * 1.1);
+  const X = (time: number) => (time / xMax) * 330 + 5;
+  // A plain (not log) scale, so the climb curves upward the way a rise feels.
+  const Y = (value: number) => 180 - ((value - 1) / (yMax - 1)) * 170;
+  const points = Array.from({ length: 41 }, (_, i) => {
+    const time = (seconds * i) / 40;
+    return `${X(time).toFixed(1)} ${Y(Math.exp(RISE_K * time)).toFixed(1)}`;
+  });
+  const colors = {
+    gold: { line: 'stroke-gold', area: 'fill-gold/15', dot: 'fill-gold' },
+    profit: { line: 'stroke-profit', area: 'fill-profit/15', dot: 'fill-profit' },
+    loss: { line: 'stroke-loss', area: 'fill-loss/15', dot: 'fill-loss' },
+  }[tone];
 
   return (
     <section
       aria-labelledby="rise-title"
       className="flex flex-col gap-4 rounded-2xl bg-card p-4 sm:p-5"
     >
-      <div className="flex items-start gap-3">
+      <div className="flex items-center gap-3">
         <span
           aria-hidden="true"
           className="inline-flex size-10 shrink-0 items-center justify-center rounded-full bg-muted text-gold"
@@ -106,9 +167,49 @@ export function CrownRise({
           <h2 id="rise-title" className="text-lg font-semibold">
             {t('title')}
           </h2>
-          <p className="text-muted-foreground">{t('intro')}</p>
         </div>
+        <SoundToggle on={sound.on} onToggle={sound.toggle} />
       </div>
+
+      <RecentStrip rows={recent} />
+
+      <RevealStage running={reveal.running} onSkip={reveal.skip}>
+        <p className="text-center amount-hero font-semibold">
+          <bdi dir="ltr" className="tabular-nums" {...(ended && { 'data-testid': 'rise-stop' })}>
+            ×{ended && round ? round.stop : m.toFixed(2)}
+          </bdi>
+        </p>
+        <svg aria-hidden="true" viewBox="0 0 340 190" className="w-full">
+          <line
+            x1="5"
+            x2="335"
+            y1={Y(goal).toFixed(1)}
+            y2={Y(goal).toFixed(1)}
+            strokeDasharray="5 4"
+            className="stroke-gold"
+          />
+          {round && (
+            <>
+              <path
+                d={`M 5 180 L ${points.join(' L ')} L ${X(seconds).toFixed(1)} 180 Z`}
+                className={colors.area}
+              />
+              <path
+                d={`M ${points.join(' L ')}`}
+                fill="none"
+                strokeWidth="3"
+                className={colors.line}
+              />
+              <circle
+                cx={X(seconds).toFixed(1)}
+                cy={Y(m).toFixed(1)}
+                r="5"
+                className={colors.dot}
+              />
+            </>
+          )}
+        </svg>
+      </RevealStage>
 
       {!terms.open && <Notice title={t('closed')} />}
 
@@ -119,30 +220,48 @@ export function CrownRise({
           void play();
         }}
       >
-        <CodeField
+        <BetField
           label={t('bet')}
-          hint={(real ? g : t)('betHint', { min: chipsText(terms.min_bet) })}
-          inputMode="decimal"
           value={bet}
-          onChange={(event) => setBet(event.target.value.trim())}
-          {...(betError && { error: (real ? g : t)(`betErrors.${betError}`) })}
+          min={terms.min_bet}
+          disabled={reveal.running}
+          onChange={setBet}
+          error={
+            betError
+              ? (real ? g : t)(`betErrors.${betError}`, { min: chipsText(terms.min_bet) })
+              : undefined
+          }
         />
-        <CodeField
-          label={t('target')}
-          hint={t('targetHint', {
-            min: chipsText(terms.min_target),
-            max: chipsText(terms.max_target),
-          })}
-          inputMode="decimal"
-          value={target}
-          onChange={(event) => setTarget(event.target.value.trim())}
-          {...(aim === null && {
-            error: t('targetError', {
-              min: chipsText(terms.min_target),
-              max: chipsText(terms.max_target),
-            }),
-          })}
-        />
+        <div className="flex items-start gap-2">
+          <StepButton
+            label={p('targetLess')}
+            disabled={reveal.running}
+            onClick={() => setTarget(stepTarget(target, terms, -1, terms.default_target))}
+          >
+            <Minus aria-hidden="true" className="size-5" />
+          </StepButton>
+          <div className="min-w-0 flex-1">
+            <CodeField
+              label={t('target')}
+              inputMode="decimal"
+              value={target}
+              onChange={(event) => setTarget(event.target.value.trim())}
+              {...(aim === null && {
+                error: t('targetError', {
+                  min: chipsText(terms.min_target),
+                  max: chipsText(terms.max_target),
+                }),
+              })}
+            />
+          </div>
+          <StepButton
+            label={p('targetMore')}
+            disabled={reveal.running}
+            onClick={() => setTarget(stepTarget(target, terms, 1, terms.default_target))}
+          >
+            <Plus aria-hidden="true" className="size-5" />
+          </StepButton>
+        </div>
 
         {preview && (
           <dl
@@ -179,36 +298,24 @@ export function CrownRise({
           />
         )}
 
-        <Button type="submit" size="large" busy={busy} disabled={!ready}>
+        <Button type="submit" size="large" busy={busy} disabled={!ready || reveal.running}>
           {t('play')}
         </Button>
       </form>
 
-      {/* Announced when the round arrives. With reduced motion it simply appears. */}
+      {/* The verdict is announced once the reveal is over, never the counting numbers. */}
       <div aria-live="polite" data-testid="rise-result">
-        {round && (
+        {ended && (
           <div
             data-won={round.won}
-            className="flex flex-col gap-2 rounded-xl bg-muted p-4 motion-safe:animate-fade-in"
+            data-payout={round.payout}
+            data-testid="rise-payout"
+            className={cn(
+              'flex flex-col gap-2 rounded-xl bg-muted p-4 motion-safe:animate-fade-in',
+              round.won && 'ring-2 ring-gold',
+            )}
           >
-            <p className="text-sm text-muted-foreground">{t('result')}</p>
-            <p className="amount-hero font-semibold">
-              <bdi dir="ltr" className="tabular-nums" data-testid="rise-stop">
-                ×{round.stop}
-              </bdi>
-            </p>
-            <p className="text-sm text-muted-foreground">
-              {t('targetWas')} <bdi dir="ltr">×{chipsText(round.target)}</bdi>
-            </p>
-            <p className={cn('font-semibold', round.won ? 'text-profit' : 'text-loss')}>
-              {round.won ? t('won') : t('lost')}
-            </p>
-            <p>
-              {t('paid')}:{' '}
-              <bdi dir="ltr" className="tabular-nums" data-testid="rise-payout">
-                {chipsText(round.payout)}
-              </bdi>
-            </p>
+            <Verdict won={round.won} bet={round.bet} payout={round.payout} />
             <p>
               {real ? g('balanceNow') : t('chipsNow')}:{' '}
               <bdi dir="ltr" className="tabular-nums" data-testid="rise-chips">

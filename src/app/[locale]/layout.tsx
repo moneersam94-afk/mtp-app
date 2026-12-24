@@ -12,26 +12,57 @@ import { directions, routing } from '@/i18n/routing';
 
 import '../globals.css';
 
-// Not preloaded: Apple devices never need these files, and the browser fetches them only
-// when a character on the page is missing from the fonts before them.
-const latin = localFont({
-  src: '../../fonts/inter-latin.woff2',
-  weight: '400 700',
-  variable: '--font-latin',
+// Direction A: IBM Plex Sans Arabic for text, Readex Pro for headings and amounts. Each
+// script is its own family, so a page downloads only the scripts it shows. Font loader
+// options must be literals, so the Arabic range is written out in both places.
+
+const bodyLatin = localFont({
+  src: [
+    { path: '../../fonts/plex-latin-400.woff2', weight: '400' },
+    { path: '../../fonts/plex-latin-600.woff2', weight: '600' },
+  ],
+  variable: '--font-body-latin',
   display: 'swap',
-  preload: false,
+  // No Arial stand-in: it has no unicode-range, so it would draw the Arabic too.
   adjustFontFallback: false,
 });
 
-const arabic = localFont({
-  src: '../../fonts/noto-sans-arabic.woff2',
-  weight: '400 700',
-  variable: '--font-arabic',
+const bodyArabic = localFont({
+  src: [
+    { path: '../../fonts/plex-arabic-400.woff2', weight: '400' },
+    { path: '../../fonts/plex-arabic-600.woff2', weight: '600' },
+  ],
+  variable: '--font-body-arabic',
+  display: 'swap',
+  declarations: [
+    { prop: 'unicode-range', value: 'U+0600-06FF, U+200C-200F, U+FB50-FDFF, U+FE70-FEFC' },
+  ],
+});
+
+const displayLatin = localFont({
+  src: '../../fonts/readex-latin.woff2',
+  weight: '160 700',
+  variable: '--font-display-latin',
+  display: 'swap',
+  // No Arial stand-in: it has no unicode-range, so it would draw the Arabic too.
+  adjustFontFallback: false,
+  preload: false,
+});
+
+const displayArabic = localFont({
+  src: '../../fonts/readex-arabic.woff2',
+  weight: '160 700',
+  variable: '--font-display-arabic',
   display: 'swap',
   preload: false,
-  adjustFontFallback: false,
-  declarations: [{ prop: 'unicode-range', value: 'U+0600-06FF, U+200C-200F' }],
+  declarations: [
+    { prop: 'unicode-range', value: 'U+0600-06FF, U+200C-200F, U+FB50-FDFF, U+FE70-FEFC' },
+  ],
 });
+
+const fontVariables = [bodyLatin, bodyArabic, displayLatin, displayArabic]
+  .map((font) => font.variable)
+  .join(' ');
 
 export function generateStaticParams() {
   return routing.locales.map((locale) => ({ locale }));
@@ -52,10 +83,8 @@ export const viewport: Viewport = {
   width: 'device-width',
   initialScale: 1,
   viewportFit: 'cover',
-  themeColor: [
-    { media: '(prefers-color-scheme: light)', color: themeColors.light },
-    { media: '(prefers-color-scheme: dark)', color: themeColors.dark },
-  ],
+  // The app is dark unless the user picks light, so the browser bars follow the default.
+  themeColor: themeColors.dark,
 };
 
 export default async function LocaleLayout({ children, params }: LayoutProps<'/[locale]'>) {
@@ -68,12 +97,7 @@ export default async function LocaleLayout({ children, params }: LayoutProps<'/[
 
   return (
     // The theme script may set data-theme before React loads.
-    <html
-      lang={locale}
-      dir={directions[locale]}
-      className={`${latin.variable} ${arabic.variable}`}
-      suppressHydrationWarning
-    >
+    <html lang={locale} dir={directions[locale]} className={fontVariables} suppressHydrationWarning>
       <head>
         <ThemeScript />
       </head>

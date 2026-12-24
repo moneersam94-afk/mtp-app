@@ -73,7 +73,7 @@ export default async function Page({ params }: PageProps<'/[locale]/admin/house/
         <Notice kind="error" title={t('loadFailed')} />
       ) : (
         <>
-          <h1 className="text-xl font-semibold">
+          <h1 className="min-w-0 text-xl font-semibold wrap-anywhere">
             <bdi dir="ltr">
               #{record.position.id} {record.position.symbol}
             </bdi>{' '}

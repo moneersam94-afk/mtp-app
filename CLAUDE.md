@@ -79,14 +79,15 @@ Two spaces in one app, switched from the top bar:
 - Binance public WebSocket for demo crypto prices. Metals/FX provider is TBD: keep the price source behind an interface.
 - Three environments: `dev`, `staging` (no real money until launch), `prod`. Separate Supabase projects.
 
-## 2b. Design: Apple style
+## 2b. Design: direction A "Royal Glass" (approved 2026-12-22, replaces the Apple style)
 
-- The whole app (landing page, user app, admin) follows an Apple-style design. The owner has already compiled Apple's design rules. **Ask the owner for that file** and save it as `docs/design/apple-guidelines.md`. It is the design reference, and on design questions it overrides your own taste.
-- Before building screens, propose a design-token set (type scale, spacing, radii, colors for light/dark, motion, the Demo/Real accent colors) based on that file, and get the owner's approval. Implement it as Tailwind theme tokens plus shadcn/ui component overrides, so every screen uses the same system.
-- Expectations: generous whitespace, clear typographic hierarchy, restrained color, subtle motion, light and dark mode, large touch targets, full RTL support, accessibility (contrast, focus states, reduced motion, screen readers).
-- Fonts: use the system font stack (`-apple-system, BlinkMacSystemFont, ...`) so Apple devices render San Francisco. Don't self-host or embed SF font files, since Apple's font license doesn't allow it. Ask the owner which fallback Arabic/Latin web font to use for non-Apple devices.
-- Style inspiration only: no Apple logos, product images, trademarks or copied page layouts.
-- The brand (name, logo, final colors) is deferred: use neutral placeholders until the owner provides it.
+- The whole app (landing page, user app, admin) follows direction A, approved by the owner on 2026-12-22 after a visual review. The mockups live on the owner's design canvas, and the brief lives in the visual-refresh notes.
+- What A is: dark by default on a night-indigo canvas (`#07061A`) with one soft glow, and a matching light mode. Surfaces have a fine light edge. Frosted glass is for floating bars only. Primary buttons are royal-indigo pills with a soft glow. Crown gold is for hairlines, rewards and the brand only. The brand symbol is the crown, carrying the logo's three candles.
+- Tokens live in `src/app/tokens.css`, the only file allowed to contain a color. Tailwind names live in `src/app/globals.css`. `src/design/tokens.test.ts` checks contrast in every mode. Change tokens only with the owner's approval.
+- Fonts: IBM Plex Sans Arabic for text, Readex Pro for headings and amounts. Both are self-hosted from `src/fonts` under the SIL Open Font License. Never embed San Francisco.
+- The owner's Apple design rules (`docs/design/APPLE.md` and the `pnpm audit:apple` tool) still apply to accessibility and ergonomics: touch targets, contrast, focus, reduced motion, text size and RTL. Their visual style rules (system grays, system font, no shadows or blur) are replaced by direction A.
+- Expectations: generous whitespace, clear type hierarchy, restrained color, subtle motion that stops under reduced motion, large touch targets, full RTL support, and accessibility (contrast, focus states, screen readers). No animated money values, and no text over busy blur.
+- No third-party logos, product images or trademarks.
 
 ## 3. Money rules (current decisions)
 

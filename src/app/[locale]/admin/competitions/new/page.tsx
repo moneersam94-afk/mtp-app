@@ -35,7 +35,7 @@ export default async function Page({
       >
         {t('competitions.back')}
       </Link>
-      <h1 className="text-xl font-semibold">
+      <h1 className="min-w-0 text-xl font-semibold wrap-anywhere">
         {source ? t('competitions.copyTitle') : t('competitions.new')}
       </h1>
       {failed ? (
