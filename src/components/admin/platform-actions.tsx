@@ -7,6 +7,7 @@ import { SelectField, TextField } from '@/components/ui/field';
 import type { HeldDeposit, PlatformSwitch, SwitchName } from '@/lib/admin/platform';
 import { isPositiveDecimal } from '@/lib/admin/trades';
 import { supabaseBrowser } from '@/lib/supabase/browser';
+import { useReady } from '@/lib/use-ready';
 
 import { useSigned } from './house-actions';
 import { OutcomeNotice } from './trade-actions';
@@ -17,6 +18,7 @@ import { OutcomeNotice } from './trade-actions';
 /** Turns one of the platform's switches on or off, through the settings' own history. */
 export function PlatformSwitchForm({ switches }: { switches: PlatformSwitch[] }) {
   const t = useTranslations('admin.platform');
+  const ready = useReady();
   const signed = useSigned();
   const [name, setName] = useState<SwitchName>('kill');
   const [on, setOn] = useState(true);
@@ -45,26 +47,29 @@ export function PlatformSwitchForm({ switches }: { switches: PlatformSwitch[] })
       data-testid="platform-switch-form"
     >
       <OutcomeNotice outcome={signed.action.outcome} />
-      <SelectField
-        label={t('which')}
-        value={name}
-        onChange={(event) => setName(event.target.value as SwitchName)}
-      >
-        {switches.map((s) => (
-          <option key={s.name} value={s.name}>
-            {t(`switches.${s.name}.title`)}
-          </option>
-        ))}
-      </SelectField>
-      <SelectField
-        label={t('state')}
-        value={on ? 'on' : 'off'}
-        onChange={(event) => setOn(event.target.value === 'on')}
-      >
-        <option value="on">{t('on')}</option>
-        <option value="off">{t('off')}</option>
-      </SelectField>
-      {signed.footer(t('submit'), on)}
+      {/* A choice made before the page runs would show on screen and not reach the form. */}
+      <fieldset className="flex min-w-0 flex-col gap-3" disabled={!ready}>
+        <SelectField
+          label={t('which')}
+          value={name}
+          onChange={(event) => setName(event.target.value as SwitchName)}
+        >
+          {switches.map((s) => (
+            <option key={s.name} value={s.name}>
+              {t(`switches.${s.name}.title`)}
+            </option>
+          ))}
+        </SelectField>
+        <SelectField
+          label={t('state')}
+          value={on ? 'on' : 'off'}
+          onChange={(event) => setOn(event.target.value === 'on')}
+        >
+          <option value="on">{t('on')}</option>
+          <option value="off">{t('off')}</option>
+        </SelectField>
+        {signed.footer(t('submit'), on)}
+      </fieldset>
     </form>
   );
 }

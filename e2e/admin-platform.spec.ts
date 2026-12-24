@@ -38,6 +38,7 @@ for (const locale of locales) {
       const changesSwitch = locale === 'ar' && testInfo.project.name === 'desktop-chromium';
       if (changesSwitch) {
         const form = page.getByTestId('platform-switch-form');
+        await expect(form.getByRole('button', { name: a.platform.submit })).toBeEnabled();
         await form.getByLabel(a.platform.which).selectOption('maintenance');
         await form.getByLabel(a.platform.state).selectOption('off');
         await form.getByLabel(reason).fill('Checking the switch');
