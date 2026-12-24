@@ -2,7 +2,7 @@ begin;
 
 create extension if not exists pgtap with schema extensions;
 
-select plan(56);
+select plan(58);
 
 create function pg_temp.sign_in(user_id uuid, aal text, code_seconds_ago integer, session uuid default null)
 returns void
@@ -222,6 +222,10 @@ select is(pg_temp.hint(format('select public.freeze_account(%L, ''Again'', null,
 select is(pg_temp.standing(pg_temp.u('a1'), pg_temp.s(1)), 'frozen', 'the app learns it is frozen, even with an ended session');
 select pg_temp.fresh(pg_temp.u('a1'), pg_temp.s(1));
 select throws_ok('select private.require_user()', '42501', 'Sign in first', 'a token of an ended session calls nothing');
+select ok('suspended' = any (array(select private.casino_real_blockers(pg_temp.u('a1')))),
+  'no real casino bet, and no money moved into the casino');
+select ok('suspended' = any (array(select private.house_ineligible(pg_temp.u('a1')))),
+  'no personal position opened, by hand or by a waiting order');
 select is(pg_temp.review('wa', true), 'PT409:frozen', 'no withdrawal of a frozen account is approved');
 select is((select status from public.withdrawals where id = (select id from r where name = 'wa')), 'pending', 'it stays held');
 select is(pg_temp.review('wa', false, 'Account frozen'), 'no error', 'but the admin may reject it');

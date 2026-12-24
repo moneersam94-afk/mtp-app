@@ -422,6 +422,7 @@ export function toCsv(rows: readonly (readonly (string | number | null)[])[]): s
 
 export type SubscriberActivity = {
   in_positions: string;
+  casino: string;
   positions: {
     id: number;
     symbol: string;
@@ -450,6 +451,7 @@ const isObject = (value: unknown): value is Record<string, unknown> =>
 export function readActivity(raw: unknown): SubscriberActivity | null {
   return isObject(raw) &&
     typeof raw.in_positions === 'string' &&
+    typeof raw.casino === 'string' &&
     Array.isArray(raw.positions) &&
     Array.isArray(raw.tickets)
     ? (raw as SubscriberActivity)

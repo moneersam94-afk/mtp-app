@@ -94,8 +94,11 @@ insert into auth.users (id, email, email_confirmed_at, last_sign_in_at) values
 select private.bootstrap_owner('00000000-0000-4000-8000-0000000000f0', 'Test owner');
 update public.profiles set language = 'en' where id = pg_temp.u('b1');
 
--- a1 has money and an approved identity; b1 has nothing and reads English; c1 is frozen.
+-- a1 has money, part of it in the casino, and an approved identity; b1 has nothing and reads English; c1 is frozen.
 select pg_temp.fund(pg_temp.u('a1'), '500');
+select private.post_transaction('casino_transfer_in', 'casino-in-test:a1', jsonb_build_array(
+  jsonb_build_object('account', private.ledger_account('available', pg_temp.u('a1')), 'amount', '100'),
+  jsonb_build_object('account', private.ledger_account('casino', pg_temp.u('a1')), 'amount', '-100')));
 insert into public.kyc_status (user_id, status) values (pg_temp.u('a1'), 'approved');
 select pg_temp.owner();
 select public.freeze_account(pg_temp.u('c1'), 'Account takeover suspected', null, gen_random_uuid());
@@ -144,7 +147,7 @@ select is(pg_temp.emails('select * from public.admin_list_subscribers(p_state =>
 select is(pg_temp.emails('select * from public.admin_list_subscribers(p_has_balance => true)'),
   'a@example.test', 'those holding money');
 select is((select available || ' / ' || total from public.admin_list_subscribers(p_has_balance => true)),
-  '500.000000 / 500.000000', 'with what they hold');
+  '400.000000 / 500.000000', 'with all they hold, the casino included');
 select is(pg_temp.emails('select * from public.admin_list_subscribers(p_sort => ''balance'') limit 1'),
   'a@example.test', 'most money first');
 select is(pg_temp.emails('select * from public.admin_list_subscribers(p_sort => ''last_sign_in'') limit 2'),
@@ -161,8 +164,8 @@ select is(pg_temp.hint('select * from public.admin_list_subscribers(''ab'')'), '
 
 select pg_temp.owner();
 select is((select count(*)::integer from public.admin_export_subscribers()), 4, 'the export has every match');
-select is((select in_trades || ' ' || language from public.admin_export_subscribers(p_has_balance => true)),
-  '0.000000 ar', 'with each balance and the language');
+select is((select in_trades || ' ' || casino || ' ' || language from public.admin_export_subscribers(p_has_balance => true)),
+  '0.000000 100.000000 ar', 'with each balance and the language');
 select is((select after from public.audit_log where action = 'subscriber.export' order by id desc limit 1),
   '{"kyc": null, "rows": 1, "sort": "newest", "query": null, "state": null, "has_balance": true}'::jsonb,
   'each export is recorded with its filters and size');
@@ -212,7 +215,8 @@ select is((select string_agg(action, ',' order by id) from public.admin_subscrib
 insert into public.support_tickets (user_id, request_id, category, subject)
 values (pg_temp.u('a1'), gen_random_uuid(), 'account', 'Change my name');
 select is(public.admin_subscriber_activity(pg_temp.u('a1')) - 'tickets',
-  '{"in_positions": "0.000000", "positions": []}'::jsonb, 'the profile shows the margin in positions');
+  '{"casino": "100.000000", "in_positions": "0.000000", "positions": []}'::jsonb,
+  'the profile shows the margin in positions and the casino balance');
 select is(jsonb_array_length(public.admin_subscriber_activity(pg_temp.u('a1')) -> 'tickets'), 1,
   'and the support tickets');
 
