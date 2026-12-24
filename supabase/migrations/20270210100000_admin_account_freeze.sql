@@ -213,7 +213,11 @@ begin
   if p_ends_at is not null and p_ends_at <= pg_catalog.now() then
     raise exception 'The end must be in the future' using errcode = 'invalid_parameter_value', hint = 'ends_at';
   end if;
-  if private.is_frozen(p_user) then
+  if exists (
+    select 1 from public.user_suspensions s
+    where s.user_id = p_user and s.scope = 'full' and s.lifted_at is null
+      and (s.ends_at is null or s.ends_at > pg_catalog.now())
+  ) then
     raise exception 'This account is already frozen' using errcode = 'PT409', hint = 'already_suspended';
   end if;
 
