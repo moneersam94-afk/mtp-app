@@ -22,7 +22,7 @@ export default async function Page({ params }: PageProps<'/[locale]/admin/withdr
   return (
     <>
       <div className="flex flex-col gap-2">
-        <h1 className="text-xl font-semibold">{t('addresses.title')}</h1>
+        <h1 className="min-w-0 text-xl font-semibold wrap-anywhere">{t('addresses.title')}</h1>
         <WithdrawalNav current="addresses" />
       </div>
       {failed && <Notice kind="error" title={t('loadFailed')} />}

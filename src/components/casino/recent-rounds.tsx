@@ -5,6 +5,7 @@ import { LocalTime } from '@/components/wallet/local-time';
 import { Link } from '@/i18n/navigation';
 import type { Locale } from '@/i18n/routing';
 import { chipsText, hundredthsText } from '@/lib/casino/roll';
+import { gameOf, headline } from '@/lib/casino/round-headline';
 import { cn } from '@/lib/utils';
 import type { Database } from '@/types/database';
 
@@ -25,15 +26,6 @@ export async function RecentRounds({
   space?: Space;
 }) {
   const t = await getTranslations({ locale, namespace: 'casino.rounds' });
-  const game = (round: CasinoRound) =>
-    round.game === 'rise' || round.game === 'wheel' ? round.game : 'roll';
-  // What the round came to, and what the player picked, per game.
-  const headline = (round: CasinoRound) =>
-    round.game === 'rise'
-      ? `×${round.rise_stop}`
-      : round.game === 'wheel'
-        ? `×${chipsText(round.wheel_segments[round.wheel_segment] ?? '0')}`
-        : hundredthsText(round.result);
   const pick = (round: CasinoRound) =>
     round.game === 'rise'
       ? t('targetAt', { target: chipsText(round.rise_target) })
@@ -64,7 +56,7 @@ export async function RecentRounds({
                   </span>
                 </span>
                 <span className="text-sm text-muted-foreground">
-                  {t(`games.${game(round)}`)} · {pick(round)} · {t('bet')}{' '}
+                  {t(`games.${gameOf(round)}`)} · {pick(round)} · {t('bet')}{' '}
                   <bdi dir="ltr">{chipsText(round.bet)}</bdi> · {t('payout')}{' '}
                   <bdi dir="ltr">{chipsText(round.payout)}</bdi>
                 </span>

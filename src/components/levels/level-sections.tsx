@@ -6,11 +6,12 @@ import { RowIcon } from '@/components/account/settings-nav';
 import type { TradingLimits } from '@/components/trades/types';
 import { Amount } from '@/components/ui/amount';
 import { Disclosure, Tag } from '@/components/ui/display';
+import { InfoTip } from '@/components/ui/overlay';
 import type { Locale } from '@/i18n/routing';
 import { parseUsdt } from '@/lib/money';
 import { cn } from '@/lib/utils';
 
-import { knownLevel, levelColor, type LevelRow, type LevelRules } from './levels';
+import { knownLevel, levelMetal, type LevelRow, type LevelRules } from './levels';
 
 /**
  * The account's level on the brand card: this week's trades, and the fee and limit joining
@@ -30,16 +31,24 @@ export async function LevelHero({ locale, limits }: { locale: Locale; limits: Tr
       className="hero-card flex flex-col gap-5 rounded-2xl p-5 shadow-floating sm:p-6"
     >
       <div className="relative flex flex-col gap-1">
-        <h2 id="level-title" className="text-sm text-on-hero-secondary">
-          {t('levelsPage.current')}
-        </h2>
+        <div className="flex items-center justify-between gap-2">
+          <h2 id="level-title" className="text-sm text-on-hero-secondary">
+            {t('levelsPage.current')}
+          </h2>
+          <span className="-my-3">
+            <InfoTip label={t('shell.moreInfo')}>{t('trades.limits.feeNote')}</InfoTip>
+          </span>
+        </div>
         <p className="flex items-center gap-2 text-2xl font-semibold">
           {level && (
             <span
               aria-hidden="true"
-              className="inline-flex size-9 shrink-0 items-center justify-center rounded-full bg-on-hero/15"
+              className={cn(
+                'inline-flex size-10 shrink-0 items-center justify-center rounded-full shadow-floating',
+                levelMetal[level],
+              )}
             >
-              <Crown className={cn('size-5', levelColor[level])} />
+              <Crown className="size-5" />
             </span>
           )}
           <span data-testid="level-name">
@@ -97,7 +106,6 @@ export async function LevelHero({ locale, limits }: { locale: Locale; limits: Tr
           </dd>
         </div>
       </dl>
-      <p className="relative text-sm text-on-hero-secondary">{t('trades.limits.feeNote')}</p>
     </section>
   );
 }
@@ -134,7 +142,8 @@ async function LadderValue({
 
   return (
     <div className="flex min-w-0 grow basis-24 flex-col">
-      <dt className="text-sm text-muted-foreground">{label}</dt>
+      {/* On wide screens the table's header names the column. */}
+      <dt className="text-sm text-muted-foreground md:sr-only">{label}</dt>
       <dd className="font-semibold wrap-anywhere">{shown}</dd>
     </div>
   );
@@ -156,74 +165,84 @@ export async function LevelLadder({
       <h2 id="level-ladder-title" className="text-lg font-semibold">
         {t('levelsPage.ladder.title')}
       </h2>
-      <ol
-        data-testid="level-ladder"
-        className="flex flex-col divide-y divide-border rounded-2xl bg-card px-4"
-      >
-        {table.map((row) => {
-          const level = knownLevel(row.level);
-          const mine = row.level === current;
-          const starts = row.min_capital;
-          return (
-            <li
-              key={row.level}
-              data-level={row.level}
-              aria-current={mine ? 'true' : undefined}
-              className="flex flex-col gap-3 py-4"
-            >
-              <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-                <span
-                  aria-hidden="true"
-                  className={cn(
-                    'inline-flex size-10 shrink-0 items-center justify-center rounded-full bg-muted',
-                    mine && 'ring-2 ring-primary',
-                  )}
-                >
-                  {level && <Crown className={cn('size-5', levelColor[level])} />}
-                </span>
-                <div className="flex min-w-0 grow basis-40 flex-col">
-                  <span className="flex flex-wrap items-center gap-2 font-semibold">
-                    {level ? t(`trades.limits.levels.${level}`) : row.level}
-                    {mine && <Tag>{t('levelsPage.ladder.you')}</Tag>}
-                  </span>
-                  <span className="text-sm text-muted-foreground">
-                    {starts === null ? (
-                      t('levelsPage.ladder.startsLater')
-                    ) : Number(starts) === 0 ? (
-                      t('levelsPage.ladder.fromStart')
-                    ) : (
-                      <>
-                        {t('levelsPage.ladder.startsAt')}{' '}
-                        <Amount value={parseUsdt(starts)} precision="short" /> {t('money.unit')}
-                      </>
+      {/* Wide screens read it as a comparison table; phones keep one card per level. */}
+      <div className="flex flex-col rounded-2xl bg-card px-4">
+        <div
+          aria-hidden="true"
+          className="hidden gap-4 border-b py-3 text-sm text-muted-foreground md:grid md:grid-cols-5"
+        >
+          <span className="col-span-2">{t('levelsPage.ladder.level')}</span>
+          <span>{t('levelsPage.ladder.trades')}</span>
+          <span>{t('levelsPage.ladder.fee')}</span>
+          <span>{t('levelsPage.ladder.cap')}</span>
+        </div>
+        <ol data-testid="level-ladder" className="flex flex-col divide-y divide-border">
+          {table.map((row) => {
+            const level = knownLevel(row.level);
+            const mine = row.level === current;
+            const starts = row.min_capital;
+            return (
+              <li
+                key={row.level}
+                data-level={row.level}
+                aria-current={mine ? 'true' : undefined}
+                className="flex flex-col gap-3 py-4 md:grid md:grid-cols-5 md:items-center md:gap-4"
+              >
+                <div className="flex flex-wrap items-center gap-x-3 gap-y-1 md:col-span-2">
+                  <span
+                    aria-hidden="true"
+                    className={cn(
+                      'inline-flex size-10 shrink-0 items-center justify-center rounded-full',
+                      level ? levelMetal[level] : 'bg-muted',
+                      mine && 'ring-2 ring-primary ring-offset-2 ring-offset-card',
                     )}
+                  >
+                    {level && <Crown className="size-5" />}
                   </span>
+                  <div className="flex min-w-0 grow basis-40 flex-col">
+                    <span className="flex flex-wrap items-center gap-2 font-semibold">
+                      {level ? t(`trades.limits.levels.${level}`) : row.level}
+                      {mine && <Tag>{t('levelsPage.ladder.you')}</Tag>}
+                    </span>
+                    <span className="text-sm text-muted-foreground">
+                      {starts === null ? (
+                        t('levelsPage.ladder.startsLater')
+                      ) : Number(starts) === 0 ? (
+                        t('levelsPage.ladder.fromStart')
+                      ) : (
+                        <>
+                          {t('levelsPage.ladder.startsAt')}{' '}
+                          <Amount value={parseUsdt(starts)} precision="short" /> {t('money.unit')}
+                        </>
+                      )}
+                    </span>
+                  </div>
                 </div>
-              </div>
-              <dl className="flex flex-wrap gap-x-4 gap-y-2 ps-13">
-                <LadderValue
-                  locale={locale}
-                  label={t('levelsPage.ladder.trades')}
-                  value={row.weekly_trades}
-                  kind="count"
-                />
-                <LadderValue
-                  locale={locale}
-                  label={t('levelsPage.ladder.fee')}
-                  value={row.performance_fee}
-                  kind="percent"
-                />
-                <LadderValue
-                  locale={locale}
-                  label={t('levelsPage.ladder.cap')}
-                  value={row.trade_cap}
-                  kind="usdt"
-                />
-              </dl>
-            </li>
-          );
-        })}
-      </ol>
+                <dl className="flex flex-wrap gap-x-4 gap-y-2 ps-13 md:col-span-3 md:grid md:grid-cols-3 md:gap-4 md:ps-0">
+                  <LadderValue
+                    locale={locale}
+                    label={t('levelsPage.ladder.trades')}
+                    value={row.weekly_trades}
+                    kind="count"
+                  />
+                  <LadderValue
+                    locale={locale}
+                    label={t('levelsPage.ladder.fee')}
+                    value={row.performance_fee}
+                    kind="percent"
+                  />
+                  <LadderValue
+                    locale={locale}
+                    label={t('levelsPage.ladder.cap')}
+                    value={row.trade_cap}
+                    kind="usdt"
+                  />
+                </dl>
+              </li>
+            );
+          })}
+        </ol>
+      </div>
     </section>
   );
 }
@@ -266,8 +285,11 @@ export async function TeamRankLink({ locale, rank }: { locale: Locale; rank: str
   const known = ranks.find((name) => name === rank);
   return (
     <section aria-labelledby="level-rank-title" className="flex flex-col gap-2">
-      <h2 id="level-rank-title" className="px-1 text-sm text-muted-foreground">
+      <h2 id="level-rank-title" className="flex items-center ps-1 text-sm text-muted-foreground">
         {t('levelsPage.rank.title')}
+        <span className="-my-3">
+          <InfoTip label={t('shell.moreInfo')}>{t('levelsPage.rank.note')}</InfoTip>
+        </span>
       </h2>
       <div className="rounded-2xl bg-card px-4">
         <SettingsLink
@@ -278,7 +300,6 @@ export async function TeamRankLink({ locale, rank }: { locale: Locale; rank: str
           testId="level-team-rank"
         />
       </div>
-      <p className="px-1 text-sm text-muted-foreground">{t('levelsPage.rank.note')}</p>
     </section>
   );
 }
