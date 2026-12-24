@@ -2,7 +2,7 @@ begin;
 
 create extension if not exists pgtap with schema extensions;
 
-select plan(38);
+select plan(39);
 
 create function pg_temp.sign_in(user_id uuid, aal text, code_seconds_ago integer)
 returns void
@@ -165,6 +165,8 @@ select is((select count(*)::integer from auth.mfa_factors where user_id = pg_tem
 select is((select count(*)::integer from auth.webauthn_credentials where user_id = pg_temp.u('a1')), 0, 'no passkey');
 select is((select count(*)::integer from private.web3_wallets where user_id = pg_temp.u('a1')), 0, 'no wallet');
 select ok(private.is_frozen(pg_temp.u('a1')), 'the account counts as frozen');
+select throws_ok(format('select public.freeze_account(%L, ''After the closure'', now() + interval ''1 hour'', gen_random_uuid())',
+  pg_temp.u('a1')), 'PT409', 'This account is already frozen', 'so a freeze cannot give its sign-in ban an end');
 select ok(not (select enabled from public.auto_participation where user_id = pg_temp.u('a1')),
   'auto-participation is off');
 

@@ -168,8 +168,10 @@ create trigger refuse_frozen before update of status on public.withdrawals
 
 -- Actions ---------------------------------------------------------------------------------
 
--- Freezes an account (fresh two-factor code, a reason, an optional end). Returns the
--- suspension's id; the same request id returns it again.
+-- Freezes an account (fresh two-factor code, a reason, an optional end). A trading
+-- suspension in force is replaced in the same step: marked lifted, so that lifting the
+-- freeze leaves nothing behind. Returns the suspension's id; the same request id returns
+-- it again.
 create function public.freeze_account(p_user uuid, p_reason text, p_ends_at timestamptz, p_request_id uuid)
 returns bigint
 language plpgsql
@@ -179,6 +181,8 @@ as $$
 declare
   why text;
   done public.user_suspensions;
+  replaced public.user_suspensions;
+  replaced_reason text;
   new_id bigint;
   ended integer;
 begin
@@ -194,13 +198,28 @@ begin
   if p_ends_at is not null and p_ends_at <= pg_catalog.now() then
     raise exception 'The end must be in the future' using errcode = 'invalid_parameter_value', hint = 'ends_at';
   end if;
-  if private.is_suspended(p_user) then
-    raise exception 'This account is already suspended' using errcode = 'PT409', hint = 'already_suspended';
+  if private.is_frozen(p_user) then
+    raise exception 'This account is already frozen' using errcode = 'PT409', hint = 'already_suspended';
   end if;
 
   insert into public.user_suspensions (user_id, request_id, reason, ends_at, created_by, scope)
   values (p_user, p_request_id, why, p_ends_at, auth.uid(), 'full')
   returning id into new_id;
+  -- The lift gets its own request id: with the freeze's, a later lift sent with that same id
+  -- would find this row, answer "done" and leave the account frozen.
+  replaced_reason := 'Replaced by freeze ' || new_id;
+  update public.user_suspensions x
+  set lifted_at = pg_catalog.now(), lifted_by = auth.uid(), lift_reason = replaced_reason,
+    lift_request_id = pg_catalog.gen_random_uuid()
+  where x.user_id = p_user and x.id <> new_id and x.lifted_at is null
+    and (x.ends_at is null or x.ends_at > pg_catalog.now())
+  returning x.* into replaced;
+  if found then
+    perform private.audit('subscriber.lift_suspension', 'user', p_user::text,
+      pg_catalog.jsonb_build_object('suspension_id', replaced.id, 'ends_at', replaced.ends_at,
+        'scope', replaced.scope),
+      pg_catalog.jsonb_build_object('replaced_by', new_id), replaced_reason);
+  end if;
   -- Supabase Auth ends the ban on its own at the freeze's end.
   update auth.users set banned_until = coalesce(p_ends_at, pg_catalog.now() + interval '100 years')
   where id = p_user;
