@@ -6418,6 +6418,7 @@ export type Database = {
         };
         Returns: {
           available: string;
+          casino: string;
           created_at: string;
           email: string;
           full_name: string;

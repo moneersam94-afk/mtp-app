@@ -1205,6 +1205,7 @@
           "available": "Available",
           "in_trades": "In trades",
           "in_positions": "In positions",
+          "casino": "Casino",
           "pending_withdrawal": "Pending withdrawal",
           "pending_rewards": "Pending rewards"
         }
@@ -1258,7 +1259,8 @@
         "in_trades": "In trades",
         "pending_withdrawal": "Pending withdrawal",
         "pending_rewards": "Pending rewards",
-        "in_positions": "In positions"
+        "in_positions": "In positions",
+        "casino": "Casino"
       },
       "kyc": {
         "status": "Status",
