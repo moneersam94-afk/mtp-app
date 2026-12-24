@@ -37,6 +37,9 @@ export type SubscriberErrorKey =
   | 'adjustAmount'
   | 'adjustBalance'
   | 'adjustBudget'
+  | 'notEmpty'
+  | 'heldDeposit'
+  | 'alreadyClosed'
   | 'notFound';
 
 const CONFLICTS: Record<string, SubscriberErrorKey> = {
@@ -57,6 +60,9 @@ const CONFLICTS: Record<string, SubscriberErrorKey> = {
   address_locked: 'addressLocked',
   same_address: 'sameAddress',
   no_address: 'noAddress',
+  not_empty: 'notEmpty',
+  held_deposit: 'heldDeposit',
+  closed: 'alreadyClosed',
 };
 
 const REFUSED_VALUES: Record<string, SubscriberErrorKey> = {
@@ -232,6 +238,8 @@ const LISTS = [
  */
 export function readProfile(value: unknown): SubscriberProfile | null {
   if (!isRecord(value) || !isRecord(value.account) || !isRecord(value.kyc)) return null;
+  // A closed account (task 1.17) no longer has an email address.
+  if (value.account.email === null) value.account.email = '';
   if (typeof value.account.id !== 'string' || typeof value.account.email !== 'string') return null;
   if (!isRecord(value.balances) || !isRecord(value.flags)) return null;
   const balances = value.balances;
@@ -491,6 +499,19 @@ export const readMessages = (raw: unknown): AdminMessage[] =>
 /** The text in the language asked for, or the other one when only one was written. */
 export const inLanguage = (text: Text, locale: 'ar' | 'en') =>
   text[locale] ?? text.ar ?? text.en ?? '';
+
+/** The account's closure (task 1.17), or null while it is open. */
+export type AccountClosure = {
+  closed_at: string;
+  reason: string;
+  ticket_id: number;
+  closed_by: string | null;
+};
+
+export const readClosure = (raw: unknown): AccountClosure | null =>
+  raw && typeof raw === 'object' && typeof (raw as AccountClosure).closed_at === 'string'
+    ? (raw as AccountClosure)
+    : null;
 
 export const MESSAGE_TITLE_MAX = 120;
 export const MESSAGE_BODY_MAX = 2000;

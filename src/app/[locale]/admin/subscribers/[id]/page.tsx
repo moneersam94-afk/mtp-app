@@ -9,6 +9,7 @@ import { PhaseTag } from '@/components/admin/phase-tag';
 import {
   AdjustBalanceForm,
   ChangeEmailForm,
+  CloseAccountForm,
   ChangeUsernameForm,
   MessageForm,
   PictureActions,
@@ -29,6 +30,7 @@ import { loadSubscriber } from '@/lib/admin/load';
 import { loadMemberStanding, type MemberChange, type MemberStanding } from '@/lib/admin/levels';
 import {
   activeSuspension,
+  type AccountClosure,
   inLanguage,
   readUserId,
   type AccountStanding,
@@ -99,6 +101,7 @@ export default async function Page({ params }: Props) {
       audit,
       messages,
       adjustments,
+      closure,
       failed,
     },
     member,
@@ -125,6 +128,7 @@ export default async function Page({ params }: Props) {
           audit={audit}
           messages={messages}
           adjustments={adjustments}
+          closure={closure}
           member={member}
           locale={locale}
           t={t}
@@ -144,6 +148,7 @@ async function Profile({
   audit,
   messages,
   adjustments,
+  closure,
   member,
   locale,
   t,
@@ -157,6 +162,7 @@ async function Profile({
   audit: AuditRow[] | null;
   messages: AdminMessage[];
   adjustments: AdjustmentRow[];
+  closure: AccountClosure | null;
   member: { standing: MemberStanding | null; changes: MemberChange[]; failed: boolean };
   locale: Locale;
   t: T;
@@ -214,6 +220,11 @@ async function Profile({
                 <span data-testid="subscriber-suspended">
                   {frozen ? t('frozenTag') : t('suspendedTag')}
                 </span>
+              </Tag>
+            )}
+            {closure && (
+              <Tag>
+                <span data-testid="subscriber-closed">{t('closedTag')}</span>
               </Tag>
             )}
           </div>
@@ -734,6 +745,35 @@ async function Profile({
           </List>
         </>
       )}
+
+      <Card title={t('sections.close')} id="close">
+        {closure ? (
+          <Notice title={t('close.closed')}>
+            <div className="flex flex-col gap-1" data-testid="account-closure">
+              <span>
+                {t('close.closedAt')}: {time(closure.closed_at)}
+                {closure.closed_by && (
+                  <>
+                    {' · '}
+                    {t('close.closedBy')}: <bdi>{closure.closed_by}</bdi>
+                  </>
+                )}
+              </span>
+              <span>
+                {t('close.ticket')}:{' '}
+                <Link href={`/admin/support/${closure.ticket_id}`} className="underline">
+                  #{closure.ticket_id}
+                </Link>
+              </span>
+              <span>
+                <bdi>{closure.reason}</bdi>
+              </span>
+            </div>
+          </Notice>
+        ) : (
+          <CloseAccountForm userId={account.id} />
+        )}
+      </Card>
 
       <Card title={t('sections.messages')} id="messages">
         <MessageForm userId={account.id} />

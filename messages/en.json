@@ -1236,7 +1236,8 @@
         "tickets": "Support tickets",
         "messages": "Messages from the admin",
         "audit": "Audit trail",
-        "adjust": "Balance adjustment"
+        "adjust": "Balance adjustment",
+        "close": "Close the account"
       },
       "account": {
         "email": "Email",
@@ -1360,6 +1361,7 @@
         "broadcastSent": "The message was sent to everyone.",
         "exported": "The file was downloaded.",
         "adjusted": "The balance was adjusted and the subscriber was notified.",
+        "closed": "The account is closed.",
         "googleUnlinked": "Google is unlinked. Withdrawals are held for 48 hours.",
         "walletUnlinked": "The wallet is unlinked. Withdrawals are held for 48 hours."
       },
@@ -1397,6 +1399,9 @@
         "adjustAmount": "Enter an amount above zero, with at most six decimals.",
         "adjustBalance": "The subscriber’s available balance is not enough.",
         "adjustBudget": "The marketing budget is not enough.",
+        "notEmpty": "A balance of this account is not zero. Ask the subscriber to withdraw first, and wait for open trades to close.",
+        "heldDeposit": "A deposit of this account is held for review. Settle it first.",
+        "alreadyClosed": "This account is already closed. Reload the page.",
         "notLinked": "It is no longer linked. Reload the page.",
         "lastMethod": "The account would have no way in: its email is not confirmed. Change the email first."
       },
@@ -1410,7 +1415,8 @@
         "wrong_asset": "Wrong coin or network",
         "unknown_address": "Unknown address",
         "review_threshold": "Above the review threshold",
-        "deposits_closed": "Deposits were closed"
+        "deposits_closed": "Deposits were closed",
+        "account_closed": "The account is closed"
       },
       "addressStatus": {
         "awaiting_email": "Awaiting email confirmation",
@@ -1603,7 +1609,17 @@
         },
         "reason": "Reason (the subscriber sees it)",
         "submit": "Adjust the balance"
-      }
+      },
+      "close": {
+        "explain": "Only at the subscriber’s request, on their own support ticket, once every balance is zero and no deposit of theirs is held. It signs them out, removes every way to sign in and their personal data (email, phone, username, picture, device addresses). Financial records, identity documents and their place in the referral tree stay. This cannot be undone.",
+        "reason": "Reason",
+        "submit": "Close the account",
+        "closed": "This account is closed.",
+        "closedAt": "Closed on",
+        "closedBy": "By",
+        "ticket": "Ticket"
+      },
+      "closedTag": "Closed"
     },
     "challenges": {
       "title": "Challenges",
@@ -3162,7 +3178,8 @@
           "no_reward": "No reward amount was set",
           "referral_off": "Referral was off",
           "suspended": "The referrer's rewards were suspended",
-          "no_budget": "The marketing budget was used up"
+          "no_budget": "The marketing budget was used up",
+          "account_closed": "The referrer's account was closed"
         },
         "release": "Release the reward",
         "reverse": "Reverse the reward",
@@ -3694,6 +3711,10 @@
         "balance_adjusted": {
           "title": "Your balance was adjusted",
           "body": "{direction, select, debit {<n>{amount}</n> USDT was taken from your available balance.} other {<n>{amount}</n> USDT was added to your available balance.}} Reason: {reason}. You can ask about it through support."
+        },
+        "closed": {
+          "title": "Your account is closed",
+          "body": "Your account was closed as you asked. We removed your personal data, and keep financial records only for as long as the law requires. If you did not ask for this, contact us right away."
         }
       },
       "announcement": {

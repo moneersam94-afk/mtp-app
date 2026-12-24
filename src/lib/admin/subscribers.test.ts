@@ -106,6 +106,11 @@ describe('the profile document', () => {
     expect(readProfile(profile)?.account.username).toBe('ali');
   });
 
+  it('is read for a closed account, which has no email address', () => {
+    const closed = { ...profile, account: { ...profile.account, email: null } };
+    expect(readProfile(closed)?.account.email).toBe('');
+  });
+
   it('is refused when a part is missing or of the wrong kind', () => {
     expect(readProfile(null)).toBeNull();
     expect(readProfile({ ...profile, trades: null })).toBeNull();

@@ -28,6 +28,7 @@ export const notificationEvents = [
   'account.username_changed',
   'account.withdrawals_held',
   'account.balance_adjusted',
+  'account.closed',
   'account.message',
   'announcement.broadcast',
   'kyc.approved',
