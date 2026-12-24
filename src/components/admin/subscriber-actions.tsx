@@ -138,8 +138,8 @@ export function SuspensionActions({
 
 /**
  * Stops new trades for a while or until lifted, or freezes the account. A fresh code; the
- * reason stays internal. An account already suspended from trades can only be frozen, which
- * replaces that suspension.
+ * reason stays internal. An account already suspended from trades can only be frozen; that
+ * suspension stands again after the freeze.
  */
 function SuspendForm({
   userId,
@@ -192,7 +192,7 @@ function SuspendForm({
       {/* A choice made before the page runs would show on screen and not reach the form. */}
       <fieldset className="flex min-w-0 flex-col gap-3" disabled={!ready}>
         {freezeOnly ? (
-          <p className="text-sm text-muted-foreground">{t('suspension.freezeReplaces')}</p>
+          <p className="text-sm text-muted-foreground">{t('suspension.freezeOver')}</p>
         ) : (
           <ChoiceGroup legend={t('suspension.kind')}>
             {(['trading', 'freeze'] as const).map((value) => (

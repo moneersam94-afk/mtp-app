@@ -295,6 +295,15 @@ export function notificationParts(event: string, raw: unknown): NotificationPart
       return parts({ username: titled(payload, 'username') });
     case 'account.withdrawals_held':
       return parts({}, payload.until);
+    // A freeze lifted over a trading suspension: that suspension still stands.
+    case 'account.unsuspended':
+      return parts(
+        {
+          still: payload.still_suspended === true ? 'yes' : 'no',
+          hasEnd: moment(payload.ends_at) ? 'yes' : 'no',
+        },
+        payload.ends_at,
+      );
     case 'kyc.rejected':
     case 'kyc.revoked':
     case 'withdrawal.address_rejected':

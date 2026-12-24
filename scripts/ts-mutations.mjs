@@ -52,6 +52,31 @@ const mutations = [
   ],
   ['a dispute moves the cursor', WATCHER, '  if (disputed.length > 0) {', '  if (false) {'],
   [
+    'logs are read before the provider has settled them',
+    WATCHER,
+    '(primaryFinal < secondaryFinal ? primaryFinal : secondaryFinal) - SETTLE_BLOCKS',
+    '(primaryFinal < secondaryFinal ? primaryFinal : secondaryFinal)',
+  ],
+  [
+    'a run goes on after another one moved the cursor',
+    WATCHER,
+    'if (!(await store.advance(from, to))) break;',
+    'await store.advance(from, to);',
+  ],
+  [
+    'the cursor passes deposits not saved yet',
+    WATCHER,
+    '    if (saved < agreed.length) break;\n',
+    '',
+  ],
+  ['a run never ends', WATCHER, '    if (!hasTime()) break;\n', ''],
+  [
+    "a provider's error shows the key",
+    CHAIN,
+    "return [url, ...parts].reduce((clean, part) => clean.replaceAll(part, '***'), message);",
+    'return message;',
+  ],
+  [
     'one provider may be used twice',
     WATCHER,
     'if (!primaryRpc || !secondaryRpc || primaryRpc === secondaryRpc) {',

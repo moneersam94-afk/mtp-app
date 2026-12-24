@@ -108,7 +108,7 @@ These protect real money. Never weaken or "simplify" them on your own. Any chang
 **Deposits**
 - Unique permanent BEP20 USDT address per user from the self-custody pool. Credit when the chain watcher sees the
   transfer in a finalized block on both RPC providers. Fake tokens (any other contract) are ignored.
-- Minimum 10 USDT. No gateway fee. Network gas for sweeping and withdrawals is paid in BNB from the owner's wallet.
+- Minimum 1 USDT (owner decision 2026-12-24; the value is a setting, and 0 means no minimum). No gateway fee. Network gas for sweeping and withdrawals is paid in BNB from the owner's wallet.
 - Wrong network/coin, or an amount under the minimum, goes to "pending deposits" for the admin.
 
 **Withdrawals**

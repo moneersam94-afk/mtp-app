@@ -12,6 +12,7 @@
  * The database checks the last three again before it books anything.
  */
 import {
+  askProvider,
   finalizedBlock,
   rpc,
   TRANSFER_TOPIC,
@@ -137,8 +138,10 @@ export async function checkWithdrawals(options: {
   primaryRpc: string;
   secondaryRpc: string;
   fetcher?: Fetch;
+  /** False once no new check may start; what is left is checked next run. */
+  hasTime?: () => boolean;
 }): Promise<WithdrawalRunResult> {
-  const { store, primaryRpc, secondaryRpc, fetcher = fetch } = options;
+  const { store, primaryRpc, secondaryRpc, fetcher = fetch, hasTime = () => true } = options;
   if (!primaryRpc || !secondaryRpc || primaryRpc === secondaryRpc) {
     throw new Error('Two different RPC providers are required');
   }
@@ -147,26 +150,31 @@ export async function checkWithdrawals(options: {
   if (checks.length === 0) return result;
 
   const [primaryFinal, secondaryFinal] = await Promise.all([
-    finalizedBlock(primaryRpc, fetcher),
-    finalizedBlock(secondaryRpc, fetcher),
+    askProvider('primary', finalizedBlock(primaryRpc, fetcher)),
+    askProvider('secondary', finalizedBlock(secondaryRpc, fetcher)),
   ]);
   const finalized = primaryFinal < secondaryFinal ? primaryFinal : secondaryFinal;
   const senders = new Set((await store.senders()).map((address) => address.toLowerCase()));
 
-  for (const check of checks) {
-    const [first, second] = await Promise.all(
-      [primaryRpc, secondaryRpc].map((url) =>
-        rpc<RpcReceipt>(url, 'eth_getTransactionReceipt', [check.tx_hash], fetcher).then(
-          (receipt) => judgeReceipt(receipt, finalized, check, senders),
-        ),
+  const ask = async (provider: 'primary' | 'secondary', url: string, check: WithdrawalToCheck) =>
+    judgeReceipt(
+      await askProvider(
+        provider,
+        rpc<RpcReceipt>(url, 'eth_getTransactionReceipt', [check.tx_hash], fetcher),
       ),
+      finalized,
+      check,
+      senders,
     );
+  for (const check of checks) {
+    if (!hasTime()) break;
+    const [first, second] = await Promise.all([
+      ask('primary', primaryRpc, check),
+      ask('secondary', secondaryRpc, check),
+    ]);
     // Two providers that disagree decide nothing: the TxID is read again next run.
-    const agreed = same(first as CheckOutcome, second as CheckOutcome)
-      ? (first as CheckOutcome)
-      : pending;
-    if (agreed === pending && !same(first as CheckOutcome, second as CheckOutcome))
-      result.disputed.push(check.id);
+    const agreed = same(first, second) ? first : pending;
+    if (!same(first, second)) result.disputed.push(check.id);
     result.outcomes[String(check.id)] = await store.report(check, agreed);
     result.checked += 1;
   }

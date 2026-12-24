@@ -40,6 +40,7 @@ async function call<T>(name: string, args: Record<string, unknown>): Promise<T> 
     method: 'POST',
     headers: { apikey: key, authorization: `Bearer ${key}`, 'content-type': 'application/json' },
     body: JSON.stringify(args),
+    signal: AbortSignal.timeout(10_000),
   });
   if (!response.ok) throw new Error(`${name}: HTTP ${response.status} ${await response.text()}`);
   return (await response.json()) as T;
@@ -89,19 +90,35 @@ Deno.serve(async (request) => {
   if (token.length < 32 || !sameText(given, token)) {
     return new Response('Unauthorized', { status: 401 });
   }
-  try {
-    const providers = {
-      primaryRpc: required('BSC_RPC_PRIMARY'),
-      secondaryRpc: required('BSC_RPC_SECONDARY'),
-    };
-    const deposits = await runWatcher({ store, ...providers });
-    if (deposits.disputed.length > 0) console.error('Disputed deposits', deposits.disputed);
-    const withdrawals = await checkWithdrawals({ store: withdrawalStore, ...providers });
-    if (withdrawals.disputed.length > 0)
-      console.error('Disputed withdrawals', withdrawals.disputed);
-    return Response.json({ ...deposits, withdrawals });
-  } catch (error) {
-    console.error('Chain watcher failed', error);
-    return Response.json({ error: String(error) }, { status: 500 });
-  }
+  // The scheduler waits 55 seconds. Deposits start their last range within 20, so withdrawals
+  // always get a share, even while deposits catch up after an outage.
+  const started = Date.now();
+  const within = (seconds: number) => () => Date.now() - started < seconds * 1000;
+  const errors: string[] = [];
+  /** One half failing never stops the other, and says why in the log. */
+  const attempt = async <T>(what: string, work: () => Promise<T>): Promise<T | null> => {
+    try {
+      return await work();
+    } catch (error) {
+      errors.push(`${what}: ${String(error)}`);
+      console.error(`Chain watcher failed on ${what}:`, String(error));
+      return null;
+    }
+  };
+  const providers = () => ({
+    primaryRpc: required('BSC_RPC_PRIMARY'),
+    secondaryRpc: required('BSC_RPC_SECONDARY'),
+  });
+
+  const deposits = await attempt('deposits', () =>
+    runWatcher({ store, ...providers(), hasTime: within(20) }),
+  );
+  if (deposits?.disputed.length) console.error('Disputed deposits', deposits.disputed);
+  if (deposits && deposits.behind !== '0')
+    console.warn(`Chain watcher is ${deposits.behind} blocks behind; the next run continues`);
+  const withdrawals = await attempt('withdrawals', () =>
+    checkWithdrawals({ store: withdrawalStore, ...providers(), hasTime: within(45) }),
+  );
+  if (withdrawals?.disputed.length) console.error('Disputed withdrawals', withdrawals.disputed);
+  return Response.json({ deposits, withdrawals, errors }, { status: errors.length ? 500 : 200 });
 });
