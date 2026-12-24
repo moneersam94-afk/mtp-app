@@ -486,9 +486,9 @@ export function UnlinkForm({
   );
 }
 
-/** The new address counts as confirmed; the admin checks the person's identity first. */
 const isEmail = (value: string) => /^\S+@\S+$/.test(value.trim());
 
+/** The new address counts as confirmed; the admin checks the person's identity first. */
 export function ChangeEmailForm({ userId, google }: { userId: string; google: string[] }) {
   const t = useTranslations('admin.subscribers.security');
   const [email, setEmail] = useState('');
