@@ -2,7 +2,7 @@ begin;
 
 create extension if not exists pgtap with schema extensions;
 
-select plan(70);
+select plan(76);
 
 create function pg_temp.sign_in(user_id uuid, aal text, code_seconds_ago integer, session uuid default null)
 returns void
@@ -264,31 +264,24 @@ select is((select scope from public.user_suspensions where user_id = pg_temp.u('
 select is(pg_temp.banned_until(pg_temp.u('d1')), null, 'which never stops sign-in');
 select is(pg_temp.sessions(pg_temp.u('d1')), 1, 'nor ends sessions');
 
--- A freeze takes over from the trading suspension in force --------------------------------------
+-- A freeze over a trading suspension: the suspension stands again after it ----------------------
 
-select ok(pg_temp.freeze(pg_temp.u('d1'), null, '00000000-0000-4000-8000-00000000f003') > 0,
+select ok(pg_temp.freeze(pg_temp.u('d1'), now() + interval '1 hour', '00000000-0000-4000-8000-00000000f003') > 0,
   'an account suspended from trading is frozen in one step');
 select is(pg_temp.standing(pg_temp.u('d1'), pg_temp.s(4)), 'frozen', 'it is frozen');
 select is(pg_temp.sessions(pg_temp.u('d1')), 0, 'and signed out');
-select is((select lift_reason || ':' || lifted_by from public.user_suspensions
-           where user_id = pg_temp.u('d1') and scope = 'trading'),
-  (select 'Replaced by freeze ' || id from public.user_suspensions
-   where request_id = '00000000-0000-4000-8000-00000000f003') || ':00000000-0000-4000-8000-0000000000f0',
-  'the trading suspension is closed, naming the freeze and the admin');
-select is((select (before ->> 'scope') || ':' || (after ->> 'replaced_by') from public.audit_log
-           where action = 'subscriber.lift_suspension' and target_id = pg_temp.u('d1')::text),
-  (select 'trading:' || id from public.user_suspensions where request_id = '00000000-0000-4000-8000-00000000f003'),
-  'the audit log keeps the replacement');
+select is((select count(*)::integer from public.user_suspensions
+           where user_id = pg_temp.u('d1') and scope = 'trading' and lifted_at is null), 1,
+  'the trading suspension is left as it was');
 select is((select array_agg(payload ->> 'scope' order by id) from public.notification_outbox
            where user_id = pg_temp.u('d1') and event = 'account.suspended'),
   array[null, 'full'], 'the user gets the freeze notice');
-select is(pg_temp.outbox(pg_temp.u('d1'), 'account.unsuspended'), 0, 'and none that the suspension was lifted');
 
 create temporary table before_repeat as
   select (select count(*) from public.user_suspensions) as suspensions,
     (select count(*) from public.audit_log) as audited,
     (select count(*) from public.notification_outbox) as notices;
-select is(pg_temp.freeze(pg_temp.u('d1'), null, '00000000-0000-4000-8000-00000000f003'),
+select is(pg_temp.freeze(pg_temp.u('d1'), now() + interval '1 hour', '00000000-0000-4000-8000-00000000f003'),
   (select id from public.user_suspensions where request_id = '00000000-0000-4000-8000-00000000f003'),
   'the same request returns the same freeze');
 select results_eq(
@@ -297,13 +290,39 @@ select results_eq(
   'select suspensions, audited, notices from before_repeat',
   'and records nothing more');
 
--- Lifted with the freeze's own request id: the replaced suspension must not answer for it.
+-- Lifted by the admin.
 select pg_temp.owner();
-select is(public.lift_suspension(pg_temp.u('d1'), 'Owner checked the identity', '00000000-0000-4000-8000-00000000f003'),
+select is(public.lift_suspension(pg_temp.u('d1'), 'Owner checked the identity', '00000000-0000-4000-8000-00000000f004'),
   (select id from public.user_suspensions where request_id = '00000000-0000-4000-8000-00000000f003'),
-  'lifting lifts the freeze itself');
-select ok(not private.is_suspended(pg_temp.u('d1')), 'and leaves no suspension behind');
+  'lifting lifts the freeze, not the suspension under it');
 select is(pg_temp.banned_until(pg_temp.u('d1')), null, 'the account may sign in again');
+select is(pg_temp.standing(pg_temp.u('d1')), 'ok', 'and use the app');
+select ok(private.is_suspended(pg_temp.u('d1')), 'but the open-ended trading suspension is in force again');
+select ok('suspended' = any (array(select private.house_ineligible(pg_temp.u('d1')))),
+  'so no new personal position');
+select is((select payload::text from public.notification_outbox
+           where user_id = pg_temp.u('d1') and event = 'account.unsuspended'),
+  jsonb_build_object('still_suspended', true, 'ends_at', null)::text, 'and the notice says so');
+select pg_temp.owner();
+select is(public.lift_suspension(pg_temp.u('d1'), 'All clear', gen_random_uuid()),
+  (select id from public.user_suspensions where user_id = pg_temp.u('d1') and scope = 'trading'),
+  'a second lift ends the trading suspension');
+select ok(not private.is_suspended(pg_temp.u('d1')), 'and leaves nothing behind');
+
+-- Ended by its own time. Time does not pass inside a test: the two rows are written as they
+-- stand an hour after a one-hour freeze over a suspension with two days left.
+insert into public.user_suspensions (user_id, request_id, reason, ends_at, created_by, created_at, scope) values
+  (pg_temp.u('c1'), gen_random_uuid(), 'Shared accounts', now() + interval '2 days',
+   '00000000-0000-4000-8000-0000000000f0', now() - interval '3 hours', 'trading'),
+  (pg_temp.u('c1'), gen_random_uuid(), 'Takeover suspected', now() - interval '1 minute',
+   '00000000-0000-4000-8000-0000000000f0', now() - interval '61 minutes', 'full');
+select is(private.is_frozen(pg_temp.u('c1')) || ':' || private.is_suspended(pg_temp.u('c1')), 'false:true',
+  'when a freeze runs out, the longer trading suspension is in force');
+select is(private.sign_in_ban(pg_temp.u('c1')), null, 'sign-in is open');
+select pg_temp.fresh(pg_temp.u('c1'));
+select is((select ends_at from public.get_my_suspension()), now() + interval '2 days', 'until the suspension''s own end');
+select pg_temp.owner();
+select public.lift_suspension(pg_temp.u('c1'), 'All clear', gen_random_uuid());
 
 -- Signing out everywhere -------------------------------------------------------------------------
 
