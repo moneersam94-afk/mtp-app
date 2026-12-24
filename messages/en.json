@@ -4918,30 +4918,24 @@
     },
     "roll": {
       "title": "Crown Roll",
-      "intro": "Pick a side and a chance. The result is a number from 0.00 to 99.99, and every number is equally likely.",
       "closed": "Crown Roll is closed right now.",
       "bet": "Bet",
-      "betHint": "At least {min} chips.",
       "betErrors": {
         "format": "Enter a number with up to 6 decimals.",
-        "min": "The bet is below the minimum.",
+        "min": "The smallest bet is {min} chips.",
         "chips": "The bet is more than your chips."
       },
       "side": "Side",
       "under": "Under",
       "over": "Over",
-      "chance": "Chance of winning (%)",
-      "chanceHint": "From {min}% to {max}%, up to 2 decimals.",
-      "chanceError": "Enter a chance from {min}% to {max}%, up to 2 decimals.",
+      "chance": "Chance of winning",
       "multiplier": "Multiplier",
       "payoutIfWin": "Payout if the bet wins",
       "winUnder": "The bet wins when the result is below {threshold}.",
       "winOver": "The bet wins when the result is above {threshold}.",
       "roll": "Roll",
-      "result": "Result",
       "won": "The bet won",
       "lost": "The bet lost",
-      "paid": "Payout",
       "chipsNow": "Chips now",
       "errors": {
         "game_closed": "Crown Roll is closed right now.",
@@ -5031,27 +5025,21 @@
     },
     "rise": {
       "title": "Crown Rise",
-      "intro": "Pick a target. The rise stops at a random point, and the bet wins if it reaches your target. A higher target pays more and wins less often.",
       "closed": "Crown Rise is closed right now.",
       "bet": "Bet",
-      "betHint": "At least {min} chips.",
       "betErrors": {
         "format": "Enter a number with up to 6 decimals.",
-        "min": "The bet is below the minimum.",
+        "min": "The smallest bet is {min} chips.",
         "chips": "The bet is more than your chips."
       },
       "target": "Target (×)",
-      "targetHint": "From ×{min} to ×{max}, up to 6 decimals.",
       "targetError": "Enter a target from ×{min} to ×{max}, up to 6 decimals.",
       "chance": "Chance of winning",
       "payoutIfWin": "Payout if the bet wins",
       "winRule": "The bet wins when the rise reaches ×{target}.",
       "play": "Start the rise",
-      "result": "The rise stopped at",
-      "targetWas": "Your target was",
       "won": "The bet won",
       "lost": "The bet lost",
-      "paid": "Payout",
       "chipsNow": "Chips now",
       "errors": {
         "game_closed": "Crown Rise is closed right now.",
@@ -5065,23 +5053,17 @@
     },
     "wheel": {
       "title": "Royal Wheel",
-      "intro": "The wheel has equal segments, each with its own multiplier. One segment comes up, and the bet pays the bet times that multiplier.",
       "closed": "Royal Wheel is closed right now.",
       "unavailable": "Royal Wheel is not available right now.",
       "bet": "Bet",
-      "betHint": "At least {min} chips.",
       "betErrors": {
         "format": "Enter a number with up to 6 decimals.",
-        "min": "The bet is below the minimum.",
+        "min": "The smallest bet is {min} chips.",
         "chips": "The bet is more than your chips."
       },
-      "segments": "{count} equal segments, each with its multiplier and what it would pay for your bet:",
-      "winRule": "The bet wins when the segment is above ×1.",
       "spin": "Spin the wheel",
-      "result": "The wheel landed on",
       "won": "The bet won",
       "lost": "The bet lost",
-      "paid": "Payout",
       "chipsNow": "Chips now",
       "errors": {
         "game_closed": "Royal Wheel is closed right now.",
@@ -5093,7 +5075,7 @@
         "error": "The bet did not go through. Check your connection and try again."
       },
       "tables": "Choose a wheel",
-      "tableOption": "{segments}. Chance of winning: {chance}%."
+      "odds": "Chance of winning <n>{chance}%</n>. The bet wins when the wheel stops on a segment above <n>×1</n>."
     },
     "safety": {
       "duration": {
@@ -5329,10 +5311,9 @@
         "error": "It did not go through. Check your connection and try again."
       },
       "game": {
-        "betHint": "At least {min} USDT.",
         "betErrors": {
           "format": "Enter a number with up to 6 decimals.",
-          "min": "The bet is below the minimum.",
+          "min": "The smallest bet is {min} USDT.",
           "chips": "The bet is more than your casino balance."
         },
         "balanceNow": "Casino balance now",
@@ -5357,6 +5338,23 @@
           "error": "It did not go through. Check your connection and try again."
         }
       }
-    }
+    },
+    "play": {
+      "skip": "Tap here to see the result now",
+      "soundOn": "Sound: on",
+      "soundOff": "Sound: off",
+      "recent": "Latest results",
+      "recentWon": "won",
+      "recentLost": "lost",
+      "wonAmount": "You won <n>{amount}</n>",
+      "lostAmount": "You lost <n>{amount}</n>",
+      "net": "Net gain <n>+{amount}</n>",
+      "returned": "You got back <n>{amount}</n>",
+      "betLess": "Lower the bet",
+      "betMore": "Raise the bet",
+      "targetLess": "Lower the target",
+      "targetMore": "Raise the target"
+    },
+    "more": "Fair play and history"
   }
 }
