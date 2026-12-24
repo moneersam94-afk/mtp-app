@@ -48,7 +48,7 @@ export default async function Page({ params }: PageProps<'/[locale]/admin/trades
       ) : (
         <>
           <div className="flex flex-wrap items-center gap-3">
-            <h1 className="text-xl font-semibold">
+            <h1 className="min-w-0 text-xl font-semibold wrap-anywhere">
               <bdi dir="ltr">{trade.code}</bdi> · <bdi dir="ltr">{trade.instrument}</bdi>
             </h1>
             <span data-testid="trade-phase">

@@ -1,12 +1,20 @@
-import { ChevronDown, CircleAlert } from 'lucide-react';
+import { ChevronDown, CircleAlert, type LucideIcon } from 'lucide-react';
 import { useId, type ComponentProps, type ReactNode } from 'react';
 
 import { cn } from '@/lib/utils';
 
+// The focus ring is drawn over the border, inside the box: outside it would touch the label
+// above and the hint below, and lower their contrast.
 const controlClass =
-  'min-h-12 w-full rounded-md border border-input bg-card px-3 py-2 text-base text-foreground placeholder:text-muted-foreground disabled:opacity-50 aria-invalid:border-2 aria-invalid:border-destructive';
+  'min-h-12 w-full rounded-md border border-input bg-card px-3 py-2 text-base text-foreground placeholder:text-muted-foreground focus-visible:-outline-offset-2 disabled:opacity-50 aria-invalid:border-2 aria-invalid:border-destructive';
 
-type Described = { label: string; hint?: string; error?: string };
+type Described = {
+  label: string;
+  hint?: string;
+  error?: string;
+  /** The section heading already says what the field is: the label is spoken only. */
+  labelHidden?: boolean;
+};
 type ControlProps = { id: string; 'aria-describedby'?: string; 'aria-invalid'?: true };
 
 /** A label that stays, an optional hint, and an error next to the field that says how to fix it. */
@@ -14,6 +22,7 @@ function Field({
   label,
   hint,
   error,
+  labelHidden = false,
   children,
 }: Described & { children: (control: ControlProps) => ReactNode }) {
   const id = useId();
@@ -21,7 +30,7 @@ function Field({
 
   return (
     <div className="flex flex-col gap-1">
-      <label htmlFor={id} className="font-semibold">
+      <label htmlFor={id} className={cn('font-semibold', labelHidden && 'sr-only')}>
         {label}
       </label>
       {children({
@@ -44,12 +53,42 @@ function Field({
   );
 }
 
-type InputProps = Omit<ComponentProps<'input'>, 'id'> & Described;
+type InputProps = Omit<ComponentProps<'input'>, 'id'> & Described & { icon?: LucideIcon };
 
-export function TextField({ label, hint, error, className, ...props }: InputProps) {
+export function TextField({
+  label,
+  hint,
+  error,
+  labelHidden,
+  className,
+  icon: Icon,
+  ...props
+}: InputProps) {
   return (
-    <Field label={label} {...(hint && { hint })} {...(error && { error })}>
-      {(control) => <input {...props} {...control} className={cn(controlClass, className)} />}
+    <Field
+      label={label}
+      labelHidden={labelHidden ?? false}
+      {...(hint && { hint })}
+      {...(error && { error })}
+    >
+      {(control) =>
+        Icon ? (
+          <div className="relative">
+            <Icon
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-s-3.5 top-1/2 size-5 -translate-y-1/2 text-muted-foreground"
+            />
+            {/* A left-to-right field in a right-to-left page keeps its own start, so it clears both sides. */}
+            <input
+              {...props}
+              {...control}
+              className={cn(controlClass, props.dir === 'ltr' ? 'px-11' : 'ps-11', className)}
+            />
+          </div>
+        ) : (
+          <input {...props} {...control} className={cn(controlClass, className)} />
+        )
+      }
     </Field>
   );
 }

@@ -67,10 +67,11 @@ for (const locale of locales) {
         const sheet = page.getByRole('dialog', { name: t.sheetTitle });
         await expect(sheet).toBeVisible();
 
-        // A confirmation for real money must never look neutral or like the demo.
+        // A confirmation for real money must never look neutral or like the demo. Direction A
+        // fills buttons with the space's tint (royal indigo in the real space).
         await expect(sheet.getByRole('button', { name: t.primary })).toHaveCSS(
           'background-color',
-          await color(page, 'space', space),
+          await color(page, 'tint', space),
         );
         await expect(sheet).toContainText(t.sheetText);
 
@@ -225,9 +226,7 @@ test.describe('system settings', () => {
     expect(await color(page, 'text-secondary', 'real')).not.toBe(before);
   });
 
-  test('the web fonts are our own, and are used where the system font is missing', async ({
-    page,
-  }) => {
+  test('the fonts are our own, self-hosted, and come first', async ({ page }) => {
     await page.goto('/design', { waitUntil: 'networkidle' });
     const fonts = await page.evaluate(async () => {
       await document.fonts.ready;
@@ -236,7 +235,10 @@ test.describe('system settings', () => {
         faces: [...document.fonts].map(({ family }) => family),
       };
     });
-    expect(fonts.stack).toMatch(/^-apple-system, BlinkMacSystemFont, /);
+    // Direction A (2026-12-22): IBM Plex Sans Arabic and Readex Pro, never the system font.
+    expect(fonts.stack).toMatch(/^"?bodyLatin"?, /);
+    expect(fonts.stack).toContain('bodyArabic');
+    expect(fonts.stack).not.toMatch(/-apple-system|BlinkMacSystemFont/);
     expect(fonts.faces.join(' ')).not.toMatch(/SF |San Francisco/i);
   });
 
@@ -254,6 +256,7 @@ test.describe('system settings', () => {
     await page.goto('/demo/wallet');
     await expect(page.locator('link[rel=manifest]')).toHaveCount(1);
     await expect(page.locator('link[rel=apple-touch-icon]')).toHaveCount(1);
-    await expect(page.locator('meta[name=theme-color]')).toHaveCount(2);
+    // One color: the app is dark unless the user picks light.
+    await expect(page.locator('meta[name=theme-color]')).toHaveCount(1);
   });
 });

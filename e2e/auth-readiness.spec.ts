@@ -257,14 +257,17 @@ for (const locale of locales) {
         await route.fulfill({ contentType: 'text/javascript', body: cloudflareScript });
       });
       await page.goto(localized(locale, '/sign-up'));
-      const email = page.getByLabel(t.signIn.email);
-      const address = newEmail('script-retry');
-      await email.fill(address);
       const submit = page.getByRole('button', { name: t.signUp.submit, exact: true });
       await expectWaiting(submit);
       await expectMark(page, 'auth:captcha-error');
       const retry = page.getByTestId('captcha-retry');
       await expect(retry).toBeVisible();
+      // Typed once the failure shows, so the page has started: WebKit can drop text typed in
+      // the same instant the field stops being read-only.
+      const email = page.getByLabel(t.signIn.email);
+      const address = newEmail('script-retry');
+      await email.fill(address);
+      await expect(email).toHaveValue(address);
       allowScript = true;
       await retry.click();
       await expect.poll(() => attempts(page)).toBeGreaterThan(0);

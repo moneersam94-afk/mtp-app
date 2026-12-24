@@ -6,6 +6,7 @@ import { CasinoReset } from '@/components/casino/casino-reset';
 import { CrownRise } from '@/components/casino/crown-rise';
 import { CrownRoll } from '@/components/casino/crown-roll';
 import { GAMES, GamePicker, type Game } from '@/components/casino/game-picker';
+import { MoreSection } from '@/components/casino/more-section';
 import { RecentRounds, type CasinoRound } from '@/components/casino/recent-rounds';
 import { HelpCard } from '@/components/casino/help-card';
 import { AgeCard, LockedCard } from '@/components/casino/safety-cards';
@@ -18,6 +19,7 @@ import { Notice } from '@/components/ui/display';
 import { Link } from '@/i18n/navigation';
 import type { RiseTerms, WheelTable } from '@/lib/casino/rise-wheel';
 import { chipsText, type RollTerms } from '@/lib/casino/roll';
+import { gameOf } from '@/lib/casino/round-headline';
 import { readLocale } from '@/lib/read-locale';
 import { supabaseServer } from '@/lib/supabase/server';
 
@@ -56,6 +58,8 @@ export default async function Page({ params, searchParams }: PageProps<'/[locale
   const mine = wallet.data?.[0];
   // No row means no rules; a wheel with no usable table has no rows and gets its own notice.
   const rules = terms.data?.[0];
+  // This game's own rounds, for the latest-results strip.
+  const recent = ((rounds.data ?? []) as CasinoRound[]).filter((row) => gameOf(row) === game);
 
   return (
     <>
@@ -128,16 +132,22 @@ export default async function Page({ params, searchParams }: PageProps<'/[locale
               {safety.reminder_due && <ReminderOnLoad />}
               <GamePicker current={game} />
               {game === 'rise' ? (
-                <CrownRise terms={rules as RiseTerms} chips={mine.chips} />
+                <CrownRise terms={rules as RiseTerms} chips={mine.chips} recent={recent} />
               ) : game === 'wheel' ? (
-                <RoyalWheel tables={(terms.data ?? []) as WheelTable[]} chips={mine.chips} />
+                <RoyalWheel
+                  tables={(terms.data ?? []) as WheelTable[]}
+                  chips={mine.chips}
+                  recent={recent}
+                />
               ) : (
-                <CrownRoll terms={rules as RollTerms} chips={mine.chips} />
+                <CrownRoll terms={rules as RollTerms} chips={mine.chips} recent={recent} />
               )}
             </>
           )}
-          <SeedsPanel active={seeds.data?.find((seed) => !seed.revealed_at) ?? null} />
-          <RecentRounds locale={locale} rows={(rounds.data ?? []) as CasinoRound[]} />
+          <MoreSection label={t('casino.more')}>
+            <SeedsPanel active={seeds.data?.find((seed) => !seed.revealed_at) ?? null} />
+            <RecentRounds locale={locale} rows={(rounds.data ?? []) as CasinoRound[]} />
+          </MoreSection>
           <CasinoReset
             startingChips={mine.starting_chips}
             nextResetAt={mine.next_reset_at}

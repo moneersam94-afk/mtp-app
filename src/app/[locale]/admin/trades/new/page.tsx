@@ -27,7 +27,7 @@ export default async function Page({ params }: PageProps<'/[locale]/admin/trades
       >
         {t('trades.detail.back')}
       </Link>
-      <h1 className="text-xl font-semibold">{t('trades.new')}</h1>
+      <h1 className="min-w-0 text-xl font-semibold wrap-anywhere">{t('trades.new')}</h1>
       {failed ? (
         <Notice kind="error" title={t('errors.loadFailed')} />
       ) : (

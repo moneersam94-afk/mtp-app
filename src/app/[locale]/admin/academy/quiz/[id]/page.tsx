@@ -64,7 +64,7 @@ export default async function Page({
             {[...parent.trail, parent.item].map((item) => titleOf(item, locale)).join(' › ')}
           </p>
         )}
-        <h1 className="text-xl font-semibold">
+        <h1 className="min-w-0 text-xl font-semibold wrap-anywhere">
           {parent?.kind === 'course' ? t('quiz.newFinal') : t('quiz.newUnit')}
         </h1>
         {failed || !parent ? (
@@ -124,7 +124,7 @@ export default async function Page({
         <p className="text-sm text-muted-foreground">{titleOf(quiz.course, locale)}</p>
       )}
       <div className="flex flex-wrap items-center gap-2">
-        <h1 className="text-xl font-semibold">
+        <h1 className="min-w-0 text-xl font-semibold wrap-anywhere">
           {quiz.unit ? t('quiz.unitTitle', { title }) : t('quiz.finalTitle', { title })}
         </h1>
         <Tag>
