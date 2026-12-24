@@ -270,22 +270,29 @@ for (const locale of locales) {
         if (locale === 'ar') expect(box.x + box.width).toBeGreaterThan(viewport.width - 40);
         else expect(box.x).toBeLessThan(40);
       } else {
-        expect(box.y + box.height).toBeGreaterThan(viewport.height - 2);
-        expect(box.width).toBeGreaterThan(viewport.width - 2);
+        // A floating island: near the bottom edge and almost the full width.
+        expect(box.y + box.height).toBeGreaterThan(viewport.height - 48);
+        expect(box.y + box.height).toBeLessThanOrEqual(viewport.height);
+        expect(box.width).toBeGreaterThan(viewport.width - 32);
       }
     });
   });
 }
 
 test.describe('appearance', () => {
-  test('follows the system', async ({ page }) => {
+  test('is dark by default, and auto follows the system', async ({ page }) => {
     const background = () =>
       page.evaluate(() => getComputedStyle(document.documentElement).backgroundColor);
     await page.emulateMedia({ colorScheme: 'light' });
     await page.goto('/demo/wallet');
-    const light = await background();
+    const dark = await background();
     await page.emulateMedia({ colorScheme: 'dark' });
-    expect(await background()).not.toBe(light);
+    expect(await background()).toBe(dark);
+
+    await page.evaluate(() => localStorage.setItem('theme', 'auto'));
+    await page.emulateMedia({ colorScheme: 'light' });
+    await page.reload();
+    expect(await background()).not.toBe(dark);
   });
 
   test('the casino is always night', async ({ page }) => {

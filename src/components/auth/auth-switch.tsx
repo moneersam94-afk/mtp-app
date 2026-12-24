@@ -27,12 +27,12 @@ export async function AuthSwitch({
         {items.map(({ key, path, label }) => {
           const active = key === current;
           return (
-            <li key={key} className="flex-1">
+            <li key={key} className="min-w-0 flex-1">
               <Link
                 href={{ pathname: path, query: { next } }}
                 aria-current={active ? 'page' : undefined}
                 className={cn(
-                  'flex min-h-touch pressable items-center justify-center rounded-full px-3 text-center font-semibold',
+                  'flex min-h-touch pressable items-center justify-center rounded-full px-3 text-center font-semibold wrap-anywhere',
                   active
                     ? 'bg-card text-foreground shadow-floating'
                     : 'text-muted-foreground hover:text-foreground',

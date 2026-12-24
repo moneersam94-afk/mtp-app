@@ -15,8 +15,9 @@ export default function manifest(): MetadataRoute.Manifest {
     dir: 'rtl',
     start_url: '/',
     display: 'standalone',
-    background_color: themeColors.background,
-    theme_color: themeColors.light,
+    // The app opens dark (direction A, 2026-12-22).
+    background_color: themeColors.dark,
+    theme_color: themeColors.dark,
     icons: [
       { src: '/icons/icon-192.png', sizes: '192x192', type: 'image/png' },
       { src: '/icons/icon-512.png', sizes: '512x512', type: 'image/png' },

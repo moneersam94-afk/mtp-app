@@ -7723,6 +7723,13 @@ export type Database = {
           percent: string;
         }[];
       };
+      get_my_balance_trend: {
+        Args: { p_days?: number };
+        Returns: {
+          day: string;
+          total: string;
+        }[];
+      };
       get_my_balances: {
         Args: never;
         Returns: {
@@ -8183,6 +8190,7 @@ export type Database = {
           short_name: string;
         }[];
       };
+      get_my_trade_result_this_week: { Args: never; Returns: string };
       get_my_trades: {
         Args: never;
         Returns: {

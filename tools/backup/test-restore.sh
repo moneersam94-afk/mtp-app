@@ -20,7 +20,13 @@ age -d -i "$identity" "$file" | tar -xzf - -C "$work"
 test -f "$work/backup/data.sql" || { echo "::error::The archive holds no data.sql"; exit 1; }
 
 # Only what a restore needs: the database, Auth and Storage (their own tables), and the gateway.
+# RESTORE_AUTH_VERSION and RESTORE_STORAGE_VERSION (tags such as v2.200.0) run the scratch stack on
+# hosted Supabase's Auth and Storage: their tables in the backup follow those versions, which are
+# newer than the ones the CLI pins.
 (cd "$work/scratch" && supabase init < /dev/null > /dev/null &&
+  mkdir -p supabase/.temp &&
+  { [ -z "${RESTORE_AUTH_VERSION:-}" ] || printf '%s' "$RESTORE_AUTH_VERSION" > supabase/.temp/gotrue-version; } &&
+  { [ -z "${RESTORE_STORAGE_VERSION:-}" ] || printf '%s' "$RESTORE_STORAGE_VERSION" > supabase/.temp/storage-version; } &&
   supabase start -x realtime,imgproxy,mailpit,postgres-meta,studio,edge-runtime,logflare,vector,supavisor > /dev/null)
 
 export PGHOST=127.0.0.1 PGPORT=54322 PGUSER=postgres PGDATABASE=postgres

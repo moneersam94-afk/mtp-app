@@ -15,6 +15,15 @@ export const levelColor: Record<Level, string> = {
   diamond: 'text-level-diamond',
 };
 
+/** Each level as a polished metal chip with dark ink (the level badge). */
+export const levelMetal: Record<Level, string> = {
+  bronze: 'metal-bronze',
+  silver: 'metal-silver',
+  gold: 'metal-gold',
+  platinum: 'metal-platinum',
+  diamond: 'metal-diamond',
+};
+
 export const knownLevel = (value: string | null | undefined): Level | null =>
   levels.find((level) => level === value) ?? null;
 

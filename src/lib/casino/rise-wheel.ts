@@ -43,3 +43,22 @@ export function previewRise(
 /** What each segment of a wheel would pay for a bet, in draw order. */
 export const wheelPayouts = (segments: string[], bet: string): string[] =>
   segments.map((multiplier) => D(bet).times(multiplier).toDecimalPlaces(6).toFixed(6));
+
+/** Crown Rise's curve doubles every 0.9 s: m(t) = e^(K t), t in seconds. Display only. */
+export const RISE_K = Math.LN2 / 0.9;
+
+/** How long the curve takes to reach a stop, the same speed every round (0 when the stop is 1.00). */
+export function riseDurationMs(stop: string): number {
+  const value = Number(stop);
+  return Number.isFinite(value) && value > 1 ? (1000 * Math.log(value)) / RISE_K : 0;
+}
+
+/**
+ * The wheel's rotation that puts the CENTRE of the server's segment under the pointer, after
+ * four full turns from where it stands. Segment 0 starts at the top and they run clockwise.
+ */
+export function wheelRotation(current: number, segment: number, count: number): number {
+  const angle = 360 / count;
+  const want = (360 - (segment + 0.5) * angle) % 360;
+  return current - (current % 360) + 4 * 360 + want;
+}
