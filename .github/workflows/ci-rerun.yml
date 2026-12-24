@@ -1,0 +1,37 @@
+name: Re-run CI after a setup failure
+
+# When every failed job of a CI run failed while preparing the runner (tools/ci/rerun.ts lists
+# those steps), run the failed jobs once more. A failed check re-runs nothing.
+# This trigger runs with the rights of main even for a branch's run, so: the code checked out is
+# main's, never the triggering commit, no stored secret is used, and only the job below may act.
+on:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+
+permissions: {}
+
+jobs:
+  rerun:
+    name: Re-run failed setup
+    if: >-
+      github.event.workflow_run.conclusion == 'failure' &&
+      github.event.workflow_run.run_attempt == 1 &&
+      github.event.workflow_run.event == 'push' &&
+      github.event.workflow_run.head_repository.full_name == github.repository
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      actions: write # Re-runs the failed jobs.
+      contents: read
+    steps:
+      # No ref: the default branch.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 24
+      - run: node tools/ci/rerun.ts
+        env:
+          GH_TOKEN: ${{ github.token }}
