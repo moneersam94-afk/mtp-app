@@ -452,7 +452,8 @@
       "copy": "Copy the address",
       "copied": "Address copied",
       "warningTitle": "USDT on the BEP20 network only",
-      "warning": "Any other coin or network may be lost for good. Amounts under the minimum wait for an admin's review.",
+      "warning": "Any other coin or network may be lost for good.",
+      "warningMinimum": "Amounts under the minimum wait for an admin's review.",
       "closed": "Deposits are not open yet.",
       "noAddress": "No deposit address is available right now. Try again shortly.",
       "error": "Your address could not be shown. Try again.",
@@ -1050,6 +1051,16 @@
           "resume": "Open withdrawals",
           "paused": "Withdrawals are paused.",
           "resumed": "Withdrawals are open again."
+        },
+        "minimum": {
+          "title": "Minimum deposit",
+          "hint": "A smaller deposit waits for your review. 0 means no minimum: every deposit is credited, and no minimum is shown to subscribers.",
+          "current": "Now: {amount} USDT",
+          "none": "Now: no minimum",
+          "amount": "Minimum (USDT)",
+          "amountError": "Write 0 or an amount with at most six decimals.",
+          "submit": "Save the minimum",
+          "saved": "The minimum is saved."
         },
         "senders": {
           "title": "Sending addresses",

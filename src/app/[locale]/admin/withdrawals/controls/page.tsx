@@ -1,7 +1,13 @@
 import type { Metadata } from 'next';
 import { getTranslations } from 'next-intl/server';
 
-import { Blocked, PauseAll, Senders, UserControls } from '@/components/admin/withdrawal-controls';
+import {
+  Blocked,
+  MinimumDeposit,
+  PauseAll,
+  Senders,
+  UserControls,
+} from '@/components/admin/withdrawal-controls';
 import { WithdrawalNav } from '@/components/admin/withdrawal-nav';
 import { Notice } from '@/components/ui/display';
 import { loadWithdrawalControls } from '@/lib/admin/load';
@@ -17,7 +23,7 @@ export async function generateMetadata({
 export default async function Page({ params }: PageProps<'/[locale]/admin/withdrawals/controls'>) {
   const locale = await readLocale(params);
   const t = await getTranslations({ locale, namespace: 'admin.withdrawals' });
-  const { controls, failed } = await loadWithdrawalControls();
+  const { controls, minimumDeposit, failed } = await loadWithdrawalControls();
 
   return (
     <>
@@ -29,6 +35,7 @@ export default async function Page({ params }: PageProps<'/[locale]/admin/withdr
       {controls && (
         <>
           <PauseAll paused={controls.paused} />
+          {minimumDeposit && <MinimumDeposit {...minimumDeposit} />}
           <Senders senders={controls.senders} />
           <Blocked blocked={controls.blocked} />
           <UserControls users={controls.users} />

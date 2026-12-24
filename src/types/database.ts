@@ -1516,16 +1516,19 @@ export type Database = {
         Row: {
           chain: string;
           last_block: number | null;
+          start_block: number | null;
           updated_at: string;
         };
         Insert: {
           chain: string;
           last_block?: number | null;
+          start_block?: number | null;
           updated_at?: string;
         };
         Update: {
           chain?: string;
           last_block?: number | null;
+          start_block?: number | null;
           updated_at?: string;
         };
         Relationships: [];
