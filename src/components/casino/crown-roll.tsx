@@ -6,7 +6,6 @@ import { useRef, useState } from 'react';
 
 import { Button } from '@/components/ui/button';
 import { Notice } from '@/components/ui/display';
-import { ChoiceGroup, CodeField, Radio } from '@/components/ui/field';
 import { useRouter } from '@/i18n/navigation';
 import {
   allowedChance,
@@ -18,13 +17,24 @@ import {
   type RollTerms,
 } from '@/lib/casino/roll';
 import { realHint } from '@/lib/casino/real';
+import { TradingDecimal as D } from '@/lib/money/trading';
 import { supabaseBrowser } from '@/lib/supabase/browser';
 import { cn } from '@/lib/utils';
 
+import { BetField } from './bet-stepper';
+import type { CasinoRound } from './recent-rounds';
+import { RecentStrip } from './recent-strip';
+import { RevealStage } from './reveal-stage';
+import { Segmented } from './segmented';
 import { useSafetyHints } from './safety-hints';
+import { useCasinoSound } from './sound';
+import { SoundToggle } from './sound-toggle';
 import type { Space } from './space';
+import { useReveal } from './use-reveal';
+import { Verdict } from './verdict';
 
 type Round = {
+  bet: string;
   result: number;
   won: boolean;
   payout: string;
@@ -47,10 +57,13 @@ const KNOWN = [
 export function CrownRoll({
   terms,
   chips,
+  recent,
   space = 'demo',
 }: {
   terms: RollTerms;
   chips: string;
+  /** This game's latest rounds, newest first. */
+  recent: CasinoRound[];
   space?: Space;
 }) {
   const t = useTranslations('casino.roll');
@@ -58,11 +71,16 @@ export function CrownRoll({
   const real = space === 'real';
   const router = useRouter();
   const safety = useSafetyHints(space);
-  const [bet, setBet] = useState('');
+  const sound = useCasinoSound();
+  const reveal = useReveal();
+  // The smallest bet is ready, so a first round is one tap.
+  const [bet, setBet] = useState(() => D(terms.min_bet).toFixed());
   const [chance, setChance] = useState(terms.default_chance);
   const [over, setOver] = useState(false);
   const [busy, setBusy] = useState(false);
   const [round, setRound] = useState<Round | null>(null);
+  // Where the number started: the last result, or 0 before the first round.
+  const [from, setFrom] = useState(0);
   const [problem, setProblem] = useState<string | null>(null);
   // The request id of a bet that may not have reached the database: asking again with the
   // same bet plays it once, and a different bet is a new request.
@@ -76,7 +94,8 @@ export function CrownRoll({
   const threshold = hundredths === null ? null : thresholdFor(hundredths, over);
 
   async function play() {
-    if (busy || !ready || hundredths === null || threshold === null) return;
+    if (busy || reveal.running || !ready || hundredths === null || threshold === null) return;
+    sound.prime();
     setBusy(true);
     setProblem(null);
     safety.reset();
@@ -102,22 +121,38 @@ export function CrownRoll({
       return;
     }
     attempt.current = null;
-    setRound({
+    const next: Round = {
+      bet,
       result: played.result,
       won: played.won,
       payout: played.payout,
       chips: 'balance' in played ? played.balance : played.chips,
+    };
+    setFrom(round?.result ?? 0);
+    setRound(next);
+    sound.start();
+    // The number only plays toward the result the database gave. The chips card, the seeds
+    // and the recent rounds belong to the page, which updates once the reveal is over.
+    reveal.start(1000, () => {
+      sound.end(next.won);
+      router.refresh();
     });
-    // The chips card, the seeds and the recent rounds belong to the page.
-    router.refresh();
   }
+
+  const shown =
+    round === null
+      ? null
+      : reveal.running
+        ? Math.round(from + (round.result - from) * reveal.progress)
+        : round.result;
+  const markerAt = shown === null ? null : shown / 100;
 
   return (
     <section
       aria-labelledby="roll-title"
       className="flex flex-col gap-4 rounded-2xl bg-card p-4 sm:p-5"
     >
-      <div className="flex items-start gap-3">
+      <div className="flex items-center gap-3">
         <span
           aria-hidden="true"
           className="inline-flex size-10 shrink-0 items-center justify-center rounded-full bg-muted text-gold"
@@ -128,9 +163,60 @@ export function CrownRoll({
           <h2 id="roll-title" className="text-lg font-semibold">
             {t('title')}
           </h2>
-          <p className="text-muted-foreground">{t('intro')}</p>
         </div>
+        <SoundToggle on={sound.on} onToggle={sound.toggle} />
       </div>
+
+      <RecentStrip rows={recent} />
+
+      <RevealStage running={reveal.running} onSkip={reveal.skip}>
+        <p className="text-center amount-hero font-semibold">
+          <bdi
+            dir="ltr"
+            className="tabular-nums"
+            {...(round && !reveal.running && { 'data-testid': 'roll-number' })}
+          >
+            {shown === null ? '—' : hundredthsText(shown)}
+          </bdi>
+        </p>
+        <div dir="ltr" className="flex flex-col gap-1">
+          <svg
+            aria-hidden="true"
+            viewBox="0 0 100 22"
+            preserveAspectRatio="none"
+            className="h-8 w-full"
+          >
+            <rect x="0" y="16" width="100" height="6" className="fill-card" />
+            {threshold !== null && (
+              <rect
+                x={over ? (threshold + 1) / 100 : 0}
+                y="16"
+                width={over ? 100 - (threshold + 1) / 100 : threshold / 100}
+                height="6"
+                className="fill-gold/35"
+              />
+            )}
+          </svg>
+          {markerAt !== null && (
+            <svg aria-hidden="true" width="100%" height="22" className="-mt-8 overflow-visible">
+              <svg x={`${markerAt}%`} overflow="visible">
+                <path
+                  transform="translate(-13 0)"
+                  d="M2 18 L4 6 L9 11 L13 3 L17 11 L22 6 L24 18 Z"
+                  strokeWidth="1.5"
+                  strokeLinejoin="round"
+                  className="fill-gold stroke-background"
+                />
+              </svg>
+            </svg>
+          )}
+          <div className="flex justify-between text-xs text-muted-foreground tabular-nums">
+            {[0, 25, 50, 75, 100].map((tick) => (
+              <span key={tick}>{tick}</span>
+            ))}
+          </div>
+        </div>
+      </RevealStage>
 
       {!terms.open && <Notice title={t('closed')} />}
 
@@ -141,33 +227,48 @@ export function CrownRoll({
           void play();
         }}
       >
-        <CodeField
+        <BetField
           label={t('bet')}
-          hint={(real ? g : t)('betHint', { min: chipsText(terms.min_bet) })}
-          inputMode="decimal"
           value={bet}
-          onChange={(event) => setBet(event.target.value.trim())}
-          {...(betError && { error: (real ? g : t)(`betErrors.${betError}`) })}
+          min={terms.min_bet}
+          disabled={reveal.running}
+          onChange={setBet}
+          error={
+            betError
+              ? (real ? g : t)(`betErrors.${betError}`, { min: chipsText(terms.min_bet) })
+              : undefined
+          }
         />
-        <ChoiceGroup legend={t('side')}>
-          <Radio
-            name="roll-side"
-            label={t('under')}
-            checked={!over}
-            onChange={() => setOver(false)}
+        <Segmented
+          legend={t('side')}
+          name="roll-side"
+          value={over ? 'over' : 'under'}
+          disabled={reveal.running}
+          onChange={(side) => setOver(side === 'over')}
+          options={[
+            { value: 'under', label: t('under') },
+            { value: 'over', label: t('over') },
+          ]}
+        />
+        <div className="flex flex-col gap-1">
+          <label htmlFor="roll-chance" className="flex items-baseline justify-between gap-2">
+            <span className="font-semibold">{t('chance')}</span>
+            <bdi dir="ltr" className="font-semibold tabular-nums">
+              {chipsText(chance)}%
+            </bdi>
+          </label>
+          <input
+            id="roll-chance"
+            type="range"
+            min={terms.min_chance}
+            max={terms.max_chance}
+            step="0.01"
+            value={chance}
+            disabled={reveal.running}
+            onChange={(event) => setChance(D(event.target.value).toFixed(2))}
+            className="h-11 w-full accent-gold"
           />
-          <Radio name="roll-side" label={t('over')} checked={over} onChange={() => setOver(true)} />
-        </ChoiceGroup>
-        <CodeField
-          label={t('chance')}
-          hint={t('chanceHint', { min: terms.min_chance, max: terms.max_chance })}
-          inputMode="decimal"
-          value={chance}
-          onChange={(event) => setChance(event.target.value.trim())}
-          {...(hundredths === null && {
-            error: t('chanceError', { min: terms.min_chance, max: terms.max_chance }),
-          })}
-        />
+        </div>
 
         {preview && threshold !== null && (
           <dl
@@ -204,33 +305,24 @@ export function CrownRoll({
           />
         )}
 
-        <Button type="submit" size="large" busy={busy} disabled={!ready}>
+        <Button type="submit" size="large" busy={busy} disabled={!ready || reveal.running}>
           {t('roll')}
         </Button>
       </form>
 
-      {/* Announced when the round arrives. With reduced motion it simply appears. */}
+      {/* The verdict is announced once the reveal is over, never the counting numbers. */}
       <div aria-live="polite" data-testid="roll-result">
-        {round && (
+        {round && !reveal.running && (
           <div
             data-won={round.won}
-            className="flex flex-col gap-2 rounded-xl bg-muted p-4 motion-safe:animate-fade-in"
+            data-payout={round.payout}
+            data-testid="roll-payout"
+            className={cn(
+              'flex flex-col gap-2 rounded-xl bg-muted p-4 motion-safe:animate-fade-in',
+              round.won && 'ring-2 ring-gold',
+            )}
           >
-            <p className="text-sm text-muted-foreground">{t('result')}</p>
-            <p className="amount-hero font-semibold">
-              <bdi dir="ltr" className="tabular-nums" data-testid="roll-number">
-                {hundredthsText(round.result)}
-              </bdi>
-            </p>
-            <p className={cn('font-semibold', round.won ? 'text-profit' : 'text-loss')}>
-              {round.won ? t('won') : t('lost')}
-            </p>
-            <p>
-              {t('paid')}:{' '}
-              <bdi dir="ltr" className="tabular-nums" data-testid="roll-payout">
-                {chipsText(round.payout)}
-              </bdi>
-            </p>
+            <Verdict won={round.won} bet={round.bet} payout={round.payout} />
             <p>
               {real ? g('balanceNow') : t('chipsNow')}:{' '}
               <bdi dir="ltr" className="tabular-nums" data-testid="roll-chips">

@@ -4,6 +4,7 @@ import QRCode from 'qrcode';
 
 import { Amount } from '@/components/ui/amount';
 import { Disclosure, EmptyState, Tag } from '@/components/ui/display';
+import { InfoTip } from '@/components/ui/overlay';
 import { CopyText } from '@/components/wallet/copy-text';
 import { Link } from '@/i18n/navigation';
 import type { Locale } from '@/i18n/routing';
@@ -89,6 +90,7 @@ export async function RankCard({
   ranks: Rank[];
 }) {
   const t = await getTranslations({ locale, namespace: 'team.rank' });
+  const shell = await getTranslations({ locale, namespace: 'shell' });
   const current = rankName(team.team_rank);
   const index = ranks.findIndex((rank) => rank.team_rank === current);
   const next = index >= 0 ? ranks[index + 1] : undefined;
@@ -111,6 +113,11 @@ export async function RankCard({
               {t(`names.${current}`)}
             </p>
           </div>
+          <span className="ms-auto">
+            <InfoTip label={shell('moreInfo')}>
+              {t('activeNote', { days: team.active_days })}
+            </InfoTip>
+          </span>
         </div>
         {next ? (
           <div className="relative flex flex-col gap-3">
@@ -136,9 +143,6 @@ export async function RankCard({
           <p className="relative font-semibold">{t('top')}</p>
         )}
       </section>
-      <p className="px-1 text-sm text-muted-foreground">
-        {t('activeNote', { days: team.active_days })}
-      </p>
     </div>
   );
 }
@@ -412,9 +416,12 @@ export async function RankLadder({
   const t = await getTranslations({ locale, namespace: 'team' });
   return (
     <section aria-labelledby="ladder-title" className="flex flex-col gap-3">
-      <h2 id="ladder-title" className="text-lg font-semibold">
-        {t('ladder.title')}
-      </h2>
+      <div className="flex flex-col gap-1">
+        <h2 id="ladder-title" className="text-lg font-semibold">
+          {t('ladder.title')}
+        </h2>
+        <p className="text-sm text-muted-foreground">{t('ladder.sharesNote')}</p>
+      </div>
       <ol
         data-testid="team-ladder"
         className="flex flex-col divide-y divide-border rounded-2xl bg-card px-4"
@@ -448,9 +455,24 @@ export async function RankLadder({
                           second: rank.second_active,
                         })}
                 </span>
-                <span className="text-sm text-muted-foreground">
-                  {t('ladder.shares', { first: rank.first_share, second: rank.second_share })}
-                </span>
+                <dl className="mt-2 flex flex-wrap gap-2">
+                  {(
+                    [
+                      ['first', rank.first_share],
+                      ['second', rank.second_share],
+                    ] as const
+                  ).map(([generation, share]) => (
+                    <div
+                      key={generation}
+                      className="flex max-w-full flex-wrap items-baseline gap-x-1 rounded-lg bg-muted px-2 py-1 text-sm"
+                    >
+                      <dt className="text-xs text-muted-foreground">{t(`ladder.${generation}`)}</dt>
+                      <dd className="font-display font-semibold tabular-nums">
+                        <bdi dir="ltr">{share}%</bdi>
+                      </dd>
+                    </div>
+                  ))}
+                </dl>
               </div>
             </li>
           );

@@ -23,6 +23,62 @@ export const googleClientId = env.GOOGLE_CLIENT_ID || undefined;
 const MAILPIT = 'http://127.0.0.1:54324';
 
 /**
+ * The local Edge runtime boots each function on its first request, which on a cold CI machine
+ * can answer 502. Send every function one request that its own code refuses (nothing is read
+ * from a market, written or sent), and count it as awake only when the answer is the
+ * function's own: a preflight or a gateway's 401 never starts the worker. A function that does
+ * not wake is reported as a warning, not a failure: the tests that need it still fail.
+ */
+export async function warmUpEdgeFunctions(userToken: string, waitMs = 60_000) {
+  const user = { authorization: `Bearer ${userToken}` };
+  // An origin from the local WEB3_ALLOWED_ORIGINS; web3-auth answers nothing without one.
+  const origin = { origin: 'http://localhost:3100' };
+  const badInput = '{"error":"bad_input"}';
+  const probes = [
+    // A quote without a symbol stops before any price is fetched.
+    {
+      name: 'house-trading',
+      headers: user,
+      body: '{"action":"quote"}',
+      status: 400,
+      own: badInput,
+    },
+    // Not an order: refused while reading the command, before any price is fetched.
+    { name: 'demo-trading', headers: user, body: '{}', status: 400, own: badInput },
+    // Neither a login nor a link.
+    { name: 'web3-auth', headers: origin, body: '{}', status: 400, own: '{"status":"invalid"}' },
+    // Without the scheduler's token the market run never starts.
+    { name: 'house-market', headers: {}, body: '{}', status: 401, own: 'Unauthorized' },
+    { name: 'demo-market', headers: {}, body: '{}', status: 401, own: 'Unauthorized' },
+  ];
+  const timings = await Promise.all(
+    probes.map(async ({ name, headers, body, status, own }) => {
+      const started = Date.now();
+      let last = 'no answer';
+      while (Date.now() - started < waitMs) {
+        try {
+          const answer = await fetch(`${supabaseUrl}/functions/v1/${name}`, {
+            method: 'POST',
+            headers: { apikey: publishableKey, 'content-type': 'application/json', ...headers },
+            body,
+            signal: AbortSignal.timeout(30_000),
+          });
+          const text = await answer.text();
+          if (answer.status === status && text === own) return `${name} ${Date.now() - started} ms`;
+          last = `${answer.status} ${text.slice(0, 80)}`;
+        } catch (error) {
+          last = error instanceof Error ? error.message : String(error);
+        }
+        await new Promise((resolve) => setTimeout(resolve, 1000));
+      }
+      console.warn(`::warning::edge function ${name} did not wake, last answer: ${last}`);
+      return `${name} did not wake`;
+    }),
+  );
+  console.warn(`::notice::edge warm-up: ${timings.join(', ')}`);
+}
+
+/**
  * The password of every test account. A test value for the local stack only; it passes the
  * app's rules (12 characters, not a common password).
  */
@@ -132,8 +188,8 @@ export async function apiSession(email: string): Promise<Session> {
   return data.session;
 }
 
-/** A client acting with the browser's own session, read from its cookies. */
-export async function clientOfPage(context: BrowserContext) {
+/** The access token of the browser's own session, read from its cookies. */
+export async function accessTokenOf(context: BrowserContext) {
   const parts = (await context.cookies())
     .filter((cookie) => /^sb-.+-auth-token(\.\d+)?$/.test(cookie.name))
     .sort((a, b) => a.name.localeCompare(b.name, 'en', { numeric: true }))
@@ -142,9 +198,15 @@ export async function clientOfPage(context: BrowserContext) {
   const session = JSON.parse(
     Buffer.from(parts.replace(/^base64-/, ''), 'base64url').toString('utf8'),
   ) as Session;
+  return session.access_token;
+}
+
+/** A client acting with the browser's own session. */
+export async function clientOfPage(context: BrowserContext) {
+  const token = await accessTokenOf(context);
   return createClient(supabaseUrl, publishableKey, {
     auth: { persistSession: false, autoRefreshToken: false },
-    global: { headers: { Authorization: `Bearer ${session.access_token}` } },
+    global: { headers: { Authorization: `Bearer ${token}` } },
   });
 }
 
@@ -326,7 +388,10 @@ export async function freshCode(totp: TOTP): Promise<string> {
 
 /** Trades need their settings (task 0.5). The first test to get here gives them values. */
 export function openTrades() {
-  sql(`insert into public.setting_versions (setting_key, value, effective_at, reason, request_id)
+  // Five spec files call this at the same moment on different workers: the lock makes the
+  // second one wait and find nothing missing (same pattern as openCasinoDemo).
+  sql(`select pg_advisory_xact_lock(hashtext('e2e:open-trades'));
+    insert into public.setting_versions (setting_key, value, effective_at, reason, request_id)
     select s.key,
       case s.value_type
         when 'decimal' then to_jsonb(least(coalesce(s.max_value, 1000), 1000)::text)
@@ -345,7 +410,10 @@ export function openTrades() {
  * nothing is ever switched off, because other tests share the database.
  */
 export function openCasinoDemo() {
-  sql(`insert into public.setting_versions (setting_key, value, effective_at, reason, request_id)
+  // One psql call is one transaction: the lock makes a second worker wait for the first, then
+  // find nothing missing, instead of adding a second version at the same moment.
+  sql(`select pg_advisory_xact_lock(hashtext('e2e:open-casino-demo'));
+    insert into public.setting_versions (setting_key, value, effective_at, reason, request_id)
     select s.key,
       case s.key
         when 'casino.demo_chips' then '"1000"'::jsonb

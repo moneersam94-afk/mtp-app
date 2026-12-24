@@ -69,7 +69,7 @@ export function Shell({ space, profile, notifications, children }: Props) {
 
       <div className="flex min-w-0 flex-1 flex-col">
         {/* Clipped sideways: at the largest text the bell's count may reach past the edge. */}
-        <header className="sticky top-0 z-20 overflow-x-clip border-b bg-card safe-top safe-x print:hidden">
+        <header className="sticky top-0 z-20 overflow-x-clip border-b glass safe-top safe-x print:hidden">
           {/* Wraps only at the largest text sizes on the narrowest phones. */}
           <div className="flex flex-wrap items-center justify-between gap-x-0.5 px-1 py-1.5 sm:px-2 lg:px-6">
             <div className="flex flex-1 items-center">
@@ -141,9 +141,13 @@ export function Shell({ space, profile, notifications, children }: Props) {
           </main>
         </div>
 
-        <div className="sticky bottom-0 z-20 bg-card safe-x print:hidden">
+        <div className="sticky bottom-0 z-20 safe-x print:hidden">
           <LanguageSuggestion />
-          <nav aria-label={t('shell.tabs')} className="border-t safe-bottom lg:hidden">
+          {/* Floats above the content as a glass island (direction A). */}
+          <nav
+            aria-label={t('shell.tabs')}
+            className="mx-3 float-bottom rounded-2xl glass-edge glass p-1 shadow-floating lg:hidden"
+          >
             <TabBar space={space} variant="bar" labels={tabLabels} />
           </nav>
         </div>
