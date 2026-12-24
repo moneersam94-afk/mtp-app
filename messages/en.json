@@ -3059,7 +3059,7 @@
       "switches": {
         "kill": {
           "title": "Emergency stop",
-          "explain": "Stops new trades and auto-participation at once, including personal trading. Open trades, closing and withdrawals keep working."
+          "explain": "Stops new trades and auto-participation at once, including personal trading and the casino. Open trades, closing and withdrawals keep working."
         },
         "maintenance": {
           "title": "Maintenance",
