@@ -1323,6 +1323,7 @@
         "by": "By {email}",
         "liftedAt": "Lifted",
         "activeFrozen": "Account frozen",
+        "freezeReplaces": "Freezing replaces the trading suspension above. Once the freeze ends or is lifted, neither remains.",
         "explainFreeze": "Freezing is stronger: the subscriber cannot sign in and is signed out of every device. No withdrawal is approved while frozen, deposits are still credited, and nothing is taken from the balance.",
         "kind": "What to do",
         "kinds": {
