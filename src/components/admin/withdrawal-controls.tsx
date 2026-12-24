@@ -128,7 +128,7 @@ export function AddressRequests({ requests }: { requests: AdminAddressRequest[] 
 }
 
 /** The platform's switch for all withdrawals: a setting, changed with a reason and a code. */
-export function PauseAll({ paused }: { paused: boolean }) {
+export function PauseAll({ paused, version }: { paused: boolean; version: number | null }) {
   const t = useTranslations('admin.withdrawals.controls.pause');
   const action = useWithdrawalAction();
   const form = useCodeAndReason(true);
@@ -140,7 +140,7 @@ export function PauseAll({ paused }: { paused: boolean }) {
       form.code,
       (requestId) =>
         supabaseBrowser().rpc('set_settings', {
-          p_changes: [{ key: 'withdrawals.paused', value: !paused }],
+          p_changes: [{ key: 'withdrawals.paused', value: !paused, expected_version: version }],
           p_reason: form.reason.trim(),
           p_request_id: requestId,
         }),
