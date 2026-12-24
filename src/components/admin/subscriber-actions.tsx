@@ -136,6 +136,7 @@ export function SuspensionActions({ userId, suspended }: { userId: string; suspe
 /** Stops new trades for a while or until lifted. A fresh code; the reason stays internal. */
 function SuspendForm({ userId, action }: { userId: string; action: Action }) {
   const t = useTranslations('admin.subscribers');
+  const ready = useReady();
   const [reason, setReason] = useState('');
   const [endsAt, setEndsAt] = useState('');
   const [code, setCode] = useState('');
@@ -173,42 +174,45 @@ function SuspendForm({ userId, action }: { userId: string; action: Action }) {
 
   return (
     <form className="flex flex-col gap-3" onSubmit={suspend} noValidate data-testid="suspend-form">
-      <ChoiceGroup legend={t('suspension.kind')}>
-        {(['trading', 'freeze'] as const).map((value) => (
-          <div key={value}>
-            <Radio
-              name="suspension-kind"
-              label={t(`suspension.kinds.${value}`)}
-              checked={kind === value}
-              onChange={() => setKind(value)}
-              data-testid={`suspension-kind-${value}`}
-            />
-            <p className="ps-9 text-sm text-muted-foreground">
-              {t(`suspension.kindHelp.${value}`)}
-            </p>
-          </div>
-        ))}
-      </ChoiceGroup>
-      <Reason
-        label={t('suspension.reason')}
-        value={reason}
-        onChange={setReason}
-        error={problems.reason}
-      />
-      <TextField
-        type="datetime-local"
-        label={t('suspension.endsAt')}
-        hint={t('suspension.endsAtHint')}
-        value={endsAt}
-        onChange={(event) => setEndsAt(event.target.value)}
-        {...(problems.endsAt && { error: t('errors.endsAt') })}
-      />
-      <AppCodeField value={code} onChange={setCode} error={problems.code} />
-      <div>
-        <Button type="submit" busy={action.busy}>
-          {kind === 'freeze' ? t('suspension.freeze') : t('suspension.suspend')}
-        </Button>
-      </div>
+      {/* A choice made before the page runs would show on screen and not reach the form. */}
+      <fieldset className="flex min-w-0 flex-col gap-3" disabled={!ready}>
+        <ChoiceGroup legend={t('suspension.kind')}>
+          {(['trading', 'freeze'] as const).map((value) => (
+            <div key={value}>
+              <Radio
+                name="suspension-kind"
+                label={t(`suspension.kinds.${value}`)}
+                checked={kind === value}
+                onChange={() => setKind(value)}
+                data-testid={`suspension-kind-${value}`}
+              />
+              <p className="ps-9 text-sm text-muted-foreground">
+                {t(`suspension.kindHelp.${value}`)}
+              </p>
+            </div>
+          ))}
+        </ChoiceGroup>
+        <Reason
+          label={t('suspension.reason')}
+          value={reason}
+          onChange={setReason}
+          error={problems.reason}
+        />
+        <TextField
+          type="datetime-local"
+          label={t('suspension.endsAt')}
+          hint={t('suspension.endsAtHint')}
+          value={endsAt}
+          onChange={(event) => setEndsAt(event.target.value)}
+          {...(problems.endsAt && { error: t('errors.endsAt') })}
+        />
+        <AppCodeField value={code} onChange={setCode} error={problems.code} />
+        <div>
+          <Button type="submit" busy={action.busy}>
+            {kind === 'freeze' ? t('suspension.freeze') : t('suspension.suspend')}
+          </Button>
+        </div>
+      </fieldset>
     </form>
   );
 }
