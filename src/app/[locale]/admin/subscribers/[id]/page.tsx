@@ -234,13 +234,14 @@ async function Profile({
             </span>
           </Row>
         ))}
-        {activity && (
-          <Row label={t('balances.in_positions')}>
-            <span data-testid="subscriber-balance-in_positions">
-              <Amount value={parseUsdt(activity.in_positions)} />
-            </span>
-          </Row>
-        )}
+        {activity &&
+          (['in_positions', 'casino'] as const).map((key) => (
+            <Row key={key} label={t(`balances.${key}`)}>
+              <span data-testid={`subscriber-balance-${key}`}>
+                <Amount value={parseUsdt(activity[key])} />
+              </span>
+            </Row>
+          ))}
       </Group>
 
       <Card title={t('sections.suspension')} id="suspension">
