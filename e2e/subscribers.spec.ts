@@ -3,13 +3,19 @@ import { readFileSync } from 'node:fs';
 import { expect, test } from '@playwright/test';
 
 import {
+  apiSession,
   clientOfPage,
+  expectSendable,
   freshCode,
   newEmail,
+  openSignIn,
   openTrades,
+  quote,
+  readCode,
   signInWithEmail,
   sql,
   standInForGoogle,
+  standInForTurnstile,
 } from './auth-support';
 import { localized, locales, messages } from './support';
 import { addAuthenticator, exact, localInput, userId } from './trade-support';
@@ -239,6 +245,84 @@ for (const locale of locales) {
       await page.goto(localized(locale, '/real/trades'));
       await expect(page).toHaveURL(/sign-in/);
       await adminContext.close();
+    });
+
+    test('unlink the wallet and Google; the emailed code still opens the account', async ({
+      page,
+      context,
+      browser,
+    }, testInfo) => {
+      test.skip(testInfo.project.name === 'mobile-chromium', 'covered by the other two projects');
+      test.setTimeout(300_000);
+      const auth = messages[locale].auth;
+
+      // An account as Google alone makes it (no email sign-in, no password), with a wallet.
+      const email = newEmail('google-only');
+      await apiSession(email);
+      const user = userId(email);
+      const wallet = `0x${user.replaceAll('-', '')}00000000`;
+      sql(`delete from auth.identities where user_id = '${user}'`);
+      sql(`update auth.users set encrypted_password = '' where id = '${user}'`);
+      sql(`insert into auth.identities
+          (provider_id, user_id, identity_data, provider, created_at, updated_at)
+        values ('google-${user}', '${user}',
+          jsonb_build_object('sub', 'google-${user}', 'email', ${quote(email)}), 'google', now(), now())`);
+      sql(`insert into private.web3_wallets (user_id, address) values ('${user}', '${wallet}')`);
+
+      const adminContext = await browser.newContext({
+        storageState: { cookies: [], origins: [] },
+        locale: locale === 'ar' ? 'ar-SA' : 'en-US',
+      });
+      await standInForGoogle(adminContext);
+      const admin = await adminContext.newPage();
+      const adminEmail = newEmail('unlink-admin');
+      await signInWithEmail(admin, locale, adminEmail);
+      sql(
+        `insert into public.user_roles (user_id, role_key) values ('${userId(adminEmail)}', 'owner')`,
+      );
+      const totp = await addAuthenticator(admin, locale);
+      await admin.goto(localized(locale, `/admin/subscribers/${user}`));
+
+      const state = admin.getByTestId('security-state');
+      await expect(state).toContainText(email);
+      await expect(state).toContainText(`${wallet.slice(0, 6)}…${wallet.slice(-4)}`);
+      await expect(state).toContainText(s.security.passwordOff);
+
+      // Another email leaves this Google able to sign in, and the form says so.
+      const change = admin.getByTestId('change-email-form');
+      await expect(change.getByRole('button', { name: s.security.email.button })).toBeEnabled();
+      await change.getByLabel(s.security.email.label).fill(newEmail('elsewhere'));
+      await expect(change.getByTestId('google-stays')).toContainText(email);
+
+      for (const method of ['wallet', 'google'] as const) {
+        const { button } = s.security.unlink[method];
+        const form = admin.getByTestId(`unlink-${method}-form`);
+        await form.getByLabel(s.security.reason).fill(`Asked to unlink ${method}, ticket 9`);
+        await form.getByLabel(appCode, { exact: true }).fill(await freshCode(totp));
+        await form.getByRole('button', { name: button }).click();
+        await expect(admin.getByText(s.done[`${method}Unlinked`])).toBeVisible({ timeout: 15_000 });
+        await expect(form).toHaveCount(0);
+      }
+      await expect(state).toContainText(s.security.googleNone);
+      await expect(state).toContainText(s.security.walletNone);
+      await expect(admin.getByTestId('account-actions')).toContainText(
+        s.sessions.actions.unlink_google,
+      );
+      await adminContext.close();
+
+      // The way in that is left really works; the account then chooses a password.
+      await standInForGoogle(context);
+      await standInForTurnstile(page);
+      await openSignIn(page, locale);
+      await page.getByRole('button', { name: auth.signIn.useCode }).click();
+      await expectSendable(page, auth.signIn.sendCode);
+      await page.getByLabel(auth.signIn.email).fill(email);
+      const since = new Date(Date.now() - 1000);
+      await page.getByRole('button', { name: auth.signIn.sendCode }).click();
+      await page.getByLabel(auth.signIn.code, { exact: true }).fill(await readCode(email, since));
+      await page.getByRole('button', { name: auth.signIn.verify }).click();
+      await expect(page.getByRole('heading', { name: auth.password.setTitle })).toBeVisible();
+      expect(sql(`select count(*) from auth.sessions where user_id = '${user}'`)).toBe('1');
     });
 
     test('change the username, the email and the withdrawal address', async ({

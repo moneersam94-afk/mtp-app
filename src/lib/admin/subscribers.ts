@@ -16,6 +16,8 @@ export type SubscriberErrorKey =
   | 'noPicture'
   | 'noFlag'
   | 'nothingToReset'
+  | 'notLinked'
+  | 'lastMethod'
   | 'emailInvalid'
   | 'emailTaken'
   | 'sameEmail'
@@ -42,6 +44,8 @@ const CONFLICTS: Record<string, SubscriberErrorKey> = {
   no_picture: 'noPicture',
   no_flag: 'noFlag',
   nothing_to_reset: 'nothingToReset',
+  not_linked: 'notLinked',
+  last_method: 'lastMethod',
   email_taken: 'emailTaken',
   same_email: 'sameEmail',
   taken: 'usernameTaken',
@@ -260,12 +264,14 @@ export type AccountStanding = {
   /** The security picture (admin powers 2); absent from an older database. */
   two_factor_apps?: number;
   passkeys?: number;
+  /** What else opens the account; the wallet's address is shortened. */
+  linked?: { google: string[]; wallet: string | null; password: boolean; email_code: boolean };
   /** ISO time until withdrawals are held after a security change, or null. */
   withdrawals_held_until?: string | null;
   scopes: Record<string, 'trading' | 'full'>;
   actions: {
     id: number;
-    /** sign_out, reset_two_factor, change_email or change_username; others are shown as they are. */
+    /** The page knows the names of admin_account_actions; others are shown as they are. */
     action: string;
     reason: string;
     created_at: string;
@@ -284,6 +290,16 @@ export function readStanding(value: unknown): AccountStanding | null {
   };
   keep('two_factor_apps', (v) => typeof v === 'number');
   keep('passkeys', (v) => typeof v === 'number');
+  keep(
+    'linked',
+    (v) =>
+      isRecord(v) &&
+      Array.isArray(v.google) &&
+      v.google.every((email) => typeof email === 'string') &&
+      (v.wallet === null || typeof v.wallet === 'string') &&
+      typeof v.password === 'boolean' &&
+      typeof v.email_code === 'boolean',
+  );
   keep('withdrawals_held_until', (v) => v === null || typeof v === 'string');
   return value as unknown as AccountStanding;
 }
