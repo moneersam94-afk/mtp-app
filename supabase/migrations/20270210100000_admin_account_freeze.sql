@@ -6,7 +6,8 @@
 --   * cannot sign in: Supabase Auth refuses an account whose banned_until is in the future,
 --     for the email code, password, Google, passkeys and the wallet sign-in alike;
 --   * is signed out everywhere: its sessions are deleted (no refresh) and their ids kept in
---     the revoked list, so a token already issued cannot call any function either;
+--     the revoked list, so a token already issued is refused by private.require_user, which
+--     every function that moves the account's money calls;
 --   * gets no withdrawal approved or batched while frozen. Held withdrawals stay held; the
 --     admin may still reject one, which gives the money back to available.
 -- Deposits are still credited, trades already joined settle as usual and open personal
