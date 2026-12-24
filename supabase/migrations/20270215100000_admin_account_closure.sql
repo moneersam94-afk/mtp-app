@@ -991,7 +991,21 @@ begin
 end;
 $$;
 
--- What the admin sees before paying: no prize beside a closed account.
+-- Whether a list shows a prize beside a person's place: not for a closed account, nor for one
+-- passed over for that when the prizes were paid. The place itself always stays.
+create function private.prize_shown(p_board text, p_board_id bigint, p_user uuid, p_paid boolean)
+returns boolean
+language sql
+stable
+security definer
+set search_path = ''
+as $$
+  select exists (select 1 from public.leaderboard_prizes p
+      where p.board = p_board and p.board_id = p_board_id and p.user_id = p_user)
+    or not (coalesce(p_paid, false) or private.is_closed(p_user))
+$$;
+
+-- What the admin sees before paying.
 create or replace function public.admin_competition_standings(p_id bigint)
 returns table (
   entry_id bigint,
@@ -1020,9 +1034,8 @@ begin
   perform private.require_permission('competitions.manage');
   return query
   select s.entry_id, pr.username, s.place,
-    -- None for a closed account, nor for one passed over for that when the prizes were paid.
-    case when p.id is not null or not (private.is_closed(s.user_id) or exists (
-        select 1 from public.competitions c where c.id = p_id and c.status = 'paid')) then
+    case when private.prize_shown('competition', p_id, s.user_id,
+        (select c.status = 'paid' from public.competitions c where c.id = p_id)) then
       (select l.amount::text from public.competition_places l where l.competition_id = p_id and l.place = s.place)
     end,
     pg_catalog.round(s.return_percent, 2)::text, s.value::numeric(20, 6)::text, s.trades, s.qualified, s.excluded,
@@ -1073,8 +1086,7 @@ begin
   end if;
   return query
   select s.user_id, pr.username, s.place,
-    -- None for a closed account, nor for one passed over for that when the prizes were paid.
-    case when p.id is not null or not (private.is_closed(s.user_id) or board.status = 'paid') then
+    case when private.prize_shown(board.kind, p_id, s.user_id, board.status = 'paid') then
       (select l.amount::text from public.monthly_board_places l where l.board_id = p_id and l.place = s.place)
     end,
     s.score, s.reached_at, s.qualified, s.excluded,
@@ -1091,12 +1103,111 @@ begin
 end;
 $$;
 
+-- What subscribers see: no list shows a prize that is not paid to a closed account.
+create or replace function public.get_competition_board(p_competition bigint, p_limit integer default 50)
+returns table (
+  place integer,
+  username text,
+  avatar_path text,
+  level text,
+  team_rank text,
+  return_percent text,
+  trades integer,
+  qualified boolean,
+  prize text,
+  is_me boolean
+)
+language plpgsql
+stable
+security definer
+set search_path = ''
+as $$
+declare
+  me uuid := private.require_user();
+begin
+  if p_limit is null or p_limit < 1 or p_limit > 100 then
+    raise exception 'Ask for 1 to 100 places' using errcode = 'invalid_parameter_value';
+  end if;
+  if not exists (select 1 from public.competitions c where c.id = p_competition and c.status in ('published', 'ended', 'paid')) then
+    raise exception 'No such competition' using errcode = 'no_data_found';
+  end if;
+  return query
+  with s as (
+    select x.*, pg_catalog.row_number() over (
+      order by x.place is null, x.place, x.return_percent desc, x.trades desc, x.joined_at, x.entry_id) as n
+    from private.competition_standings(p_competition) x where not x.excluded
+  )
+  select s.place, pr.username, pr.avatar_path, private.user_level(s.user_id), 'member'::text,
+    pg_catalog.round(s.return_percent, 2)::text, s.trades, s.qualified,
+    case when private.prize_shown('competition', p_competition, s.user_id,
+        (select c.status = 'paid' from public.competitions c where c.id = p_competition)) then
+      (select l.amount::text from public.competition_places l where l.competition_id = p_competition and l.place = s.place)
+    end,
+    s.user_id = me
+  from s
+  join public.profiles pr on pr.id = s.user_id
+  where s.n <= p_limit or s.user_id = me
+  order by s.n;
+end;
+$$;
+
+create or replace function public.get_monthly_board(p_kind text, p_previous boolean default false, p_limit integer default 50)
+returns table (
+  place integer,
+  username text,
+  avatar_path text,
+  level text,
+  team_rank text,
+  score integer,
+  qualified boolean,
+  prize text,
+  is_me boolean
+)
+language plpgsql
+stable
+security definer
+set search_path = ''
+as $$
+declare
+  me uuid := private.require_user();
+  board_month date := private.board_month(coalesce(p_previous, false));
+  prize_board bigint;
+  prize_paid boolean;
+begin
+  if p_kind is null or p_kind not in ('referral', 'academy') then
+    raise exception 'A board is referral or academy' using errcode = 'invalid_parameter_value';
+  end if;
+  if p_limit is null or p_limit < 1 or p_limit > 100 then
+    raise exception 'Ask for 1 to 100 places' using errcode = 'invalid_parameter_value';
+  end if;
+  select b.id, b.status = 'paid' into prize_board, prize_paid from public.monthly_boards b
+  where b.kind = p_kind and b.month = board_month and b.status in ('published', 'ended', 'paid');
+  return query
+  with s as (
+    select x.*, pg_catalog.row_number() over (
+      order by x.place is null, x.place, x.score desc, x.reached_at, x.user_id) as n
+    from private.board_standings(p_kind, board_month) x where not x.excluded
+  )
+  select s.place, pr.username, pr.avatar_path, private.user_level(s.user_id), 'member'::text,
+    s.score, s.qualified,
+    case when private.prize_shown(p_kind, prize_board, s.user_id, prize_paid) then
+      (select l.amount::text from public.monthly_board_places l where l.board_id = prize_board and l.place = s.place)
+    end,
+    s.user_id = me
+  from s
+  join public.profiles pr on pr.id = s.user_id
+  where s.n <= p_limit or s.user_id = me
+  order by s.n;
+end;
+$$;
+
 -- Grants ----------------------------------------------------------------------------------
 
 revoke all on public.account_closures from public, anon, authenticated, service_role;
 revoke all on public.account_reopenings from public, anon, authenticated, service_role;
 revoke all on function private.closure_in_force(uuid) from public, anon, authenticated, service_role;
 revoke all on function private.is_closed(uuid) from public, anon, authenticated, service_role;
+revoke all on function private.prize_shown(text, bigint, uuid, boolean) from public, anon, authenticated, service_role;
 
 revoke all on function public.admin_close_account(uuid, bigint, text, uuid) from public, anon, authenticated, service_role;
 revoke all on function public.admin_reopen_account(uuid, text, text, uuid) from public, anon, authenticated, service_role;

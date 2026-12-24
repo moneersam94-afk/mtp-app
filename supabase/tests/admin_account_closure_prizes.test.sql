@@ -2,7 +2,7 @@ begin;
 
 create extension if not exists pgtap with schema extensions;
 
-select plan(33);
+select plan(39);
 
 -- Owner's decisions of 2026-12-24 on money reaching a closed account: it wins no prize, the
 -- prize stays in the marketing budget and the others keep their places; a correction in the
@@ -95,6 +95,24 @@ create function pg_temp.prizes(p_board text, p_name text) returns text language 
   from public.leaderboard_prizes where board = p_board and board_id = pg_temp.id(p_name)
 $$;
 
+-- The places and prizes as a2, a subscriber, sees them.
+create function pg_temp.public_contest() returns text language plpgsql as $$
+begin
+  perform set_config('request.jwt.claims',
+    jsonb_build_object('sub', pg_temp.u('a2'), 'role', 'authenticated', 'aal', 'aal1')::text, true);
+  return (select string_agg(place || ':' || coalesce(prize, 'none'), ' ' order by place)
+    from public.get_competition_board(pg_temp.id('contest')));
+end;
+$$;
+create function pg_temp.public_month() returns text language plpgsql as $$
+begin
+  perform set_config('request.jwt.claims',
+    jsonb_build_object('sub', pg_temp.u('a2'), 'role', 'authenticated', 'aal', 'aal1')::text, true);
+  return (select string_agg(place || ':' || coalesce(prize, 'none'), ' ' order by place)
+    from public.get_monthly_board('academy', true));
+end;
+$$;
+
 -- a1 closes its account; a2 and a3 stay. b1 was invited by a1. All have an approved identity.
 insert into auth.users (id, email, email_confirmed_at)
 select pg_temp.u(n), n || '@example.test', now() from unnest(array['a1', 'a2', 'a3', 'b1']) n;
@@ -160,7 +178,13 @@ select public.admin_set_challenge_status(pg_temp.id('challenge'), 'publish', nul
 select pg_temp.contest('contest');
 select pg_temp.month_board('board', 1);
 
+select is(pg_temp.public_contest() || ' | ' || pg_temp.public_month(),
+  '1:100.000000 2:50.000000 3:25.000000 | 1:100.000000 2:50.000000 3:25.000000',
+  'subscribers see each place''s prize while a1 is open');
 select is(pg_temp.close(pg_temp.u('a1')), 'no error', 'a1''s account is closed');
+select is(pg_temp.public_contest(), '1:none 2:50.000000 3:25.000000',
+  'once it is closed, the competition keeps its place and shows no prize there');
+select is(pg_temp.public_month(), '1:none 2:50.000000 3:25.000000', 'and so does the monthly board');
 -- Closing turns auto-participation off; on again here, so a1 has finished the challenge too.
 insert into public.auto_participation (user_id, enabled, percent, enabled_at)
 select pg_temp.u(n), true, 10, now() from unnest(array['a1', 'a2']) n
@@ -189,6 +213,8 @@ select is((select string_agg(place || ':' || coalesce(prize, 'none'), ' ' order 
 select is(public.admin_pay_monthly_board(pg_temp.id('board'), gen_random_uuid()), 2, 'and pays two prizes');
 select is(pg_temp.prizes('academy', 'board'), 'a2=2:50:paid a3=3:25:paid', 'with the places as they were');
 select is(pg_temp.bal('marketing_budget'), 840::numeric, 'its first prize stays in the budget too');
+select is(pg_temp.public_contest() || ' | ' || pg_temp.public_month(),
+  '1:none 2:50.000000 3:25.000000 | 1:none 2:50.000000 3:25.000000', 'subscribers see the same after paying');
 select is((select coalesce(sum(abs(a.balance)), 0) from public.ledger_accounts a where a.owner_id = pg_temp.u('a1')),
   0::numeric, 'nothing reached the closed account');
 select is((select count(*)::integer from public.notification_outbox
@@ -224,6 +250,8 @@ select lives_ok($$ select private.post_transaction('trade_join', 'test-spend:a1'
 select pg_temp.owner();
 select is((select prize from public.admin_competition_standings(pg_temp.id('contest')) where place = 1), null,
   'a prize it was passed over for does not come back');
+select is(pg_temp.public_contest(), '1:none 2:50.000000 3:25.000000', 'nor does it show to subscribers');
+select is(pg_temp.public_month(), '1:none 2:50.000000 3:25.000000', 'on either list');
 select is(private.run_challenge_payouts(), 1, 'the challenge still running pays it now');
 select pg_temp.owner();
 select public.admin_pay_competition(pg_temp.id('contest2'), gen_random_uuid());

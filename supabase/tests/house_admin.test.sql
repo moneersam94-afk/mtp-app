@@ -2,7 +2,7 @@ begin;
 
 create extension if not exists pgtap with schema extensions;
 
-select plan(47);
+select plan(50);
 
 create function pg_temp.sign_in(user_id uuid, aal text, code_seconds_ago integer)
 returns void
@@ -437,6 +437,24 @@ select is(
    where event = 'admin.house_check' and user_id = pg_temp.u('f0')),
   'segregation,unrealised', 'and the owner is alerted about each'
 );
+
+-- A closed account ------------------------------------------------------------------------------
+
+-- Owner's decision of 2026-12-24: a correction in the person's favour still reaches it.
+select pg_temp.nobody();
+select pg_temp.close(5, '100000');
+select pg_temp.owner();
+select public.admin_adjust_balance(pg_temp.u('a1'), 'debit', pg_temp.bal('available', pg_temp.u('a1'))::text,
+  'owner_capital', 'Paid out', gen_random_uuid());
+insert into public.support_tickets (user_id, request_id, category, subject)
+values (pg_temp.u('a1'), gen_random_uuid(), 'account', 'Please close my account');
+select lives_ok($$ select public.admin_close_account(pg_temp.u('a1'),
+  (select max(id) from public.support_tickets where user_id = pg_temp.u('a1')), 'Asked in their ticket', gen_random_uuid()) $$,
+  'a1 takes everything out and closes the account');
+select isnt(pg_temp.correct(5, null, '100500'), null, 'its last close is corrected upwards');
+select ok(pg_temp.bal('available', pg_temp.u('a1')) > 0 and pg_temp.bal('available', pg_temp.u('a1'))
+    = (select c.difference from public.house_corrections c where c.close_id = (pg_temp.close_of(5)).id),
+  'and the closed account gets the difference');
 
 -- Invariants ------------------------------------------------------------------------------------
 
