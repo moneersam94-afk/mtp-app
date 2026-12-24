@@ -110,8 +110,11 @@ export async function loadWithdrawalControls() {
   ]);
   if (controls.error?.code === '42501') notFound();
   const minimum = settings.data?.find((row) => row.key === 'deposits.min_amount');
+  const pause = settings.data?.find((row) => row.key === 'withdrawals.paused');
   return {
     controls: (controls.data as WithdrawalControls | null) ?? null,
+    /** set_settings refuses a change that does not name the version it replaces. */
+    pauseVersion: pause?.version_id ?? null,
     /** Null for a role that may not read the settings. */
     minimumDeposit:
       typeof minimum?.value === 'string'
