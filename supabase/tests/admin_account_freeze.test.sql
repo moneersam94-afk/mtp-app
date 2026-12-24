@@ -2,7 +2,7 @@ begin;
 
 create extension if not exists pgtap with schema extensions;
 
-select plan(58);
+select plan(70);
 
 create function pg_temp.sign_in(user_id uuid, aal text, code_seconds_ago integer, session uuid default null)
 returns void
@@ -215,7 +215,7 @@ select is(pg_temp.freeze(pg_temp.u('a1'), null, '00000000-0000-4000-8000-0000000
   'the same request changes nothing');
 select is((select count(*)::integer from public.audit_log where action = 'subscriber.freeze'), 1, 'and is recorded once');
 select is(pg_temp.hint(format('select public.freeze_account(%L, ''Again'', null, gen_random_uuid())', pg_temp.u('a1'))),
-  'PT409:already_suspended', 'one suspension at a time');
+  'PT409:already_suspended', 'a frozen account is not frozen again');
 
 -- What a frozen account can and cannot do ------------------------------------------------------
 
@@ -263,6 +263,47 @@ select is((select scope from public.user_suspensions where user_id = pg_temp.u('
   'a suspension from trades stays a trading suspension');
 select is(pg_temp.banned_until(pg_temp.u('d1')), null, 'which never stops sign-in');
 select is(pg_temp.sessions(pg_temp.u('d1')), 1, 'nor ends sessions');
+
+-- A freeze takes over from the trading suspension in force --------------------------------------
+
+select ok(pg_temp.freeze(pg_temp.u('d1'), null, '00000000-0000-4000-8000-00000000f003') > 0,
+  'an account suspended from trading is frozen in one step');
+select is(pg_temp.standing(pg_temp.u('d1'), pg_temp.s(4)), 'frozen', 'it is frozen');
+select is(pg_temp.sessions(pg_temp.u('d1')), 0, 'and signed out');
+select is((select lift_reason || ':' || lifted_by from public.user_suspensions
+           where user_id = pg_temp.u('d1') and scope = 'trading'),
+  (select 'Replaced by freeze ' || id from public.user_suspensions
+   where request_id = '00000000-0000-4000-8000-00000000f003') || ':00000000-0000-4000-8000-0000000000f0',
+  'the trading suspension is closed, naming the freeze and the admin');
+select is((select (before ->> 'scope') || ':' || (after ->> 'replaced_by') from public.audit_log
+           where action = 'subscriber.lift_suspension' and target_id = pg_temp.u('d1')::text),
+  (select 'trading:' || id from public.user_suspensions where request_id = '00000000-0000-4000-8000-00000000f003'),
+  'the audit log keeps the replacement');
+select is((select array_agg(payload ->> 'scope' order by id) from public.notification_outbox
+           where user_id = pg_temp.u('d1') and event = 'account.suspended'),
+  array[null, 'full'], 'the user gets the freeze notice');
+select is(pg_temp.outbox(pg_temp.u('d1'), 'account.unsuspended'), 0, 'and none that the suspension was lifted');
+
+create temporary table before_repeat as
+  select (select count(*) from public.user_suspensions) as suspensions,
+    (select count(*) from public.audit_log) as audited,
+    (select count(*) from public.notification_outbox) as notices;
+select is(pg_temp.freeze(pg_temp.u('d1'), null, '00000000-0000-4000-8000-00000000f003'),
+  (select id from public.user_suspensions where request_id = '00000000-0000-4000-8000-00000000f003'),
+  'the same request returns the same freeze');
+select results_eq(
+  'select (select count(*) from public.user_suspensions), (select count(*) from public.audit_log),
+     (select count(*) from public.notification_outbox)',
+  'select suspensions, audited, notices from before_repeat',
+  'and records nothing more');
+
+-- Lifted with the freeze's own request id: the replaced suspension must not answer for it.
+select pg_temp.owner();
+select is(public.lift_suspension(pg_temp.u('d1'), 'Owner checked the identity', '00000000-0000-4000-8000-00000000f003'),
+  (select id from public.user_suspensions where request_id = '00000000-0000-4000-8000-00000000f003'),
+  'lifting lifts the freeze itself');
+select ok(not private.is_suspended(pg_temp.u('d1')), 'and leaves no suspension behind');
+select is(pg_temp.banned_until(pg_temp.u('d1')), null, 'the account may sign in again');
 
 -- Signing out everywhere -------------------------------------------------------------------------
 
