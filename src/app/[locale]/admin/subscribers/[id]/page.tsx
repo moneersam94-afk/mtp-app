@@ -229,7 +229,7 @@ async function Profile({
         ) : (
           <p data-testid="subscriber-not-suspended">{t('suspension.none')}</p>
         )}
-        <SuspensionActions userId={account.id} suspended={Boolean(suspension)} />
+        <SuspensionActions userId={account.id} suspended={Boolean(suspension)} frozen={frozen} />
         {profile.suspensions.length > 0 && (
           <div className="flex flex-col gap-2">
             <h3 className="font-semibold">{t('suspension.history')}</h3>

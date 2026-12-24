@@ -107,28 +107,53 @@ function Reason({
  * The suspension's actions. One panel holds the answer, so it stays on screen when the page
  * refreshes and one form takes the other's place.
  */
-export function SuspensionActions({ userId, suspended }: { userId: string; suspended: boolean }) {
+export function SuspensionActions({
+  userId,
+  suspended,
+  frozen,
+}: {
+  userId: string;
+  suspended: boolean;
+  frozen: boolean;
+}) {
   const action = useSubscriberAction();
   return (
     <div className="flex flex-col gap-3">
       <ActionNotice outcome={action.outcome} />
-      {suspended ? (
-        <LiftForm userId={userId} action={action} />
-      ) : (
-        <SuspendForm userId={userId} action={action} />
+      {suspended && <LiftForm userId={userId} action={action} />}
+      {/* The key: a form that could only freeze starts over once both choices are open. */}
+      {!frozen && (
+        <SuspendForm
+          key={suspended ? 'freeze' : 'both'}
+          userId={userId}
+          action={action}
+          freezeOnly={suspended}
+        />
       )}
     </div>
   );
 }
 
-/** Stops new trades for a while or until lifted. A fresh code; the reason stays internal. */
-function SuspendForm({ userId, action }: { userId: string; action: Action }) {
+/**
+ * Stops new trades for a while or until lifted, or freezes the account. A fresh code; the
+ * reason stays internal. An account already suspended from trades can only be frozen, which
+ * replaces that suspension.
+ */
+function SuspendForm({
+  userId,
+  action,
+  freezeOnly,
+}: {
+  userId: string;
+  action: Action;
+  freezeOnly: boolean;
+}) {
   const t = useTranslations('admin.subscribers');
   const ready = useReady();
   const [reason, setReason] = useState('');
   const [endsAt, setEndsAt] = useState('');
   const [code, setCode] = useState('');
-  const [kind, setKind] = useState<'trading' | 'freeze'>('trading');
+  const [kind, setKind] = useState<'trading' | 'freeze'>(freezeOnly ? 'freeze' : 'trading');
   const [problems, setProblems] = useState({ reason: false, endsAt: false, code: false });
 
   async function suspend(event: FormEvent) {
@@ -164,22 +189,26 @@ function SuspendForm({ userId, action }: { userId: string; action: Action }) {
     <form className="flex flex-col gap-3" onSubmit={suspend} noValidate data-testid="suspend-form">
       {/* A choice made before the page runs would show on screen and not reach the form. */}
       <fieldset className="flex min-w-0 flex-col gap-3" disabled={!ready}>
-        <ChoiceGroup legend={t('suspension.kind')}>
-          {(['trading', 'freeze'] as const).map((value) => (
-            <div key={value}>
-              <Radio
-                name="suspension-kind"
-                label={t(`suspension.kinds.${value}`)}
-                checked={kind === value}
-                onChange={() => setKind(value)}
-                data-testid={`suspension-kind-${value}`}
-              />
-              <p className="ps-9 text-sm text-muted-foreground">
-                {t(`suspension.kindHelp.${value}`)}
-              </p>
-            </div>
-          ))}
-        </ChoiceGroup>
+        {freezeOnly ? (
+          <p className="text-sm text-muted-foreground">{t('suspension.freezeReplaces')}</p>
+        ) : (
+          <ChoiceGroup legend={t('suspension.kind')}>
+            {(['trading', 'freeze'] as const).map((value) => (
+              <div key={value}>
+                <Radio
+                  name="suspension-kind"
+                  label={t(`suspension.kinds.${value}`)}
+                  checked={kind === value}
+                  onChange={() => setKind(value)}
+                  data-testid={`suspension-kind-${value}`}
+                />
+                <p className="ps-9 text-sm text-muted-foreground">
+                  {t(`suspension.kindHelp.${value}`)}
+                </p>
+              </div>
+            ))}
+          </ChoiceGroup>
+        )}
         <Reason
           label={t('suspension.reason')}
           value={reason}
