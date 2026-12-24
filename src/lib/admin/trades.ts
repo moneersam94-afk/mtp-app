@@ -24,6 +24,7 @@ export type AdminErrorKey =
   | 'badInput'
   | 'notFound'
   | 'alreadyReviewed'
+  | 'accountClosed'
   | 'aboveMaxMultiplier';
 
 /**
@@ -60,6 +61,9 @@ export function adminErrorKey(
           return 'notFound';
         case 'already_reviewed':
           return 'alreadyReviewed';
+        // A held deposit whose account was closed (admin powers, part 6).
+        case 'account_closed':
+          return 'accountClosed';
         case 'solvency':
           return 'solvency';
         default:

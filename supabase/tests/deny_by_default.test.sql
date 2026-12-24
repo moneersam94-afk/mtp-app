@@ -426,7 +426,12 @@ select is_empty(
             -- Admin powers part 6: accounts.close with a fresh code, subscribers.read to read.
             'public.admin_close_account(uuid, bigint, text, uuid)',
             'public.admin_reopen_account(uuid, text, text, uuid)',
-            'public.admin_account_closure(uuid)'
+            'public.admin_account_closure(uuid)',
+            -- Admin powers part 7: audit.read and deposits.review to read; the platform
+            -- notice (whether maintenance is on) for every signed-in screen.
+            'public.admin_list_audit(text, bigint)',
+            'public.admin_list_held_deposits()',
+            'public.get_platform_notice()'
           ]) as signature
           where to_regprocedure(signature) is not null
         )

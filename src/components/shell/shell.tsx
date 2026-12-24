@@ -13,6 +13,7 @@ import { screens, spaceHome, tabNames, type Space, type Tab } from '@/lib/naviga
 
 import { AccountMenu } from './account-menu';
 import { LanguageSuggestion } from './language-suggestion';
+import { MaintenanceBanner } from './maintenance-banner';
 import { ShellFrame } from './shell-frame';
 import { SpaceSwitcher } from './space-switcher';
 import { TabBar } from './tab-bar';
@@ -137,6 +138,7 @@ export function Shell({ space, profile, notifications, children }: Props) {
             tabIndex={-1}
             className="mx-auto flex w-full max-w-3xl flex-1 flex-col gap-4 p-4 lg:p-8 lg:has-data-wide:max-w-5xl"
           >
+            <MaintenanceBanner />
             {children}
           </main>
         </div>
