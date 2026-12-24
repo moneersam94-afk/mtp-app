@@ -284,6 +284,15 @@ export function notificationParts(event: string, raw: unknown): NotificationPart
   switch (event) {
     case 'account.suspended':
       return parts({ hasEnd: moment(payload.ends_at) ? 'yes' : 'no' }, payload.ends_at);
+    // A freeze lifted over a trading suspension: that suspension still stands.
+    case 'account.unsuspended':
+      return parts(
+        {
+          still: payload.still_suspended === true ? 'yes' : 'no',
+          hasEnd: moment(payload.ends_at) ? 'yes' : 'no',
+        },
+        payload.ends_at,
+      );
     case 'kyc.rejected':
     case 'kyc.revoked':
     case 'withdrawal.address_rejected':

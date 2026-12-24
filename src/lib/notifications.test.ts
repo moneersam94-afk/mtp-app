@@ -126,6 +126,13 @@ describe('notificationParts', () => {
       values: { hasEnd: 'no' },
       when: null,
     });
+    expect(
+      notificationParts('account.unsuspended', { still_suspended: true, ends_at: iso }),
+    ).toMatchObject({ values: { still: 'yes', hasEnd: 'yes' }, when: iso });
+    expect(notificationParts('account.unsuspended', {})).toMatchObject({
+      values: { still: 'no' },
+      when: null,
+    });
   });
 
   it('leads to a fixed screen, never to a link from the payload', () => {

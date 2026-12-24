@@ -187,17 +187,17 @@ for (const locale of locales) {
         `insert into public.user_roles (user_id, role_key) values ('${userId(adminEmail)}', 'owner')`,
       );
       const totp = await addAuthenticator(admin, locale);
-      const replaces = locale === 'en';
-      if (replaces) {
+      const under = locale === 'en';
+      if (under) {
         sql(`insert into public.user_suspensions (user_id, request_id, reason, created_by)
           values ('${user}', gen_random_uuid(), 'Shared account', '${userId(adminEmail)}')`);
       }
       await admin.goto(localized(locale, `/admin/subscribers/${user}`));
 
       // Frozen: the profile says so, and the subscriber's browser is sent to the notice. In
-      // English the account was already suspended from trades, which the freeze replaces.
+      // English the account was already suspended from trades, which outlives the freeze.
       const suspend = admin.getByTestId('suspend-form');
-      if (replaces) await expect(suspend.getByText(s.suspension.freezeReplaces)).toBeVisible();
+      if (under) await expect(suspend.getByText(s.suspension.freezeOver)).toBeVisible();
       else await suspend.getByTestId('suspension-kind-freeze').check();
       await suspend.getByLabel(s.suspension.reason).fill('Account under review');
       await suspend.getByLabel(appCode, { exact: true }).fill(await freshCode(totp));
@@ -205,7 +205,7 @@ for (const locale of locales) {
       await expect(admin.getByText(s.done.frozen)).toBeVisible({ timeout: 15_000 });
       await expect(admin.getByTestId('subscriber-suspended')).toHaveText(s.frozenTag);
       await expect(admin.getByTestId('suspension-scope')).toHaveText(
-        replaces
+        under
           ? [s.suspension.scopes.full, s.suspension.scopes.trading]
           : [s.suspension.scopes.full],
       );
@@ -216,12 +216,19 @@ for (const locale of locales) {
       await expect(page.getByTestId('suspended-title')).toBeVisible();
       await expect(page.getByText('Account under review')).toHaveCount(0);
 
-      // Lifted: the profile is back to normal.
+      // Lifted: the profile is back to normal, once the suspension under it is lifted too.
       const lift = admin.getByTestId('lift-form');
-      await lift.getByLabel(s.suspension.liftReason).fill('Reviewed, all clear');
-      await lift.getByLabel(appCode, { exact: true }).fill(await freshCode(totp));
-      await lift.getByRole('button', { name: s.suspension.lift }).click();
-      await expect(admin.getByText(s.done.lifted)).toBeVisible({ timeout: 15_000 });
+      const liftOne = async () => {
+        await lift.getByLabel(s.suspension.liftReason).fill('Reviewed, all clear');
+        await lift.getByLabel(appCode, { exact: true }).fill(await freshCode(totp));
+        await lift.getByRole('button', { name: s.suspension.lift }).click();
+        await expect(admin.getByText(s.done.lifted)).toBeVisible({ timeout: 15_000 });
+      };
+      await liftOne();
+      if (under) {
+        await expect(admin.getByTestId('subscriber-suspended')).toHaveText(s.suspendedTag);
+        await liftOne();
+      }
       await expect(admin.getByTestId('subscriber-not-suspended')).toBeVisible();
       // Signing in works again after the lift.
       await signInWithEmail(page, locale, email);
