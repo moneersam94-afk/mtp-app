@@ -189,17 +189,28 @@ for (const locale of locales) {
         `insert into public.user_roles (user_id, role_key) values ('${userId(adminEmail)}', 'owner')`,
       );
       const totp = await addAuthenticator(admin, locale);
+      const replaces = locale === 'en';
+      if (replaces) {
+        sql(`insert into public.user_suspensions (user_id, request_id, reason, created_by)
+          values ('${user}', gen_random_uuid(), 'Shared account', '${userId(adminEmail)}')`);
+      }
       await admin.goto(localized(locale, `/admin/subscribers/${user}`));
 
-      // Frozen: the profile says so, and the subscriber's browser is sent to the notice.
+      // Frozen: the profile says so, and the subscriber's browser is sent to the notice. In
+      // English the account was already suspended from trades, which the freeze replaces.
       const suspend = admin.getByTestId('suspend-form');
-      await suspend.getByTestId('suspension-kind-freeze').check();
+      if (replaces) await expect(suspend.getByText(s.suspension.freezeReplaces)).toBeVisible();
+      else await suspend.getByTestId('suspension-kind-freeze').check();
       await suspend.getByLabel(s.suspension.reason).fill('Account under review');
       await suspend.getByLabel(appCode, { exact: true }).fill(await freshCode(totp));
       await suspend.getByRole('button', { name: s.suspension.freeze }).click();
       await expect(admin.getByText(s.done.frozen)).toBeVisible({ timeout: 15_000 });
       await expect(admin.getByTestId('subscriber-suspended')).toHaveText(s.frozenTag);
-      await expect(admin.getByTestId('suspension-scope')).toHaveText(s.suspension.scopes.full);
+      await expect(admin.getByTestId('suspension-scope')).toHaveText(
+        replaces
+          ? [s.suspension.scopes.full, s.suspension.scopes.trading]
+          : [s.suspension.scopes.full],
+      );
       // The app asks the standing at most once a minute per browser; drop that mark.
       await context.clearCookies({ name: 'mtp-standing' });
       await page.goto(localized(locale, '/real/trades'));
