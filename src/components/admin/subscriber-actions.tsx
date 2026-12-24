@@ -21,6 +21,7 @@ import {
 import { isReason, localInputToIso } from '@/lib/admin/trades';
 import { AVATAR_BUCKET } from '@/lib/avatar';
 import { supabaseBrowser } from '@/lib/supabase/browser';
+import { useReady } from '@/lib/use-ready';
 
 import { AppCodeField, SIX_DIGITS } from './trade-actions';
 
@@ -312,7 +313,7 @@ function SecurityForm({
   button,
   done,
   fields,
-  valid,
+  invalid,
   call,
   onDone,
   reasonLabel,
@@ -324,20 +325,26 @@ function SecurityForm({
   button: string;
   done: Done;
   fields: boolean;
-  valid: boolean;
+  /** What to say when a field of the action is not filled in right; null when it is. */
+  invalid: SubscriberErrorKey | null;
   call: (requestId: string, reason: string) => PromiseLike<{ error: CallError }>;
   onDone: () => void;
   children?: React.ReactNode;
 }) {
   const t = useTranslations('admin.subscribers');
   const action = useSubscriberAction();
+  const ready = useReady();
   const [reason, setReason] = useState('');
   const [code, setCode] = useState('');
   const [problems, setProblems] = useState({ reason: false, field: false, code: false });
 
   async function submit(event: FormEvent) {
     event.preventDefault();
-    const found = { reason: !isReason(reason), field: !valid, code: !SIX_DIGITS.test(code) };
+    const found = {
+      reason: !isReason(reason),
+      field: invalid !== null,
+      code: !SIX_DIGITS.test(code),
+    };
     setProblems(found);
     if (found.reason || found.field || found.code) return;
     const ok = await action.run(code, (requestId) => call(requestId, reason.trim()), done);
@@ -352,19 +359,23 @@ function SecurityForm({
     <form className="flex flex-col gap-3" onSubmit={submit} noValidate data-testid={testId}>
       <p className="text-sm text-muted-foreground">{explain}</p>
       <ActionNotice outcome={action.outcome} />
-      {fields && children}
-      <Reason
-        label={reasonLabel ?? t('security.reason')}
-        value={reason}
-        onChange={setReason}
-        error={problems.reason}
-      />
-      <AppCodeField value={code} onChange={setCode} error={problems.code} />
-      <div>
-        <Button type="submit" variant="secondary" busy={action.busy}>
-          {button}
-        </Button>
-      </div>
+      {problems.field && invalid && <Notice kind="error" title={t(`errors.${invalid}`)} />}
+      {/* Typed before the page runs, a field would show text the form does not know of. */}
+      <fieldset className="flex min-w-0 flex-col gap-3" disabled={!ready}>
+        {fields && children}
+        <Reason
+          label={reasonLabel ?? t('security.reason')}
+          value={reason}
+          onChange={setReason}
+          error={problems.reason}
+        />
+        <AppCodeField value={code} onChange={setCode} error={problems.code} />
+        <div>
+          <Button type="submit" variant="secondary" busy={action.busy}>
+            {button}
+          </Button>
+        </div>
+      </fieldset>
     </form>
   );
 }
@@ -380,7 +391,7 @@ export function ResetTwoFactorForm({ userId }: { userId: string }) {
       button={t('reset.button')}
       done="twoFactorReset"
       fields
-      valid
+      invalid={null}
       call={(requestId, reason) =>
         supabaseBrowser().rpc('admin_reset_two_factor', {
           p_user: userId,
@@ -414,7 +425,7 @@ export function ChangeEmailForm({ userId }: { userId: string }) {
       button={t('email.button')}
       done="emailChanged"
       fields
-      valid={valid}
+      invalid={valid ? null : 'emailInvalid'}
       call={(requestId, reason) =>
         supabaseBrowser().rpc('admin_change_email', {
           p_user: userId,
@@ -454,7 +465,7 @@ export function ChangeUsernameForm({ userId }: { userId: string }) {
       button={t('username.button')}
       done="usernameChanged"
       fields
-      valid={username.trim().length > 0}
+      invalid={username.trim() ? null : 'usernameInvalid'}
       call={(requestId, reason) =>
         supabaseBrowser().rpc('admin_change_username', {
           p_user: userId,
@@ -502,7 +513,7 @@ export function AdjustBalanceForm({ userId }: { userId: string }) {
       button={t('submit')}
       done="adjusted"
       fields
-      valid={amountOk}
+      invalid={amountOk ? null : 'adjustAmount'}
       reasonLabel={t('reason')}
       call={(requestId, reason) =>
         supabaseBrowser().rpc('admin_adjust_balance', {
@@ -581,7 +592,7 @@ export function SetAddressForm({ userId }: { userId: string }) {
       button={t('set.button')}
       done="addressSet"
       fields
-      valid={addressOk && /^\d+$/.test(ticket.trim())}
+      invalid={!addressOk ? 'addressFormat' : /^\d+$/.test(ticket.trim()) ? null : 'ticket'}
       reasonLabel={t('reason')}
       call={(requestId, reason) =>
         supabaseBrowser().rpc('admin_set_withdrawal_address', {
@@ -623,7 +634,7 @@ export function RevokeAddressForm({ userId }: { userId: string }) {
       button={t('revoke.button')}
       done="addressRevoked"
       fields
-      valid={/^\d+$/.test(ticket.trim())}
+      invalid={/^\d+$/.test(ticket.trim()) ? null : 'ticket'}
       reasonLabel={t('reason')}
       call={(requestId, reason) =>
         supabaseBrowser().rpc('admin_revoke_withdrawal_address', {
