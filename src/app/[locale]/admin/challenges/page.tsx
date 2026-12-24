@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { Plus } from 'lucide-react';
 import { getTranslations } from 'next-intl/server';
 
 import { MarketingBudgetForm } from '@/components/admin/marketing-budget-form';
@@ -30,8 +31,9 @@ export default async function Page({ params }: PageProps<'/[locale]/admin/challe
   return (
     <>
       <div className="flex flex-wrap items-center justify-between gap-4">
-        <h1 className="text-xl font-semibold">{t('challenges.title')}</h1>
+        <h1 className="min-w-0 text-xl font-semibold wrap-anywhere">{t('challenges.title')}</h1>
         <Link href="/admin/challenges/new" className={buttonStyles()}>
+          <Plus aria-hidden="true" className="size-5 shrink-0" />
           {t('challenges.new')}
         </Link>
       </div>

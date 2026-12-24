@@ -31,7 +31,7 @@ export default async function Page({ params, searchParams }: Props) {
   return (
     <>
       <div className="flex flex-col gap-2">
-        <h1 className="text-xl font-semibold">{t('title')}</h1>
+        <h1 className="min-w-0 text-xl font-semibold wrap-anywhere">{t('title')}</h1>
         <p className="text-muted-foreground">{t('intro')}</p>
         <nav aria-label={t('title')} className="flex flex-wrap gap-1">
           {KYC_LIST_STATUSES.map((key) => (
