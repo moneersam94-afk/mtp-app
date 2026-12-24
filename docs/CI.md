@@ -4,17 +4,19 @@ CI is `.github/workflows/ci.yml`. It runs on every push (never on `pull_request`
 
 ## Jobs
 
-| Job                                         | Typical time | Notes                                                                                                     |
-| ------------------------------------------- | -----------: | --------------------------------------------------------------------------------------------------------- |
-| What changed                                |       ~0.3 m | Sets `docs_only` for a push that touches only root `.md` files or `docs/**/*.md` (not `docs/design/`).    |
-| Format, lint, types, unit tests, build      |       2–3 m  | Always runs.                                                                                              |
-| Database tests                              |       3–4 m  | Skipped for a documents-only push.                                                                        |
-| Leaked secrets                              |      ~0.1 m  | Always runs.                                                                                              |
-| End-to-end tests (1/4 … 4/4, audit)         |      9–19 m  | Start only after quality and database pass. Skipped for a documents-only push.                            |
-| End-to-end tests                            |      ~0.1 m  | One check for the five parts above. Green when they are green, or skipped for a documents-only push.     |
-| Deploy staging                              |      ~0.3 m  | Only on `main`.                                                                                           |
+| Job                                    | Typical time | Notes                                                                                                  |
+| -------------------------------------- | -----------: | ------------------------------------------------------------------------------------------------------ |
+| What changed                           |       ~0.3 m | Sets `docs_only` when the whole branch changes only documents (see below).                             |
+| Format, lint, types, unit tests, build |        2–3 m | Always runs.                                                                                           |
+| Database tests                         |        3–4 m | Skipped for a documents-only branch.                                                                   |
+| Leaked secrets                         |       ~0.1 m | Always runs.                                                                                           |
+| End-to-end tests (1/4 … 4/4, audit)    |       9–19 m | Start only after quality and database pass. Skipped for a documents-only branch.                       |
+| End-to-end tests                       |       ~0.1 m | One check for the five parts above. Green when they are green, or skipped for a documents-only branch. |
+| Deploy staging                         |       ~0.3 m | Only on `main`.                                                                                        |
 
-`main` is never treated as documents-only: it always runs everything, so `staging` only ever moves after a full green run. A new branch, a force-push or any doubt also runs everything.
+A branch is documents-only when every file it changes against its merge base with `main` is a root `.md` file or a `.md` file under `docs/` (not `docs/design/`). The whole branch is judged, not the last push, so a `HANDOFF.md` push after a failed code push cannot turn the checks green. The cost: a `HANDOFF.md`-only push on a branch that has code runs the full CI.
+
+`main` is never treated as documents-only: it always runs everything, so `staging` only ever moves after a full green run. Any doubt (no merge base, a failed git command, an empty list) also runs everything.
 
 ## When one part fails
 
