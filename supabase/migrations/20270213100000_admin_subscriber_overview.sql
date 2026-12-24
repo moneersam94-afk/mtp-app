@@ -273,6 +273,7 @@ returns table (
   available numeric,
   in_trades numeric,
   in_positions numeric,
+  casino numeric,
   pending_withdrawal numeric,
   pending_rewards numeric,
   total numeric
@@ -309,16 +310,18 @@ begin
       case when private.is_frozen(p.id) then 'frozen'
            when private.is_suspended(p.id) then 'suspended' else 'active' end,
       coalesce(b.available, 0)::numeric(20, 6), coalesce(b.in_trades, 0)::numeric(20, 6),
-      coalesce(b.in_positions, 0)::numeric(20, 6), coalesce(b.pending_withdrawal, 0)::numeric(20, 6),
+      coalesce(b.in_positions, 0)::numeric(20, 6), coalesce(b.casino, 0)::numeric(20, 6),
+      coalesce(b.pending_withdrawal, 0)::numeric(20, 6),
       coalesce(b.pending_rewards, 0)::numeric(20, 6),
       (coalesce(b.available, 0) + coalesce(b.in_trades, 0) + coalesce(b.in_positions, 0)
-        + coalesce(b.pending_withdrawal, 0) + coalesce(b.pending_rewards, 0))::numeric(20, 6)
+        + coalesce(b.casino, 0) + coalesce(b.pending_withdrawal, 0) + coalesce(b.pending_rewards, 0))::numeric(20, 6)
     from public.profiles p
     join auth.users u on u.id = p.id
     left join lateral (
       select pg_catalog.sum(a.balance) filter (where a.code = 'available') as available,
         pg_catalog.sum(a.balance) filter (where a.code = 'in_trades') as in_trades,
         pg_catalog.sum(a.balance) filter (where a.code = 'in_positions') as in_positions,
+        pg_catalog.sum(a.balance) filter (where a.code = 'casino') as casino,
         pg_catalog.sum(a.balance) filter (where a.code = 'pending_withdrawal') as pending_withdrawal,
         pg_catalog.sum(a.balance) filter (where a.code = 'pending_rewards') as pending_rewards
       from public.ledger_accounts a where a.owner_id = p.id) b on true
@@ -331,7 +334,7 @@ begin
       or exists (select 1 from public.kyc_submissions k
                  where k.user_id = p.id and pg_catalog.lower(k.full_name) like '%' || pattern || '%')
   ) r (user_id, username, avatar_path, email, full_name, language, created_at, last_sign_in_at, kyc_status, state,
-       available, in_trades, in_positions, pending_withdrawal, pending_rewards, total)
+       available, in_trades, in_positions, casino, pending_withdrawal, pending_rewards, total)
   where (p_kyc is null or r.kyc_status = p_kyc)
     and (p_state is null or r.state = p_state)
     and (p_has_balance is null or (r.total > 0) = p_has_balance)
@@ -394,6 +397,7 @@ returns table (
   available text,
   in_trades text,
   in_positions text,
+  casino text,
   pending_withdrawal text,
   pending_rewards text
 )
@@ -407,8 +411,8 @@ begin
   perform private.require_permission('subscribers.read', true);
   return query
   select r.username, r.email, r.full_name, r.language, r.created_at, r.last_sign_in_at, r.kyc_status,
-    r.state, r.available::text, r.in_trades::text, r.in_positions::text, r.pending_withdrawal::text,
-    r.pending_rewards::text
+    r.state, r.available::text, r.in_trades::text, r.in_positions::text, r.casino::text,
+    r.pending_withdrawal::text, r.pending_rewards::text
   from private.subscriber_rows(p_query, p_kyc, p_state, p_has_balance, p_sort) r
   limit 10000;
   get diagnostics exported = row_count;
@@ -463,8 +467,8 @@ begin
 end;
 $$;
 
--- What the profile did not show: the margin in personal positions, the positions with their
--- result, the support tickets.
+-- What the profile did not show: the margin in personal positions, the casino balance, the
+-- positions with their result, the support tickets.
 create function public.admin_subscriber_activity(p_user uuid)
 returns jsonb
 language plpgsql
@@ -480,6 +484,8 @@ begin
   return pg_catalog.jsonb_build_object(
     'in_positions', coalesce((select pg_catalog.sum(a.balance) from public.ledger_accounts a
                               where a.owner_id = p_user and a.code = 'in_positions'), 0)::numeric(20, 6)::text,
+    'casino', coalesce((select pg_catalog.sum(a.balance) from public.ledger_accounts a
+                        where a.owner_id = p_user and a.code = 'casino'), 0)::numeric(20, 6)::text,
     'positions', coalesce((
       select pg_catalog.jsonb_agg(x order by x.id desc) from (
         select h.id, h.symbol, h.side, h.leverage, h.initial_margin::text as initial_margin,

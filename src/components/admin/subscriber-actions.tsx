@@ -961,6 +961,7 @@ const EXPORT_COLUMNS = [
   'available',
   'in_trades',
   'in_positions',
+  'casino',
   'pending_withdrawal',
   'pending_rewards',
 ] as const;

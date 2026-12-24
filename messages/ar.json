@@ -1209,6 +1209,7 @@
           "available": "المتاح",
           "in_trades": "في الصفقات",
           "in_positions": "في المراكز",
+          "casino": "الكازينو",
           "pending_withdrawal": "سحب معلّق",
           "pending_rewards": "مكافآت معلّقة"
         }
@@ -1262,7 +1263,8 @@
         "in_trades": "في الصفقات",
         "pending_withdrawal": "بانتظار السحب",
         "pending_rewards": "مكافآت معلّقة",
-        "in_positions": "في المراكز"
+        "in_positions": "في المراكز",
+        "casino": "الكازينو"
       },
       "kyc": {
         "status": "الحالة",
