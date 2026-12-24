@@ -1365,7 +1365,9 @@
         "broadcastSent": "The message was sent to everyone.",
         "exported": "The file was downloaded.",
         "adjusted": "The balance was adjusted and the subscriber was notified.",
-        "closed": "The account is closed."
+        "closed": "The account is closed.",
+        "googleUnlinked": "Google is unlinked. Withdrawals are held for 48 hours.",
+        "walletUnlinked": "The wallet is unlinked. Withdrawals are held for 48 hours."
       },
       "errors": {
         "generic": "Something went wrong. Reload the page and try again.",
@@ -1403,7 +1405,9 @@
         "adjustBudget": "The marketing budget is not enough.",
         "notEmpty": "A balance of this account is not zero. Ask the subscriber to withdraw first, and wait for open trades to close.",
         "heldDeposit": "A deposit of this account is held for review. Settle it first.",
-        "alreadyClosed": "This account is already closed. Reload the page."
+        "alreadyClosed": "This account is already closed. Reload the page.",
+        "notLinked": "It is no longer linked. Reload the page.",
+        "lastMethod": "The account would have no way in: its email is not confirmed. Change the email first."
       },
       "depositStatus": {
         "credited": "Credited",
@@ -1415,7 +1419,8 @@
         "wrong_asset": "Wrong coin or network",
         "unknown_address": "Unknown address",
         "review_threshold": "Above the review threshold",
-        "deposits_closed": "Deposits were closed"
+        "deposits_closed": "Deposits were closed",
+        "account_closed": "The account is closed"
       },
       "addressStatus": {
         "awaiting_email": "Awaiting email confirmation",
@@ -1474,10 +1479,31 @@
           "change_email": "Email changed",
           "change_username": "Username changed",
           "set_address": "Withdrawal address set",
-          "revoke_address": "Withdrawal address removed"
+          "revoke_address": "Withdrawal address removed",
+          "unlink_google": "Google unlinked",
+          "unlink_wallet": "Wallet unlinked"
         }
       },
       "security": {
+        "linkedTitle": "Linked sign-ins",
+        "google": "Google: <v>{email}</v>",
+        "googleNone": "Google: not linked",
+        "wallet": "Wallet: <v>{address}</v>",
+        "walletNone": "Wallet: not linked",
+        "passwordOn": "Password: set",
+        "passwordOff": "Password: not set",
+        "emailCodeOn": "Emailed code: works",
+        "emailCodeOff": "Emailed code: does not work, the email is not confirmed",
+        "unlink": {
+          "google": {
+            "button": "Unlink Google",
+            "explain": "The subscriber can still sign in with an emailed code. Ends every session, holds withdrawals for 48 hours and tells the subscriber. If Google's address is still the account's email, the next Google sign-in links it again and the subscriber is told. With another address, it stays out."
+          },
+          "wallet": {
+            "button": "Unlink the wallet",
+            "explain": "This wallet no longer opens the account, and withdrawals to it pay the usual fee. Ends every session, holds withdrawals for 48 hours and tells the subscriber, who can link a wallet again."
+          }
+        },
         "appOn": "Authenticator app: on",
         "appOff": "Authenticator app: off",
         "passkeys": "Passkeys: {count}",
@@ -1494,7 +1520,9 @@
           "explain": "Check the person first, for example against their approved identity documents. The new address counts as confirmed. Both addresses are told, every session ends and withdrawals are held for 48 hours.",
           "label": "New email",
           "invalid": "Enter an email address.",
-          "button": "Change the email"
+          "button": "Change the email",
+          "googleStays": "Google stays linked and can still sign in to this account:",
+          "unlinkFirst": "Unlink it under Linked sign-ins"
         },
         "username": {
           "title": "Change the username",
@@ -3224,7 +3252,8 @@
           "no_reward": "No reward amount was set",
           "referral_off": "Referral was off",
           "suspended": "The referrer's rewards were suspended",
-          "no_budget": "The marketing budget was used up"
+          "no_budget": "The marketing budget was used up",
+          "account_closed": "The referrer's account was closed"
         },
         "release": "Release the reward",
         "reverse": "Reverse the reward",
