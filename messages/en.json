@@ -1415,7 +1415,8 @@
         "wrong_asset": "Wrong coin or network",
         "unknown_address": "Unknown address",
         "review_threshold": "Above the review threshold",
-        "deposits_closed": "Deposits were closed"
+        "deposits_closed": "Deposits were closed",
+        "account_closed": "The account is closed"
       },
       "addressStatus": {
         "awaiting_email": "Awaiting email confirmation",
@@ -3177,7 +3178,8 @@
           "no_reward": "No reward amount was set",
           "referral_off": "Referral was off",
           "suspended": "The referrer's rewards were suspended",
-          "no_budget": "The marketing budget was used up"
+          "no_budget": "The marketing budget was used up",
+          "account_closed": "The referrer's account was closed"
         },
         "release": "Release the reward",
         "reverse": "Reverse the reward",

@@ -1415,7 +1415,8 @@
         "wrong_asset": "عملة أو شبكة خاطئة",
         "unknown_address": "عنوان غير معروف",
         "review_threshold": "فوق حد المراجعة",
-        "deposits_closed": "كانت الإيداعات مغلقة"
+        "deposits_closed": "كانت الإيداعات مغلقة",
+        "account_closed": "الحساب مغلق"
       },
       "addressStatus": {
         "awaiting_email": "بانتظار تأكيد البريد",
@@ -3177,7 +3178,8 @@
           "no_reward": "لم يُحدَّد مبلغ للمكافأة",
           "referral_off": "كانت الإحالة متوقفة",
           "suspended": "كانت مكافآت المُحيل موقوفة",
-          "no_budget": "نفدت ميزانية التسويق"
+          "no_budget": "نفدت ميزانية التسويق",
+          "account_closed": "حساب المُحيل مغلق"
         },
         "release": "الإفراج عن المكافأة",
         "reverse": "إلغاء المكافأة",

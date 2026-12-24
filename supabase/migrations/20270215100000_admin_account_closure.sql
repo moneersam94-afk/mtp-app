@@ -20,6 +20,7 @@
 -- * Keeps the profile and its place in the referral tree, without the name.
 -- * Sends one last email to the address being removed, so a closure nobody asked for is
 --   noticed.
+-- * Keeps later money out: see "Money after a closure" below.
 
 -- Permission ------------------------------------------------------------------------------
 
@@ -276,6 +277,334 @@ begin
     from public.account_closures c left join auth.users u on u.id = c.closed_by
     where c.user_id = p_user
   );
+end;
+$$;
+
+-- Money after a closure ---------------------------------------------------------------------
+--
+-- Decided by the owner on 2026-12-24. Nobody can open a closed account, so nothing may be
+-- credited to it: a deposit that still arrives at its address is held with its own reason and
+-- cannot be released to it, and as a referrer it earns nothing (the share stays with the
+-- platform, the joining reward in the marketing budget), as while its rewards are suspended.
+
+alter table public.deposits drop constraint deposits_hold_reason_check;
+alter table public.deposits add constraint deposits_hold_reason_check check (
+  hold_reason in ('below_minimum', 'wrong_asset', 'unknown_address', 'review_threshold', 'deposits_closed',
+    'account_closed')
+);
+alter table public.joining_rewards drop constraint joining_rewards_unpaid_reason_check;
+alter table public.joining_rewards add constraint joining_rewards_unpaid_reason_check check (
+  unpaid_reason in ('no_reward', 'referral_off', 'suspended', 'no_budget', 'account_closed')
+);
+
+-- As task 1.3 left it, plus the closed account.
+create or replace function public.record_deposit(
+  p_provider text,
+  p_payment_id text,
+  p_address text,
+  p_currency text,
+  p_amount text,
+  p_fee text,
+  p_tx_hash text default null,
+  p_received_at timestamptz default null
+)
+returns bigint
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare
+  owner_address public.deposit_addresses;
+  existing public.deposits;
+  v_amount numeric(20, 6);
+  v_fee numeric(20, 6);
+  reason text;
+  deposit_id bigint;
+  transaction_id bigint;
+  entries jsonb;
+begin
+  -- Same payment again: the same answer, or a refusal if the details changed.
+  select * into existing from public.deposits d
+  where d.provider = p_provider and d.provider_payment_id = p_payment_id;
+  if found then
+    if existing.address = p_address and existing.currency = p_currency
+      and existing.reported_amount = p_amount
+    then
+      return existing.id;
+    end if;
+    raise exception 'Payment % was already recorded with other details', p_payment_id
+      using errcode = 'PT409';
+  end if;
+
+  select * into owner_address from public.deposit_addresses a
+  where a.provider = p_provider and a.address = pg_catalog.lower(p_address);
+
+  -- Not in the pool, or in the pool but not given to anyone yet.
+  if not found or owner_address.user_id is null then
+    reason := 'unknown_address';
+  elsif owner_address.currency <> p_currency then
+    reason := 'wrong_asset';
+  end if;
+
+  -- One moment with a closure: either the closure sees this money, or this sees the closure.
+  perform 1 from public.profiles p where p.id = owner_address.user_id for key share;
+
+  -- The amount is known in USDT only when the coin is the one the address is for.
+  if reason is null then
+    v_amount := private.parse_usdt(p_amount, 'The amount');
+    v_fee := private.parse_usdt(coalesce(p_fee, '0'), 'The fee');
+    if v_amount <= 0 or v_fee > v_amount then
+      raise exception 'The amount must be above zero and the fee cannot exceed it'
+        using errcode = 'invalid_parameter_value';
+    end if;
+    if exists (select 1 from public.account_closures c where c.user_id = owner_address.user_id) then
+      reason := 'account_closed';
+    elsif exists (select private.missing_settings('deposits')) then
+      reason := 'deposits_closed';
+    elsif v_amount < private.setting_numeric('deposits.min_amount') then
+      reason := 'below_minimum';
+    elsif v_amount > private.setting_numeric('aml.review_threshold') then
+      reason := 'review_threshold';
+    end if;
+
+    -- Booked first, so the deposit row is written once and never changes after.
+    entries := pg_catalog.jsonb_build_array(
+      pg_catalog.jsonb_build_object(
+        'account', private.ledger_account('custody:' || p_provider),
+        'amount', (v_amount - v_fee)::text),
+      pg_catalog.jsonb_build_object(
+        'account',
+        case when reason is null then private.ledger_account('available', owner_address.user_id)
+             else private.ledger_account('pending_deposits') end,
+        'amount', (-v_amount)::text)
+    );
+    if v_fee > 0 then
+      entries := entries || pg_catalog.jsonb_build_object(
+        'account', private.ledger_account('gateway_fees'), 'amount', v_fee::text);
+    end if;
+    transaction_id := private.post_transaction(
+      case when reason is null then 'deposit' else 'deposit_held' end,
+      'deposit:' || p_provider || ':' || p_payment_id,
+      entries,
+      null,
+      'deposit',
+      p_provider || ':' || p_payment_id
+    );
+  end if;
+
+  -- A wrong coin or an unknown address is recorded without booking anything: its value in
+  -- USDT is not known until an admin confirms it.
+  begin
+    insert into public.deposits (
+      provider, provider_payment_id, address, user_id, currency, amount, fee,
+      reported_amount, tx_hash, received_at, status, hold_reason, ledger_transaction_id
+    ) values (
+      p_provider, p_payment_id, p_address, owner_address.user_id, p_currency, v_amount, v_fee,
+      p_amount, p_tx_hash, p_received_at,
+      case when reason is null then 'credited' else 'held' end, reason, transaction_id
+    )
+    returning id into deposit_id;
+  exception when unique_violation then
+    -- The same notification, delivered twice at the same moment: the other call won.
+    select d.id into deposit_id from public.deposits d
+    where d.provider = p_provider and d.provider_payment_id = p_payment_id;
+  end;
+  return deposit_id;
+end;
+$$;
+
+-- As task 1.3 left it, plus the closed account.
+create or replace function public.release_held_deposit(
+  p_deposit_id bigint,
+  p_reason text,
+  p_request_id uuid,
+  p_amount text default null,
+  p_user_id uuid default null
+)
+returns bigint
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare
+  deposit public.deposits;
+  released public.deposits;
+  recipient uuid;
+  release_amount numeric(20, 6);
+  transaction_id bigint;
+  source jsonb;
+begin
+  perform private.require_permission('deposits.review', true);
+  if coalesce(pg_catalog.char_length(pg_catalog.btrim(p_reason)), 0) < 3 then
+    raise exception 'A reason is required' using errcode = 'invalid_parameter_value';
+  end if;
+  if p_request_id is null then
+    raise exception 'A request id is required' using errcode = 'invalid_parameter_value';
+  end if;
+
+  select * into deposit from public.deposits where id = p_deposit_id for update;
+  if not found then
+    raise exception 'Unknown deposit: %', p_deposit_id using errcode = 'no_data_found';
+  end if;
+  if deposit.status <> 'held' then
+    raise exception 'Deposit % is not held', p_deposit_id using errcode = 'PT409';
+  end if;
+
+  recipient := coalesce(deposit.user_id, p_user_id);
+  if recipient is null then
+    raise exception 'Name the user this deposit belongs to' using errcode = 'invalid_parameter_value';
+  end if;
+  if deposit.user_id is not null and p_user_id is not null and p_user_id <> deposit.user_id then
+    raise exception 'This deposit already belongs to another user' using errcode = 'invalid_parameter_value';
+  end if;
+
+  perform 1 from public.profiles p where p.id = recipient for key share;
+  if exists (select 1 from public.account_closures c where c.user_id = recipient) then
+    raise exception 'This account is closed: nobody could reach the money' using errcode = 'PT409',
+      hint = 'account_closed';
+  end if;
+
+  if deposit.amount is not null then
+    -- Booked to suspense when it arrived; it moves to the user as it is.
+    if p_amount is not null then
+      raise exception 'The amount of this deposit is already known' using errcode = 'invalid_parameter_value';
+    end if;
+    release_amount := deposit.amount;
+    source := pg_catalog.jsonb_build_object(
+      'account', private.ledger_account('pending_deposits'), 'amount', release_amount::text);
+  else
+    -- Nothing booked yet: the value that reached custody, as the admin confirmed it.
+    release_amount := private.parse_usdt(p_amount, 'The amount');
+    if release_amount <= 0 then
+      raise exception 'The amount must be above zero' using errcode = 'invalid_parameter_value';
+    end if;
+    source := pg_catalog.jsonb_build_object(
+      'account', private.ledger_account('custody:' || deposit.provider), 'amount', release_amount::text);
+  end if;
+
+  transaction_id := private.post_transaction(
+    'deposit_release',
+    'deposit-release:' || p_request_id::text,
+    pg_catalog.jsonb_build_array(
+      source,
+      pg_catalog.jsonb_build_object(
+        'account', private.ledger_account('available', recipient), 'amount', (-release_amount)::text)
+    ),
+    p_reason,
+    'deposit',
+    deposit.provider || ':' || deposit.provider_payment_id
+  );
+
+  update public.deposits
+  set status = 'released', user_id = recipient, amount = release_amount,
+    release_transaction_id = transaction_id, released_by = auth.uid(),
+    released_at = pg_catalog.now(), release_reason = p_reason
+  where id = deposit.id
+  returning * into released;
+
+  perform private.audit(
+    'deposit.release', 'deposit', deposit.id::text,
+    pg_catalog.to_jsonb(deposit), pg_catalog.to_jsonb(released), p_reason
+  );
+  return transaction_id;
+end;
+$$;
+
+-- As task 2.1 left it, plus the closed account.
+create or replace function private.referral_share(p_user uuid, p_generation integer)
+returns numeric
+language plpgsql
+stable
+security definer
+set search_path = ''
+as $$
+begin
+  if p_user is null or p_generation not in (1, 2) then
+    return 0;
+  end if;
+  if exists (select 1 from public.user_ranks s where s.user_id = p_user and s.rewards_suspended)
+    or exists (select 1 from public.account_closures c where c.user_id = p_user)
+  then
+    return 0;
+  end if;
+  return private.setting_numeric(
+    'ranks.' || private.user_rank(p_user) || '.gen' || p_generation::text || '_share');
+end;
+$$;
+
+-- As task 2.2 left it, plus the closed account.
+create or replace function private.award_joining_reward()
+returns trigger
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare
+  reward numeric(20, 6) := coalesce((private.setting_value('referral.join_reward') #>> '{}')::numeric(20, 6), 0);
+  hold_for interval := private.setting_duration('referral.join_reward_hold');
+  why text;
+  free numeric(20, 6);
+  found_flags text[];
+  tx bigint;
+  new_id bigint;
+  release_time timestamptz;
+begin
+  if reward <= 0 then
+    why := 'no_reward';
+  elsif not coalesce(private.setting_boolean('referral.enabled'), false) then
+    why := 'referral_off';
+  elsif exists (select 1 from public.account_closures c where c.user_id = new.referrer_id) then
+    why := 'account_closed';
+  elsif exists (select 1 from public.user_ranks r where r.user_id = new.referrer_id and r.rewards_suspended) then
+    why := 'suspended';
+  else
+    -- The budget row first, then its account, as when the admin sets the budget.
+    perform 1 from public.settings where key = 'marketing.monthly_budget' for update;
+    perform private.sync_marketing_budget();
+    free := coalesce(private.marketing_monthly(), 0) - private.marketing_spent_this_month()
+      - private.marketing_reserved();
+    if reward > free then
+      why := 'no_budget';
+    end if;
+  end if;
+
+  if why is null then
+    begin
+      tx := private.post_transaction('joining_reward', 'joining-reward:' || new.referee_id,
+        pg_catalog.jsonb_build_array(
+          pg_catalog.jsonb_build_object('account', private.ledger_account('marketing_budget'),
+            'amount', reward::text),
+          pg_catalog.jsonb_build_object('account', private.ledger_account('pending_rewards', new.referrer_id),
+            'amount', (-reward)::text)),
+        null, 'referral', new.referee_id::text);
+    exception when check_violation then
+      why := 'no_budget';
+    end;
+  end if;
+
+  if why is not null then
+    insert into public.joining_rewards (referee_id, referrer_id, trade_id, amount, status, unpaid_reason)
+    values (new.referee_id, new.referrer_id, new.trade_id, reward, 'unpaid', why);
+    return new;
+  end if;
+
+  found_flags := private.referral_pair_flags(new.referrer_id, new.referee_id);
+  release_time := pg_catalog.now() + hold_for;
+  insert into public.joining_rewards (
+    referee_id, referrer_id, trade_id, amount, status, flags, transaction_id, release_at
+  ) values (
+    new.referee_id, new.referrer_id, new.trade_id, reward,
+    case when found_flags <> '{}' and coalesce(private.setting_boolean('referral.hold_on_flag'), true)
+      then 'review' else 'held' end,
+    found_flags, tx, release_time
+  )
+  returning id into new_id;
+  insert into public.notification_outbox (user_id, event, payload, dedupe_key)
+  values (new.referrer_id, 'referral.join_reward',
+    pg_catalog.jsonb_build_object('amount', reward::text, 'release_at', release_time),
+    'referral.join_reward:' || new_id)
+  on conflict (dedupe_key) do nothing;
+  return new;
 end;
 $$;
 
