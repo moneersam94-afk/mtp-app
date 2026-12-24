@@ -63,6 +63,8 @@ describe('a refusal from the database', () => {
     [{ code: 'PT409', hint: 'address_locked' }, 'addressLocked'],
     [{ code: 'PT409', hint: 'same_address' }, 'sameAddress'],
     [{ code: 'PT409', hint: 'no_address' }, 'noAddress'],
+    [{ code: 'PT409', hint: 'closed' }, 'alreadyClosed'],
+    [{ code: 'PT409', hint: 'not_closed' }, 'notClosed'],
     [{ code: 'PT409', hint: 'something_else' }, 'generic'],
     [{ code: '22023', hint: 'reason' }, 'reason'],
     [{ code: '22023', hint: 'ends_at' }, 'endsAt'],

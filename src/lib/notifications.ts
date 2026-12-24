@@ -29,6 +29,7 @@ export const notificationEvents = [
   'account.withdrawals_held',
   'account.balance_adjusted',
   'account.closed',
+  'account.reopened',
   'account.message',
   'announcement.broadcast',
   'kyc.approved',
@@ -314,6 +315,15 @@ export function notificationParts(event: string, raw: unknown): NotificationPart
     case 'account.message':
     case 'announcement.broadcast':
       return parts({ title: titled(payload, 'title'), body: text(payload, 'body') || '—' });
+    // A freeze lifted over a trading suspension: that suspension still stands.
+    case 'account.unsuspended':
+      return parts(
+        {
+          still: payload.still_suspended === true ? 'yes' : 'no',
+          hasEnd: moment(payload.ends_at) ? 'yes' : 'no',
+        },
+        payload.ends_at,
+      );
     case 'kyc.rejected':
     case 'kyc.revoked':
     case 'withdrawal.address_rejected':

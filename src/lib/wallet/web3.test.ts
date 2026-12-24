@@ -49,6 +49,8 @@ describe('direct deposit preflight', () => {
   it('checks minimum, precision and balance without floating point', () => {
     expect(directDepositAmount('10', '10', 10n * one)).toEqual({ amount: 10n * one });
     expect(directDepositAmount('9.999999', '10', 10n * one)).toEqual({ error: 'minimum' });
+    expect(directDepositAmount('0', '0', 10n * one)).toEqual({ error: 'amountError' });
+    expect(directDepositAmount('0.000001', '0', one)).toEqual({ amount: 10n ** 12n });
     expect(directDepositAmount('10.0000001', '10', 20n * one)).toEqual({ error: 'amountError' });
     expect(directDepositAmount('11', '10', 10n * one)).toEqual({ error: 'insufficientUsdt' });
     expect(directDepositAmount('1e8', '10', 20n * one)).toEqual({ error: 'amountError' });

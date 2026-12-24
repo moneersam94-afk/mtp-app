@@ -2,7 +2,7 @@ begin;
 
 create extension if not exists pgtap with schema extensions;
 
-select plan(39);
+select plan(38);
 
 create function pg_temp.sign_in(user_id uuid, aal text, code_seconds_ago integer)
 returns void
@@ -165,15 +165,13 @@ select is((select count(*)::integer from auth.mfa_factors where user_id = pg_tem
 select is((select count(*)::integer from auth.webauthn_credentials where user_id = pg_temp.u('a1')), 0, 'no passkey');
 select is((select count(*)::integer from private.web3_wallets where user_id = pg_temp.u('a1')), 0, 'no wallet');
 select ok(private.is_frozen(pg_temp.u('a1')), 'the account counts as frozen');
-select throws_ok(format('select public.freeze_account(%L, ''After the closure'', now() + interval ''1 hour'', gen_random_uuid())',
-  pg_temp.u('a1')), 'PT409', 'This account is already frozen', 'so a freeze cannot give its sign-in ban an end');
 select ok(not (select enabled from public.auto_participation where user_id = pg_temp.u('a1')),
   'auto-participation is off');
 
 -- What pointed to the person is gone.
 select is(
   (select row(email, phone, encrypted_password, raw_user_meta_data::text, deleted_at is not null,
-     banned_until = 'infinity')::text from auth.users where id = pg_temp.u('a1')),
+     banned_until > now() + interval '1000 years')::text from auth.users where id = pg_temp.u('a1')),
   row(null::text, null::text, null::text, '{}', true, true)::text,
   'the email, phone, password and sign-up details are removed'
 );
@@ -217,7 +215,8 @@ select is(
 
 select is(
   (select after::text || ' ' || reason from public.audit_log where action = 'subscriber.close'),
-  jsonb_build_object('ticket_id', (select ticket_id from public.account_closures))::text || ' Asked in their ticket',
+  (select jsonb_build_object('ticket_id', ticket_id, 'closure_id', id)::text from public.account_closures)
+    || ' Asked in their ticket',
   'the audit log keeps the closure with its ticket and reason'
 );
 select pg_temp.owner();

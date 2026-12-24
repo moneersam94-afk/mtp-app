@@ -560,6 +560,7 @@ export type Database = {
           avatar_path: string | null;
           closed_at: string;
           closed_by: string;
+          id: number;
           reason: string;
           request_id: string;
           ticket_id: number;
@@ -569,6 +570,7 @@ export type Database = {
           avatar_path?: string | null;
           closed_at?: string;
           closed_by: string;
+          id?: never;
           reason: string;
           request_id: string;
           ticket_id: number;
@@ -578,6 +580,7 @@ export type Database = {
           avatar_path?: string | null;
           closed_at?: string;
           closed_by?: string;
+          id?: never;
           reason?: string;
           request_id?: string;
           ticket_id?: number;
@@ -594,8 +597,41 @@ export type Database = {
           {
             foreignKeyName: 'account_closures_user_id_fkey';
             columns: ['user_id'];
-            isOneToOne: true;
+            isOneToOne: false;
             referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+      account_reopenings: {
+        Row: {
+          action_id: number;
+          closure_id: number;
+          reopened_at: string;
+        };
+        Insert: {
+          action_id: number;
+          closure_id: number;
+          reopened_at?: string;
+        };
+        Update: {
+          action_id?: number;
+          closure_id?: number;
+          reopened_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'account_reopenings_action_id_fkey';
+            columns: ['action_id'];
+            isOneToOne: true;
+            referencedRelation: 'admin_account_actions';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'account_reopenings_closure_id_fkey';
+            columns: ['closure_id'];
+            isOneToOne: true;
+            referencedRelation: 'account_closures';
             referencedColumns: ['id'];
           },
         ];
@@ -1602,16 +1638,19 @@ export type Database = {
         Row: {
           chain: string;
           last_block: number | null;
+          start_block: number | null;
           updated_at: string;
         };
         Insert: {
           chain: string;
           last_block?: number | null;
+          start_block?: number | null;
           updated_at?: string;
         };
         Update: {
           chain?: string;
           last_block?: number | null;
+          start_block?: number | null;
           updated_at?: string;
         };
         Relationships: [];
@@ -7052,6 +7091,15 @@ export type Database = {
       admin_remove_avatar: {
         Args: { p_reason: string; p_request_id: string; p_user: string };
         Returns: string;
+      };
+      admin_reopen_account: {
+        Args: {
+          p_email: string;
+          p_reason: string;
+          p_request_id: string;
+          p_user: string;
+        };
+        Returns: number;
       };
       admin_reply_support_ticket: {
         Args: {

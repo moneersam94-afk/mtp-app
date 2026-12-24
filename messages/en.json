@@ -456,7 +456,8 @@
       "copy": "Copy the address",
       "copied": "Address copied",
       "warningTitle": "USDT on the BEP20 network only",
-      "warning": "Any other coin or network may be lost for good. Amounts under the minimum wait for an admin's review.",
+      "warning": "Any other coin or network may be lost for good.",
+      "warningMinimum": "Amounts under the minimum wait for an admin's review.",
       "closed": "Deposits are not open yet.",
       "noAddress": "No deposit address is available right now. Try again shortly.",
       "error": "Your address could not be shown. Try again.",
@@ -1060,6 +1061,16 @@
           "paused": "Withdrawals are paused.",
           "resumed": "Withdrawals are open again."
         },
+        "minimum": {
+          "title": "Minimum deposit",
+          "hint": "A smaller deposit waits for your review. 0 means no minimum: every deposit is credited, and no minimum is shown to subscribers.",
+          "current": "Now: {amount} USDT",
+          "none": "Now: no minimum",
+          "amount": "Minimum (USDT)",
+          "amountError": "Write 0 or an amount with at most six decimals.",
+          "submit": "Save the minimum",
+          "saved": "The minimum is saved."
+        },
         "senders": {
           "title": "Sending addresses",
           "hint": "The chain watcher counts a withdrawal as sent only when it comes from one of these: the payout account and the vault. Add only addresses whose seed you hold.",
@@ -1317,7 +1328,7 @@
         "until": "Ends at",
         "noEnd": "No end date",
         "none": "Not suspended.",
-        "explain": "A suspension stops new trades only. Open trades settle as usual; sign-in and withdrawals stay available.",
+        "explain": "A suspension stops new trades and real play in the casino. Open trades settle as usual; sign-in and withdrawals stay available.",
         "reason": "Reason (internal, the subscriber does not see it)",
         "endsAt": "Ends at (optional)",
         "endsAtHint": "In your local time. Leave empty to keep it until you lift it.",
@@ -1328,7 +1339,7 @@
         "by": "By {email}",
         "liftedAt": "Lifted",
         "activeFrozen": "Account frozen",
-        "freezeReplaces": "Freezing replaces the trading suspension above. Once the freeze ends or is lifted, neither remains.",
+        "freezeOver": "The trading suspension above stays. Once the freeze ends or is lifted, it is in force again until its own end, or until you lift it if it has none.",
         "explainFreeze": "Freezing is stronger: the subscriber cannot sign in and is signed out of every device. No withdrawal is approved while frozen, deposits are still credited, and nothing is taken from the balance.",
         "kind": "What to do",
         "kinds": {
@@ -1336,7 +1347,7 @@
           "freeze": "Freeze the account"
         },
         "kindHelp": {
-          "trading": "Stops new managed trades and new personal positions. Sign-in, deposits and withdrawals continue.",
+          "trading": "Stops new managed trades, new personal positions and real play in the casino. Sign-in, deposits and withdrawals continue.",
           "freeze": "The subscriber cannot sign in and is signed out everywhere. Withdrawals wait until you lift it. Open trades continue."
         },
         "freeze": "Freeze",
@@ -1367,6 +1378,7 @@
         "exported": "The file was downloaded.",
         "adjusted": "The balance was adjusted and the subscriber was notified.",
         "closed": "The account is closed.",
+        "reopened": "The account is open again. Withdrawals are held for 48 hours.",
         "googleUnlinked": "Google is unlinked. Withdrawals are held for 48 hours.",
         "walletUnlinked": "The wallet is unlinked. Withdrawals are held for 48 hours."
       },
@@ -1407,6 +1419,7 @@
         "notEmpty": "A balance of this account is not zero. Ask the subscriber to withdraw first, and wait for open trades to close.",
         "heldDeposit": "A deposit of this account is held for review. Settle it first.",
         "alreadyClosed": "This account is already closed. Reload the page.",
+        "notClosed": "This account is not closed. Reload the page.",
         "notLinked": "It is no longer linked. Reload the page.",
         "lastMethod": "The account would have no way in: its email is not confirmed. Change the email first."
       },
@@ -1482,7 +1495,8 @@
           "set_address": "Withdrawal address set",
           "revoke_address": "Withdrawal address removed",
           "unlink_google": "Google unlinked",
-          "unlink_wallet": "Wallet unlinked"
+          "unlink_wallet": "Wallet unlinked",
+          "reopen": "Account reopened"
         }
       },
       "security": {
@@ -1616,13 +1630,18 @@
         "submit": "Adjust the balance"
       },
       "close": {
-        "explain": "Only at the subscriber’s request, on their own support ticket, once every balance is zero and no deposit of theirs is held. It signs them out, removes every way to sign in and their personal data (email, phone, username, picture, device addresses). Financial records, identity documents and their place in the referral tree stay. This cannot be undone.",
+        "explain": "Only at the subscriber’s request, on their own support ticket, once every balance is zero and no deposit of theirs is held. It signs them out, removes every way to sign in and their personal data (email, phone, username, picture, device addresses). Financial records, identity documents and their place in the referral tree stay. You can reopen it here later with a new email, but what is removed does not come back.",
         "reason": "Reason",
         "submit": "Close the account",
         "closed": "This account is closed.",
         "closedAt": "Closed on",
         "closedBy": "By",
-        "ticket": "Ticket"
+        "ticket": "Ticket",
+        "reopen": {
+          "title": "Reopen the account",
+          "explain": "Check the person first, for example against their approved identity documents. The account opens with a new email that no other account uses, which counts as confirmed, and the subscriber signs in with a code sent to it. Balances, history, the identity check and the place in the referral tree are there again. The username, picture, password, Google, wallet, passkeys and authenticator app are not: the subscriber sets them up again. Withdrawals are held for 48 hours, a freeze still in force stays, and the subscriber is told at the new email.",
+          "submit": "Reopen the account"
+        }
       },
       "closedTag": "Closed"
     },
@@ -3362,7 +3381,7 @@
       "noBalanceText": "Your available balance is zero.",
       "toWallet": "Go to the wallet",
       "quotaTitle": "No trades left this week",
-      "suspendedTitle": "Your account is suspended from new trades for now",
+      "suspendedTitle": "Your account is suspended from new trades and real casino play for now",
       "suspendedText": "Your open trades settle as usual, and you can withdraw. Contact support for details.",
       "suspendedUntil": "The suspension ends at:",
       "quotaText": "Higher levels give you more trades every week, and your new week starts on Monday.",
@@ -3758,7 +3777,7 @@
         },
         "unsuspended": {
           "title": "Suspension lifted",
-          "body": "Your account works as usual again."
+          "body": "{still, select, yes {You can sign in again. {hasEnd, select, yes {Your account stays suspended from new trades and real casino play until <when></when>.} other {Your account stays suspended from new trades and real casino play.}}} other {Your account works as usual again.}}"
         },
         "signed_out": {
           "title": "Signed out of every device",
@@ -3791,6 +3810,10 @@
         "closed": {
           "title": "Your account is closed",
           "body": "Your account was closed as you asked. We removed your personal data, and keep financial records only for as long as the law requires. If you did not ask for this, contact us right away."
+        },
+        "reopened": {
+          "title": "Your account is open again",
+          "body": "Support reopened your account with this email address. Sign in with a code sent to it. Your balances, history and identity check are as they were. Choose your username again, and set up your authenticator app, Google and wallet again if you use them. If you did not ask for this, contact support now."
         }
       },
       "announcement": {

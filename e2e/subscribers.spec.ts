@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 
-import { expect, test } from '@playwright/test';
+import { expect, test, type Page } from '@playwright/test';
 
 import {
   apiSession,
@@ -30,6 +30,20 @@ for (const locale of locales) {
   const s = messages[locale].admin.subscribers;
   const trades = messages[locale].trades;
   const appCode = messages[locale].admin.trades.appCode;
+
+  /** Signs in with a code sent to the address, without a password. */
+  const signInWithCode = async (page: Page, email: string) => {
+    const t = messages[locale].auth.signIn;
+    await standInForTurnstile(page);
+    await openSignIn(page, locale);
+    await page.getByRole('button', { name: t.useCode }).click();
+    await expectSendable(page, t.sendCode);
+    await page.getByLabel(t.email).fill(email);
+    const since = new Date(Date.now() - 1000);
+    await page.getByRole('button', { name: t.sendCode }).click();
+    await page.getByLabel(t.code, { exact: true }).fill(await readCode(email, since));
+    await page.getByRole('button', { name: t.verify }).click();
+  };
 
   test.describe(`${locale}: subscribers`, () => {
     test.use({
@@ -213,17 +227,17 @@ for (const locale of locales) {
         `insert into public.user_roles (user_id, role_key) values ('${userId(adminEmail)}', 'owner')`,
       );
       const totp = await addAuthenticator(admin, locale);
-      const replaces = locale === 'en';
-      if (replaces) {
+      const under = locale === 'en';
+      if (under) {
         sql(`insert into public.user_suspensions (user_id, request_id, reason, created_by)
           values ('${user}', gen_random_uuid(), 'Shared account', '${userId(adminEmail)}')`);
       }
       await admin.goto(localized(locale, `/admin/subscribers/${user}`));
 
       // Frozen: the profile says so, and the subscriber's browser is sent to the notice. In
-      // English the account was already suspended from trades, which the freeze replaces.
+      // English the account was already suspended from trades, which outlives the freeze.
       const suspend = admin.getByTestId('suspend-form');
-      if (replaces) await expect(suspend.getByText(s.suspension.freezeReplaces)).toBeVisible();
+      if (under) await expect(suspend.getByText(s.suspension.freezeOver)).toBeVisible();
       else await suspend.getByTestId('suspension-kind-freeze').check();
       await suspend.getByLabel(s.suspension.reason).fill('Account under review');
       await suspend.getByLabel(appCode, { exact: true }).fill(await freshCode(totp));
@@ -231,7 +245,7 @@ for (const locale of locales) {
       await expect(admin.getByText(s.done.frozen)).toBeVisible({ timeout: 15_000 });
       await expect(admin.getByTestId('subscriber-suspended')).toHaveText(s.frozenTag);
       await expect(admin.getByTestId('suspension-scope')).toHaveText(
-        replaces
+        under
           ? [s.suspension.scopes.full, s.suspension.scopes.trading]
           : [s.suspension.scopes.full],
       );
@@ -242,12 +256,19 @@ for (const locale of locales) {
       await expect(page.getByTestId('suspended-title')).toBeVisible();
       await expect(page.getByText('Account under review')).toHaveCount(0);
 
-      // Lifted: the profile is back to normal.
+      // Lifted: the profile is back to normal, once the suspension under it is lifted too.
       const lift = admin.getByTestId('lift-form');
-      await lift.getByLabel(s.suspension.liftReason).fill('Reviewed, all clear');
-      await lift.getByLabel(appCode, { exact: true }).fill(await freshCode(totp));
-      await lift.getByRole('button', { name: s.suspension.lift }).click();
-      await expect(admin.getByText(s.done.lifted)).toBeVisible({ timeout: 15_000 });
+      const liftOne = async () => {
+        await lift.getByLabel(s.suspension.liftReason).fill('Reviewed, all clear');
+        await lift.getByLabel(appCode, { exact: true }).fill(await freshCode(totp));
+        await lift.getByRole('button', { name: s.suspension.lift }).click();
+        await expect(admin.getByText(s.done.lifted)).toBeVisible({ timeout: 15_000 });
+      };
+      await liftOne();
+      if (under) {
+        await expect(admin.getByTestId('subscriber-suspended')).toHaveText(s.suspendedTag);
+        await liftOne();
+      }
       await expect(admin.getByTestId('subscriber-not-suspended')).toBeVisible();
       // Signing in works again after the lift.
       await signInWithEmail(page, locale, email);
@@ -265,13 +286,14 @@ for (const locale of locales) {
       await adminContext.close();
     });
 
-    test("close an account at the subscriber's request", async ({
+    test("close an account at the subscriber's request, reopen it, close it again", async ({
       page,
       context,
       browser,
     }, testInfo) => {
       test.skip(testInfo.project.name === 'mobile-chromium', 'covered by the other two projects');
-      test.setTimeout(300_000);
+      test.setTimeout(360_000);
+      const auth = messages[locale].auth;
 
       await standInForGoogle(context);
       const email = newEmail('closing');
@@ -290,30 +312,34 @@ for (const locale of locales) {
         `insert into public.user_roles (user_id, role_key) values ('${userId(adminEmail)}', 'owner')`,
       );
       const totp = await addAuthenticator(admin, locale);
-      const ticket =
+      const newTicket = () =>
         sql(`insert into public.support_tickets (user_id, request_id, category, subject)
         values ('${user}', gen_random_uuid(), 'account', 'Please close my account') returning id`);
       await admin.goto(localized(locale, `/admin/subscribers/${user}`));
 
-      // Closed on the subscriber's ticket: recorded on the profile, the address removed.
-      const close = admin.getByTestId('close-account-form');
-      await expect(close.getByRole('button', { name: s.close.submit })).toBeEnabled();
-      await close.getByLabel(s.address.ticket).fill(ticket);
-      await close.getByLabel(s.close.reason).fill('Asked in their ticket');
-      await close.getByLabel(appCode, { exact: true }).fill(await freshCode(totp));
-      await close.getByRole('button', { name: s.close.submit }).click();
-      // The success message passes once the refreshed page puts the closure's record in the
-      // form's place, so either counts; the reload below checks the record. On a refusal, fail
-      // with what the screen said. Only alerts with text: Next.js keeps an empty one for its
-      // route announcer.
+      // Next.js keeps an empty alert for its route announcer: only alerts with text count.
       const refusal = admin.getByRole('alert').filter({ hasText: /\S/ });
-      await expect(
-        admin.getByText(s.done.closed).or(admin.getByTestId('account-closure')).or(refusal),
-      ).toBeVisible({ timeout: 15_000 });
-      expect(await refusal.allInnerTexts()).toEqual([]);
-      await admin.reload();
-      await expect(admin.getByTestId('subscriber-closed')).toHaveText(s.closedTag);
-      await expect(admin.getByTestId('account-closure')).toContainText('Asked in their ticket');
+      const close = async (reason: string) => {
+        const form = admin.getByTestId('close-account-form');
+        await expect(form.getByRole('button', { name: s.close.submit })).toBeEnabled();
+        await form.getByLabel(s.address.ticket).fill(newTicket());
+        await form.getByLabel(s.close.reason).fill(reason);
+        await form.getByLabel(appCode, { exact: true }).fill(await freshCode(totp));
+        await form.getByRole('button', { name: s.close.submit }).click();
+        // The success message passes once the refreshed page puts the closure's record in the
+        // form's place, so either counts; the reload checks the record. On a refusal, fail with
+        // what the screen said.
+        await expect(
+          admin.getByText(s.done.closed).or(admin.getByTestId('account-closure')).or(refusal),
+        ).toBeVisible({ timeout: 15_000 });
+        expect(await refusal.allInnerTexts()).toEqual([]);
+        await admin.reload();
+        await expect(admin.getByTestId('subscriber-closed')).toHaveText(s.closedTag);
+        await expect(admin.getByTestId('account-closure')).toContainText(reason);
+      };
+
+      // Closed on the subscriber's ticket: recorded on the profile, the address removed.
+      await close('Asked in their ticket');
       expect(sql(`select coalesce(email, 'none') from auth.users where id = '${user}'`)).toBe(
         'none',
       );
@@ -326,6 +352,32 @@ for (const locale of locales) {
       await context.clearCookies({ name: 'mtp-standing' });
       await page.goto(localized(locale, '/real/trades'));
       await expect(page).toHaveURL(/sign-in/);
+
+      // Reopened with a new email: the emailed code opens the same account.
+      const returned = newEmail('returned');
+      const reopen = admin.getByTestId('reopen-account-form');
+      await expect(reopen.getByRole('button', { name: s.close.reopen.submit })).toBeEnabled();
+      await reopen.getByLabel(s.security.email.label).fill(returned);
+      await reopen.getByLabel(s.close.reason).fill('Asked to come back');
+      await reopen.getByLabel(appCode, { exact: true }).fill(await freshCode(totp));
+      await reopen.getByRole('button', { name: s.close.reopen.submit }).click();
+      await expect(
+        admin.getByText(s.done.reopened).or(admin.getByTestId('close-account-form')).or(refusal),
+      ).toBeVisible({ timeout: 15_000 });
+      expect(await refusal.allInnerTexts()).toEqual([]);
+      await admin.reload();
+      await expect(admin.getByTestId('subscriber-closed')).toHaveCount(0);
+      await expect(admin.getByTestId('account-actions')).toContainText('Asked to come back');
+      await signInWithCode(page, returned);
+      await expect(page.getByRole('heading', { name: auth.password.setTitle })).toBeVisible();
+      expect(sql(`select count(*) from auth.sessions where user_id = '${user}'`)).toBe('1');
+
+      // And closed a second time.
+      await close('Asked once more');
+      expect(sql(`select count(*) from auth.sessions where user_id = '${user}'`)).toBe('0');
+      expect(sql(`select count(*) from public.account_closures where user_id = '${user}'`)).toBe(
+        '2',
+      );
       await adminContext.close();
     });
 
@@ -394,15 +446,7 @@ for (const locale of locales) {
 
       // The way in that is left really works; the account then chooses a password.
       await standInForGoogle(context);
-      await standInForTurnstile(page);
-      await openSignIn(page, locale);
-      await page.getByRole('button', { name: auth.signIn.useCode }).click();
-      await expectSendable(page, auth.signIn.sendCode);
-      await page.getByLabel(auth.signIn.email).fill(email);
-      const since = new Date(Date.now() - 1000);
-      await page.getByRole('button', { name: auth.signIn.sendCode }).click();
-      await page.getByLabel(auth.signIn.code, { exact: true }).fill(await readCode(email, since));
-      await page.getByRole('button', { name: auth.signIn.verify }).click();
+      await signInWithCode(page, email);
       await expect(page.getByRole('heading', { name: auth.password.setTitle })).toBeVisible();
       expect(sql(`select count(*) from auth.sessions where user_id = '${user}'`)).toBe('1');
     });

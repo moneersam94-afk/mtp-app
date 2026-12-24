@@ -97,6 +97,20 @@ for (const locale of locales) {
         'E2E payout',
       );
 
+      // The minimum deposit. One run changes it, because every run shares the setting.
+      const minimum = page.getByRole('region', { name: w.controls.minimum.title });
+      await minimum.getByLabel(w.controls.minimum.amount, { exact: true }).fill('1.0000001');
+      await minimum.getByRole('button', { name: w.controls.minimum.submit }).click();
+      await expect(minimum.getByText(w.controls.minimum.amountError)).toBeVisible();
+      if (locale === 'ar' && !test.info().project.name.includes('mobile')) {
+        await minimum.getByLabel(w.controls.minimum.amount, { exact: true }).fill('0');
+        await minimum.getByLabel(t.trades.reason, { exact: true }).fill('E2E no minimum');
+        await minimum.getByLabel(t.trades.appCode, { exact: true }).fill(await freshCode(totp));
+        await minimum.getByRole('button', { name: w.controls.minimum.submit }).click();
+        await settled(minimum.getByText(w.controls.minimum.saved), minimum);
+        await expect(minimum.getByTestId('minimum-deposit')).toHaveText(w.controls.minimum.none);
+      }
+
       const address = hex(20);
       const { user, id } = await waitingWithdrawal(address);
 

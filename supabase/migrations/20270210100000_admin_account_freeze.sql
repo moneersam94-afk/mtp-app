@@ -91,6 +91,23 @@ as $$
   );
 $$;
 
+-- Until when Supabase Auth must refuse the account, read from its records: the end of the
+-- freeze in force ("no end" is a hundred years), or null when it may sign in. Every action that
+-- changes auth.users.banned_until writes this answer and nothing else, so none of them can
+-- open an account that another record keeps shut.
+create function private.sign_in_ban(p_user uuid)
+returns timestamptz
+language sql
+stable
+security definer
+set search_path = ''
+as $$
+  select pg_catalog.max(coalesce(s.ends_at, pg_catalog.now() + interval '100 years'))
+  from public.user_suspensions s
+  where s.user_id = p_user and s.scope = 'full' and s.lifted_at is null
+    and (s.ends_at is null or s.ends_at > pg_catalog.now());
+$$;
+
 -- Ends every session of the account: no refresh, and the tokens already issued are refused
 -- by private.require_user through the revoked list until they expire (one hour). Returns
 -- how many sessions there were.
@@ -169,9 +186,9 @@ create trigger refuse_frozen before update of status on public.withdrawals
 -- Actions ---------------------------------------------------------------------------------
 
 -- Freezes an account (fresh two-factor code, a reason, an optional end). A trading
--- suspension in force is replaced in the same step: marked lifted, so that lifting the
--- freeze leaves nothing behind. Returns the suspension's id; the same request id returns
--- it again.
+-- suspension in force is left as it is (owner's decision of 2026-12-24): it stands again, until
+-- its own end, once the freeze ends or is lifted. Returns the suspension's id; the same request
+-- id returns it again.
 create function public.freeze_account(p_user uuid, p_reason text, p_ends_at timestamptz, p_request_id uuid)
 returns bigint
 language plpgsql
@@ -181,8 +198,6 @@ as $$
 declare
   why text;
   done public.user_suspensions;
-  replaced public.user_suspensions;
-  replaced_reason text;
   new_id bigint;
   ended integer;
 begin
@@ -198,31 +213,19 @@ begin
   if p_ends_at is not null and p_ends_at <= pg_catalog.now() then
     raise exception 'The end must be in the future' using errcode = 'invalid_parameter_value', hint = 'ends_at';
   end if;
-  if private.is_frozen(p_user) then
+  if exists (
+    select 1 from public.user_suspensions s
+    where s.user_id = p_user and s.scope = 'full' and s.lifted_at is null
+      and (s.ends_at is null or s.ends_at > pg_catalog.now())
+  ) then
     raise exception 'This account is already frozen' using errcode = 'PT409', hint = 'already_suspended';
   end if;
 
   insert into public.user_suspensions (user_id, request_id, reason, ends_at, created_by, scope)
   values (p_user, p_request_id, why, p_ends_at, auth.uid(), 'full')
   returning id into new_id;
-  -- The lift gets its own request id: with the freeze's, a later lift sent with that same id
-  -- would find this row, answer "done" and leave the account frozen.
-  replaced_reason := 'Replaced by freeze ' || new_id;
-  update public.user_suspensions x
-  set lifted_at = pg_catalog.now(), lifted_by = auth.uid(), lift_reason = replaced_reason,
-    lift_request_id = pg_catalog.gen_random_uuid()
-  where x.user_id = p_user and x.id <> new_id and x.lifted_at is null
-    and (x.ends_at is null or x.ends_at > pg_catalog.now())
-  returning x.* into replaced;
-  if found then
-    perform private.audit('subscriber.lift_suspension', 'user', p_user::text,
-      pg_catalog.jsonb_build_object('suspension_id', replaced.id, 'ends_at', replaced.ends_at,
-        'scope', replaced.scope),
-      pg_catalog.jsonb_build_object('replaced_by', new_id), replaced_reason);
-  end if;
   -- Supabase Auth ends the ban on its own at the freeze's end.
-  update auth.users set banned_until = coalesce(p_ends_at, pg_catalog.now() + interval '100 years')
-  where id = p_user;
+  update auth.users set banned_until = private.sign_in_ban(p_user) where id = p_user;
   ended := private.revoke_user_sessions(p_user);
   insert into public.notification_outbox (user_id, event, payload, dedupe_key)
   values (p_user, 'account.suspended', pg_catalog.jsonb_build_object('ends_at', p_ends_at, 'scope', 'full'),
@@ -233,8 +236,9 @@ begin
 end;
 $$;
 
--- Lifts the account's suspension (fresh two-factor code and a reason). Lifting a freeze
--- also needs accounts.control and lets the account sign in again. Returns the lifted
+-- Lifts the account's latest suspension in force (fresh two-factor code and a reason). Lifting
+-- a freeze also needs accounts.control and lets the account sign in again; a trading suspension
+-- under it stays, is told to the user, and is lifted by a second call. Returns the lifted
 -- suspension's id; the same request id returns it again.
 create or replace function public.lift_suspension(p_user uuid, p_reason text, p_request_id uuid)
 returns bigint
@@ -245,6 +249,7 @@ as $$
 declare
   why text := nullif(pg_catalog.btrim(coalesce(p_reason, '')), '');
   s public.user_suspensions;
+  rest public.user_suspensions;
 begin
   perform private.require_permission('subscribers.manage', true);
   if p_request_id is null or p_user is null then
@@ -275,14 +280,23 @@ begin
   end if;
   if s.scope = 'full' then
     perform private.require_permission('accounts.control', true);
-    update auth.users set banned_until = null where id = p_user;
   end if;
 
   update public.user_suspensions
   set lifted_at = pg_catalog.now(), lifted_by = auth.uid(), lift_reason = why, lift_request_id = p_request_id
   where id = s.id;
+  if s.scope = 'full' then
+    update auth.users set banned_until = private.sign_in_ban(p_user) where id = p_user;
+  end if;
+  select * into rest from public.user_suspensions x
+  where x.user_id = p_user and x.lifted_at is null
+    and (x.ends_at is null or x.ends_at > pg_catalog.now())
+  order by x.id desc
+  limit 1;
   insert into public.notification_outbox (user_id, event, payload, dedupe_key)
-  values (p_user, 'account.unsuspended', '{}'::jsonb, 'account.unsuspended:' || s.id);
+  values (p_user, 'account.unsuspended',
+    pg_catalog.jsonb_build_object('still_suspended', rest.id is not null, 'ends_at', rest.ends_at),
+    'account.unsuspended:' || s.id);
   perform private.audit('subscriber.lift_suspension', 'user', p_user::text,
     pg_catalog.jsonb_build_object('suspension_id', s.id, 'ends_at', s.ends_at, 'scope', s.scope), null, why);
   return s.id;
@@ -377,6 +391,7 @@ $$;
 revoke all on public.admin_account_actions from public, anon, authenticated, service_role;
 
 revoke all on function private.is_frozen(uuid) from public, anon, authenticated, service_role;
+revoke all on function private.sign_in_ban(uuid) from public, anon, authenticated, service_role;
 revoke all on function private.revoke_user_sessions(uuid) from public, anon, authenticated, service_role;
 revoke all on function private.require_account_action(uuid, text, uuid) from public, anon, authenticated, service_role;
 revoke all on function private.refuse_frozen_payout() from public, anon, authenticated, service_role;
