@@ -254,6 +254,9 @@ for (const locale of locales) {
       // A new username: shown on the profile, the subscriber is told.
       const name = `${locale}x${Date.now().toString(36)}`;
       const rename = admin.getByTestId('change-username-form');
+      // Pressed with nothing filled in, the form says so. This also waits until the page runs.
+      await rename.getByRole('button', { name: s.security.username.button }).click();
+      await expect(rename.getByRole('alert')).toHaveText(s.errors.usernameInvalid);
       await rename.getByLabel(s.security.username.label).fill(name);
       await rename.getByLabel(s.security.reason).fill('Rude name, ticket 7');
       await rename.getByLabel(appCode, { exact: true }).fill(await freshCode(totp));
@@ -265,6 +268,7 @@ for (const locale of locales) {
       // A new email: recorded, both addresses told, withdrawals held.
       const moved = newEmail('moved-to');
       const change = admin.getByTestId('change-email-form');
+      await expect(change.getByRole('button', { name: s.security.email.button })).toBeEnabled();
       await change.getByLabel(s.security.email.label).fill(moved);
       await change.getByLabel(s.security.reason).fill('Lost mailbox, ticket 8');
       await change.getByLabel(appCode, { exact: true }).fill(await freshCode(totp));
