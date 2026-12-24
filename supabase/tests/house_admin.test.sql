@@ -443,6 +443,12 @@ select is(
 -- Owner's decision of 2026-12-24: a correction in the person's favour still reaches it.
 select pg_temp.nobody();
 select pg_temp.close(5, '100000');
+-- What was put on hold above comes back, so nothing is left anywhere.
+select private.post_transaction('withdrawal_hold', 'test:drain-back', jsonb_build_array(
+  jsonb_build_object('account', private.ledger_account('pending_withdrawal', pg_temp.u('a1')),
+    'amount', pg_temp.bal('pending_withdrawal', pg_temp.u('a1'))::text),
+  jsonb_build_object('account', private.ledger_account('available', pg_temp.u('a1')),
+    'amount', (-pg_temp.bal('pending_withdrawal', pg_temp.u('a1')))::text)));
 select pg_temp.owner();
 select public.admin_adjust_balance(pg_temp.u('a1'), 'debit', pg_temp.bal('available', pg_temp.u('a1'))::text,
   'owner_capital', 'Paid out', gen_random_uuid());
