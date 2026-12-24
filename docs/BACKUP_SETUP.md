@@ -78,6 +78,8 @@ age-keygen -o restore-test.key
 | `BACKUP_BUCKET` | اسم الـ bucket |
 | `BACKUP_S3_ENDPOINT` و`BACKUP_S3_REGION` | من الخطوة 2 |
 | `STORAGE_S3_ENDPOINT` و`STORAGE_S3_REGION` | من الخطوة 3 |
+| `SUPABASE_URL` | رابط المشروع `https://<ref>.supabase.co` |
+| `SUPABASE_PUBLISHABLE_KEY` | المفتاح العام `sb_publishable_...` (Settings → API Keys). يقرأ به اختبار الاستعادة إصدارَي Auth وStorage في Supabase المستضاف ليشغّل القاعدة المؤقتة عليهما |
 
 ## 6. التشغيل
 
