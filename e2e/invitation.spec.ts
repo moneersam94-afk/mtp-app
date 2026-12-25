@@ -36,6 +36,8 @@ for (const locale of locales) {
 
       // A look around first: the code waits in its cookie.
       await page.getByRole('link', { name: t.howItWorks }).first().click();
+      // The link leaves for the landing page: arrive before going on.
+      await expect(page).toHaveURL(/#how$/);
       await page.goto(localized(locale, '/sign-up'));
       await expect(page.getByLabel(auth.signIn.referralCode)).toHaveValue(code);
     });
