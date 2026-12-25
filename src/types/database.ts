@@ -6744,6 +6744,7 @@ export type Database = {
         Args: { p_status?: string };
         Returns: {
           address: string;
+          address_set_by_admin: boolean;
           address_since: string;
           amount: string;
           approved_at: string;
@@ -6764,6 +6765,7 @@ export type Database = {
           sent_before: number;
           status: string;
           tx_hash: string;
+          user_frozen: boolean;
           user_id: string;
           user_level: string;
           user_paused: boolean;
@@ -6865,6 +6867,15 @@ export type Database = {
           p_request_id: string;
         };
         Returns: undefined;
+      };
+      admin_revoke_withdrawal_address: {
+        Args: {
+          p_reason: string;
+          p_request_id: string;
+          p_ticket_id: number;
+          p_user: string;
+        };
+        Returns: number;
       };
       admin_save_academy_item: {
         Args: {
@@ -7077,6 +7088,16 @@ export type Database = {
         };
         Returns: undefined;
       };
+      admin_set_withdrawal_address: {
+        Args: {
+          p_address: string;
+          p_reason: string;
+          p_request_id: string;
+          p_ticket_id: number;
+          p_user: string;
+        };
+        Returns: number;
+      };
       admin_sign_out_everywhere: {
         Args: { p_reason: string; p_request_id: string; p_user: string };
         Returns: number;
@@ -7149,6 +7170,7 @@ export type Database = {
         Args: { p_amount: string; p_reason: string; p_request_id: string };
         Returns: number;
       };
+      admin_withdrawal_address: { Args: { p_user: string }; Returns: Json };
       admin_withdrawal_batch_csv: {
         Args: { p_batch_id: number };
         Returns: string;

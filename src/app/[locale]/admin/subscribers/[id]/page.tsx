@@ -11,6 +11,8 @@ import {
   ChangeUsernameForm,
   PictureActions,
   ResetTwoFactorForm,
+  RevokeAddressForm,
+  SetAddressForm,
   ReviewFlagForm,
   SessionActions,
   SuspensionActions,
@@ -29,6 +31,7 @@ import {
   type AccountStanding,
   type DeviceReport,
   type SubscriberProfile,
+  type WithdrawalAddress,
 } from '@/lib/admin/subscribers';
 import { avatarUrl } from '@/lib/avatar';
 import type { KycStatus } from '@/lib/kyc';
@@ -47,6 +50,8 @@ const ACCOUNT_ACTIONS = [
   'unlink_wallet',
   'change_email',
   'change_username',
+  'set_address',
+  'revoke_address',
 ] as const;
 const isAccountAction = (action: string): action is (typeof ACCOUNT_ACTIONS)[number] =>
   (ACCOUNT_ACTIONS as readonly string[]).includes(action);
@@ -74,10 +79,8 @@ export default async function Page({ params }: Props) {
   const userId = readUserId((await params).id);
   if (!userId) notFound();
   const t = await getTranslations({ locale, namespace: 'admin.subscribers' });
-  const [{ profile, devices, standing, failed }, member] = await Promise.all([
-    loadSubscriber(userId),
-    loadMemberStanding(userId),
-  ]);
+  const [{ profile, devices, standing, address, addressFailed, failed }, member] =
+    await Promise.all([loadSubscriber(userId), loadMemberStanding(userId)]);
 
   return (
     <>
@@ -94,6 +97,8 @@ export default async function Page({ params }: Props) {
           profile={profile}
           devices={devices}
           standing={standing}
+          address={address}
+          addressFailed={addressFailed}
           member={member}
           locale={locale}
           t={t}
@@ -107,6 +112,8 @@ async function Profile({
   profile,
   devices,
   standing,
+  address,
+  addressFailed,
   member,
   locale,
   t,
@@ -114,6 +121,8 @@ async function Profile({
   profile: SubscriberProfile;
   devices: DeviceReport | null;
   standing: AccountStanding | null;
+  address: WithdrawalAddress | null;
+  addressFailed: boolean;
   member: { standing: MemberStanding | null; changes: MemberChange[]; failed: boolean };
   locale: Locale;
   t: T;
@@ -352,6 +361,39 @@ async function Profile({
         <ChangeEmailForm userId={account.id} google={linked?.google ?? []} />
         <h3 className="font-semibold">{t('security.username.title')}</h3>
         <ChangeUsernameForm userId={account.id} />
+      </Card>
+
+      <Card title={t('sections.address')} id="address">
+        {address ? (
+          <div className="flex flex-col gap-1" data-testid="withdrawal-address">
+            <span>
+              {t('address.current')}: <bdi dir="ltr">{address.address}</bdi>
+            </span>
+            {address.set_by_admin && (
+              <span>
+                <Tag>{t('address.setByAdmin')}</Tag>
+              </span>
+            )}
+            {address.frozen_until && (
+              <span className="text-sm text-muted-foreground">
+                {t.rich('address.frozenUntil', {
+                  when: () => <LocalTime iso={address.frozen_until as string} locale={locale} />,
+                })}
+              </span>
+            )}
+            {address.locked && <Notice title={t('address.locked')} />}
+          </div>
+        ) : (
+          !addressFailed && <p className="text-muted-foreground">{t('address.none')}</p>
+        )}
+        <h3 className="font-semibold">{t('address.set.title')}</h3>
+        <SetAddressForm userId={account.id} />
+        {address && (
+          <>
+            <h3 className="font-semibold">{t('address.revoke.title')}</h3>
+            <RevokeAddressForm userId={account.id} />
+          </>
+        )}
       </Card>
 
       <Card title={t('sections.picture')} id="picture">

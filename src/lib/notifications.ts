@@ -31,6 +31,8 @@ export const notificationEvents = [
   'kyc.rejected',
   'kyc.revoked',
   'withdrawal.address_approved',
+  'withdrawal.address_set',
+  'withdrawal.address_revoked',
   'withdrawal.address_rejected',
   'deposit.credited',
   'deposit.held',
@@ -308,6 +310,10 @@ export function notificationParts(event: string, raw: unknown): NotificationPart
     case 'kyc.revoked':
     case 'withdrawal.address_rejected':
       return parts({ reason });
+    case 'withdrawal.address_set':
+      return parts({ address: titled(payload, 'address') }, payload.frozen_until);
+    case 'withdrawal.address_revoked':
+      return parts({ address: titled(payload, 'address') });
     case 'withdrawal.address_approved':
       return parts(
         { hasFreeze: moment(payload.frozen_until) ? 'yes' : 'no' },

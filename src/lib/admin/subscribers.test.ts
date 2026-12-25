@@ -9,6 +9,7 @@ import {
   readSearch,
   readUserId,
   subscriberErrorKey,
+  readWithdrawalAddress,
 } from './subscribers';
 
 const profile = {
@@ -51,6 +52,12 @@ describe('a refusal from the database', () => {
     [{ code: 'PT409', hint: 'same_username' }, 'sameUsername'],
     [{ code: '22023', hint: 'email' }, 'emailInvalid'],
     [{ code: '22023', hint: 'invalid' }, 'usernameInvalid'],
+    [{ code: '22023', hint: 'ticket' }, 'ticket'],
+    [{ code: '22023', hint: 'address_format' }, 'addressFormat'],
+    [{ code: '22023', hint: 'address_blocked' }, 'addressBlocked'],
+    [{ code: 'PT409', hint: 'address_locked' }, 'addressLocked'],
+    [{ code: 'PT409', hint: 'same_address' }, 'sameAddress'],
+    [{ code: 'PT409', hint: 'no_address' }, 'noAddress'],
     [{ code: 'PT409', hint: 'something_else' }, 'generic'],
     [{ code: '22023', hint: 'reason' }, 'reason'],
     [{ code: '22023', hint: 'ends_at' }, 'endsAt'],
@@ -170,5 +177,28 @@ describe('the account standing', () => {
       expect(odd).not.toBeNull();
       expect(odd?.linked).toBeUndefined();
     }
+  });
+});
+
+describe('the withdrawal address', () => {
+  const address = {
+    address: '0x' + 'ab'.repeat(20),
+    approved_at: '2027-02-12T10:00:00Z',
+    frozen_until: null,
+    set_by_admin: true,
+    locked: false,
+  };
+
+  it('reads what the database returns', () => {
+    expect(readWithdrawalAddress(address)).toEqual(address);
+    expect(
+      readWithdrawalAddress({ ...address, frozen_until: '2027-02-14T10:00:00Z' }),
+    ).not.toBeNull();
+  });
+
+  it('refuses anything else', () => {
+    expect(readWithdrawalAddress(null)).toBeNull();
+    expect(readWithdrawalAddress({ ...address, set_by_admin: 'yes' })).toBeNull();
+    expect(readWithdrawalAddress({ ...address, frozen_until: 5 })).toBeNull();
   });
 });
