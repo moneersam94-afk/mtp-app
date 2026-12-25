@@ -12,7 +12,8 @@
 --   then treated as frozen everywhere, and the app shows the sign-in page.
 -- * Removes what points to the person and is not a financial or legal record: the email
 --   address, phone, sign-up details, username, picture, push subscriptions and the full IP
---   addresses of their devices.
+--   addresses of their devices. Their choice to appear in the landing page's activity list
+--   ends too: after a reopening they choose again (owner's decision of 2026-12-25).
 -- * Keeps, unchanged: the ledger, deposits, withdrawals and their addresses, trades and
 --   positions, support tickets, identity checks and their documents, the audit log and
 --   device fingerprints. These stay for the legal retention period, which the owner's lawyer
@@ -313,7 +314,8 @@ begin
   values (p_user, 'account.closed', '{}'::jsonb, 'account.closed:' || closure);
 
   -- What points to the person.
-  update public.profiles set username = null, avatar_path = null where id = p_user;
+  update public.profiles set username = null, avatar_path = null, show_in_activity = false
+  where id = p_user;
   update public.device_sightings s set ip = null, ip_cleared_at = pg_catalog.now()
   where s.user_id = p_user and s.ip is not null;
   update auth.users
