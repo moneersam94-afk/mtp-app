@@ -109,6 +109,23 @@ for (const locale of locales) {
         await minimum.getByRole('button', { name: w.controls.minimum.submit }).click();
         await settled(minimum.getByText(w.controls.minimum.saved), minimum);
         await expect(minimum.getByTestId('minimum-deposit')).toHaveText(w.controls.minimum.none);
+
+        // Pausing all withdrawals. The database must accept the click, but a real pause would
+        // break the tests running beside this one, so the value is turned back on its way.
+        const sent: unknown[] = [];
+        await page.route('**/rest/v1/rpc/set_settings', async (route) => {
+          const body = route.request().postDataJSON() as { p_changes: { value: unknown }[] };
+          sent.push(...body.p_changes.map((change) => change.value));
+          body.p_changes = body.p_changes.map((change) => ({ ...change, value: false }));
+          await route.continue({ postData: body });
+        });
+        const pause = page.getByRole('region', { name: w.controls.pause.title });
+        await pause.getByLabel(t.trades.reason, { exact: true }).fill('E2E pause');
+        await pause.getByLabel(t.trades.appCode, { exact: true }).fill(await freshCode(totp));
+        await pause.getByRole('button', { name: w.controls.pause.pause }).click();
+        await settled(pause.getByText(w.controls.pause.paused), pause);
+        expect(sent).toEqual([true]);
+        await page.unroute('**/rest/v1/rpc/set_settings');
       }
 
       const address = hex(20);
