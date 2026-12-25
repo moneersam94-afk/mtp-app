@@ -7,7 +7,7 @@ import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { Button } from '@/components/ui/button';
 import { Notice } from '@/components/ui/display';
 import { formatLocalTime } from '@/components/wallet/local-time';
-import { CodeField } from '@/components/ui/field';
+import { Checkbox, CodeField } from '@/components/ui/field';
 import { useRouter } from '@/i18n/navigation';
 import type { Locale } from '@/i18n/routing';
 import { useReady } from '@/lib/use-ready';
@@ -37,8 +37,11 @@ export function UsernameForm({
   mode,
   next,
   submitLabel,
+  askActivity = false,
 }: {
   mode: 'choose' | 'change';
+  /** The welcome page also asks whether to appear in the landing page's activity list. */
+  askActivity?: boolean;
   /** Where the welcome page leads once a name is chosen. */
   next?: string;
   submitLabel: string;
@@ -51,6 +54,8 @@ export function UsernameForm({
   const [refused, setRefused] = useState<{ key: UsernameErrorKey; at: string | null } | null>(null);
   const [saved, setSaved] = useState(false);
   const [busy, setBusy] = useState(false);
+  // Off until the person ticks it: the list shows only people who chose to appear.
+  const [showActivity, setShowActivity] = useState(false);
   const ready = useReady();
   const [requestId, setRequestId] = useState(() => crypto.randomUUID());
   const latest = useRef('');
@@ -105,6 +110,10 @@ export function UsernameForm({
       setRequestId(crypto.randomUUID());
       return;
     }
+    if (askActivity && showActivity) {
+      // Best effort: if it fails the person stays hidden, and can turn it on in settings.
+      await supabaseBrowser().rpc('set_my_activity_visibility', { p_show: true });
+    }
     if (mode === 'choose' && next) {
       // A full load, so the proxy reads the new name and the header shows it.
       window.location.assign(next);
@@ -154,6 +163,14 @@ export function UsernameForm({
           {status && <StatusLine status={status} label={statusLabel(t, status)} />}
         </p>
       </div>
+      {askActivity && (
+        <Checkbox
+          label={t('activity.choice')}
+          checked={showActivity}
+          onChange={(event) => setShowActivity(event.target.checked)}
+          data-testid="activity-choice"
+        />
+      )}
       {notice && <Notice kind="error" title={notice} />}
       {saved && <Notice title={t('page.saved')} />}
       <div>

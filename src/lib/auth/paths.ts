@@ -1,4 +1,5 @@
 import type { Locale } from '@/i18n/routing';
+import { isInvitePath } from '@/lib/auth/referral';
 
 /** The pages a visitor can open without an account. The landing page comes in 1.13. */
 export const SIGN_IN_PATH = '/sign-in';
@@ -34,14 +35,20 @@ export function isPublicPath(path: string): boolean {
 /** A certificate's public check and its preview image (redesign step 8b-2). */
 const CERTIFICATE_PATH = /^\/certificate\/[A-Za-z0-9-]{1,20}(\/image)?$/;
 
+/** The landing page's trust pages (task 1.13). */
+const TRUST_PATHS = new Set(['/about', '/risks', '/terms', '/privacy']);
+
 /**
- * Pages anyone can open: the sign-in and sign-up pages, the design preview, which shows
+ * Pages anyone can open: the sign-in and sign-up pages, the trust pages, an invitation, the
+ * design preview, which shows
  * only sample content and closes itself in production (see src/lib/design-page.ts), and a
  * certificate's check, which shows only what its holder chose to share.
  */
 export function isOpenPath(path: string): boolean {
   return (
     isPublicPath(path) ||
+    TRUST_PATHS.has(path) ||
+    isInvitePath(path) ||
     path === '/trading-rules' ||
     path === '/design' ||
     CERTIFICATE_PATH.test(path)

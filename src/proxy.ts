@@ -15,6 +15,7 @@ import {
   withLocale,
 } from '@/lib/auth/paths';
 import {
+  inviteCode,
   parseReferralCode,
   REFERRAL_COOKIE,
   REFERRAL_COOKIE_MAX_AGE_SECONDS,
@@ -29,7 +30,7 @@ import {
   readFingerprint,
   seenMark,
 } from '@/lib/devices';
-import { homePath, LOCALE_COOKIE, SPACE_COOKIE } from '@/lib/preferences';
+import { homePath, landingRedirect, LOCALE_COOKIE, SPACE_COOKIE } from '@/lib/preferences';
 import { takeRequestNetwork, type RequestNetwork } from '@/lib/request-network';
 import { supabasePublishableKey, supabaseUrl } from '@/lib/supabase/env';
 import type { Database } from '@/types/database';
@@ -165,11 +166,15 @@ export default async function proxy(request: NextRequest) {
     process.env.VERCEL === '1',
   );
   const { pathname, search, searchParams } = request.nextUrl;
-  const referralCode = parseReferralCode(searchParams.get('ref'));
+  // From ?ref=... on any page, or from an invitation page's own address (task 1.13).
+  const referralCode =
+    parseReferralCode(searchParams.get('ref')) ?? inviteCode(splitLocale(pathname).path);
   const refreshed: Cookie[] = [];
   let response: NextResponse;
   // The signed-in account a page is being opened for, if any.
   let opener: Session | null = null;
+  // The landing page, the same for every visitor without an account (task 1.13).
+  let landing = false;
 
   const home = homePath(pathname, {
     locale: request.cookies.get(LOCALE_COOKIE)?.value,
@@ -177,8 +182,23 @@ export default async function proxy(request: NextRequest) {
   });
 
   if (home) {
-    // "/" and "/en" lead to a space; that request is checked for sign-in in turn.
-    response = redirect(request, home, search);
+    const session = await readSession(request, refreshed);
+    const english = session.signedIn
+      ? null
+      : landingRedirect(pathname, {
+          locale: request.cookies.get(LOCALE_COOKIE)?.value,
+          acceptLanguage: request.headers.get('accept-language'),
+          userAgent: request.headers.get('user-agent'),
+        });
+    if (session.signedIn) {
+      // "/" and "/en" lead an account to a space; that request is checked in turn.
+      response = redirect(request, home, search);
+    } else if (english) {
+      response = redirect(request, english, search);
+    } else {
+      response = handleLocale(request);
+      landing = true;
+    }
   } else {
     const { locale, path } = splitLocale(pathname);
     const session = await readSession(request, refreshed);
@@ -235,6 +255,9 @@ export default async function proxy(request: NextRequest) {
       secure: request.nextUrl.protocol === 'https:',
     });
   }
+  // A cache may keep the landing page only when this answer sets no cookie of any kind, so
+  // it gets no device id either: the sign-up page sets one.
+  if (landing && refreshed.length === 0 && !referralCode) return response;
   // A random id for this browser (task 1.9d), kept 2 years. httpOnly: no script reads it.
   const knownDevice = readDeviceId(request.cookies.get(DEVICE_COOKIE)?.value);
   const deviceId = knownDevice ?? crypto.randomUUID();

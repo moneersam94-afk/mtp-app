@@ -18,6 +18,9 @@ const env = {
   DEVICE_SIGNING_SECRET: randomBytes(32).toString('hex'),
   // Cloudflare's published test key, which always passes.
   TURNSTILE_SITE_KEY: '1x00000000000000000000AA',
+  // Production after launch: open to search engines, so the checks below also prove that
+  // the app pages stay out of the index on their own.
+  SEARCH_INDEXING: 'on',
 };
 
 const build = spawnSync(process.execPath, [next, 'build'], { env, stdio: 'inherit' });
@@ -61,7 +64,10 @@ try {
     if (expected === 404 && body.includes('99,999,999,999,999'))
       failures.push(`${url}: leaks content`);
     if (response.headers.has('x-robots-tag'))
-      failures.push(`${url}: is hidden from search engines`);
+      failures.push(`${url}: the whole site is hidden from search engines`);
+    // Pages behind an account, and the sign-in page, are never listed.
+    if (expected === 200 && !/<meta name="robots" content="noindex, nofollow"/.test(body))
+      failures.push(`${url}: may be listed by search engines`);
   }
 } finally {
   server.kill();

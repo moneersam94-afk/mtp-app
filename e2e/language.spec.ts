@@ -17,18 +17,21 @@ test.describe('home redirect', () => {
   ];
 
   for (const { path, cookies, target } of cases) {
+    // Signed in: a visitor without an account sees the landing page (e2e/landing.spec.ts).
     test(`${path} with ${JSON.stringify(cookies)} leads to ${target}`, async ({
-      request,
+      context,
       baseURL,
     }) => {
-      const response = await request.get(path, {
+      await context.addCookies(
+        Object.entries(cookies).map(([name, value]) => ({
+          name,
+          value: encodeURIComponent(value),
+          url: baseURL!,
+        })),
+      );
+      const response = await context.request.get(path, {
         maxRedirects: 0,
-        headers: {
-          'Accept-Language': 'en-US',
-          Cookie: Object.entries(cookies)
-            .map(([name, value]) => `${name}=${encodeURIComponent(value)}`)
-            .join('; '),
-        },
+        headers: { 'Accept-Language': 'en-US' },
       });
       expect(response.status()).toBe(307);
       const location = new URL(response.headers()['location']!, baseURL);
