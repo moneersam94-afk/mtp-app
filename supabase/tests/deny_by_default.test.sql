@@ -213,6 +213,8 @@ select is_empty(
             'public.get_my_academy_certificates()',
             'public.claim_academy_certificate(bigint, text)',
             'public.get_academy_certificate(text)',
+            -- Who invites the visitor on /r/{code} (task 1.13): a chosen name and picture.
+            'public.get_inviter(text)',
             -- The demo space (redesign step 9a): virtual money only; each reads or changes
             -- the caller's own demo account. The admin's texts check their permission.
             'public.get_my_demo_wallet()',
@@ -350,6 +352,11 @@ select is_empty(
             'public.admin_get_casino_actions(integer, bigint)',
             'public.get_my_casino_seeds(text, integer)',
             'public.rotate_my_casino_seed(text, text)',
+            -- The landing page's activity list (task 1.13): a person's own opt-in, and the
+            -- list itself.
+            'public.get_my_activity_visibility()',
+            'public.set_my_activity_visibility(boolean)',
+            'public.get_recent_activity()',
             -- Step 5c-2: a person's own demo chips and Crown Roll bets.
             'public.get_my_casino_demo_wallet()',
             'public.get_casino_demo_roll_terms()',
@@ -420,9 +427,13 @@ select is_empty(
           from unnest(array[
             'public.password_sign_in_open(text)',
             'public.note_password_failure(text)',
+            -- Who invites the visitor on /r/{code} (task 1.13).
+            'public.get_inviter(text)',
             'public.get_published_house_rules()',
             -- The public check of an academy certificate (redesign step 8b-2).
             'public.get_academy_certificate(text)',
+            -- The landing page's activity list: opted-in usernames only (task 1.13).
+            'public.get_recent_activity()',
             -- The health probe behind /api/health (production plan). Reads nothing.
             'public.health_check()'
           ]) as signature
