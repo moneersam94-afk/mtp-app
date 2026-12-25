@@ -4,6 +4,7 @@ import { getTranslations } from 'next-intl/server';
 
 import { Crown } from '@/components/landing/crown';
 import { HowSteps } from '@/components/landing/how-steps';
+import { RecentActivity } from '@/components/landing/recent-activity';
 import { Rows } from '@/components/landing/rows';
 import { buttonStyles, ctaButton as cta } from '@/components/ui/button-styles';
 import { SpaceBadge } from '@/components/ui/display';
@@ -65,6 +66,14 @@ export default async function LandingPage({ params }: PageProps<'/[locale]'>) {
         </div>
         <p className="mt-6 max-w-xl text-sm text-pretty text-muted-foreground">{t('risk')}</p>
       </section>
+
+      <RecentActivity
+        labels={{
+          title: t('activity.title'),
+          joined: t('activity.joined'),
+          wentReal: t('activity.wentReal'),
+        }}
+      />
 
       <section
         id="how"
