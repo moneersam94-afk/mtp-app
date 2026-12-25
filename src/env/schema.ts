@@ -44,6 +44,9 @@ const schema = z.object({
   GOOGLE_CLIENT_ID: googleClientId.optional(),
   // Hosted passkeys are disabled until Supabase has the approved RP ID and origin.
   PASSKEYS_ENABLED: z.enum(['true', 'false']).optional(),
+  // "on" lets search engines index the landing and trust pages only (task 1.13); every
+  // other page stays noindex. Off when unset, whatever APP_ENV says.
+  SEARCH_INDEXING: z.enum(['on', 'off']).optional(),
   WEB3_ENABLED: z.enum(['true', 'false']).optional(),
   WEB3_DIRECT_DEPOSIT_ENABLED: z.enum(['true', 'false']).optional(),
   WALLETCONNECT_PROJECT_ID: z

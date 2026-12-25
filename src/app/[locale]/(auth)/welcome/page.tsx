@@ -83,7 +83,7 @@ export default async function WelcomePage({ params, searchParams }: Props) {
       {setup ? (
         <div className="rounded-2xl bg-card p-5">
           <NextIntlClientProvider messages={{ language, profile: messages }}>
-            <UsernameForm mode="choose" next={next} submitLabel={t('welcome.submit')} />
+            <UsernameForm mode="choose" next={next} submitLabel={t('welcome.submit')} askActivity />
           </NextIntlClientProvider>
         </div>
       ) : (

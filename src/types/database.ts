@@ -4723,6 +4723,7 @@ export type Database = {
           referral_code: string;
           referral_settled_at: string | null;
           referrer_id: string | null;
+          show_in_activity: boolean;
           username: string | null;
           username_changed_at: string | null;
         };
@@ -4734,6 +4735,7 @@ export type Database = {
           referral_code: string;
           referral_settled_at?: string | null;
           referrer_id?: string | null;
+          show_in_activity?: boolean;
           username?: string | null;
           username_changed_at?: string | null;
         };
@@ -4745,6 +4747,7 @@ export type Database = {
           referral_code?: string;
           referral_settled_at?: string | null;
           referrer_id?: string | null;
+          show_in_activity?: boolean;
           username?: string | null;
           username_changed_at?: string | null;
         };
@@ -7798,6 +7801,13 @@ export type Database = {
           key: string;
         }[];
       };
+      get_inviter: {
+        Args: { p_code: string };
+        Returns: {
+          avatar_path: string;
+          username: string;
+        }[];
+      };
       get_lesson_task: { Args: { p_lesson_id: number }; Returns: Json };
       get_level_rules: {
         Args: never;
@@ -7857,6 +7867,7 @@ export type Database = {
           username: string;
         }[];
       };
+      get_my_activity_visibility: { Args: never; Returns: boolean };
       get_my_auto_participation: {
         Args: never;
         Returns: {
@@ -8467,6 +8478,15 @@ export type Database = {
       };
       get_platform_notice: { Args: never; Returns: Json };
       get_published_house_rules: { Args: never; Returns: Json };
+      get_recent_activity: {
+        Args: never;
+        Returns: {
+          avatar_path: string;
+          happened_at: string;
+          kind: string;
+          username: string;
+        }[];
+      };
       get_settings: {
         Args: never;
         Returns: {
@@ -8984,6 +9004,10 @@ export type Database = {
       set_instrument_enabled: {
         Args: { p_enabled: boolean; p_key: string; p_reason: string };
         Returns: undefined;
+      };
+      set_my_activity_visibility: {
+        Args: { p_show: boolean };
+        Returns: boolean;
       };
       set_my_auto_participation: {
         Args: { p_enabled: boolean; p_instruments: string[]; p_percent: string };

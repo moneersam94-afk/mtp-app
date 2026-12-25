@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import { NextIntlClientProvider } from 'next-intl';
 import { getMessages, getTranslations } from 'next-intl/server';
 
+import { ActivityVisibility } from '@/components/account/activity-visibility';
 import { AvatarEditor } from '@/components/account/avatar-editor';
 import { UsernameForm } from '@/components/account/username-form';
 import { SettingsSubHeader } from '@/components/account/settings-frame';
@@ -25,7 +26,11 @@ export default async function ProfilePage({ params }: Props) {
   const t = await getTranslations({ locale, namespace: 'profile' });
   const back = await getTranslations({ locale, namespace: 'accountHub' });
   const supabase = await supabaseServer();
-  const [profile, claims] = await Promise.all([readMyProfile(), supabase.auth.getClaims()]);
+  const [profile, claims, activity] = await Promise.all([
+    readMyProfile(),
+    supabase.auth.getClaims(),
+    supabase.rpc('get_my_activity_visibility'),
+  ]);
   const userId = claims.data?.claims.sub;
   const { language, profile: messages } = await getMessages();
   const canChange = !profile?.nextChangeAt || new Date(profile.nextChangeAt) <= new Date();
@@ -80,6 +85,16 @@ export default async function ProfilePage({ params }: Props) {
               <UsernameForm mode="change" submitLabel={t('page.change')} />
             </div>
           </section>
+          {activity.data !== null && !activity.error && (
+            <section aria-labelledby="activity-title" className="flex flex-col gap-2">
+              <h2 id="activity-title" className="text-lg font-semibold">
+                {t('activity.title')}
+              </h2>
+              <div className="rounded-xl bg-card p-4">
+                <ActivityVisibility initial={activity.data} />
+              </div>
+            </section>
+          )}
         </NextIntlClientProvider>
       )}
     </>
