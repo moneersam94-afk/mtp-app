@@ -2,7 +2,7 @@ begin;
 
 create extension if not exists pgtap with schema extensions;
 
-select plan(47);
+select plan(50);
 
 -- Owner's decision of 2026-12-24: the admin keeps their actions on a closed account, none of
 -- them opens it by the way, and only the explicit reopening does. Then it can be closed again.
@@ -74,7 +74,7 @@ insert into auth.users (id, email, email_confirmed_at) values
   ('00000000-0000-4000-8000-0000000000f0', 'owner@example.test', now());
 select private.bootstrap_owner('00000000-0000-4000-8000-0000000000f0', 'Test owner');
 insert into public.username_claims (username, user_id) values ('alpha_two', pg_temp.u('a1'));
-update public.profiles set username = 'alpha_two' where id = pg_temp.u('a1');
+update public.profiles set username = 'alpha_two', show_in_activity = true where id = pg_temp.u('a1');
 insert into public.kyc_status (user_id, status) values (pg_temp.u('a1'), 'approved');
 create temp table tree_before as select referral_code, referrer_id from public.profiles where id = pg_temp.u('a1');
 
@@ -112,6 +112,8 @@ select is(pg_temp.still_shut(pg_temp.u('a1'), format('select public.admin_sign_o
 select is(pg_temp.still_shut(pg_temp.u('a1'), format('select public.admin_change_username(%L, ''alpha_three'', ''Better name'', gen_random_uuid())', pg_temp.u('a1'))),
   'no error | shut', 'a username change');
 select ok(private.is_closed(pg_temp.u('a1')), 'after all of it the closure stands');
+select is_empty('select * from public.get_recent_activity()',
+  'the closed account''s new name is not in the public activity list, though a1 had chosen to appear');
 
 -- Reopening ------------------------------------------------------------------------------------
 
@@ -153,6 +155,10 @@ select is(
   array['email:new@example.test'], 'by an emailed code');
 select set_config('request.jwt.claims', jsonb_build_object('sub', pg_temp.u('a1'), 'role', 'authenticated', 'aal', 'aal1')::text, true);
 select is(public.get_my_standing(), 'ok', 'and use the app');
+select is_empty('select * from public.get_recent_activity()', 'the reopened account is still not in the activity list');
+select public.set_my_activity_visibility(true);
+select is((select string_agg(username, ',') from public.get_recent_activity()), 'alpha_three',
+  'until the person chooses to appear again');
 
 -- What is there again, what is not, and what follows.
 select is((select count(*)::integer from public.profiles p, tree_before b
