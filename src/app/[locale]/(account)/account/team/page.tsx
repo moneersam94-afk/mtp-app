@@ -55,7 +55,7 @@ export default async function Page({ params, searchParams }: PageProps<'/[locale
   const failed = team.error || ranks.error || stats.error || members.error || !mine || !totals;
 
   const url = mine
-    ? `${await siteOrigin()}${locale === 'en' ? '/en' : ''}/sign-up?ref=${mine.referral_code}`
+    ? `${await siteOrigin()}${locale === 'en' ? '/en' : ''}/r/${mine.referral_code}`
     : '';
 
   return (

@@ -21,3 +21,6 @@ export const buttonStyles = cva(
     defaultVariants: { variant: 'primary', size: 'default' },
   },
 );
+
+/** A page's main call to action (owner's mockup rules, 2026-12-22): tall, one line, with an icon. */
+export const ctaButton = 'min-h-14 whitespace-nowrap';

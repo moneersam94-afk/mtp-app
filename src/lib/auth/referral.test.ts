@@ -2,7 +2,13 @@ import { readFileSync } from 'node:fs';
 
 import { describe, expect, it } from 'vitest';
 
-import { isReferralOutcome, parseReferralCode, referralOutcomes } from './referral';
+import {
+  isReferralOutcome,
+  parseReferralCode,
+  referralOutcomes,
+  inviteCode,
+  isInvitePath,
+} from './referral';
 
 describe('parseReferralCode', () => {
   it('accepts a code in any case, with spaces around it', () => {
@@ -54,5 +60,18 @@ describe('referral outcomes', () => {
     expect(isReferralOutcome('bound')).toBe(true);
     expect(isReferralOutcome('error')).toBe(false);
     expect(isReferralOutcome(null)).toBe(false);
+  });
+});
+
+describe('invitation page', () => {
+  it('reads the code from /r/{code}, in any case', () => {
+    expect(inviteCode('/r/abcd2345')).toBe('ABCD2345');
+    expect(isInvitePath('/r/abcd2345')).toBe(true);
+  });
+  it('ignores anything that is not one code', () => {
+    expect(inviteCode('/r/ABCD234')).toBeNull();
+    expect(inviteCode('/r/ABCD2345/x')).toBeNull();
+    expect(inviteCode('/real/wallet')).toBeNull();
+    expect(isInvitePath('/r/')).toBe(false);
   });
 });
