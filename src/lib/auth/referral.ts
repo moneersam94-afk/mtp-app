@@ -15,6 +15,18 @@ export function parseReferralCode(value: string | null | undefined): string | nu
   return CODE.test(code) ? code : null;
 }
 
+/** The invitation page, /r/{code} (task 1.13). */
+const INVITE_PATH = /^\/r\/([^/]{1,20})$/;
+
+export function isInvitePath(path: string): boolean {
+  return INVITE_PATH.test(path);
+}
+
+/** The code in an invitation page's address, if it is one. */
+export function inviteCode(path: string): string | null {
+  return parseReferralCode(INVITE_PATH.exec(path)?.[1]);
+}
+
 /** What the database answered; see public.settle_referral. */
 export const referralOutcomes = [
   'bound',

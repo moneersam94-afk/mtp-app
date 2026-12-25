@@ -125,7 +125,10 @@ for (const locale of locales) {
         await openSignUp(page, locale);
         await page.getByLabel(t.signIn.email).fill(newEmail('wrong-code'));
         await passwordField(page, t.password.label).fill(TEST_PASSWORD);
-        await page.getByRole('button', { name: t.signUp.submit, exact: true }).click();
+        const submit = page.getByRole('button', { name: t.signUp.submit, exact: true });
+        await submit.click();
+        // The server said yes: a check, then the code screen (task 1.13).
+        await expect(submit).toHaveAttribute('data-done', 'true');
         await expect(page.getByRole('heading', { name: t.codeTitles.signup })).toBeVisible();
         await page.getByLabel(t.signIn.code, { exact: true }).fill('000000');
         await page.getByRole('button', { name: t.signIn.verify }).click();
