@@ -7,10 +7,14 @@ import { Avatar } from '@/components/account/avatar';
 import { PinForm, RewardsSuspendForm, TakeBackSharesForm } from '@/components/admin/level-actions';
 import { PhaseTag } from '@/components/admin/phase-tag';
 import {
+  ChangeEmailForm,
+  ChangeUsernameForm,
   PictureActions,
+  ResetTwoFactorForm,
   ReviewFlagForm,
   SessionActions,
   SuspensionActions,
+  UnlinkForm,
 } from '@/components/admin/subscriber-actions';
 import { Amount, ProfitLoss } from '@/components/ui/amount';
 import { DataTable, Notice, Tag } from '@/components/ui/display';
@@ -35,6 +39,17 @@ import { supabaseUrl } from '@/lib/supabase/env';
 type Props = PageProps<'/[locale]/admin/subscribers/[id]'>;
 type T = Awaited<ReturnType<typeof getTranslations<'admin.subscribers'>>>;
 type Locale = Awaited<ReturnType<typeof readLocale>>;
+
+const ACCOUNT_ACTIONS = [
+  'sign_out',
+  'reset_two_factor',
+  'unlink_google',
+  'unlink_wallet',
+  'change_email',
+  'change_username',
+] as const;
+const isAccountAction = (action: string): action is (typeof ACCOUNT_ACTIONS)[number] =>
+  (ACCOUNT_ACTIONS as readonly string[]).includes(action);
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const t = await getTranslations({ locale: await readLocale(params), namespace: 'admin' });
@@ -109,6 +124,8 @@ async function Profile({
   const countries = new Intl.DisplayNames([locale], { type: 'region' });
   const { account, kyc } = profile;
   const suspension = activeSuspension(profile);
+  const linked = standing?.linked ?? null;
+  const ltr = (chunks: React.ReactNode) => <bdi dir="ltr">{chunks}</bdi>;
   const scopeOf = (id: number) => standing?.scopes[String(id)] ?? 'trading';
   const frozen = Boolean(suspension && scopeOf(suspension.id) === 'full');
   const none = t('account.none');
@@ -266,7 +283,9 @@ async function Profile({
               {standing.actions.map((row) => (
                 <li key={row.id} className="flex flex-col gap-1 py-3">
                   <span>
-                    <LocalTime iso={row.created_at} locale={locale} /> · <bdi>{row.reason}</bdi>
+                    <LocalTime iso={row.created_at} locale={locale} /> ·{' '}
+                    {isAccountAction(row.action) ? t(`sessions.actions.${row.action}`) : row.action}{' '}
+                    · <bdi>{row.reason}</bdi>
                   </span>
                   {row.created_by && (
                     <span className="text-sm text-muted-foreground">
@@ -278,6 +297,61 @@ async function Profile({
             </ul>
           </div>
         )}
+      </Card>
+
+      <Card title={t('sections.security')} id="security">
+        <h3 id="linked-sign-ins" className="scroll-mt-24 font-semibold">
+          {t('security.linkedTitle')}
+        </h3>
+        {standing && standing.two_factor_apps !== undefined && (
+          <ul className="flex flex-col gap-1" data-testid="security-state">
+            {linked && (
+              <>
+                <li>
+                  {linked.google.length > 0
+                    ? t.rich('security.google', { email: linked.google.join(', '), v: ltr })
+                    : t('security.googleNone')}
+                </li>
+                <li>
+                  {linked.wallet
+                    ? t.rich('security.wallet', { address: linked.wallet, v: ltr })
+                    : t('security.walletNone')}
+                </li>
+                <li>{linked.password ? t('security.passwordOn') : t('security.passwordOff')}</li>
+                <li>
+                  {linked.email_code ? t('security.emailCodeOn') : t('security.emailCodeOff')}
+                </li>
+              </>
+            )}
+            <li>{standing.two_factor_apps > 0 ? t('security.appOn') : t('security.appOff')}</li>
+            <li>{t('security.passkeys', { count: standing.passkeys ?? 0 })}</li>
+            {standing.withdrawals_held_until && (
+              <li data-testid="withdrawals-held">
+                {t.rich('security.heldUntil', {
+                  when: () => (
+                    <LocalTime iso={standing.withdrawals_held_until as string} locale={locale} />
+                  ),
+                })}
+              </li>
+            )}
+          </ul>
+        )}
+        {linked && linked.google.length > 0 && (
+          <h3 className="font-semibold">{t('security.unlink.google.button')}</h3>
+        )}
+        <UnlinkForm
+          userId={account.id}
+          method="google"
+          linked={Boolean(linked && linked.google.length > 0)}
+        />
+        {linked?.wallet && <h3 className="font-semibold">{t('security.unlink.wallet.button')}</h3>}
+        <UnlinkForm userId={account.id} method="wallet" linked={Boolean(linked?.wallet)} />
+        <h3 className="font-semibold">{t('security.reset.title')}</h3>
+        <ResetTwoFactorForm userId={account.id} />
+        <h3 className="font-semibold">{t('security.email.title')}</h3>
+        <ChangeEmailForm userId={account.id} google={linked?.google ?? []} />
+        <h3 className="font-semibold">{t('security.username.title')}</h3>
+        <ChangeUsernameForm userId={account.id} />
       </Card>
 
       <Card title={t('sections.picture')} id="picture">

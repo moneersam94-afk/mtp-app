@@ -23,6 +23,10 @@ export const notificationEvents = [
   'account.suspended',
   'account.unsuspended',
   'account.signed_out',
+  'account.email_changed',
+  'account.email_changed_old',
+  'account.username_changed',
+  'account.withdrawals_held',
   'kyc.approved',
   'kyc.rejected',
   'kyc.revoked',
@@ -284,6 +288,13 @@ export function notificationParts(event: string, raw: unknown): NotificationPart
   switch (event) {
     case 'account.suspended':
       return parts({ hasEnd: moment(payload.ends_at) ? 'yes' : 'no' }, payload.ends_at);
+    case 'account.email_changed':
+    case 'account.email_changed_old':
+      return parts({ email: titled(payload, 'email') });
+    case 'account.username_changed':
+      return parts({ username: titled(payload, 'username') });
+    case 'account.withdrawals_held':
+      return parts({}, payload.until);
     // A freeze lifted over a trading suspension: that suspension still stands.
     case 'account.unsuspended':
       return parts(

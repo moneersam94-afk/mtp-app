@@ -15,6 +15,16 @@ export type SubscriberErrorKey =
   | 'staff'
   | 'noPicture'
   | 'noFlag'
+  | 'nothingToReset'
+  | 'notLinked'
+  | 'lastMethod'
+  | 'emailInvalid'
+  | 'emailTaken'
+  | 'sameEmail'
+  | 'usernameInvalid'
+  | 'usernameTaken'
+  | 'usernameReserved'
+  | 'sameUsername'
   | 'notFound';
 
 const CONFLICTS: Record<string, SubscriberErrorKey> = {
@@ -24,6 +34,21 @@ const CONFLICTS: Record<string, SubscriberErrorKey> = {
   staff: 'staff',
   no_picture: 'noPicture',
   no_flag: 'noFlag',
+  nothing_to_reset: 'nothingToReset',
+  not_linked: 'notLinked',
+  last_method: 'lastMethod',
+  email_taken: 'emailTaken',
+  same_email: 'sameEmail',
+  taken: 'usernameTaken',
+  reserved: 'usernameReserved',
+  same_username: 'sameUsername',
+};
+
+const REFUSED_VALUES: Record<string, SubscriberErrorKey> = {
+  reason: 'reason',
+  ends_at: 'endsAt',
+  email: 'emailInvalid',
+  invalid: 'usernameInvalid',
 };
 
 /**
@@ -37,7 +62,7 @@ export function subscriberErrorKey(
     case 'PT409':
       return CONFLICTS[error.hint ?? ''] ?? 'generic';
     case '22023':
-      return error.hint === 'reason' ? 'reason' : error.hint === 'ends_at' ? 'endsAt' : 'generic';
+      return REFUSED_VALUES[error.hint ?? ''] ?? 'generic';
     case 'P0002':
       return 'notFound';
     case '42501':
@@ -201,9 +226,17 @@ export function readProfile(value: unknown): SubscriberProfile | null {
 export type AccountStanding = {
   frozen: boolean;
   sessions: number;
+  /** The security picture (admin powers 2); absent from an older database. */
+  two_factor_apps?: number;
+  passkeys?: number;
+  /** What else opens the account; the wallet's address is shortened. */
+  linked?: { google: string[]; wallet: string | null; password: boolean; email_code: boolean };
+  /** ISO time until withdrawals are held after a security change, or null. */
+  withdrawals_held_until?: string | null;
   scopes: Record<string, 'trading' | 'full'>;
   actions: {
     id: number;
+    /** The page knows the names of admin_account_actions; others are shown as they are. */
     action: string;
     reason: string;
     created_at: string;
@@ -216,6 +249,23 @@ export function readStanding(value: unknown): AccountStanding | null {
   if (!isRecord(value) || typeof value.frozen !== 'boolean') return null;
   if (typeof value.sessions !== 'number' || !isRecord(value.scopes)) return null;
   if (!Array.isArray(value.actions)) return null;
+  // The newer fields are optional: one of the wrong type is dropped, not a reason to hide the page.
+  const keep = (key: string, ok: (v: unknown) => boolean) => {
+    if (key in value && !ok(value[key])) delete value[key];
+  };
+  keep('two_factor_apps', (v) => typeof v === 'number');
+  keep('passkeys', (v) => typeof v === 'number');
+  keep(
+    'linked',
+    (v) =>
+      isRecord(v) &&
+      Array.isArray(v.google) &&
+      v.google.every((email) => typeof email === 'string') &&
+      (v.wallet === null || typeof v.wallet === 'string') &&
+      typeof v.password === 'boolean' &&
+      typeof v.email_code === 'boolean',
+  );
+  keep('withdrawals_held_until', (v) => v === null || typeof v === 'string');
   return value as unknown as AccountStanding;
 }
 

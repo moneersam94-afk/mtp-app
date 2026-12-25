@@ -406,7 +406,14 @@ select is_empty(
             'public.freeze_account(uuid, text, timestamptz, uuid)',
             'public.admin_sign_out_everywhere(uuid, text, uuid)',
             'public.admin_account_standing(uuid)',
-            'public.get_my_standing()'
+            'public.get_my_standing()',
+            -- Admin powers part 2: two-factor reset, unlinking Google or the wallet and email
+            -- change (accounts.security) and
+            -- username change (subscribers.manage), each checked inside.
+            'public.admin_reset_two_factor(uuid, boolean, text, uuid)',
+            'public.admin_unlink_sign_in(uuid, text, text, uuid)',
+            'public.admin_change_email(uuid, text, text, uuid)',
+            'public.admin_change_username(uuid, text, text, uuid)'
           ]) as signature
           where to_regprocedure(signature) is not null
         )
