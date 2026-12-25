@@ -7,6 +7,7 @@ export type WithdrawalErrorKey =
   | 'withdrawalChanged'
   | 'kycMissing'
   | 'userPaused'
+  | 'frozen'
   | 'addressRefused'
   | 'txidUsed'
   | 'txidFormat'
@@ -30,6 +31,7 @@ export function withdrawalErrorKey(
     case 'PT409':
       if (hint === 'kyc') return 'kycMissing';
       if (hint === 'user_paused') return 'userPaused';
+      if (hint === 'frozen') return 'frozen';
       if (hint === 'address_refused') return 'addressRefused';
       if (hint === 'txid_used') return 'txidUsed';
       return 'withdrawalChanged';

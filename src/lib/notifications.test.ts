@@ -35,6 +35,7 @@ const migration = [
   '20270202100000_level_engine.sql',
   '20270202110000_rank_engine.sql',
   '20270202120000_joining_reward.sql',
+  '20270210100000_admin_account_freeze.sql',
 ]
   .map((name) =>
     readFileSync(new URL(`../../supabase/migrations/${name}`, import.meta.url), 'utf8'),
@@ -123,6 +124,13 @@ describe('notificationParts', () => {
     });
     expect(notificationParts('account.suspended', { ends_at: null })).toMatchObject({
       values: { hasEnd: 'no' },
+      when: null,
+    });
+    expect(
+      notificationParts('account.unsuspended', { still_suspended: true, ends_at: iso }),
+    ).toMatchObject({ values: { still: 'yes', hasEnd: 'yes' }, when: iso });
+    expect(notificationParts('account.unsuspended', {})).toMatchObject({
+      values: { still: 'no' },
       when: null,
     });
   });

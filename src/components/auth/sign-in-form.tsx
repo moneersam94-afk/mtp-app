@@ -85,6 +85,7 @@ type ErrorKey =
   | 'notConfirmed'
   | 'weakPassword'
   | 'tooMany'
+  | 'banned'
   | 'emailNotSent'
   | 'human'
   | 'google'
@@ -93,6 +94,8 @@ type ErrorKey =
   | 'generic';
 
 const isTooMany = (error: AuthError) => error.status === 429 || /rate_limit/.test(error.code ?? '');
+/** A suspended (frozen) account: Supabase Auth refuses it with this code on every method. */
+const isBanned = (error: { code?: string | undefined }) => error.code === 'user_banned';
 const isCaptcha = (error: AuthError) => /captcha/.test(`${error.code ?? ''} ${error.message}`);
 
 export function SignInForm({
@@ -276,6 +279,7 @@ export function SignInForm({
     });
     if (signInError) {
       if (isTooMany(signInError)) setError('tooMany');
+      else if (isBanned(signInError)) setError('banned');
       else if (isCaptcha(signInError)) setError('human');
       else if (signInError.code === 'email_not_confirmed') setError('notConfirmed');
       else if (signInError.code === 'invalid_credentials' || signInError.status === 400) {
@@ -370,7 +374,7 @@ export function SignInForm({
       type: codeKind,
     });
     if (verifyError) {
-      setError(isTooMany(verifyError) ? 'tooMany' : 'wrongCode');
+      setError(isTooMany(verifyError) ? 'tooMany' : isBanned(verifyError) ? 'banned' : 'wrongCode');
       return;
     }
     if (codeKind === 'recovery') {
@@ -434,7 +438,7 @@ export function SignInForm({
       nonce,
     });
     if (googleError) {
-      setError(isTooMany(googleError) ? 'tooMany' : 'google');
+      setError(isTooMany(googleError) ? 'tooMany' : isBanned(googleError) ? 'banned' : 'google');
       return;
     }
     await afterFirstFactor();
@@ -451,13 +455,15 @@ export function SignInForm({
       if (error || !data?.session) {
         const problem = error && passkeyError(error);
         setError(
-          problem === 'cancelled'
-            ? 'passkeyCancelled'
-            : problem === 'tooMany'
-              ? 'tooMany'
-              : problem === 'human'
-                ? 'human'
-                : 'passkey',
+          error && isBanned(error)
+            ? 'banned'
+            : problem === 'cancelled'
+              ? 'passkeyCancelled'
+              : problem === 'tooMany'
+                ? 'tooMany'
+                : problem === 'human'
+                  ? 'human'
+                  : 'passkey',
         );
         return;
       }

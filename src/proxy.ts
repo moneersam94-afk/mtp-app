@@ -11,6 +11,7 @@ import {
   SIGN_IN_PATH,
   SIGN_UP_PATH,
   splitLocale,
+  SUSPENDED_PATH,
   WELCOME_PATH,
   withLocale,
 } from '@/lib/auth/paths';
@@ -71,13 +72,52 @@ async function readSession(request: NextRequest, refreshed: Cookie[]) {
   // Signed in with the email code or Google only. Whether the account also has an
   // authenticator app is asked of Supabase Auth, not read from the cookie, which the
   // visitor could edit.
+  const { data: stored } = await supabase.auth.getSession();
   const { data: verified } = await supabase.auth.getUser();
-  if (!verified.user) return { signedIn: false, needsSecondFactor: false, supabase };
+  // A session the admin ended (admin powers, part 1) still names its account until the
+  // token expires, so a frozen account can be shown why; it is never treated as signed in.
+  // Supabase Auth forgets the ended session, so its token is kept to ask the database.
+  if (!verified.user) {
+    const endedToken = stored.session?.access_token;
+    return { signedIn: false, needsSecondFactor: false, userId, endedToken, supabase };
+  }
   const hasApp = (verified.user.factors ?? []).some((factor) => factor.status === 'verified');
   return { signedIn: true, needsSecondFactor: hasApp, userId, supabase };
 }
 
 type Session = Awaited<ReturnType<typeof readSession>>;
+
+/**
+ * Holds the account and the minute its standing was last asked, so the database is asked
+ * at most once a minute per browser. Only a convenience: a frozen or signed-out session is
+ * refused by the database and Supabase Auth on their own (admin powers, part 1).
+ */
+const STANDING_COOKIE = 'mtp-standing';
+
+/**
+ * Whether the admin froze this account or ended this session. "ok" when the database cannot
+ * be asked: the next minute asks again.
+ */
+async function standing(request: NextRequest, session: Session, now: number) {
+  const mark = `${session.userId}:${Math.floor(now / 60_000)}`;
+  if (!session.userId || request.cookies.get(STANDING_COOKIE)?.value === mark) return { mark };
+  if ('endedToken' in session && session.endedToken) {
+    // The database checks the token's signature itself.
+    const answer = await fetch(`${supabaseUrl}/rest/v1/rpc/get_my_standing`, {
+      method: 'POST',
+      headers: {
+        apikey: supabasePublishableKey,
+        authorization: `Bearer ${session.endedToken}`,
+        'content-type': 'application/json',
+      },
+      body: '{}',
+    }).catch(() => null);
+    const state: unknown = answer?.ok ? await answer.json().catch(() => 'ok') : 'ok';
+    return { mark, asked: true, state };
+  }
+  const { data, error } = await session.supabase.rpc('get_my_standing');
+  return { mark, asked: true, state: error ? 'ok' : data };
+}
 
 /** A page being opened, not a server action posted from one. */
 const isOpening = (request: NextRequest) =>
@@ -213,6 +253,13 @@ export default async function proxy(request: NextRequest) {
               safeNextPath(searchParams.get('next')) ?? withLocale(locale, AFTER_SIGN_IN_PATH),
             )
           : handleLocale(request);
+    } else if (
+      !session.signedIn &&
+      isOpening(request) &&
+      (await standing(request, session, Date.now())).state === 'frozen'
+    ) {
+      await session.supabase.auth.signOut({ scope: 'local' });
+      response = redirect(request, withLocale(locale, SUSPENDED_PATH));
     } else if (!session.signedIn || session.needsSecondFactor) {
       // The invitation code is already kept in its cookie; carried on in the address, it
       // would set the cookie again after the sign-up has used it.
@@ -224,14 +271,34 @@ export default async function proxy(request: NextRequest) {
       const entry = referralCode && !session.signedIn ? SIGN_UP_PATH : SIGN_IN_PATH;
       response = redirect(request, withLocale(locale, entry), `?${next}`);
     } else {
+      const known = isOpening(request) ? await standing(request, session, Date.now()) : null;
+      const blocked = known?.state === 'frozen' || known?.state === 'signed_out';
       const setup =
-        path === WELCOME_PATH || !isOpening(request) ? 'known' : await setupState(request, session);
-      if (setup === 'choose') {
+        blocked || path === WELCOME_PATH || !isOpening(request)
+          ? 'known'
+          : await setupState(request, session);
+      if (blocked) {
+        // Clears this browser's session cookies; the session itself was ended by the admin.
+        await session.supabase.auth.signOut({ scope: 'local' });
+        response =
+          known?.state === 'frozen'
+            ? redirect(request, withLocale(locale, SUSPENDED_PATH))
+            : redirect(request, withLocale(locale, SIGN_IN_PATH));
+      } else if (setup === 'choose') {
         const next = new URLSearchParams({ next: `${pathname}${search}` });
         response = redirect(request, withLocale(locale, WELCOME_PATH), `?${next}`);
       } else {
         response = handleLocale(request);
         if (isOpening(request)) opener = session;
+        if (known?.asked) {
+          response.cookies.set(STANDING_COOKIE, known.mark, {
+            path: '/',
+            maxAge: 120,
+            sameSite: 'lax',
+            httpOnly: true,
+            secure: request.nextUrl.protocol === 'https:',
+          });
+        }
         if (setup === 'chosen' && session.userId) {
           response.cookies.set(SETUP_COOKIE, session.userId, {
             path: '/',

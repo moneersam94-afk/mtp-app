@@ -11,6 +11,8 @@ export type SubscriberErrorKey =
   | 'endsAt'
   | 'alreadySuspended'
   | 'notSuspended'
+  | 'self'
+  | 'staff'
   | 'noPicture'
   | 'noFlag'
   | 'notFound';
@@ -18,6 +20,8 @@ export type SubscriberErrorKey =
 const CONFLICTS: Record<string, SubscriberErrorKey> = {
   already_suspended: 'alreadySuspended',
   not_suspended: 'notSuspended',
+  self: 'self',
+  staff: 'staff',
   no_picture: 'noPicture',
   no_flag: 'noFlag',
 };
@@ -191,6 +195,28 @@ export function readProfile(value: unknown): SubscriberProfile | null {
     return null;
   }
   return value as unknown as SubscriberProfile;
+}
+
+/** What admin_account_standing returns: freeze state, sessions, scope per suspension, past actions. */
+export type AccountStanding = {
+  frozen: boolean;
+  sessions: number;
+  scopes: Record<string, 'trading' | 'full'>;
+  actions: {
+    id: number;
+    action: string;
+    reason: string;
+    created_at: string;
+    created_by: string | null;
+  }[];
+};
+
+/** The standing as the database built it, or null when it does not fit (the rest still shows). */
+export function readStanding(value: unknown): AccountStanding | null {
+  if (!isRecord(value) || typeof value.frozen !== 'boolean') return null;
+  if (typeof value.sessions !== 'number' || !isRecord(value.scopes)) return null;
+  if (!Array.isArray(value.actions)) return null;
+  return value as unknown as AccountStanding;
 }
 
 /** The suspension in force, if any. */

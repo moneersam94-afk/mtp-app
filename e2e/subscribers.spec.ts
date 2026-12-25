@@ -163,5 +163,87 @@ for (const locale of locales) {
       ).toBe('subscriber.suspend,subscriber.lift_suspension,subscriber.remove_avatar');
       await adminContext.close();
     });
+
+    // Not run locally (no database or Playwright here): written against the same helpers.
+    test('freeze, lift, sign out everywhere', async ({ page, context, browser }, testInfo) => {
+      test.skip(testInfo.project.name === 'mobile-chromium', 'covered by the other two projects');
+      test.setTimeout(300_000);
+      openTrades();
+
+      await standInForGoogle(context);
+      const email = newEmail('frozen');
+      await signInWithEmail(page, locale, email);
+      const user = userId(email);
+
+      const adminContext = await browser.newContext({
+        storageState: { cookies: [], origins: [] },
+        locale: locale === 'ar' ? 'ar-SA' : 'en-US',
+      });
+      await standInForGoogle(adminContext);
+      const admin = await adminContext.newPage();
+      const adminEmail = newEmail('freeze-admin');
+      await signInWithEmail(admin, locale, adminEmail);
+      sql(
+        `insert into public.user_roles (user_id, role_key) values ('${userId(adminEmail)}', 'owner')`,
+      );
+      const totp = await addAuthenticator(admin, locale);
+      const under = locale === 'en';
+      if (under) {
+        sql(`insert into public.user_suspensions (user_id, request_id, reason, created_by)
+          values ('${user}', gen_random_uuid(), 'Shared account', '${userId(adminEmail)}')`);
+      }
+      await admin.goto(localized(locale, `/admin/subscribers/${user}`));
+
+      // Frozen: the profile says so, and the subscriber's browser is sent to the notice. In
+      // English the account was already suspended from trades, which outlives the freeze.
+      const suspend = admin.getByTestId('suspend-form');
+      if (under) await expect(suspend.getByText(s.suspension.freezeOver)).toBeVisible();
+      else await suspend.getByTestId('suspension-kind-freeze').check();
+      await suspend.getByLabel(s.suspension.reason).fill('Account under review');
+      await suspend.getByLabel(appCode, { exact: true }).fill(await freshCode(totp));
+      await suspend.getByRole('button', { name: s.suspension.freeze }).click();
+      await expect(admin.getByText(s.done.frozen)).toBeVisible({ timeout: 15_000 });
+      await expect(admin.getByTestId('subscriber-suspended')).toHaveText(s.frozenTag);
+      await expect(admin.getByTestId('suspension-scope')).toHaveText(
+        under
+          ? [s.suspension.scopes.full, s.suspension.scopes.trading]
+          : [s.suspension.scopes.full],
+      );
+      // The app asks the standing at most once a minute per browser; drop that mark.
+      await context.clearCookies({ name: 'mtp-standing' });
+      await page.goto(localized(locale, '/real/trades'));
+      await expect(page).toHaveURL(/\/suspended/);
+      await expect(page.getByTestId('suspended-title')).toBeVisible();
+      await expect(page.getByText('Account under review')).toHaveCount(0);
+
+      // Lifted: the profile is back to normal, once the suspension under it is lifted too.
+      const lift = admin.getByTestId('lift-form');
+      const liftOne = async () => {
+        await lift.getByLabel(s.suspension.liftReason).fill('Reviewed, all clear');
+        await lift.getByLabel(appCode, { exact: true }).fill(await freshCode(totp));
+        await lift.getByRole('button', { name: s.suspension.lift }).click();
+        await expect(admin.getByText(s.done.lifted)).toBeVisible({ timeout: 15_000 });
+      };
+      await liftOne();
+      if (under) {
+        await expect(admin.getByTestId('subscriber-suspended')).toHaveText(s.suspendedTag);
+        await liftOne();
+      }
+      await expect(admin.getByTestId('subscriber-not-suspended')).toBeVisible();
+      // Signing in works again after the lift.
+      await signInWithEmail(page, locale, email);
+
+      // Signed out everywhere: recorded, and the subscriber's session is gone.
+      const signOut = admin.getByTestId('sign-out-form');
+      await signOut.getByLabel(s.sessions.reason).fill('Lost phone');
+      await signOut.getByLabel(appCode, { exact: true }).fill(await freshCode(totp));
+      await signOut.getByRole('button', { name: s.sessions.signOut }).click();
+      await expect(admin.getByText(s.done.signedOut)).toBeVisible({ timeout: 15_000 });
+      await expect(admin.getByTestId('account-actions')).toContainText('Lost phone');
+      await context.clearCookies({ name: 'mtp-standing' });
+      await page.goto(localized(locale, '/real/trades'));
+      await expect(page).toHaveURL(/sign-in/);
+      await adminContext.close();
+    });
   });
 }

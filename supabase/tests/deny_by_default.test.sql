@@ -400,7 +400,13 @@ select is_empty(
             'public.admin_get_casino_corrections(integer, bigint)',
             'public.admin_get_casino_daily_checks(integer)',
             'public.admin_get_casino_flags(boolean, integer)',
-            'public.admin_review_casino_flag(bigint, text, text, uuid)'
+            'public.admin_review_casino_flag(bigint, text, text, uuid)',
+            -- Admin powers part 1: freezing and signing out (accounts.control, checked
+            -- inside), the admin's view of it (subscribers.read), and the caller's own standing.
+            'public.freeze_account(uuid, text, timestamptz, uuid)',
+            'public.admin_sign_out_everywhere(uuid, text, uuid)',
+            'public.admin_account_standing(uuid)',
+            'public.get_my_standing()'
           ]) as signature
           where to_regprocedure(signature) is not null
         )

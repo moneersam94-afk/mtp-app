@@ -9,6 +9,7 @@ import { PhaseTag } from '@/components/admin/phase-tag';
 import {
   PictureActions,
   ReviewFlagForm,
+  SessionActions,
   SuspensionActions,
 } from '@/components/admin/subscriber-actions';
 import { Amount, ProfitLoss } from '@/components/ui/amount';
@@ -21,6 +22,7 @@ import { loadMemberStanding, type MemberChange, type MemberStanding } from '@/li
 import {
   activeSuspension,
   readUserId,
+  type AccountStanding,
   type DeviceReport,
   type SubscriberProfile,
 } from '@/lib/admin/subscribers';
@@ -57,7 +59,7 @@ export default async function Page({ params }: Props) {
   const userId = readUserId((await params).id);
   if (!userId) notFound();
   const t = await getTranslations({ locale, namespace: 'admin.subscribers' });
-  const [{ profile, devices, failed }, member] = await Promise.all([
+  const [{ profile, devices, standing, failed }, member] = await Promise.all([
     loadSubscriber(userId),
     loadMemberStanding(userId),
   ]);
@@ -73,7 +75,14 @@ export default async function Page({ params }: Props) {
       {failed || !profile ? (
         <Notice kind="error" title={t('loadFailed')} />
       ) : (
-        <Profile profile={profile} devices={devices} member={member} locale={locale} t={t} />
+        <Profile
+          profile={profile}
+          devices={devices}
+          standing={standing}
+          member={member}
+          locale={locale}
+          t={t}
+        />
       )}
     </>
   );
@@ -82,12 +91,14 @@ export default async function Page({ params }: Props) {
 async function Profile({
   profile,
   devices,
+  standing,
   member,
   locale,
   t,
 }: {
   profile: SubscriberProfile;
   devices: DeviceReport | null;
+  standing: AccountStanding | null;
   member: { standing: MemberStanding | null; changes: MemberChange[]; failed: boolean };
   locale: Locale;
   t: T;
@@ -98,6 +109,8 @@ async function Profile({
   const countries = new Intl.DisplayNames([locale], { type: 'region' });
   const { account, kyc } = profile;
   const suspension = activeSuspension(profile);
+  const scopeOf = (id: number) => standing?.scopes[String(id)] ?? 'trading';
+  const frozen = Boolean(suspension && scopeOf(suspension.id) === 'full');
   const none = t('account.none');
   const time = (iso: string | null) => (iso ? <LocalTime iso={iso} locale={locale} /> : none);
   const person = (p: { id: string; username: string | null; email: string }) => (
@@ -136,7 +149,9 @@ async function Profile({
             <Tag>{kycT(kyc.status as KycStatus)}</Tag>
             {suspension && (
               <Tag>
-                <span data-testid="subscriber-suspended">{t('suspendedTag')}</span>
+                <span data-testid="subscriber-suspended">
+                  {frozen ? t('frozenTag') : t('suspendedTag')}
+                </span>
               </Tag>
             )}
           </div>
@@ -183,8 +198,9 @@ async function Profile({
 
       <Card title={t('sections.suspension')} id="suspension">
         <p className="text-muted-foreground">{t('suspension.explain')}</p>
+        <p className="text-muted-foreground">{t('suspension.explainFreeze')}</p>
         {suspension ? (
-          <Notice title={t('suspension.active')}>
+          <Notice title={frozen ? t('suspension.activeFrozen') : t('suspension.active')}>
             <p data-testid="suspension-end">
               {suspension.ends_at ? (
                 <>
@@ -201,7 +217,7 @@ async function Profile({
         ) : (
           <p data-testid="subscriber-not-suspended">{t('suspension.none')}</p>
         )}
-        <SuspensionActions userId={account.id} suspended={Boolean(suspension)} />
+        <SuspensionActions userId={account.id} suspended={Boolean(suspension)} frozen={frozen} />
         {profile.suspensions.length > 0 && (
           <div className="flex flex-col gap-2">
             <h3 className="font-semibold">{t('suspension.history')}</h3>
@@ -210,6 +226,9 @@ async function Profile({
                 <li key={row.id} className="flex flex-col gap-1 py-3">
                   <span>
                     <LocalTime iso={row.created_at} locale={locale} /> · <bdi>{row.reason}</bdi>
+                  </span>
+                  <span className="text-sm text-muted-foreground" data-testid="suspension-scope">
+                    {t(`suspension.scopes.${scopeOf(row.id)}`)}
                   </span>
                   {row.created_by && (
                     <span className="text-sm text-muted-foreground">
@@ -225,6 +244,33 @@ async function Profile({
                           <bdi>{row.lift_reason}</bdi>
                         </>
                       )}
+                    </span>
+                  )}
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
+      </Card>
+
+      <Card title={t('sections.sessions')} id="sessions">
+        <p className="text-muted-foreground">{t('sessions.explain')}</p>
+        <p data-testid="session-count">
+          {standing ? t('sessions.count', { count: standing.sessions }) : t('sessions.unknown')}
+        </p>
+        <SessionActions userId={account.id} />
+        {standing && standing.actions.length > 0 && (
+          <div className="flex flex-col gap-2">
+            <h3 className="font-semibold">{t('sessions.history')}</h3>
+            <ul className="divide-y" data-testid="account-actions">
+              {standing.actions.map((row) => (
+                <li key={row.id} className="flex flex-col gap-1 py-3">
+                  <span>
+                    <LocalTime iso={row.created_at} locale={locale} /> · <bdi>{row.reason}</bdi>
+                  </span>
+                  {row.created_by && (
+                    <span className="text-sm text-muted-foreground">
+                      {t('suspension.by', { email: row.created_by })}
                     </span>
                   )}
                 </li>
