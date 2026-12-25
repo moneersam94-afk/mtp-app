@@ -23,7 +23,7 @@ export async function generateMetadata({
 export default async function Page({ params }: PageProps<'/[locale]/admin/withdrawals/controls'>) {
   const locale = await readLocale(params);
   const t = await getTranslations({ locale, namespace: 'admin.withdrawals' });
-  const { controls, minimumDeposit, failed } = await loadWithdrawalControls();
+  const { controls, pauseVersion, minimumDeposit, failed } = await loadWithdrawalControls();
 
   return (
     <>
@@ -34,7 +34,7 @@ export default async function Page({ params }: PageProps<'/[locale]/admin/withdr
       {(failed || !controls) && <Notice kind="error" title={t('controls.loadFailed')} />}
       {controls && (
         <>
-          <PauseAll paused={controls.paused} />
+          <PauseAll paused={controls.paused} version={pauseVersion} />
           {minimumDeposit && <MinimumDeposit {...minimumDeposit} />}
           <Senders senders={controls.senders} />
           <Blocked blocked={controls.blocked} />
