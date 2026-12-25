@@ -57,8 +57,18 @@ jobs:
       - name: Restore and check
         env:
           RESTORE_TEST_AGE_KEY: ${{ secrets.RESTORE_TEST_AGE_KEY }}
+          SUPABASE_URL: ${{ vars.SUPABASE_URL }}
+          SUPABASE_PUBLISHABLE_KEY: ${{ vars.SUPABASE_PUBLISHABLE_KEY }}
         run: |
           umask 077
+          # The Auth and Storage versions hosted Supabase runs today, as a new project would get them.
+          auth=$(curl -fsS -m 20 -H "apikey: $SUPABASE_PUBLISHABLE_KEY" "$SUPABASE_URL/auth/v1/health" | jq -r .version)
+          storage=v$(curl -fsS -m 20 -H "apikey: $SUPABASE_PUBLISHABLE_KEY" "$SUPABASE_URL/storage/v1/version" | sed 's/-.*//')
+          for v in "$auth" "$storage"; do
+            [[ $v =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "::error::Unexpected service version: $v"; exit 1; }
+          done
+          echo "Hosted Auth $auth, Storage $storage"
+          export RESTORE_AUTH_VERSION=$auth RESTORE_STORAGE_VERSION=$storage
           printf '%s\n' "$RESTORE_TEST_AGE_KEY" > "$RUNNER_TEMP/restore-test.key"
           bash tools/backup/test-restore.sh "$RUNNER_TEMP/backup.tar.gz.age" \
             "$RUNNER_TEMP/restore-test.key" "$RUNNER_TEMP/restore"

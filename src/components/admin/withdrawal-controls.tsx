@@ -128,7 +128,7 @@ export function AddressRequests({ requests }: { requests: AdminAddressRequest[] 
 }
 
 /** The platform's switch for all withdrawals: a setting, changed with a reason and a code. */
-export function PauseAll({ paused }: { paused: boolean }) {
+export function PauseAll({ paused, version }: { paused: boolean; version: number | null }) {
   const t = useTranslations('admin.withdrawals.controls.pause');
   const action = useWithdrawalAction();
   const form = useCodeAndReason(true);
@@ -140,7 +140,7 @@ export function PauseAll({ paused }: { paused: boolean }) {
       form.code,
       (requestId) =>
         supabaseBrowser().rpc('set_settings', {
-          p_changes: [{ key: 'withdrawals.paused', value: !paused }],
+          p_changes: [{ key: 'withdrawals.paused', value: !paused, expected_version: version }],
           p_reason: form.reason.trim(),
           p_request_id: requestId,
         }),
@@ -161,6 +161,60 @@ export function PauseAll({ paused }: { paused: boolean }) {
         <div>
           <Button type="submit" variant={paused ? 'primary' : 'destructive'} busy={action.busy}>
             {paused ? t('resume') : t('pause')}
+          </Button>
+        </div>
+      </form>
+    </Section>
+  );
+}
+
+/** The smallest deposit credited without a review: a setting, changed with a reason and a code. */
+export function MinimumDeposit({ amount: current, version }: { amount: string; version: number }) {
+  const t = useTranslations('admin.withdrawals.controls.minimum');
+  const action = useWithdrawalAction();
+  const form = useCodeAndReason(true);
+  const [amount, setAmount] = useState(current);
+  const [amountError, setAmountError] = useState(false);
+
+  async function submit(event: FormEvent) {
+    event.preventDefault();
+    const value = amount.trim();
+    const bad = value !== '0' && !isPositiveDecimal(value, 6);
+    setAmountError(bad);
+    if (!form.check() || bad) return;
+    const ok = await action.run(
+      form.code,
+      (requestId) =>
+        supabaseBrowser().rpc('set_settings', {
+          p_changes: [{ key: 'deposits.min_amount', value, expected_version: version }],
+          p_reason: form.reason.trim(),
+          p_request_id: requestId,
+        }),
+      () => t('saved'),
+    );
+    if (ok) form.clear();
+  }
+
+  return (
+    <Section id="minimum-title" title={t('title')} hint={t('hint')}>
+      <p className="font-semibold" data-testid="minimum-deposit">
+        {Number(current) === 0 ? t('none') : t('current', { amount: current })}
+      </p>
+      <form className="flex flex-col gap-3" noValidate onSubmit={submit}>
+        <WithdrawalNotice outcome={action.outcome} />
+        <TextField
+          label={t('amount')}
+          inputMode="decimal"
+          dir="ltr"
+          value={amount}
+          onChange={(event) => setAmount(event.target.value)}
+          {...(amountError && { error: t('amountError') })}
+        />
+        <ReasonInput value={form.reason} onChange={form.setReason} error={form.problems.reason} />
+        <AppCodeField value={form.code} onChange={form.setCode} error={form.problems.code} />
+        <div>
+          <Button type="submit" busy={action.busy}>
+            {t('submit')}
           </Button>
         </div>
       </form>

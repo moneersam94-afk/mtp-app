@@ -254,7 +254,8 @@ export function directDepositAmount(input: string, minimum: string, balance: big
   if (!/^(0|[1-9][0-9]{0,13})(\.[0-9]{1,6})?$/.test(input))
     return { error: 'amountError' } as const;
   const amount = parseUnits(input, 18);
-  if (amount === 0n || amount < parseUnits(minimum, 18)) return { error: 'minimum' } as const;
+  if (amount === 0n) return { error: 'amountError' } as const;
+  if (amount < parseUnits(minimum, 18)) return { error: 'minimum' } as const;
   if (amount > balance) return { error: 'insufficientUsdt' } as const;
   return { amount } as const;
 }

@@ -18,20 +18,57 @@ env:
   NEXT_TELEMETRY_DISABLED: '1'
 
 jobs:
+  # A branch whose changes against main are all notes and documents (root .md files, or .md files
+  # under docs/ except the design rules that scripts/apple-audit.mjs reads) skips the two long
+  # jobs. The whole branch is judged, not one push, so a HANDOFF.md push after a failed code push
+  # cannot turn the checks green. Never on main: main always runs everything, so a staging deploy
+  # always follows a full green run. Any doubt runs everything.
+  changes:
+    name: What changed
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    outputs:
+      docs_only: ${{ steps.diff.outputs.docs_only }}
+    steps:
+      - name: Check out
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - id: diff
+        run: |
+          docs_only=false
+          # --no-renames lists both sides of a move, so code moved into docs/ is not missed.
+          if [ "$GITHUB_REF" != refs/heads/main ] \
+            && base=$(git merge-base origin/main "$GITHUB_SHA") \
+            && files=$(git diff --no-renames --name-only "$base" "$GITHUB_SHA"); then
+            echo "$files"
+            # Every changed file is a root .md file or under docs/ (but not docs/design/).
+            if [ -n "$files" ] && ! grep -qvE '^([^/]+\.md|docs/([^/]+/)*[^/]+\.md)$' <<< "$files" \
+              && ! grep -q '^docs/design/' <<< "$files"; then
+              docs_only=true
+            fi
+          fi
+          echo "docs_only=$docs_only" | tee -a "$GITHUB_OUTPUT"
+
   quality:
     name: Format, lint, types, unit tests, build
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Check out
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+      - name: Install pnpm
+        uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - name: Install Node
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version: 24
           cache: pnpm
-      - run: pnpm install --frozen-lockfile
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
       - run: pnpm audit --audit-level=high
       - run: cp .env.example .env.local
       - run: pnpm check
@@ -52,6 +89,10 @@ jobs:
     # 15 minutes instead of 45 and a failed part can be re-run alone. Each has its own local
     # Supabase, so the parts never share data.
     name: End-to-end tests (${{ matrix.part }})
+    # Starts only after the quick checks pass, so a broken type or migration does not spend
+    # five machines for 15 minutes first (it adds the length of the slower quick check).
+    needs: [changes, quality, database]
+    if: needs.changes.outputs.docs_only != 'true'
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     strategy:
@@ -59,16 +100,31 @@ jobs:
       matrix:
         part: ['1/4', '2/4', '3/4', '4/4', audit]
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Check out
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+      - name: Install pnpm
+        uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - name: Install Node
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version: 24
           cache: pnpm
-      - run: pnpm install --frozen-lockfile
-      - run: pnpm exec playwright install --with-deps chromium webkit
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+      # The system packages come from Ubuntu's mirrors, and one run stalled for 30 minutes
+      # between two packages. Four minutes is far above the usual one (about a minute), so a
+      # stalled install is stopped and tried once more, then fails fast instead of using the
+      # whole job. The step limit is the last guard.
+      - name: Install the browsers
+        timeout-minutes: 12
+        run: |
+          for attempt in 1 2; do
+            timeout --kill-after=15 240 pnpm exec playwright install --with-deps chromium webkit && exit 0
+            echo "::warning::the browser install did not finish (attempt $attempt)"
+          done
+          exit 1
       # Every page needs an account: the tests sign in against a local Supabase (Auth, the
       # database, Storage for trade proofs, Realtime for the live notification bell, and Mailpit,
       # which catches the code emails).
@@ -79,9 +135,20 @@ jobs:
             echo 'WEB3_ALLOWED_ORIGINS=http://localhost:3100,http://localhost:3000'
             echo 'WEB3_TURNSTILE_SECRET=1x0000000000000000000000000000000AA'
           } > supabase/functions/.env
-      - run: >-
-          pnpm exec supabase start
-          -x studio,imgproxy,logflare,vector,supavisor,postgres-meta
+      # One more try if the stack does not come up (a failed image pull, a container that did
+      # not start). A broken migration fails both times and still fails the job.
+      - name: Start the local Supabase
+        run: |
+          # The five parts and the database job would pull images in the same second, and the
+          # registry limits anonymous pulls: spread the parts out, then wait before a second try.
+          sleep $(( ${{ strategy.job-index }} * 12 ))
+          for attempt in 1 2; do
+            pnpm exec supabase start -x studio,imgproxy,logflare,vector,supavisor,postgres-meta && exit 0
+            echo "::warning::supabase start failed (attempt $attempt)"
+            pnpm exec supabase stop --no-backup || true
+            sleep 45
+          done
+          exit 1
       - name: Point the app at the local Supabase
         run: |
           status=$(pnpm exec supabase status -o env)
@@ -104,6 +171,14 @@ jobs:
           echo "DEVICE_SIGNING_SECRET=$device_key" >> .env.local
           PGPASSWORD=postgres psql -h 127.0.0.1 -p 54322 -U postgres -d postgres -Atq \
             -c "select vault.create_secret('$device_key', 'device_signing_key')" > /dev/null
+      # The production build runs inside Playwright's web server. Next keys its cache by content,
+      # so a stale cache cannot change what is built, only how long it takes.
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: .next/cache
+          key: next-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml') }}-${{ hashFiles('src/**', 'messages/**', 'public/**', 'next.config.*', 'postcss.config.*') }}
+          restore-keys: |
+            next-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml') }}-
       - if: matrix.part != 'audit'
         run: pnpm e2e --shard=${{ matrix.part }}
         env:
@@ -117,6 +192,18 @@ jobs:
           WEB3_ENABLED: 'true'
       - if: matrix.part == 'audit'
         run: pnpm audit:apple
+      # The function runtime's own log, which the test output does not show. The repository is
+      # public: only lines about starting, stopping and errors, with anything long enough to be
+      # a key or a token cut out.
+      - name: Edge runtime log (start-up and errors only)
+        if: failure()
+        run: |
+          container=$(docker ps -a --format '{{.Names}}' | grep -m1 edge_runtime) || exit 0
+          docker logs "$container" 2>&1 \
+            | grep -iE 'boot|worker|shut|error|panic|memory|cpu time|limit|(^|[^0-9])5[0-9][0-9]([^0-9]|$)' \
+            | grep -viE 'authorization|apikey|bearer|secret|password|token|cookie|eyJ|sb_' \
+            | sed -E 's/[A-Za-z0-9+\/=_-]{32,}/[cut]/g' \
+            | tail -n 150
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: ${{ !cancelled() }}
         with:
@@ -128,28 +215,40 @@ jobs:
   e2e-result:
     name: End-to-end tests
     if: always()
-    needs: [e2e]
+    needs: [changes, e2e]
     runs-on: ubuntu-24.04
     timeout-minutes: 2
     steps:
-      - run: test "${{ needs.e2e.result }}" = success
+      # "skipped" is accepted only for a push of documents alone. If the quick checks failed,
+      # the parts are skipped too, and that must stay red.
+      - env:
+          E2E: ${{ needs.e2e.result }}
+          DOCS_ONLY: ${{ needs.changes.outputs.docs_only }}
+        run: test "$E2E" = success || { test "$E2E" = skipped && test "$DOCS_ONLY" = true; }
 
   database:
     name: Database tests
+    needs: [changes]
+    if: needs.changes.outputs.docs_only != 'true'
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Check out
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+      - name: Install pnpm
+        uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - name: Install Node
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version: 24
           cache: pnpm
-      - run: pnpm install --frozen-lockfile
-      # A fresh database with every migration applied from zero.
-      - run: pnpm exec supabase db start
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+      # A fresh database with every migration applied from zero (one more try if it does not come up).
+      - name: Start the local database
+        run: pnpm exec supabase db start || { pnpm exec supabase stop --no-backup; sleep 45; pnpm exec supabase db start; }
       - run: pnpm exec supabase test db
       - name: Two sessions writing to the ledger at the same moment
         env:
@@ -162,7 +261,15 @@ jobs:
       - run: pnpm exec supabase db lint --level warning --fail-on warning
       - name: The committed database types match the migrations
         run: |
-          pnpm exec supabase gen types --local --lang typescript --schema public > "$RUNNER_TEMP/database.ts"
+          # The generator starts the postgres-meta image, pulled from public.ecr.aws. Its
+          # anonymous rate limit ("toomanyrequests: Rate exceeded") can refuse a pull, so try
+          # again with growing waits. A real difference in the types is still a failure below.
+          for attempt in 1 2 3 4; do
+            pnpm exec supabase gen types --local --lang typescript --schema public > "$RUNNER_TEMP/database.ts" && break
+            echo "::warning::supabase gen types failed (attempt $attempt)"
+            [ "$attempt" -lt 4 ] || exit 1
+            sleep $((attempt * 30))
+          done
           pnpm exec prettier --stdin-filepath src/types/database.ts < "$RUNNER_TEMP/database.ts" > "$RUNNER_TEMP/database.formatted.ts"
           if ! diff -u src/types/database.ts "$RUNNER_TEMP/database.formatted.ts"; then
             echo "::error::src/types/database.ts is out of date. The expected file follows."
@@ -199,7 +306,8 @@ jobs:
       GITLEAKS_VERSION: 8.30.1
       GITLEAKS_SHA256: 551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Check out
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
           fetch-depth: 0 # A secret removed in a later commit is still leaked.
@@ -227,7 +335,8 @@ jobs:
     permissions:
       contents: write # Moves the staging branch.
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Check out
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
       # Supabase applies the migrations, and later Vercel deploys the app, from this

@@ -7,6 +7,7 @@ import { GAMES, GamePicker, type Game } from '@/components/casino/game-picker';
 import { HelpCard } from '@/components/casino/help-card';
 import { MoveMoney } from '@/components/casino/move-money';
 import { RealBadge } from '@/components/casino/real-badge';
+import { MoreSection } from '@/components/casino/more-section';
 import { RecentRounds, type CasinoRound } from '@/components/casino/recent-rounds';
 import { AgeCard, LockedCard } from '@/components/casino/safety-cards';
 import { ReminderOnLoad } from '@/components/casino/safety-hints';
@@ -21,6 +22,7 @@ import { Link } from '@/i18n/navigation';
 import { hasCasinoBalance, isBlocker, realView } from '@/lib/casino/real';
 import type { RiseTerms, WheelTable } from '@/lib/casino/rise-wheel';
 import { chipsText, type RollTerms } from '@/lib/casino/roll';
+import { gameOf } from '@/lib/casino/round-headline';
 import { readLocale } from '@/lib/read-locale';
 import { supabaseServer } from '@/lib/supabase/server';
 
@@ -88,6 +90,8 @@ export default async function Page({ params, searchParams }: PageProps<'/[locale
   // real bets now comes from the real status.
   const gameOpen = status.open_games.includes(game);
   const rules = terms?.data?.[0];
+  // This game's own rounds, for the latest-results strip.
+  const recent = ((rounds?.data ?? []) as CasinoRound[]).filter((row) => gameOf(row) === game);
   const termsReady = !!terms && !terms.error && (!!rules || game === 'wheel');
   const failed =
     (needsSafety && (!safetyRead || safetyRead.error || !safety)) ||
@@ -234,11 +238,13 @@ export default async function Page({ params, searchParams }: PageProps<'/[locale
                     <CrownRise
                       space="real"
                       terms={{ ...(rules as RiseTerms), open: gameOpen }}
+                      recent={recent}
                       chips={status.casino}
                     />
                   ) : game === 'wheel' ? (
                     <RoyalWheel
                       space="real"
+                      recent={recent}
                       tables={((terms?.data ?? []) as WheelTable[]).map((table) => ({
                         ...table,
                         open: gameOpen,
@@ -249,6 +255,7 @@ export default async function Page({ params, searchParams }: PageProps<'/[locale
                     <CrownRoll
                       space="real"
                       terms={{ ...(rules as RollTerms), open: gameOpen }}
+                      recent={recent}
                       chips={status.casino}
                     />
                   )}
@@ -259,18 +266,22 @@ export default async function Page({ params, searchParams }: PageProps<'/[locale
 
           {(showGames || inCasino) && <MoveMoney canMoveIn={showGames} canMoveOut={inCasino} />}
 
-          {showGames && (
-            <SeedsPanel
-              space="real"
-              active={seeds?.data?.find((seed) => !seed.revealed_at) ?? null}
-            />
-          )}
-          {rounds && (
-            <RecentRounds
-              space="real"
-              locale={locale}
-              rows={(rounds.data ?? []) as CasinoRound[]}
-            />
+          {(showGames || rounds) && (
+            <MoreSection label={t('casino.more')}>
+              {showGames && (
+                <SeedsPanel
+                  space="real"
+                  active={seeds?.data?.find((seed) => !seed.revealed_at) ?? null}
+                />
+              )}
+              {rounds && (
+                <RecentRounds
+                  space="real"
+                  locale={locale}
+                  rows={(rounds.data ?? []) as CasinoRound[]}
+                />
+              )}
+            </MoreSection>
           )}
         </NextIntlClientProvider>
       )}

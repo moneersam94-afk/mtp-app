@@ -27,6 +27,7 @@ const SUBSCRIBERS = 'supabase/migrations/20261216100000_subscribers.sql';
 const DEVICES = 'supabase/migrations/20261217100000_devices.sql';
 const NOTIFICATIONS = 'supabase/migrations/20261218100000_notifications.sql';
 const PASSWORDS = 'supabase/migrations/20261219100000_passwords.sql';
+const WATCHER_START = 'supabase/migrations/20270202160000_chain_watcher_start.sql';
 const WEB3 = 'supabase/migrations/20270119100000_web3_wallets.sql';
 
 const mutations = [
@@ -539,11 +540,29 @@ const mutations = [
   ],
   [
     'the cursor can skip blocks',
-    DEPOSITS,
-    '    and (last_block = p_from - 1 or',
-    '    and (last_block < p_from or',
+    WATCHER_START,
+    '      coalesce(last_block, start_block - 1) = p_from - 1\n',
+    '      coalesce(last_block, start_block - 1) < p_from\n',
   ],
-  ['the cursor can go back', DEPOSITS, '  if p_to < p_from - 1 then', '  if false then'],
+  ['the cursor can go back', WATCHER_START, '  if p_to < p_from - 1 then', '  if false then'],
+  [
+    'the start block can change after the first run',
+    WATCHER_START,
+    '  if before.last_block is not null then',
+    '  if false then',
+  ],
+  [
+    'a run can jump over the start block',
+    WATCHER_START,
+    'or (last_block is null and start_block is null and p_from = p_to + 1)',
+    'or (last_block is null and p_from = p_to + 1)',
+  ],
+  [
+    'the start block is not audited under its name',
+    WATCHER_START,
+    "    'chain_watcher.start_block', 'chain_scan_state', 'bsc',",
+    "    'chain_watcher.started', 'chain_scan_state', 'bsc',",
+  ],
   [
     'imports are not audited under their name',
     DEPOSITS,
