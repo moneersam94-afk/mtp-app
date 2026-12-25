@@ -33,6 +33,29 @@ export function homePath(
   return parseLocale(cookies.locale) === 'en' ? `/en${wallet}` : wallet;
 }
 
+// Search engines and link previews get the page they asked for.
+const ROBOT = /bot|crawl|spider|slurp|preview/i;
+
+/**
+ * Where "/" leads a visitor without an account (task 1.13): English when they chose it, or
+ * when they chose nothing and the device's first language is English; otherwise null, and
+ * the Arabic landing page opens.
+ */
+export function landingRedirect(
+  pathname: string,
+  visitor: {
+    locale: string | undefined;
+    acceptLanguage: string | null;
+    userAgent: string | null;
+  },
+): string | null {
+  if (pathname !== '/' || visitor.locale === 'ar') return null;
+  if (visitor.locale === 'en') return '/en';
+  if (ROBOT.test(visitor.userAgent ?? '')) return null;
+  const first = visitor.acceptLanguage?.split(',')[0]?.split(';')[0]?.trim().toLowerCase() ?? '';
+  return first === 'en' || first.startsWith('en-') ? '/en' : null;
+}
+
 /** Browser only. */
 export function rememberPreference(
   ...[name, value]: [typeof LOCALE_COOKIE, Locale] | [typeof SPACE_COOKIE, Space]
