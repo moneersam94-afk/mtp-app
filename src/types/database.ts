@@ -555,6 +555,87 @@ export type Database = {
           },
         ];
       };
+      account_closures: {
+        Row: {
+          avatar_path: string | null;
+          closed_at: string;
+          closed_by: string;
+          id: number;
+          reason: string;
+          request_id: string;
+          ticket_id: number;
+          user_id: string;
+        };
+        Insert: {
+          avatar_path?: string | null;
+          closed_at?: string;
+          closed_by: string;
+          id?: never;
+          reason: string;
+          request_id: string;
+          ticket_id: number;
+          user_id: string;
+        };
+        Update: {
+          avatar_path?: string | null;
+          closed_at?: string;
+          closed_by?: string;
+          id?: never;
+          reason?: string;
+          request_id?: string;
+          ticket_id?: number;
+          user_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'account_closures_ticket_id_fkey';
+            columns: ['ticket_id'];
+            isOneToOne: false;
+            referencedRelation: 'support_tickets';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'account_closures_user_id_fkey';
+            columns: ['user_id'];
+            isOneToOne: false;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+      account_reopenings: {
+        Row: {
+          action_id: number;
+          closure_id: number;
+          reopened_at: string;
+        };
+        Insert: {
+          action_id: number;
+          closure_id: number;
+          reopened_at?: string;
+        };
+        Update: {
+          action_id?: number;
+          closure_id?: number;
+          reopened_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'account_reopenings_action_id_fkey';
+            columns: ['action_id'];
+            isOneToOne: true;
+            referencedRelation: 'admin_account_actions';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'account_reopenings_closure_id_fkey';
+            columns: ['closure_id'];
+            isOneToOne: true;
+            referencedRelation: 'account_closures';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
       admin_account_actions: {
         Row: {
           action: string;
@@ -6233,6 +6314,7 @@ export type Database = {
         Returns: undefined;
       };
       admin_academy_tree: { Args: never; Returns: Json };
+      admin_account_closure: { Args: { p_user: string }; Returns: Json };
       admin_account_standing: { Args: { p_user: string }; Returns: Json };
       admin_add_casino_wheel_table: {
         Args: { p_reason: string; p_request_id: string; p_segments: string[] };
@@ -6297,6 +6379,15 @@ export type Database = {
           p_username: string;
         };
         Returns: number;
+      };
+      admin_close_account: {
+        Args: {
+          p_reason: string;
+          p_request_id: string;
+          p_ticket_id: number;
+          p_user: string;
+        };
+        Returns: string;
       };
       admin_close_support_ticket: {
         Args: { p_ticket_id: number };
@@ -6973,6 +7064,15 @@ export type Database = {
       admin_remove_avatar: {
         Args: { p_reason: string; p_request_id: string; p_user: string };
         Returns: string;
+      };
+      admin_reopen_account: {
+        Args: {
+          p_email: string;
+          p_reason: string;
+          p_request_id: string;
+          p_user: string;
+        };
+        Returns: number;
       };
       admin_reply_support_ticket: {
         Args: {

@@ -63,6 +63,8 @@ describe('a refusal from the database', () => {
     [{ code: 'PT409', hint: 'address_locked' }, 'addressLocked'],
     [{ code: 'PT409', hint: 'same_address' }, 'sameAddress'],
     [{ code: 'PT409', hint: 'no_address' }, 'noAddress'],
+    [{ code: 'PT409', hint: 'closed' }, 'alreadyClosed'],
+    [{ code: 'PT409', hint: 'not_closed' }, 'notClosed'],
     [{ code: 'PT409', hint: 'something_else' }, 'generic'],
     [{ code: '22023', hint: 'reason' }, 'reason'],
     [{ code: '22023', hint: 'ends_at' }, 'endsAt'],
@@ -104,6 +106,11 @@ describe('an account in the address', () => {
 describe('the profile document', () => {
   it('is read when it has the parts the screen relies on', () => {
     expect(readProfile(profile)?.account.username).toBe('ali');
+  });
+
+  it('is read for a closed account, which has no email address', () => {
+    const closed = { ...profile, account: { ...profile.account, email: null } };
+    expect(readProfile(closed)?.account.email).toBe('');
   });
 
   it('is refused when a part is missing or of the wrong kind', () => {

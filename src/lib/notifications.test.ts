@@ -40,6 +40,7 @@ const migration = [
   '20270212100000_admin_withdrawal_address.sql',
   '20270213100000_admin_subscriber_overview.sql',
   '20270214100000_admin_balance_adjustment.sql',
+  '20270215100000_admin_account_closure.sql',
 ]
   .map((name) =>
     readFileSync(new URL(`../../supabase/migrations/${name}`, import.meta.url), 'utf8'),

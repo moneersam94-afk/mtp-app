@@ -9,6 +9,8 @@ import { PhaseTag } from '@/components/admin/phase-tag';
 import {
   AdjustBalanceForm,
   ChangeEmailForm,
+  CloseAccountForm,
+  ReopenAccountForm,
   ChangeUsernameForm,
   MessageForm,
   PictureActions,
@@ -29,6 +31,7 @@ import { loadSubscriber } from '@/lib/admin/load';
 import { loadMemberStanding, type MemberChange, type MemberStanding } from '@/lib/admin/levels';
 import {
   activeSuspension,
+  type AccountClosure,
   inLanguage,
   readUserId,
   type AccountStanding,
@@ -61,6 +64,7 @@ const ACCOUNT_ACTIONS = [
   'change_username',
   'set_address',
   'revoke_address',
+  'reopen',
 ] as const;
 const isAccountAction = (action: string): action is (typeof ACCOUNT_ACTIONS)[number] =>
   (ACCOUNT_ACTIONS as readonly string[]).includes(action);
@@ -99,6 +103,7 @@ export default async function Page({ params }: Props) {
       audit,
       messages,
       adjustments,
+      closure,
       failed,
     },
     member,
@@ -125,6 +130,7 @@ export default async function Page({ params }: Props) {
           audit={audit}
           messages={messages}
           adjustments={adjustments}
+          closure={closure}
           member={member}
           locale={locale}
           t={t}
@@ -144,6 +150,7 @@ async function Profile({
   audit,
   messages,
   adjustments,
+  closure,
   member,
   locale,
   t,
@@ -157,6 +164,7 @@ async function Profile({
   audit: AuditRow[] | null;
   messages: AdminMessage[];
   adjustments: AdjustmentRow[];
+  closure: AccountClosure | null;
   member: { standing: MemberStanding | null; changes: MemberChange[]; failed: boolean };
   locale: Locale;
   t: T;
@@ -172,6 +180,14 @@ async function Profile({
   const linked = standing?.linked ?? null;
   const ltr = (chunks: React.ReactNode) => <bdi dir="ltr">{chunks}</bdi>;
   const scopeOf = (id: number) => standing?.scopes[String(id)] ?? 'trading';
+  // What reached the account after its closure: a correction in the person's favour, or the
+  // admin's own adjustment. Closing needs every balance at zero.
+  const owed = [
+    ...BALANCES.map((key) => [key, parseUsdt(profile.balances[key])] as const),
+    ...(activity
+      ? (['in_positions', 'casino'] as const).map((key) => [key, parseUsdt(activity[key])] as const)
+      : []),
+  ].filter(([, amount]) => !amount.isZero());
   const frozen = Boolean(suspension && scopeOf(suspension.id) === 'full');
   const none = t('account.none');
   const time = (iso: string | null) => (iso ? <LocalTime iso={iso} locale={locale} /> : none);
@@ -214,6 +230,11 @@ async function Profile({
                 <span data-testid="subscriber-suspended">
                   {frozen ? t('frozenTag') : t('suspendedTag')}
                 </span>
+              </Tag>
+            )}
+            {closure && (
+              <Tag>
+                <span data-testid="subscriber-closed">{t('closedTag')}</span>
               </Tag>
             )}
           </div>
@@ -734,6 +755,49 @@ async function Profile({
           </List>
         </>
       )}
+
+      <Card title={t('sections.close')} id="close">
+        {closure ? (
+          <>
+            <Notice title={t('close.closed')}>
+              <div className="flex flex-col gap-1" data-testid="account-closure">
+                <span>
+                  {t('close.closedAt')}: {time(closure.closed_at)}
+                  {closure.closed_by && (
+                    <>
+                      {' · '}
+                      {t('close.closedBy')}: <bdi>{closure.closed_by}</bdi>
+                    </>
+                  )}
+                </span>
+                <span>
+                  {t('close.ticket')}:{' '}
+                  <Link href={`/admin/support/${closure.ticket_id}`} className="underline">
+                    #{closure.ticket_id}
+                  </Link>
+                </span>
+                <span>
+                  <bdi>{closure.reason}</bdi>
+                </span>
+                {owed.length > 0 && (
+                  <div className="flex flex-col gap-1 pt-2" data-testid="closure-balance">
+                    <p className="font-semibold">{t('close.balance')}</p>
+                    {owed.map(([key, amount]) => (
+                      <span key={key}>
+                        {t(`balances.${key}`)}: <Amount value={amount} />
+                      </span>
+                    ))}
+                  </div>
+                )}
+              </div>
+            </Notice>
+            <h3 className="font-semibold">{t('close.reopen.title')}</h3>
+            <ReopenAccountForm userId={account.id} />
+          </>
+        ) : (
+          <CloseAccountForm userId={account.id} />
+        )}
+      </Card>
 
       <Card title={t('sections.messages')} id="messages">
         <MessageForm userId={account.id} />

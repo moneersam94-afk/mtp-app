@@ -2,7 +2,7 @@ begin;
 
 create extension if not exists pgtap with schema extensions;
 
-select plan(54);
+select plan(57);
 
 create function pg_temp.sign_in(user_id uuid, aal text, code_seconds_ago integer)
 returns void
@@ -391,6 +391,24 @@ select is(
   'the review is in the casino actions log'
 );
 select throws_ok($$ delete from public.casino_flags $$, null, null, 'a flag is never deleted');
+
+-- A closed account -----------------------------------------------------------------------------
+
+-- Owner's decision of 2026-12-24: a correction in the player's favour still reaches it.
+select private.post_transaction('deposit', 'test-empty:' || a.id, jsonb_build_array(
+  jsonb_build_object('account', a.id, 'amount', a.balance::text),
+  jsonb_build_object('account', private.ledger_account('custody:self'), 'amount', (-a.balance)::text)))
+from public.ledger_accounts a where a.owner_id = pg_temp.u('a1') and a.balance > 0;
+select pg_temp.owner();
+insert into public.support_tickets (user_id, request_id, category, subject)
+values (pg_temp.u('a1'), gen_random_uuid(), 'account', 'Please close my account');
+select lives_ok($$ select public.admin_close_account(pg_temp.u('a1'),
+  (select max(id) from public.support_tickets where user_id = pg_temp.u('a1')), 'Asked in their ticket', gen_random_uuid()) $$,
+  'a1 takes everything out and closes the account');
+select isnt(public.admin_correct_casino_round((select id from public.casino_rounds where nonce = 999999), '29',
+  'The draw was read wrong', 'Ticket 43: the server log shows a larger win.', gen_random_uuid()), null,
+  'its round that paid 19 is corrected to 29');
+select is(pg_temp.bal('casino', pg_temp.u('a1')), 10::numeric, 'and the closed account gets the 10');
 
 -- What must always be true ---------------------------------------------------------------------
 
