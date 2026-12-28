@@ -63,17 +63,17 @@ export function ContactsExport() {
   return (
     <section className="flex flex-col gap-3 rounded-xl bg-card p-4" data-testid="contacts-export">
       <div className="flex flex-col gap-1">
-        <h2 className="font-semibold">{t('export.title')}</h2>
-        <p className="text-sm text-muted-foreground">{t('export.intro')}</p>
+        <h2 className="font-semibold">{t('contacts.title')}</h2>
+        <p className="text-sm text-muted-foreground">{t('contacts.intro')}</p>
       </div>
-      {count !== null && <Notice title={t('export.done', { count })} />}
+      {count !== null && <Notice title={t('contacts.done', { count })} />}
       {problem && <Notice kind="error" title={t(`errors.${problem}`)} />}
       <form onSubmit={submit} className="flex flex-wrap items-end gap-3">
         <div className="min-w-0 flex-1">
           <AppCodeField value={code} onChange={setCode} error={codeError} />
         </div>
         <Button type="submit" disabled={busy}>
-          {t('export.download')}
+          {t('contacts.download')}
         </Button>
       </form>
     </section>

@@ -27,6 +27,8 @@ export const notificationEvents = [
   'account.email_changed_old',
   'account.username_changed',
   'account.withdrawals_held',
+  'account.message',
+  'announcement.broadcast',
   'kyc.approved',
   'kyc.rejected',
   'kyc.revoked',
@@ -256,31 +258,33 @@ export function notificationParts(event: string, raw: unknown): NotificationPart
         : null;
   const href =
     ticketHref ??
-    (event === 'admin.challenge_repeated'
-      ? '/admin/challenges'
-      : event === 'admin.competition_review' || event === 'admin.competition_repeated'
-        ? '/admin/competitions'
-        : event === 'admin.board_review' || event === 'admin.board_repeated'
-          ? '/admin/boards'
-          : event === 'admin.house_outage' ||
-              event === 'admin.house_limit' ||
-              event === 'admin.house_check'
-            ? '/admin/house'
-            : event === 'admin.casino_reserve' ||
-                event === 'admin.casino_check' ||
-                event === 'admin.casino_flag'
-              ? '/admin/casino'
-              : event === 'academy.task_done'
-                ? lessonLink(payload.lesson_id)
-                : event.startsWith('board.')
-                  ? boardOf(payload.board) === 'referral'
-                    ? '/account/team'
-                    : '/academy'
-                  : event === 'demo.position_closed' ||
-                      event === 'demo.order_filled' ||
-                      event === 'demo.order_expired'
-                    ? '/demo/trading'
-                    : (links[event.split('.')[0] ?? ''] ?? null));
+    (event === 'account.message' || event === 'announcement.broadcast'
+      ? '/account/notifications'
+      : event === 'admin.challenge_repeated'
+        ? '/admin/challenges'
+        : event === 'admin.competition_review' || event === 'admin.competition_repeated'
+          ? '/admin/competitions'
+          : event === 'admin.board_review' || event === 'admin.board_repeated'
+            ? '/admin/boards'
+            : event === 'admin.house_outage' ||
+                event === 'admin.house_limit' ||
+                event === 'admin.house_check'
+              ? '/admin/house'
+              : event === 'admin.casino_reserve' ||
+                  event === 'admin.casino_check' ||
+                  event === 'admin.casino_flag'
+                ? '/admin/casino'
+                : event === 'academy.task_done'
+                  ? lessonLink(payload.lesson_id)
+                  : event.startsWith('board.')
+                    ? boardOf(payload.board) === 'referral'
+                      ? '/account/team'
+                      : '/academy'
+                    : event === 'demo.position_closed' ||
+                        event === 'demo.order_filled' ||
+                        event === 'demo.order_expired'
+                      ? '/demo/trading'
+                      : (links[event.split('.')[0] ?? ''] ?? null));
   const parts = (values: NotificationParts['values'], when: unknown = null): NotificationParts => ({
     values,
     when: moment(when),
@@ -297,6 +301,9 @@ export function notificationParts(event: string, raw: unknown): NotificationPart
       return parts({ username: titled(payload, 'username') });
     case 'account.withdrawals_held':
       return parts({}, payload.until);
+    case 'account.message':
+    case 'announcement.broadcast':
+      return parts({ title: titled(payload, 'title'), body: text(payload, 'body') || '—' });
     // A freeze lifted over a trading suspension: that suspension still stands.
     case 'account.unsuspended':
       return parts(

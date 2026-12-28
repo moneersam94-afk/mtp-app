@@ -9,6 +9,7 @@ import { PhaseTag } from '@/components/admin/phase-tag';
 import {
   ChangeEmailForm,
   ChangeUsernameForm,
+  MessageForm,
   PictureActions,
   ResetTwoFactorForm,
   RevokeAddressForm,
@@ -27,9 +28,12 @@ import { loadSubscriber } from '@/lib/admin/load';
 import { loadMemberStanding, type MemberChange, type MemberStanding } from '@/lib/admin/levels';
 import {
   activeSuspension,
+  inLanguage,
   readUserId,
   type AccountStanding,
+  type AdminMessage,
   type DeviceReport,
+  type SubscriberActivity,
   type SubscriberProfile,
   type WithdrawalAddress,
 } from '@/lib/admin/subscribers';
@@ -38,10 +42,12 @@ import type { KycStatus } from '@/lib/kyc';
 import { parseUsdt } from '@/lib/money';
 import { readLocale } from '@/lib/read-locale';
 import { supabaseUrl } from '@/lib/supabase/env';
+import type { Database } from '@/types/database';
 
 type Props = PageProps<'/[locale]/admin/subscribers/[id]'>;
 type T = Awaited<ReturnType<typeof getTranslations<'admin.subscribers'>>>;
 type Locale = Awaited<ReturnType<typeof readLocale>>;
+type AuditRow = Database['public']['Functions']['admin_subscriber_audit']['Returns'][number];
 
 const ACCOUNT_ACTIONS = [
   'sign_out',
@@ -79,8 +85,10 @@ export default async function Page({ params }: Props) {
   const userId = readUserId((await params).id);
   if (!userId) notFound();
   const t = await getTranslations({ locale, namespace: 'admin.subscribers' });
-  const [{ profile, devices, standing, address, addressFailed, failed }, member] =
-    await Promise.all([loadSubscriber(userId), loadMemberStanding(userId)]);
+  const [
+    { profile, devices, standing, address, addressFailed, activity, audit, messages, failed },
+    member,
+  ] = await Promise.all([loadSubscriber(userId), loadMemberStanding(userId)]);
 
   return (
     <>
@@ -99,6 +107,9 @@ export default async function Page({ params }: Props) {
           standing={standing}
           address={address}
           addressFailed={addressFailed}
+          activity={activity}
+          audit={audit}
+          messages={messages}
           member={member}
           locale={locale}
           t={t}
@@ -114,6 +125,9 @@ async function Profile({
   standing,
   address,
   addressFailed,
+  activity,
+  audit,
+  messages,
   member,
   locale,
   t,
@@ -123,6 +137,9 @@ async function Profile({
   standing: AccountStanding | null;
   address: WithdrawalAddress | null;
   addressFailed: boolean;
+  activity: SubscriberActivity | null;
+  audit: AuditRow[] | null;
+  messages: AdminMessage[];
   member: { standing: MemberStanding | null; changes: MemberChange[]; failed: boolean };
   locale: Locale;
   t: T;
@@ -130,6 +147,8 @@ async function Profile({
   const kycT = await getTranslations({ locale, namespace: 'identity.status' });
   const categoryT = await getTranslations({ locale, namespace: 'wallet.categories' });
   const withdrawalT = await getTranslations({ locale, namespace: 'wallet.withdraw.mine.status' });
+  const houseT = await getTranslations({ locale, namespace: 'admin.house' });
+  const supportT = await getTranslations({ locale, namespace: 'admin.support' });
   const countries = new Intl.DisplayNames([locale], { type: 'region' });
   const { account, kyc } = profile;
   const suspension = activeSuspension(profile);
@@ -220,6 +239,14 @@ async function Profile({
             </span>
           </Row>
         ))}
+        {activity &&
+          (['in_positions', 'casino'] as const).map((key) => (
+            <Row key={key} label={t(`balances.${key}`)}>
+              <span data-testid={`subscriber-balance-${key}`}>
+                <Amount value={parseUsdt(activity[key])} />
+              </span>
+            </Row>
+          ))}
       </Group>
 
       <Card title={t('sections.suspension')} id="suspension">
@@ -594,6 +621,99 @@ async function Profile({
         />
       </List>
 
+      {activity && (
+        <>
+          <List title={t('sections.positions')} empty={activity.positions.length === 0} t={t}>
+            <DataTable
+              caption={t('sections.positions')}
+              columns={[
+                { key: 'date', label: t('lists.date'), date: true },
+                { key: 'symbol', label: t('lists.instrument') },
+                { key: 'side', label: t('lists.side') },
+                { key: 'status', label: t('lists.status') },
+                { key: 'margin', label: houseT('margin'), numeric: true },
+                { key: 'result', label: houseT('result'), numeric: true },
+              ]}
+              rows={activity.positions.map((row) => ({
+                id: String(row.id),
+                cells: {
+                  date: time(row.opened_at),
+                  symbol: (
+                    <Link
+                      href={`/admin/house/positions/${row.id}`}
+                      className="inline-flex min-h-11 items-center underline underline-offset-4"
+                    >
+                      <bdi dir="ltr">{row.symbol}</bdi>
+                    </Link>
+                  ),
+                  side: `${houseT(`side.${row.side}`)} ×${row.leverage}`,
+                  status: row.close_reason
+                    ? label(houseT, 'closeReason', row.close_reason)
+                    : t('lists.open'),
+                  margin: <Amount value={parseUsdt(row.initial_margin)} />,
+                  result: row.pnl ? <ProfitLoss value={parseUsdt(row.pnl)} /> : none,
+                },
+              }))}
+            />
+          </List>
+
+          <List title={t('sections.tickets')} empty={activity.tickets.length === 0} t={t}>
+            <DataTable
+              caption={t('sections.tickets')}
+              columns={[
+                { key: 'date', label: t('lists.date'), date: true },
+                { key: 'subject', label: t('lists.subject') },
+                { key: 'category', label: t('lists.type') },
+                { key: 'status', label: t('lists.status') },
+              ]}
+              rows={activity.tickets.map((row) => ({
+                id: String(row.id),
+                cells: {
+                  date: time(row.updated_at),
+                  subject: (
+                    <Link
+                      href={`/admin/support/${row.id}`}
+                      className="inline-flex min-h-11 items-center underline underline-offset-4"
+                    >
+                      <bdi>{row.subject}</bdi>
+                    </Link>
+                  ),
+                  category: label(supportT, 'categories', row.category),
+                  status: label(supportT, 'statuses', row.status),
+                },
+              }))}
+            />
+          </List>
+        </>
+      )}
+
+      <Card title={t('sections.messages')} id="messages">
+        <MessageForm userId={account.id} />
+        {messages.length > 0 && (
+          <ul className="divide-y" data-testid="subscriber-messages">
+            {messages.map((message) => (
+              <li key={message.id} className="flex flex-col gap-1 py-3">
+                <span className="font-semibold">
+                  <bdi>{inLanguage(message.title, locale)}</bdi>
+                </span>
+                <span className="whitespace-pre-line">
+                  <bdi>{inLanguage(message.body, locale)}</bdi>
+                </span>
+                <span className="text-sm text-muted-foreground">
+                  {time(message.created_at)}
+                  {message.created_by && (
+                    <>
+                      {' · '}
+                      <bdi>{message.created_by}</bdi>
+                    </>
+                  )}
+                </span>
+              </li>
+            ))}
+          </ul>
+        )}
+      </Card>
+
       <Group title={t('sections.addresses')}>
         <Row label={t('addresses.deposit')}>{code(profile.deposit_address)}</Row>
         {profile.withdrawal_addresses.map((row) => (
@@ -627,6 +747,29 @@ async function Profile({
           }))}
         />
       </List>
+
+      {audit && (
+        <List title={t('sections.audit')} empty={audit.length === 0} t={t}>
+          <DataTable
+            caption={t('sections.audit')}
+            columns={[
+              { key: 'date', label: t('lists.date'), date: true },
+              { key: 'action', label: t('lists.action') },
+              { key: 'actor', label: t('lists.actor') },
+              { key: 'reason', label: t('lists.reason') },
+            ]}
+            rows={audit.map((row) => ({
+              id: String(row.id),
+              cells: {
+                date: time(row.occurred_at),
+                action: <bdi dir="ltr">{row.action}</bdi>,
+                actor: row.actor_email ? <bdi>{row.actor_email}</bdi> : none,
+                reason: row.reason ? <bdi>{row.reason}</bdi> : none,
+              },
+            }))}
+          />
+        </List>
+      )}
     </article>
   );
 }
