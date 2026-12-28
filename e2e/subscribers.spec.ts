@@ -150,6 +150,22 @@ for (const locale of locales) {
       });
       expect(joined.error).toBeNull();
 
+      // The balance: 30 taken back into platform revenue, with a reason the subscriber reads.
+      const adjust = admin.getByTestId('adjust-balance-form');
+      await adjust.getByTestId('adjust-direction-debit').check();
+      await adjust.getByTestId('adjust-amount').fill('30');
+      await adjust.getByTestId('adjust-counter-platform_revenue').check();
+      await adjust.getByLabel(s.adjust.reason).fill('Duplicate credit');
+      await adjust.getByLabel(appCode, { exact: true }).fill(await freshCode(totp));
+      await adjust.getByRole('button', { name: s.adjust.submit }).click();
+      await expect(admin.getByText(s.done.adjusted)).toBeVisible({ timeout: 15_000 });
+      await expect(admin.getByTestId('subscriber-balance-available')).toHaveText(exact('50'));
+      await expect(admin.getByTestId('balance-adjustments')).toContainText('Duplicate credit');
+      expect(
+        sql(`select payload->>'amount' from public.notification_outbox
+          where user_id = '${user}' and event = 'account.balance_adjusted'`),
+      ).toBe('30.000000');
+
       // The picture is taken down, and its file deleted.
       const remove = admin.getByTestId('remove-picture-form');
       await remove.getByLabel(s.picture.reason).fill('Not a suitable picture');
@@ -168,7 +184,9 @@ for (const locale of locales) {
       expect(
         sql(`select string_agg(action, ',' order by id) from public.audit_log
           where target_id = '${user}' and action like 'subscriber.%' and action <> 'subscriber.open'`),
-      ).toBe('subscriber.suspend,subscriber.lift_suspension,subscriber.remove_avatar');
+      ).toBe(
+        'subscriber.suspend,subscriber.lift_suspension,subscriber.balance_adjusted,subscriber.remove_avatar',
+      );
       await adminContext.close();
     });
 
@@ -369,7 +387,13 @@ for (const locale of locales) {
       await rename.getByLabel(s.security.reason).fill('Rude name, ticket 7');
       await rename.getByLabel(appCode, { exact: true }).fill(await freshCode(totp));
       await rename.getByRole('button', { name: s.security.username.button }).click();
-      await expect(admin.getByText(s.done.usernameChanged)).toBeVisible({ timeout: 15_000 });
+      // On a refusal, fail with what the screen said. Only alerts with text: Next.js keeps an
+      // empty one for its route announcer.
+      const refusal = admin.getByRole('alert').filter({ hasText: /\S/ });
+      await expect(admin.getByText(s.done.usernameChanged).or(refusal)).toBeVisible({
+        timeout: 15_000,
+      });
+      expect(await refusal.allInnerTexts()).toEqual([]);
       await admin.reload();
       await expect(admin.getByText(name).first()).toBeVisible();
 
