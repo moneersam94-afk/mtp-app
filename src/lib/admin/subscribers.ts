@@ -25,6 +25,13 @@ export type SubscriberErrorKey =
   | 'usernameTaken'
   | 'usernameReserved'
   | 'sameUsername'
+  | 'ticket'
+  | 'addressLocked'
+  | 'sameAddress'
+  | 'noAddress'
+  | 'addressFormat'
+  | 'addressRefused'
+  | 'addressBlocked'
   | 'notFound';
 
 const CONFLICTS: Record<string, SubscriberErrorKey> = {
@@ -42,6 +49,9 @@ const CONFLICTS: Record<string, SubscriberErrorKey> = {
   taken: 'usernameTaken',
   reserved: 'usernameReserved',
   same_username: 'sameUsername',
+  address_locked: 'addressLocked',
+  same_address: 'sameAddress',
+  no_address: 'noAddress',
 };
 
 const REFUSED_VALUES: Record<string, SubscriberErrorKey> = {
@@ -49,6 +59,10 @@ const REFUSED_VALUES: Record<string, SubscriberErrorKey> = {
   ends_at: 'endsAt',
   email: 'emailInvalid',
   invalid: 'usernameInvalid',
+  ticket: 'ticket',
+  address_format: 'addressFormat',
+  address_refused: 'addressRefused',
+  address_blocked: 'addressBlocked',
 };
 
 /**
@@ -223,6 +237,23 @@ export function readProfile(value: unknown): SubscriberProfile | null {
 }
 
 /** What admin_account_standing returns: freeze state, sessions, scope per suspension, past actions. */
+/** The subscriber's approved withdrawal address, as the admin's profile shows it (part 3). */
+export type WithdrawalAddress = {
+  address: string;
+  approved_at: string;
+  frozen_until: string | null;
+  set_by_admin: boolean;
+  locked: boolean;
+};
+
+export function readWithdrawalAddress(value: unknown): WithdrawalAddress | null {
+  if (!isRecord(value) || typeof value.address !== 'string') return null;
+  if (typeof value.approved_at !== 'string' || typeof value.set_by_admin !== 'boolean') return null;
+  if (typeof value.locked !== 'boolean') return null;
+  if (value.frozen_until !== null && typeof value.frozen_until !== 'string') return null;
+  return value as unknown as WithdrawalAddress;
+}
+
 export type AccountStanding = {
   frozen: boolean;
   sessions: number;

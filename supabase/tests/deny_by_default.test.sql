@@ -413,7 +413,11 @@ select is_empty(
             'public.admin_reset_two_factor(uuid, boolean, text, uuid)',
             'public.admin_unlink_sign_in(uuid, text, text, uuid)',
             'public.admin_change_email(uuid, text, text, uuid)',
-            'public.admin_change_username(uuid, text, text, uuid)'
+            'public.admin_change_username(uuid, text, text, uuid)',
+            -- Admin powers part 3: withdrawals.address_override, and withdrawals.manage to read.
+            'public.admin_set_withdrawal_address(uuid, text, bigint, text, uuid)',
+            'public.admin_revoke_withdrawal_address(uuid, bigint, text, uuid)',
+            'public.admin_withdrawal_address(uuid)'
           ]) as signature
           where to_regprocedure(signature) is not null
         )

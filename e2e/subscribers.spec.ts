@@ -330,7 +330,11 @@ for (const locale of locales) {
       expect(sql(`select count(*) from auth.sessions where user_id = '${user}'`)).toBe('1');
     });
 
-    test('change the username and the email', async ({ page, context, browser }, testInfo) => {
+    test('change the username, the email and the withdrawal address', async ({
+      page,
+      context,
+      browser,
+    }, testInfo) => {
       test.skip(testInfo.project.name === 'mobile-chromium', 'covered by the other two projects');
       test.setTimeout(300_000);
 
@@ -386,6 +390,27 @@ for (const locale of locales) {
         sql(`select count(*) from public.notification_outbox
           where user_id = '${user}' and event in ('account.email_changed', 'account.email_changed_old')`),
       ).toBe('2');
+
+      // A withdrawal address set on the subscriber's own ticket: approved, marked, told.
+      const ticket =
+        sql(`insert into public.support_tickets (user_id, request_id, category, subject)
+        values ('${user}', gen_random_uuid(), 'withdrawal', 'Lost my wallet') returning id`);
+      const wallet = `0x${'7e'.repeat(20)}`;
+      const setAddress = admin.getByTestId('set-address-form');
+      await expect(setAddress.getByRole('button', { name: s.address.set.button })).toBeEnabled();
+      await setAddress.getByLabel(s.address.set.address).fill(wallet);
+      await setAddress.getByLabel(s.address.ticket).fill(ticket);
+      await setAddress.getByLabel(s.address.reason).fill('Lost wallet, checked by video call');
+      await setAddress.getByLabel(appCode, { exact: true }).fill(await freshCode(totp));
+      await setAddress.getByRole('button', { name: s.address.set.button }).click();
+      await expect(admin.getByText(s.done.addressSet)).toBeVisible({ timeout: 15_000 });
+      await admin.reload();
+      await expect(admin.getByTestId('withdrawal-address')).toContainText(wallet);
+      await expect(admin.getByTestId('withdrawal-address')).toContainText(s.address.setByAdmin);
+      expect(
+        sql(`select count(*) from public.notification_outbox
+          where user_id = '${user}' and event = 'withdrawal.address_set'`),
+      ).toBe('1');
       await adminContext.close();
     });
   });
