@@ -18,6 +18,9 @@ const sections = [
   'academy',
   'demo',
   'house',
+  'deposits',
+  'platform',
+  'audit',
   'casino',
 ] as const;
 
